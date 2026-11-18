@@ -15,6 +15,8 @@ import { downloadCsv } from "../pro/BomPanel";
 const VIEWS: { id: View; label: string }[] = [
   { id: "build", label: "회로 만들기" },
   { id: "schematic", label: "실무형 2D 회로도 (IEC)" },
+  { id: "exam-sequence", label: "전기기능사 회로도" },
+  { id: "plc-ladder", label: "PLC 래더 & 산업 제어" },
 ];
 
 export function Toolbar({ result }: { result: SimulationResult }) {

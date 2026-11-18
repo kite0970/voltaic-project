@@ -34,6 +34,8 @@ import { Guide } from "./Guide";
 import { Inspector } from "./Inspector";
 import { Sidebar } from "./Sidebar";
 import { Toolbar } from "./Toolbar";
+import { ExamSequenceViewer } from "./ExamSequenceViewer";
+import { PlcLadderViewer } from "./PlcLadderViewer";
 
 /** 왕초보가 수업 밖에서 놀 때 보여줄 기본 부품 */
 const SPROUT_PARTS: ComponentType[] = ["battery", "lamp", "led", "resistor", "slideSwitch", "dcMotor", "ammeter"];
@@ -195,37 +197,45 @@ function Workspace() {
       <main className="relative flex min-w-0 flex-1 flex-col bg-[#F8FAFC]">
         <Toolbar result={result} />
         <div className="relative min-h-0 flex-1">
-          <CircuitCanvas
-            routed={routed}
-            tones={tones}
-            result={result}
-            coachTerminals={terminals}
-            guideLayer={guideLayer}
-            playful={beginner}
-            focus={focus}
-            probe={probe}
-            onProbe={useEditor.getState().probeAt}
-          />
-          <Inspector result={result} />
-          {session ? (
+          {view === "exam-sequence" ? (
+            <ExamSequenceViewer />
+          ) : view === "plc-ladder" ? (
+            <PlcLadderViewer />
+          ) : (
             <>
-              {followState && session.phase !== "preview" && session.phase !== "clear" && (
-                <div
-                  className="absolute left-5 top-5 z-20 w-80 rounded-3xl border-2 border-amber-300 bg-white/95 p-4 shadow-xl backdrop-blur"
-                  onPointerDown={(e) => e.stopPropagation()}
-                >
-                  <LessonSteps session={session} follow={followState} doc={doc} result={result} />
-                </div>
-              )}
-              <LessonOverlay session={session} />
+              <CircuitCanvas
+                routed={routed}
+                tones={tones}
+                result={result}
+                coachTerminals={terminals}
+                guideLayer={guideLayer}
+                playful={beginner}
+                focus={focus}
+                probe={probe}
+                onProbe={useEditor.getState().probeAt}
+              />
+              <Inspector result={result} />
+              {session ? (
+                <>
+                  {followState && session.phase !== "preview" && session.phase !== "clear" && (
+                    <div
+                      className="absolute left-5 top-5 z-20 w-80 rounded-3xl border-2 border-amber-300 bg-white/95 p-4 shadow-xl backdrop-blur"
+                      onPointerDown={(e) => e.stopPropagation()}
+                    >
+                      <LessonSteps session={session} follow={followState} doc={doc} result={result} />
+                    </div>
+                  )}
+                  <LessonOverlay session={session} />
+                </>
+              ) : coachVisible && spec.playful && doc.components.length === 0 && !startChosen ? (
+                <StartChooser onFree={() => setStartChosen(true)} />
+              ) : coachVisible ? (
+                <Guide state={guide} />
+              ) : null}
+              {probe && <TesterReadout probe={probe} result={result} doc={doc} />}
+              <Toasts toasts={toasts} />
             </>
-          ) : coachVisible && spec.playful && doc.components.length === 0 && !startChosen ? (
-            <StartChooser onFree={() => setStartChosen(true)} />
-          ) : coachVisible ? (
-            <Guide state={guide} />
-          ) : null}
-          {probe && <TesterReadout probe={probe} result={result} doc={doc} />}
-          <Toasts toasts={toasts} />
+          )}
         </div>
         {level === "pro" ? (
           <InstrumentPanel result={result} />
