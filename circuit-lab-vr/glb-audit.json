@@ -1,0 +1,6874 @@
+{
+  "alarm.glb": {
+    "bytes": 84688,
+    "sha256": "affa86af3dbf56b88d7738004e3ef36cfbc31e997f7e5bf243bc97badada9a48",
+    "nodes": [
+      "Siren Alarm 12V"
+    ],
+    "textures": 0,
+    "triangles": 1520,
+    "components": [
+      {
+        "material": "Lens_Red",
+        "min": [
+          -22.0,
+          22.5,
+          -22.0
+        ],
+        "max": [
+          22.0,
+          54.0,
+          22.0
+        ],
+        "vertices": 227
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.2,
+          0.0,
+          -1.1699
+        ],
+        "max": [
+          -6.8,
+          5.0,
+          1.1699
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          6.8,
+          0.0,
+          -1.1699
+        ],
+        "max": [
+          9.2,
+          5.0,
+          1.1699
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -12.0,
+          22.5,
+          -12.0
+        ],
+        "max": [
+          12.0,
+          42.0,
+          12.0
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -26.0,
+          5.0,
+          -26.0
+        ],
+        "max": [
+          26.0,
+          9.0,
+          26.0
+        ],
+        "vertices": 66
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -20.5,
+          12.0,
+          -20.5
+        ],
+        "max": [
+          20.5,
+          13.5,
+          20.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -20.5,
+          16.5,
+          -20.5
+        ],
+        "max": [
+          20.5,
+          18.0,
+          20.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -20.5,
+          21.0,
+          -20.5
+        ],
+        "max": [
+          20.5,
+          22.5,
+          20.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -22.5,
+          9.0,
+          -22.5
+        ],
+        "max": [
+          22.5,
+          12.0,
+          22.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -22.5,
+          13.5,
+          -22.5
+        ],
+        "max": [
+          22.5,
+          16.5,
+          22.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -22.5,
+          18.0,
+          -22.5
+        ],
+        "max": [
+          22.5,
+          21.0,
+          22.5
+        ],
+        "vertices": 58
+      }
+    ]
+  },
+  "ammeter.glb": {
+    "bytes": 26408,
+    "sha256": "470c5144d345a8b8d6d420f465a784a88d9313ac01be3abd3c98b4819edadaeb",
+    "nodes": [
+      "Ammeter DC A"
+    ],
+    "textures": 0,
+    "triangles": 428,
+    "components": [
+      {
+        "material": "LCD_Screen",
+        "min": [
+          -16.0,
+          18.6,
+          -23.0
+        ],
+        "max": [
+          16.0,
+          19.4,
+          -5.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          8.8,
+          21.5,
+          22.8
+        ],
+        "max": [
+          13.2,
+          23.0,
+          27.2
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -13.2,
+          21.5,
+          22.8
+        ],
+        "max": [
+          -8.8,
+          23.0,
+          27.2
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -18.0,
+          17.9,
+          -25.0
+        ],
+        "max": [
+          18.0,
+          19.1,
+          -3.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -10.5,
+          18.0,
+          -4.5
+        ],
+        "max": [
+          10.5,
+          22.0,
+          16.5
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -15.2,
+          18.0,
+          20.8638
+        ],
+        "max": [
+          -6.8,
+          21.5,
+          29.1362
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -21.0,
+          2.5,
+          -33.0
+        ],
+        "max": [
+          21.0,
+          18.5,
+          33.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          6.8,
+          18.0,
+          20.8638
+        ],
+        "max": [
+          15.2,
+          21.5,
+          29.1362
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -1.5,
+          21.55,
+          -3.0
+        ],
+        "max": [
+          1.5,
+          23.05,
+          15.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Yellow",
+        "min": [
+          -24.0,
+          0.0,
+          -36.0
+        ],
+        "max": [
+          24.0,
+          18.0,
+          36.0
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery.glb": {
+    "bytes": 184484,
+    "sha256": "ec8450dfc0f5c406ffc6232df4a80ce7080538759e8feee92cb632b023ab4d71",
+    "nodes": [
+      "9V-battery"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          10.1821,
+          0.0002,
+          -23.9362
+        ],
+        "max": [
+          13.0008,
+          17.1283,
+          -23.6822
+        ],
+        "vertices": 72
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          9.1192,
+          5.79,
+          19.9359
+        ],
+        "max": [
+          10.1987,
+          11.7121,
+          23.9362
+        ],
+        "vertices": 86
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -13.0114,
+          0.0062,
+          5.6675
+        ],
+        "max": [
+          13.0114,
+          17.1283,
+          20.0058
+        ],
+        "vertices": 184
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -13.0114,
+          0.0,
+          -23.9362
+        ],
+        "max": [
+          -10.1737,
+          17.129,
+          -23.6822
+        ],
+        "vertices": 65
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -11.2664,
+          0.0084,
+          19.7518
+        ],
+        "max": [
+          11.4786,
+          17.1283,
+          23.9362
+        ],
+        "vertices": 902
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          9.1136,
+          6.9572,
+          23.1808
+        ],
+        "max": [
+          9.3676,
+          10.1712,
+          23.9325
+        ],
+        "vertices": 10
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.9412,
+          0.0,
+          -23.9362
+        ],
+        "max": [
+          11.4885,
+          17.129,
+          -23.6822
+        ],
+        "vertices": 22
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -13.0114,
+          0.0,
+          -23.7914
+        ],
+        "max": [
+          13.0114,
+          17.129,
+          19.8547
+        ],
+        "vertices": 118
+      }
+    ]
+  },
+  "battery_12v.glb": {
+    "bytes": 131808,
+    "sha256": "7c33077cac3406568de2c7430dae42fa313ba4db105a5ce8bb268093d8a71b25",
+    "nodes": [
+      "Battery Holder 8xAA 12V"
+    ],
+    "textures": 0,
+    "triangles": 2368,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -59.85,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -46.55,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -44.65,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -31.35,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -29.45,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -16.15,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -14.25,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          0.95,
+          2.35,
+          8.75
+        ],
+        "max": [
+          14.25,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          16.15,
+          2.35,
+          8.75
+        ],
+        "max": [
+          29.45,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          31.35,
+          2.35,
+          8.75
+        ],
+        "max": [
+          44.65,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          46.55,
+          2.35,
+          8.75
+        ],
+        "max": [
+          59.85,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -55.4,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -51.0,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -56.4,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -50.0,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -40.2,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -35.8,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -41.2,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -34.8,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -25.0,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -20.6,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -26.0,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -19.6,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.8,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -5.4,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.8,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -4.4,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.4,
+          6.8,
+          19.25
+        ],
+        "max": [
+          9.8,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.4,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          10.8,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          20.6,
+          6.8,
+          19.25
+        ],
+        "max": [
+          25.0,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          19.6,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          26.0,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          35.8,
+          6.8,
+          19.25
+        ],
+        "max": [
+          40.2,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          34.8,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          41.2,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          51.0,
+          6.8,
+          19.25
+        ],
+        "max": [
+          55.4,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          50.0,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          56.4,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.1,
+          5.4,
+          27.25
+        ],
+        "max": [
+          -3.9,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.9,
+          5.4,
+          27.25
+        ],
+        "max": [
+          5.1,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -62.8,
+          0.0,
+          -31.25
+        ],
+        "max": [
+          62.8,
+          16.0,
+          24.75
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -46.2,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          -45.0,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -31.0,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          -29.8,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -15.8,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          -14.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          0.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          14.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          15.8,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          29.8,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          31.0,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          45.0,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          46.2,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          3.25,
+          4.75,
+          24.75
+        ],
+        "max": [
+          5.75,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -59.85,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -46.55,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -44.65,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -31.35,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -29.45,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -16.15,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -14.25,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          0.95,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          14.25,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          16.15,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          29.45,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          31.35,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          44.65,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          46.55,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          59.85,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -5.75,
+          4.75,
+          24.75
+        ],
+        "max": [
+          -3.25,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery_1_5v.glb": {
+    "bytes": 23096,
+    "sha256": "ec2064d1c6a9e50733baf73177b7a9eb50ed4c5f9a91b9d6a90d99ffc8bf6413",
+    "nodes": [
+      "Battery Holder 1xAA 1.5V"
+    ],
+    "textures": 0,
+    "triangles": 380,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -6.65,
+          2.35,
+          8.75
+        ],
+        "max": [
+          6.65,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.2,
+          6.8,
+          19.25
+        ],
+        "max": [
+          2.2,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.2,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          3.2,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.1,
+          5.4,
+          27.25
+        ],
+        "max": [
+          -3.9,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.9,
+          5.4,
+          27.25
+        ],
+        "max": [
+          5.1,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -9.6,
+          0.0,
+          -31.25
+        ],
+        "max": [
+          9.6,
+          16.0,
+          24.75
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          3.25,
+          4.75,
+          24.75
+        ],
+        "max": [
+          5.75,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -6.65,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          6.65,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -5.75,
+          4.75,
+          24.75
+        ],
+        "max": [
+          -3.25,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery_24v.glb": {
+    "bytes": 38960,
+    "sha256": "c56c0f9c3adb7e40644145f3b7933ff671b726de3d9d26e3db1a9dee88ce4fe0",
+    "nodes": [
+      "SMPS 24V 5A"
+    ],
+    "textures": 0,
+    "triangles": 664,
+    "components": [
+      {
+        "material": "Lens_Green",
+        "min": [
+          24.0,
+          10.0,
+          46.95
+        ],
+        "max": [
+          28.0,
+          13.5,
+          50.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Aluminum",
+        "min": [
+          -39.0,
+          0.0,
+          -55.05
+        ],
+        "max": [
+          39.0,
+          32.0,
+          42.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -29.2,
+          14.0,
+          45.75
+        ],
+        "max": [
+          -22.8,
+          16.5,
+          52.15
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -19.2,
+          14.0,
+          45.75
+        ],
+        "max": [
+          -12.8,
+          16.5,
+          52.15
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.2,
+          14.0,
+          45.75
+        ],
+        "max": [
+          -2.8,
+          16.5,
+          52.15
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.8,
+          14.0,
+          45.75
+        ],
+        "max": [
+          7.2,
+          16.5,
+          52.15
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          10.8,
+          14.0,
+          45.75
+        ],
+        "max": [
+          17.2,
+          16.5,
+          52.15
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -32.0,
+          1.0,
+          42.95
+        ],
+        "max": [
+          20.0,
+          15.0,
+          54.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -31.6,
+          2.0,
+          42.85
+        ],
+        "max": [
+          -30.4,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -21.6,
+          2.0,
+          42.85
+        ],
+        "max": [
+          -20.4,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -11.6,
+          2.0,
+          42.85
+        ],
+        "max": [
+          -10.4,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -1.6,
+          2.0,
+          42.85
+        ],
+        "max": [
+          -0.4,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          8.4,
+          2.0,
+          42.85
+        ],
+        "max": [
+          9.6,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          23.4,
+          2.0,
+          42.85
+        ],
+        "max": [
+          24.6,
+          20.0,
+          55.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -31.0,
+          31.95,
+          -39.05
+        ],
+        "max": [
+          1.0,
+          32.25,
+          -33.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          8.0,
+          31.95,
+          -39.05
+        ],
+        "max": [
+          32.0,
+          32.25,
+          -33.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -31.0,
+          31.95,
+          -23.05
+        ],
+        "max": [
+          1.0,
+          32.25,
+          -17.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          8.0,
+          31.95,
+          -23.05
+        ],
+        "max": [
+          32.0,
+          32.25,
+          -17.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -31.0,
+          31.95,
+          -7.05
+        ],
+        "max": [
+          1.0,
+          32.25,
+          -1.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          8.0,
+          31.95,
+          -7.05
+        ],
+        "max": [
+          32.0,
+          32.25,
+          -1.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -31.0,
+          31.95,
+          8.95
+        ],
+        "max": [
+          1.0,
+          32.25,
+          14.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          8.0,
+          31.95,
+          8.95
+        ],
+        "max": [
+          32.0,
+          32.25,
+          14.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -31.0,
+          31.95,
+          24.95
+        ],
+        "max": [
+          1.0,
+          32.25,
+          30.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          8.0,
+          31.95,
+          24.95
+        ],
+        "max": [
+          32.0,
+          32.25,
+          30.95
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Yellow",
+        "min": [
+          29.5,
+          10.0,
+          46.45
+        ],
+        "max": [
+          34.5,
+          13.0,
+          51.45
+        ],
+        "vertices": 34
+      }
+    ]
+  },
+  "battery_3v (1).glb": {
+    "bytes": 38628,
+    "sha256": "a2ff52804fa06abff324fa9168688c47fb57b066fc394cfe7a07f3bc1fc3334f",
+    "nodes": [
+      "Battery Holder 2xAA 3V"
+    ],
+    "textures": 0,
+    "triangles": 664,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -14.25,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          0.95,
+          2.35,
+          8.75
+        ],
+        "max": [
+          14.25,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.8,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -5.4,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.8,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -4.4,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.4,
+          6.8,
+          19.25
+        ],
+        "max": [
+          9.8,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.4,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          10.8,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.1,
+          5.4,
+          27.25
+        ],
+        "max": [
+          -3.9,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.9,
+          5.4,
+          27.25
+        ],
+        "max": [
+          5.1,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -17.2,
+          0.0,
+          -31.25
+        ],
+        "max": [
+          17.2,
+          16.0,
+          24.75
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          0.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          3.25,
+          4.75,
+          24.75
+        ],
+        "max": [
+          5.75,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -14.25,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          0.95,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          14.25,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -5.75,
+          4.75,
+          24.75
+        ],
+        "max": [
+          -3.25,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery_3v.glb": {
+    "bytes": 38628,
+    "sha256": "a2ff52804fa06abff324fa9168688c47fb57b066fc394cfe7a07f3bc1fc3334f",
+    "nodes": [
+      "Battery Holder 2xAA 3V"
+    ],
+    "textures": 0,
+    "triangles": 664,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -14.25,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          0.95,
+          2.35,
+          8.75
+        ],
+        "max": [
+          14.25,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.8,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -5.4,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.8,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -4.4,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.4,
+          6.8,
+          19.25
+        ],
+        "max": [
+          9.8,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.4,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          10.8,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.1,
+          5.4,
+          27.25
+        ],
+        "max": [
+          -3.9,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.9,
+          5.4,
+          27.25
+        ],
+        "max": [
+          5.1,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -17.2,
+          0.0,
+          -31.25
+        ],
+        "max": [
+          17.2,
+          16.0,
+          24.75
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          0.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          3.25,
+          4.75,
+          24.75
+        ],
+        "max": [
+          5.75,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -14.25,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          0.95,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          14.25,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -5.75,
+          4.75,
+          24.75
+        ],
+        "max": [
+          -3.25,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery_6v.glb": {
+    "bytes": 69684,
+    "sha256": "2247c9f466d56c3f93ce40456fc4c81231924322364ce0e4ad88c69618c0497d",
+    "nodes": [
+      "Battery Holder 4xAA 6V"
+    ],
+    "textures": 0,
+    "triangles": 1232,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -29.45,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -16.15,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -14.25,
+          2.35,
+          8.75
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          0.95,
+          2.35,
+          8.75
+        ],
+        "max": [
+          14.25,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          16.15,
+          2.35,
+          8.75
+        ],
+        "max": [
+          29.45,
+          15.65,
+          19.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -25.0,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -20.6,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -26.0,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -19.6,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.8,
+          6.8,
+          19.25
+        ],
+        "max": [
+          -5.4,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.8,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          -4.4,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.4,
+          6.8,
+          19.25
+        ],
+        "max": [
+          9.8,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.4,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          10.8,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          20.6,
+          6.8,
+          19.25
+        ],
+        "max": [
+          25.0,
+          11.2,
+          20.95
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          19.6,
+          5.8,
+          -28.25
+        ],
+        "max": [
+          26.0,
+          12.2,
+          -24.25
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.1,
+          5.4,
+          27.25
+        ],
+        "max": [
+          -3.9,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.9,
+          5.4,
+          27.25
+        ],
+        "max": [
+          5.1,
+          6.6,
+          31.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -32.4,
+          0.0,
+          -31.25
+        ],
+        "max": [
+          32.4,
+          16.0,
+          24.75
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -15.8,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          -14.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          0.6,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          14.6,
+          1.0,
+          -29.25
+        ],
+        "max": [
+          15.8,
+          11.0,
+          22.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          3.25,
+          4.75,
+          24.75
+        ],
+        "max": [
+          5.75,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -29.45,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -16.15,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -14.25,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          -0.95,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          0.95,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          14.25,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          16.15,
+          2.35,
+          -24.25
+        ],
+        "max": [
+          29.45,
+          15.65,
+          8.75
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -5.75,
+          4.75,
+          24.75
+        ],
+        "max": [
+          -3.25,
+          7.25,
+          27.75
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "battery_9v.glb": {
+    "bytes": 184484,
+    "sha256": "ec8450dfc0f5c406ffc6232df4a80ce7080538759e8feee92cb632b023ab4d71",
+    "nodes": [
+      "9V-battery"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Metal_Copper",
+        "min": [
+          10.1821,
+          0.0002,
+          -23.9362
+        ],
+        "max": [
+          13.0008,
+          17.1283,
+          -23.6822
+        ],
+        "vertices": 72
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          9.1192,
+          5.79,
+          19.9359
+        ],
+        "max": [
+          10.1987,
+          11.7121,
+          23.9362
+        ],
+        "vertices": 86
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -13.0114,
+          0.0062,
+          5.6675
+        ],
+        "max": [
+          13.0114,
+          17.1283,
+          20.0058
+        ],
+        "vertices": 184
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -13.0114,
+          0.0,
+          -23.9362
+        ],
+        "max": [
+          -10.1737,
+          17.129,
+          -23.6822
+        ],
+        "vertices": 65
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -11.2664,
+          0.0084,
+          19.7518
+        ],
+        "max": [
+          11.4786,
+          17.1283,
+          23.9362
+        ],
+        "vertices": 902
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          9.1136,
+          6.9572,
+          23.1808
+        ],
+        "max": [
+          9.3676,
+          10.1712,
+          23.9325
+        ],
+        "vertices": 10
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.9412,
+          0.0,
+          -23.9362
+        ],
+        "max": [
+          11.4885,
+          17.129,
+          -23.6822
+        ],
+        "vertices": 22
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -13.0114,
+          0.0,
+          -23.7914
+        ],
+        "max": [
+          13.0114,
+          17.129,
+          19.8547
+        ],
+        "vertices": 118
+      }
+    ]
+  },
+  "breaker.glb": {
+    "bytes": 25216,
+    "sha256": "4ed8c0d76dc4663ce3603375c85443f3bea3c6cfddf014f1a8003df93724d867",
+    "nodes": [
+      "DC Circuit Breaker 1P"
+    ],
+    "textures": 0,
+    "triangles": 412,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.8,
+          62.0,
+          -14.5423
+        ],
+        "max": [
+          3.8,
+          71.5,
+          -7.0577
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.8,
+          0.5,
+          -14.5423
+        ],
+        "max": [
+          3.8,
+          10.0,
+          -7.0577
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -5.5,
+          36.25,
+          19.2
+        ],
+        "max": [
+          5.5,
+          42.75,
+          28.2
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -3.2,
+          36.0,
+          23.5
+        ],
+        "max": [
+          3.2,
+          43.0,
+          29.9
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -4.2,
+          57.8638,
+          -29.9
+        ],
+        "max": [
+          4.2,
+          66.1362,
+          3.4
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -4.2,
+          5.8638,
+          -29.9
+        ],
+        "max": [
+          4.2,
+          14.1362,
+          3.4
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -5.0,
+          28.0,
+          18.65
+        ],
+        "max": [
+          5.0,
+          44.0,
+          20.15
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Green",
+        "min": [
+          -3.0,
+          22.5,
+          19.05
+        ],
+        "max": [
+          3.0,
+          25.5,
+          19.55
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_LightGray",
+        "min": [
+          -9.0,
+          0.0,
+          -29.8
+        ],
+        "max": [
+          9.0,
+          72.0,
+          14.2
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -8.9,
+          13.5,
+          3.2
+        ],
+        "max": [
+          8.9,
+          58.5,
+          19.2
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "buzzer (1).glb": {
+    "bytes": 26372,
+    "sha256": "570fbd0107422256c31e0ffbc8ab0db798b0e6c417e84895f432fb3c0e5ad07d",
+    "nodes": [
+      "Piezo Buzzer 12mm"
+    ],
+    "textures": 0,
+    "triangles": 440,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -1.2,
+          14.3,
+          -1.2
+        ],
+        "max": [
+          1.2,
+          14.52,
+          1.2
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.15,
+          0.0,
+          -0.35
+        ],
+        "max": [
+          -3.45,
+          6.0,
+          0.35
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.45,
+          1.0,
+          -0.35
+        ],
+        "max": [
+          4.15,
+          6.0,
+          0.35
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -6.0,
+          5.0,
+          -6.0
+        ],
+        "max": [
+          6.0,
+          14.5,
+          6.0
+        ],
+        "vertices": 66
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -1.6,
+          14.5,
+          -1.6
+        ],
+        "max": [
+          1.6,
+          14.65,
+          1.6
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -4.2,
+          14.475,
+          -0.2
+        ],
+        "max": [
+          -2.6,
+          14.625,
+          0.2
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -3.6,
+          14.475,
+          -0.8
+        ],
+        "max": [
+          -3.2,
+          14.625,
+          0.8
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "buzzer.glb": {
+    "bytes": 26372,
+    "sha256": "570fbd0107422256c31e0ffbc8ab0db798b0e6c417e84895f432fb3c0e5ad07d",
+    "nodes": [
+      "Piezo Buzzer 12mm"
+    ],
+    "textures": 0,
+    "triangles": 440,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -1.2,
+          14.3,
+          -1.2
+        ],
+        "max": [
+          1.2,
+          14.52,
+          1.2
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.15,
+          0.0,
+          -0.35
+        ],
+        "max": [
+          -3.45,
+          6.0,
+          0.35
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.45,
+          1.0,
+          -0.35
+        ],
+        "max": [
+          4.15,
+          6.0,
+          0.35
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -6.0,
+          5.0,
+          -6.0
+        ],
+        "max": [
+          6.0,
+          14.5,
+          6.0
+        ],
+        "vertices": 66
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -1.6,
+          14.5,
+          -1.6
+        ],
+        "max": [
+          1.6,
+          14.65,
+          1.6
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -4.2,
+          14.475,
+          -0.2
+        ],
+        "max": [
+          -2.6,
+          14.625,
+          0.2
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -3.6,
+          14.475,
+          -0.8
+        ],
+        "max": [
+          -3.2,
+          14.625,
+          0.8
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "capacitor.glb": {
+    "bytes": 191020,
+    "sha256": "598f40f0f205113ea58ac875845425d789f9aac57a33247b8eb3541fb273fad6",
+    "nodes": [
+      "C-VERT__D-4__L-5__P-1,5__TMP-105__C-1u__U-16"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Cap_Navy",
+        "min": [
+          -2.0015,
+          0.0004,
+          -4.2501
+        ],
+        "max": [
+          1.4951,
+          3.839,
+          4.2501
+        ],
+        "vertices": 612
+      },
+      {
+        "material": "Cap_Stripe",
+        "min": [
+          0.8312,
+          0.2917,
+          -4.2499
+        ],
+        "max": [
+          2.0015,
+          3.7408,
+          0.7511
+        ],
+        "vertices": 283
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.0408,
+          3.6752,
+          -4.2471
+        ],
+        "max": [
+          1.0313,
+          4.0022,
+          0.7487
+        ],
+        "vertices": 348
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.7248,
+          0.0,
+          -3.9813
+        ],
+        "max": [
+          1.7724,
+          1.8351,
+          0.7501
+        ],
+        "vertices": 192
+      }
+    ]
+  },
+  "cds.glb": {
+    "bytes": 28360,
+    "sha256": "bdd5fd03604bceab06edaa7f8dc99ebff20bbb21cc022b52f350c85fc702c169",
+    "nodes": [
+      "GL5528 CDS"
+    ],
+    "textures": 0,
+    "triangles": 484,
+    "components": [
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.4,
+          13.61,
+          -1.46
+        ],
+        "max": [
+          1.4,
+          13.75,
+          -1.14
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          1.075,
+          13.61,
+          -1.15
+        ],
+        "max": [
+          1.425,
+          13.75,
+          -0.8
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.4,
+          13.61,
+          -0.81
+        ],
+        "max": [
+          1.4,
+          13.75,
+          -0.49
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.425,
+          13.61,
+          -0.5
+        ],
+        "max": [
+          -1.075,
+          13.75,
+          -0.15
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.4,
+          13.61,
+          -0.16
+        ],
+        "max": [
+          1.4,
+          13.75,
+          0.16
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          1.075,
+          13.61,
+          0.15
+        ],
+        "max": [
+          1.425,
+          13.75,
+          0.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.4,
+          13.61,
+          0.49
+        ],
+        "max": [
+          1.4,
+          13.75,
+          0.81
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.425,
+          13.61,
+          0.8
+        ],
+        "max": [
+          -1.075,
+          13.75,
+          1.15
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CDS_Track_Orange",
+        "min": [
+          -1.4,
+          13.61,
+          1.14
+        ],
+        "max": [
+          1.4,
+          13.75,
+          1.46
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Ceramic_Cream",
+        "min": [
+          -2.55,
+          11.8,
+          -2.55
+        ],
+        "max": [
+          2.55,
+          13.6,
+          2.55
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Glass_Clear",
+        "min": [
+          -2.55,
+          13.6,
+          -2.55
+        ],
+        "max": [
+          2.55,
+          13.95,
+          2.55
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.95,
+          0.0,
+          -0.25
+        ],
+        "max": [
+          -1.45,
+          12.0,
+          0.25
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.45,
+          0.0,
+          -0.25
+        ],
+        "max": [
+          1.95,
+          12.0,
+          0.25
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.25,
+          13.575,
+          -1.6
+        ],
+        "max": [
+          -1.35,
+          13.725,
+          1.6
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.35,
+          13.575,
+          -1.6
+        ],
+        "max": [
+          2.25,
+          13.725,
+          1.6
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "contactor.glb": {
+    "bytes": 49432,
+    "sha256": "2eb7dad78309f6a5c2740f0c2e32d5b71a06213707fe7813e84ee3349305372f",
+    "nodes": [
+      "Magnetic Contactor MC"
+    ],
+    "textures": 0,
+    "triangles": 856,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -20.25,
+          63.5,
+          12.4
+        ],
+        "max": [
+          -12.75,
+          68.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -9.25,
+          63.5,
+          12.4
+        ],
+        "max": [
+          -1.75,
+          68.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          1.75,
+          63.5,
+          12.4
+        ],
+        "max": [
+          9.25,
+          68.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          12.75,
+          63.5,
+          12.4
+        ],
+        "max": [
+          20.25,
+          68.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -20.25,
+          5.5,
+          12.4
+        ],
+        "max": [
+          -12.75,
+          10.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -9.25,
+          5.5,
+          12.4
+        ],
+        "max": [
+          -1.75,
+          10.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          1.75,
+          5.5,
+          12.4
+        ],
+        "max": [
+          9.25,
+          10.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          12.75,
+          5.5,
+          12.4
+        ],
+        "max": [
+          20.25,
+          10.5,
+          15.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -20.1,
+          62.4,
+          11.9
+        ],
+        "max": [
+          -12.9,
+          69.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.1,
+          62.4,
+          11.9
+        ],
+        "max": [
+          -1.9,
+          69.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.9,
+          62.4,
+          11.9
+        ],
+        "max": [
+          9.1,
+          69.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          12.9,
+          62.4,
+          11.9
+        ],
+        "max": [
+          20.1,
+          69.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -20.1,
+          4.4,
+          11.9
+        ],
+        "max": [
+          -12.9,
+          11.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.1,
+          4.4,
+          11.9
+        ],
+        "max": [
+          -1.9,
+          11.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.9,
+          4.4,
+          11.9
+        ],
+        "max": [
+          9.1,
+          11.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          12.9,
+          4.4,
+          11.9
+        ],
+        "max": [
+          20.1,
+          11.6,
+          16.7
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -17.2,
+          74.0,
+          -21.3
+        ],
+        "max": [
+          -10.8,
+          77.5,
+          -14.9
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          10.8,
+          74.0,
+          -21.3
+        ],
+        "max": [
+          17.2,
+          77.5,
+          -14.9
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -22.5,
+          0.0,
+          -32.1
+        ],
+        "max": [
+          22.5,
+          74.0,
+          15.9
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -11.75,
+          59.0,
+          9.4
+        ],
+        "max": [
+          -10.25,
+          73.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.75,
+          59.0,
+          9.4
+        ],
+        "max": [
+          0.75,
+          73.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          10.25,
+          59.0,
+          9.4
+        ],
+        "max": [
+          11.75,
+          73.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -11.75,
+          1.0,
+          9.4
+        ],
+        "max": [
+          -10.25,
+          15.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -0.75,
+          1.0,
+          9.4
+        ],
+        "max": [
+          0.75,
+          15.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          10.25,
+          1.0,
+          9.4
+        ],
+        "max": [
+          11.75,
+          15.0,
+          19.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -9.0,
+          26.0,
+          27.9
+        ],
+        "max": [
+          9.0,
+          48.0,
+          30.9
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -21.5,
+          11.0,
+          10.9
+        ],
+        "max": [
+          21.5,
+          63.0,
+          28.9
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -4.0,
+          33.0,
+          30.1
+        ],
+        "max": [
+          4.0,
+          41.0,
+          32.1
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "dcMotor.glb": {
+    "bytes": 32412,
+    "sha256": "c0a65efc76cb25a23e3068f324ab9218207abc902e806d477638834dbee4ddfe",
+    "nodes": [
+      "DC Brushed Motor"
+    ],
+    "textures": 0,
+    "triangles": 946,
+    "components": [
+      {
+        "material": "BlackPlastic",
+        "min": [
+          -10.0,
+          0.3234,
+          -19.0
+        ],
+        "max": [
+          10.0,
+          3.3675,
+          17.2437
+        ],
+        "vertices": 112
+      },
+      {
+        "material": "BrownEpoxy",
+        "min": [
+          -2.3121,
+          1.4493,
+          15.5084
+        ],
+        "max": [
+          1.8851,
+          2.2501,
+          19.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "CopperContacts",
+        "min": [
+          -5.4586,
+          1.4865,
+          17.5745
+        ],
+        "max": [
+          -1.9939,
+          2.3091,
+          17.5745
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "CopperContacts",
+        "min": [
+          1.7465,
+          1.4865,
+          17.5745
+        ],
+        "max": [
+          5.2112,
+          2.3091,
+          17.5745
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "glossmetal",
+        "min": [
+          -1.4083,
+          0.0,
+          -4.1191
+        ],
+        "max": [
+          1.0401,
+          15.0,
+          2.6365
+        ],
+        "vertices": 64
+      },
+      {
+        "material": "stainless_steel",
+        "min": [
+          -10.0,
+          3.3675,
+          -19.0
+        ],
+        "max": [
+          10.0,
+          11.9631,
+          17.2437
+        ],
+        "vertices": 314
+      },
+      {
+        "material": "stainless_steel",
+        "min": [
+          -1.9939,
+          1.541,
+          16.7206
+        ],
+        "max": [
+          -1.5425,
+          2.1737,
+          17.5745
+        ],
+        "vertices": 4
+      }
+    ]
+  },
+  "diode.glb": {
+    "bytes": 184908,
+    "sha256": "04397117b45bc9b74acb5ba82c7696ee077e3123dcd73ae779ef60ab9c9a9755",
+    "nodes": [
+      "DIODE"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Diode_Stripe",
+        "min": [
+          -3.29,
+          1.15,
+          0.9211
+        ],
+        "max": [
+          3.29,
+          2.371,
+          2.225
+        ],
+        "vertices": 119
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.29,
+          0.0,
+          -4.955
+        ],
+        "max": [
+          3.29,
+          2.371,
+          4.955
+        ],
+        "vertices": 354
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -2.6083,
+          2.37,
+          -2.2553
+        ],
+        "max": [
+          2.3585,
+          2.371,
+          1.0917
+        ],
+        "vertices": 925
+      }
+    ]
+  },
+  "emergencyStop.glb": {
+    "bytes": 322444,
+    "sha256": "7e375b02ac1a57e413a04de572a2361c5f2bb8a19b1bce75a2a18f76f6a6b39f",
+    "nodes": [
+      "Emergency Switch"
+    ],
+    "textures": 0,
+    "triangles": 4500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -14.4799,
+          5.2383,
+          -35.1953
+        ],
+        "max": [
+          14.4761,
+          20.2243,
+          -20.5902
+        ],
+        "vertices": 261
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -12.0772,
+          8.149,
+          2.9048
+        ],
+        "max": [
+          12.0734,
+          32.2997,
+          5.4462
+        ],
+        "vertices": 64
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -19.9241,
+          5.1944,
+          -11.0658
+        ],
+        "max": [
+          19.9371,
+          35.2587,
+          -0.6496
+        ],
+        "vertices": 407
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -14.4799,
+          5.2383,
+          -35.1952
+        ],
+        "max": [
+          14.4761,
+          20.2243,
+          -11.0652
+        ],
+        "vertices": 19
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -20.2174,
+          0.0,
+          15.4778
+        ],
+        "max": [
+          20.2174,
+          40.4404,
+          35.1953
+        ],
+        "vertices": 1256
+      },
+      {
+        "material": "Plastic_Yellow",
+        "min": [
+          -10.7423,
+          9.4635,
+          -11.0652
+        ],
+        "max": [
+          10.7296,
+          30.9851,
+          23.8599
+        ],
+        "vertices": 102
+      },
+      {
+        "material": "Plastic_Yellow",
+        "min": [
+          -13.5274,
+          6.6988,
+          4.0478
+        ],
+        "max": [
+          13.5236,
+          33.7498,
+          23.8603
+        ],
+        "vertices": 92
+      }
+    ]
+  },
+  "fuse.glb": {
+    "bytes": 192456,
+    "sha256": "d70463872ac93bfcab735d53284ba6f19675e0f09e81e363ad80f080be69bce6",
+    "nodes": [
+      "3A Fuse"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Glass_Clear",
+        "min": [
+          4.5,
+          0.0,
+          -2.5484
+        ],
+        "max": [
+          5.8414,
+          5.1,
+          2.5499
+        ],
+        "vertices": 75
+      },
+      {
+        "material": "Glass_Clear",
+        "min": [
+          -6.5,
+          0.0982,
+          -2.4483
+        ],
+        "max": [
+          7.0,
+          5.0018,
+          2.4483
+        ],
+        "vertices": 98
+      },
+      {
+        "material": "Glass_Clear",
+        "min": [
+          -5.8415,
+          0.0,
+          -2.5499
+        ],
+        "max": [
+          -4.5,
+          5.1,
+          2.5499
+        ],
+        "vertices": 75
+      },
+      {
+        "material": "Glass_Clear",
+        "min": [
+          -6.5,
+          0.1964,
+          -2.3483
+        ],
+        "max": [
+          7.0,
+          4.9036,
+          2.3483
+        ],
+        "vertices": 96
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -8.0933,
+          1.3471,
+          -0.0616
+        ],
+        "max": [
+          5.373,
+          2.8904,
+          0.5407
+        ],
+        "vertices": 106
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.5,
+          0.1,
+          -2.4524
+        ],
+        "max": [
+          9.8999,
+          5.0,
+          2.4524
+        ],
+        "vertices": 212
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.0962,
+          1.1708,
+          0.2416
+        ],
+        "max": [
+          9.9,
+          2.6495,
+          0.5695
+        ],
+        "vertices": 69
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.5,
+          0.0,
+          -2.5484
+        ],
+        "max": [
+          10.0,
+          5.1,
+          2.5499
+        ],
+        "vertices": 220
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.0,
+          0.0,
+          -2.5499
+        ],
+        "max": [
+          -4.5,
+          5.1,
+          2.5499
+        ],
+        "vertices": 221
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.9001,
+          0.1,
+          -2.4524
+        ],
+        "max": [
+          -4.5,
+          5.0,
+          2.4524
+        ],
+        "vertices": 214
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.5,
+          0.0982,
+          -2.4454
+        ],
+        "max": [
+          -4.7028,
+          5.0018,
+          2.4454
+        ],
+        "vertices": 64
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.9,
+          1.1082,
+          -0.0823
+        ],
+        "max": [
+          -0.5652,
+          2.5526,
+          0.4184
+        ],
+        "vertices": 48
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.8422,
+          0.0982,
+          -2.4457
+        ],
+        "max": [
+          7.0,
+          5.0018,
+          2.4457
+        ],
+        "vertices": 64
+      }
+    ]
+  },
+  "fuse_holder.glb": {
+    "bytes": 261916,
+    "sha256": "3de8cc4ee769f10a4ea4deca6540780644d511a3f44bdfc59a171f842d238117",
+    "nodes": [
+      "Fuse Holder"
+    ],
+    "textures": 0,
+    "triangles": 3500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.5,
+          0.0,
+          -5.6275
+        ],
+        "max": [
+          10.0001,
+          2.2709,
+          2.174
+        ],
+        "vertices": 89
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.5,
+          0.3427,
+          -5.5257
+        ],
+        "max": [
+          10.0,
+          2.1308,
+          -1.1203
+        ],
+        "vertices": 127
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.0,
+          0.0,
+          -5.6283
+        ],
+        "max": [
+          -5.4999,
+          2.2709,
+          2.174
+        ],
+        "vertices": 88
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.9,
+          1.4507,
+          -3.4042
+        ],
+        "max": [
+          9.9,
+          3.2358,
+          -2.7565
+        ],
+        "vertices": 198
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.5,
+          0.4441,
+          -5.4546
+        ],
+        "max": [
+          7.0,
+          1.7286,
+          -1.1972
+        ],
+        "vertices": 67
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.0,
+          0.3427,
+          -5.5317
+        ],
+        "max": [
+          -4.5,
+          2.1308,
+          -1.1004
+        ],
+        "vertices": 131
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          4.7,
+          0.9067,
+          -5.6299
+        ],
+        "max": [
+          10.8,
+          5.7962,
+          5.8758
+        ],
+        "vertices": 162
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -10.0,
+          0.6896,
+          -5.8758
+        ],
+        "max": [
+          -4.5,
+          5.449,
+          -0.7761
+        ],
+        "vertices": 341
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -10.8,
+          0.8954,
+          -5.6299
+        ],
+        "max": [
+          -4.7,
+          5.7962,
+          5.8758
+        ],
+        "vertices": 162
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          4.5,
+          0.6633,
+          -5.8744
+        ],
+        "max": [
+          10.0,
+          5.449,
+          -0.7761
+        ],
+        "vertices": 344
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -6.5,
+          1.2608,
+          -5.7743
+        ],
+        "max": [
+          7.0,
+          5.3476,
+          -0.8778
+        ],
+        "vertices": 143
+      }
+    ]
+  },
+  "lamp.glb": {
+    "bytes": 68420,
+    "sha256": "d8c21ac740731c03b76569075b0f4e7a239881a89ce9bac8a3aed3e76d4baf88",
+    "nodes": [
+      "Miniature Lamp E10"
+    ],
+    "textures": 0,
+    "triangles": 1216,
+    "components": [
+      {
+        "material": "Filament_Glow",
+        "min": [
+          -1.3,
+          18.325,
+          -0.175
+        ],
+        "max": [
+          1.3,
+          18.675,
+          0.175
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Glass_Clear",
+        "min": [
+          -5.6,
+          11.8,
+          -5.6
+        ],
+        "max": [
+          5.6,
+          24.2,
+          5.6
+        ],
+        "vertices": 314
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -12.6,
+          3.9,
+          -2.4
+        ],
+        "max": [
+          -8.4,
+          4.5,
+          2.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          8.4,
+          3.9,
+          -2.4
+        ],
+        "max": [
+          12.6,
+          4.5,
+          2.4
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -5.0,
+          6.0,
+          -5.0
+        ],
+        "max": [
+          5.0,
+          13.5,
+          5.0
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -12.3,
+          4.0,
+          -1.8
+        ],
+        "max": [
+          -8.7,
+          6.8,
+          1.8
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          8.7,
+          4.0,
+          -1.8
+        ],
+        "max": [
+          12.3,
+          6.8,
+          1.8
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.0,
+          5.5,
+          -3.0
+        ],
+        "max": [
+          3.0,
+          6.2,
+          3.0
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.42,
+          13.5,
+          -0.2092
+        ],
+        "max": [
+          -0.98,
+          18.5,
+          0.2092
+        ],
+        "vertices": 22
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.98,
+          13.5,
+          -0.2092
+        ],
+        "max": [
+          1.42,
+          18.5,
+          0.2092
+        ],
+        "vertices": 22
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -9.5,
+          0.0,
+          -9.5
+        ],
+        "max": [
+          9.5,
+          6.0,
+          9.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -13.0,
+          0.0,
+          -3.5
+        ],
+        "max": [
+          13.0,
+          4.0,
+          3.5
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "led.glb": {
+    "bytes": 52612,
+    "sha256": "b6b732e6f9c696a6cc2aa812808615cb8d3d985642286bc9a007311869d45832",
+    "nodes": [
+      "led_5mm"
+    ],
+    "textures": 0,
+    "triangles": 854,
+    "components": [
+      {
+        "material": "LED_Lens_Red",
+        "min": [
+          -2.6838,
+          0.0,
+          3.5462
+        ],
+        "max": [
+          2.6838,
+          5.6348,
+          12.1462
+        ],
+        "vertices": 421
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.7112,
+          2.5674,
+          -12.1462
+        ],
+        "max": [
+          -1.1112,
+          3.0674,
+          3.5462
+        ],
+        "vertices": 10
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.8288,
+          2.5674,
+          -12.1462
+        ],
+        "max": [
+          1.4288,
+          3.0674,
+          3.5462
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "limitSwitch.glb": {
+    "bytes": 31692,
+    "sha256": "1925f2c387c0e05ae0333c20edfb2033057b3a284795af2006676b8602abf68a",
+    "nodes": [
+      "Limit Switch Roller"
+    ],
+    "textures": 0,
+    "triangles": 544,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -11.55,
+          2.6,
+          -0.85
+        ],
+        "max": [
+          -8.75,
+          5.4,
+          0.75
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -4.05,
+          2.6,
+          -0.85
+        ],
+        "max": [
+          -1.25,
+          5.4,
+          0.75
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          3.45,
+          2.6,
+          -0.85
+        ],
+        "max": [
+          6.25,
+          5.4,
+          0.75
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.75,
+          0.0,
+          -2.45
+        ],
+        "max": [
+          -9.55,
+          7.0,
+          2.35
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.25,
+          0.0,
+          -2.45
+        ],
+        "max": [
+          -2.05,
+          7.0,
+          2.35
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.25,
+          0.0,
+          -2.45
+        ],
+        "max": [
+          5.45,
+          7.0,
+          2.35
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -14.65,
+          41.0,
+          -7.55
+        ],
+        "max": [
+          9.35,
+          52.0,
+          7.45
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -12.45,
+          43.2577,
+          -9.05
+        ],
+        "max": [
+          -4.85,
+          50.7423,
+          8.95
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.75,
+          44.9,
+          7.25
+        ],
+        "max": [
+          -6.55,
+          49.1,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -8.1786,
+          47.1857,
+          7.25
+        ],
+        "max": [
+          -3.9786,
+          51.3857,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.6071,
+          49.4714,
+          7.25
+        ],
+        "max": [
+          -1.4071,
+          53.6714,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.0357,
+          51.7571,
+          7.25
+        ],
+        "max": [
+          1.1643,
+          55.9571,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.4643,
+          54.0429,
+          7.25
+        ],
+        "max": [
+          3.7357,
+          58.2429,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          2.1071,
+          56.3286,
+          7.25
+        ],
+        "max": [
+          6.3071,
+          60.5286,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          4.6786,
+          58.6143,
+          7.25
+        ],
+        "max": [
+          8.8786,
+          62.8143,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          7.25,
+          60.9,
+          7.25
+        ],
+        "max": [
+          11.45,
+          65.1,
+          9.05
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          7.35,
+          61.5,
+          2.95
+        ],
+        "max": [
+          12.35,
+          66.5,
+          8.45
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -16.85,
+          7.0,
+          -8.25
+        ],
+        "max": [
+          11.55,
+          12.0,
+          8.15
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          2.85,
+          57.0,
+          3.45
+        ],
+        "max": [
+          16.85,
+          71.0,
+          7.45
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -16.65,
+          7.0,
+          -8.05
+        ],
+        "max": [
+          11.35,
+          41.0,
+          7.95
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "pilotLamp.glb": {
+    "bytes": 47640,
+    "sha256": "eb975d0a7a60365a2113e86a09f70aa1351410bccbffa9e1ca0179413e080689",
+    "nodes": [
+      "Pilot Lamp 22mm"
+    ],
+    "textures": 0,
+    "triangles": 832,
+    "components": [
+      {
+        "material": "Lens_Green",
+        "min": [
+          -12.2,
+          37.5,
+          -12.2
+        ],
+        "max": [
+          12.2,
+          46.5,
+          12.2
+        ],
+        "vertices": 203
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -7.75,
+          5.0,
+          -2.5
+        ],
+        "max": [
+          -3.25,
+          7.0,
+          2.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          3.25,
+          5.0,
+          -2.5
+        ],
+        "max": [
+          7.75,
+          7.0,
+          2.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -7.5,
+          0.0,
+          -2.0
+        ],
+        "max": [
+          -3.5,
+          6.0,
+          2.0
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          3.5,
+          0.0,
+          -2.0
+        ],
+        "max": [
+          7.5,
+          6.0,
+          2.0
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -14.5,
+          6.0,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          37.5,
+          14.5
+        ],
+        "vertices": 123
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -14.2,
+          26.0,
+          -14.2
+        ],
+        "max": [
+          14.2,
+          30.0,
+          14.2
+        ],
+        "vertices": 18
+      }
+    ]
+  },
+  "potentiometer.glb": {
+    "bytes": 87692,
+    "sha256": "c75009c3af51519c6ca1d863960e667ba96c91754f873795ec88ea8306f4332c",
+    "nodes": [
+      "POTENTIOMETER"
+    ],
+    "textures": 0,
+    "triangles": 1612,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          4.05,
+          0.0,
+          -6.5
+        ],
+        "max": [
+          12.25,
+          1.7,
+          -3.5
+        ],
+        "vertices": 70
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -12.25,
+          0.3,
+          -8.0
+        ],
+        "max": [
+          7.75,
+          1.3,
+          8.0
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          4.05,
+          0.0,
+          3.5
+        ],
+        "max": [
+          12.25,
+          1.7,
+          6.5
+        ],
+        "vertices": 70
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          4.05,
+          0.0,
+          -1.5
+        ],
+        "max": [
+          12.25,
+          1.7,
+          1.5
+        ],
+        "vertices": 69
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -7.75,
+          6.4,
+          -3.5
+        ],
+        "max": [
+          -0.75,
+          18.3,
+          3.5
+        ],
+        "vertices": 276
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -9.75,
+          1.3,
+          -7.9997
+        ],
+        "max": [
+          1.25,
+          9.5,
+          7.9997
+        ],
+        "vertices": 315
+      }
+    ]
+  },
+  "pushButton.glb": {
+    "bytes": 185404,
+    "sha256": "1e495beaaa556c2d07cfe0dd5a539c028db27c94c653beedae88fe4cb0a38ba1",
+    "nodes": [
+      "botton"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          2.0,
+          0.0,
+          -0.4964
+        ],
+        "max": [
+          3.0,
+          3.5,
+          0.4964
+        ],
+        "vertices": 48
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.0,
+          0.0,
+          -0.4964
+        ],
+        "max": [
+          -2.0,
+          3.5,
+          0.4964
+        ],
+        "vertices": 51
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -3.1001,
+          0.0,
+          -3.1001
+        ],
+        "max": [
+          3.1001,
+          6.9525,
+          3.1001
+        ],
+        "vertices": 248
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -3.1001,
+          5.0,
+          -3.1001
+        ],
+        "max": [
+          3.1001,
+          8.3001,
+          3.1001
+        ],
+        "vertices": 1057
+      }
+    ]
+  },
+  "pushButton_tactile.glb": {
+    "bytes": 219252,
+    "sha256": "f9afd696462cc514e3000df9837165bcbb088fd8b099bd105da2d8ec1fb05438",
+    "nodes": [
+      "tactil_btn_sq v4"
+    ],
+    "textures": 0,
+    "triangles": 3500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.05,
+          5.9788,
+          -5.05
+        ],
+        "max": [
+          5.05,
+          6.4788,
+          5.05
+        ],
+        "vertices": 268
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.0832,
+          0.0,
+          5.901
+        ],
+        "max": [
+          -2.1732,
+          4.2073,
+          6.7715
+        ],
+        "vertices": 59
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -3.0832,
+          0.0,
+          -6.7715
+        ],
+        "max": [
+          -2.1732,
+          4.2073,
+          -5.901
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          2.1732,
+          0.0,
+          5.901
+        ],
+        "max": [
+          3.0832,
+          4.2073,
+          6.7715
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          2.1732,
+          0.0,
+          -6.7715
+        ],
+        "max": [
+          3.0832,
+          4.2073,
+          -5.901
+        ],
+        "vertices": 59
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -6.0,
+          3.2788,
+          -6.0
+        ],
+        "max": [
+          6.0,
+          7.4788,
+          6.0
+        ],
+        "vertices": 1176
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -1.9,
+          7.4788,
+          -1.9
+        ],
+        "max": [
+          1.9,
+          10.6288,
+          1.9
+        ],
+        "vertices": 78
+      }
+    ]
+  },
+  "relay.glb": {
+    "bytes": 254996,
+    "sha256": "c5cde6d7b6ccccc23537e9ed2ae8bf3eafecd5d089217b18c92d1bd2feb6b006",
+    "nodes": [
+      "CIT AUTOMOTIVE RELAY"
+    ],
+    "textures": 0,
+    "triangles": 4500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -9.5249,
+          0.0,
+          3.5431
+        ],
+        "max": [
+          -6.7309,
+          11.176,
+          4.3051
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          6.7311,
+          0.0,
+          3.5431
+        ],
+        "max": [
+          9.5251,
+          11.176,
+          4.3051
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -11.3031,
+          0.0,
+          -7.6329
+        ],
+        "max": [
+          11.3031,
+          36.5758,
+          -1.6639
+        ],
+        "vertices": 221
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -11.3031,
+          11.176,
+          -7.2864
+        ],
+        "max": [
+          11.3031,
+          36.576,
+          7.6329
+        ],
+        "vertices": 2057
+      }
+    ]
+  },
+  "resistor.glb": {
+    "bytes": 183800,
+    "sha256": "0f302666cc4f84d0565f1f8d9dfe8b366e922d3acfff8dc12a75bd1546e35338",
+    "nodes": [
+      "marron 1.1k"
+    ],
+    "textures": 0,
+    "triangles": 2500,
+    "components": [
+      {
+        "material": "Band_Brown",
+        "min": [
+          -2.4009,
+          1.4179,
+          -3.5563
+        ],
+        "max": [
+          -1.515,
+          2.4,
+          -1.2246
+        ],
+        "vertices": 88
+      },
+      {
+        "material": "Band_Gold",
+        "min": [
+          1.4605,
+          1.4205,
+          -3.5739
+        ],
+        "max": [
+          2.2875,
+          2.4022,
+          -1.2246
+        ],
+        "vertices": 92
+      },
+      {
+        "material": "Band_Red",
+        "min": [
+          -1.6186,
+          1.3946,
+          -3.4106
+        ],
+        "max": [
+          0.5395,
+          2.3587,
+          -1.3198
+        ],
+        "vertices": 86
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.4,
+          0.0,
+          -3.6008
+        ],
+        "max": [
+          5.4,
+          1.6009,
+          3.6008
+        ],
+        "vertices": 940
+      },
+      {
+        "material": "Resistor_Tan",
+        "min": [
+          2.0761,
+          1.3873,
+          -3.5519
+        ],
+        "max": [
+          3.0123,
+          2.3489,
+          -1.2494
+        ],
+        "vertices": 77
+      },
+      {
+        "material": "Resistor_Tan",
+        "min": [
+          -1.6777,
+          1.4179,
+          -3.5335
+        ],
+        "max": [
+          -0.717,
+          2.3616,
+          -1.2681
+        ],
+        "vertices": 41
+      },
+      {
+        "material": "Resistor_Tan",
+        "min": [
+          0.5395,
+          1.4056,
+          -3.4787
+        ],
+        "max": [
+          1.5716,
+          2.3579,
+          -1.3198
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Resistor_Tan",
+        "min": [
+          -3.0119,
+          1.387,
+          -3.4787
+        ],
+        "max": [
+          -2.2038,
+          2.3122,
+          -1.3118
+        ],
+        "vertices": 68
+      },
+      {
+        "material": "Resistor_Tan",
+        "min": [
+          -0.5626,
+          1.3826,
+          -3.2732
+        ],
+        "max": [
+          0.2395,
+          2.1221,
+          -1.5422
+        ],
+        "vertices": 40
+      }
+    ]
+  },
+  "selectorSwitch.glb": {
+    "bytes": 32360,
+    "sha256": "e3b70282ed07e9efc9898fd267b78b0fbeb0706dc59c990e04d1770983fa7003",
+    "nodes": [
+      "Rotary Selector Switch 22mm"
+    ],
+    "textures": 0,
+    "triangles": 556,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -10.0,
+          0.0,
+          -1.9499
+        ],
+        "max": [
+          -6.0,
+          5.0,
+          1.9499
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.0,
+          0.0,
+          -1.9499
+        ],
+        "max": [
+          2.0,
+          5.0,
+          1.9499
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          6.0,
+          0.0,
+          -1.9499
+        ],
+        "max": [
+          10.0,
+          5.0,
+          1.9499
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -14.5,
+          42.0,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          46.5,
+          14.5
+        ],
+        "vertices": 66
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -15.0,
+          5.0,
+          -11.0
+        ],
+        "max": [
+          15.0,
+          29.0,
+          11.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -11.5,
+          46.5,
+          -11.5
+        ],
+        "max": [
+          11.5,
+          52.0,
+          11.5
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -3.25,
+          48.5,
+          -13.0
+        ],
+        "max": [
+          3.25,
+          58.5,
+          13.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -11.0,
+          29.0,
+          -11.0
+        ],
+        "max": [
+          11.0,
+          42.0,
+          11.0
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -1.1,
+          58.35,
+          2.0
+        ],
+        "max": [
+          1.1,
+          58.85,
+          12.0
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "selectorSwitch_pcb.glb": {
+    "bytes": 158616,
+    "sha256": "269ee3029452f372b88b175292b4830fdb9a486978de556d5845e226abd443c3",
+    "nodes": [
+      "Selector Switch"
+    ],
+    "textures": 0,
+    "triangles": 3258,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.3717,
+          4.6525,
+          -2.4028
+        ],
+        "max": [
+          2.3016,
+          5.1928,
+          -2.2758
+        ],
+        "vertices": 105
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.35,
+          0.0,
+          -4.05
+        ],
+        "max": [
+          6.35,
+          6.9,
+          4.05
+        ],
+        "vertices": 654
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2949,
+          2.4809,
+          -2.4028
+        ],
+        "max": [
+          0.6341,
+          3.1117,
+          -2.2758
+        ],
+        "vertices": 78
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.3057,
+          3.9159,
+          -2.4028
+        ],
+        "max": [
+          -1.0396,
+          4.4162,
+          -2.2758
+        ],
+        "vertices": 47
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2978,
+          1.7949,
+          -2.4028
+        ],
+        "max": [
+          0.6316,
+          2.3394,
+          -2.2758
+        ],
+        "vertices": 85
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.9609,
+          4.6015,
+          -2.4028
+        ],
+        "max": [
+          -1.0356,
+          5.1406,
+          -2.2758
+        ],
+        "vertices": 104
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2975,
+          3.9749,
+          -2.4028
+        ],
+        "max": [
+          0.6332,
+          4.4395,
+          -2.2758
+        ],
+        "vertices": 51
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.6345,
+          1.3185,
+          -2.4028
+        ],
+        "max": [
+          0.6316,
+          1.6146,
+          -2.2758
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.6345,
+          4.9954,
+          -2.4028
+        ],
+        "max": [
+          0.6345,
+          5.785,
+          -2.2758
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.0304,
+          3.3615,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          3.7822,
+          -2.2758
+        ],
+        "vertices": 43
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.0304,
+          2.8194,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          3.2401,
+          -2.2758
+        ],
+        "vertices": 43
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.3027,
+          5.33,
+          -2.4028
+        ],
+        "max": [
+          -1.0396,
+          5.833,
+          -2.2758
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.3733,
+          3.931,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          4.4763,
+          -2.2758
+        ],
+        "vertices": 86
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.3703,
+          1.6853,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          2.2299,
+          -2.2758
+        ],
+        "vertices": 84
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.9641,
+          3.2313,
+          -2.4028
+        ],
+        "max": [
+          -1.0337,
+          3.7244,
+          -2.2758
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.6345,
+          3.2975,
+          -2.4028
+        ],
+        "max": [
+          0.6316,
+          3.7978,
+          -2.2758
+        ],
+        "vertices": 47
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.3757,
+          1.067,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          1.5034,
+          -2.2758
+        ],
+        "vertices": 31
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2881,
+          4.6628,
+          -2.4028
+        ],
+        "max": [
+          0.6316,
+          4.7547,
+          -2.2758
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.0327,
+          2.3693,
+          -2.4028
+        ],
+        "max": [
+          2.2998,
+          2.6653,
+          -2.2758
+        ],
+        "vertices": 39
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.0327,
+          5.33,
+          -2.4028
+        ],
+        "max": [
+          2.3027,
+          5.7782,
+          -2.2758
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.6345,
+          4.6628,
+          -2.4028
+        ],
+        "max": [
+          -0.5014,
+          4.7547,
+          -2.2758
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -3.175,
+          6.8878,
+          -3.1261
+        ],
+        "max": [
+          -1.175,
+          10.2588,
+          -0.7385
+        ],
+        "vertices": 18
+      }
+    ]
+  },
+  "servo.glb": {
+    "bytes": 64712,
+    "sha256": "dcd58783318cc8967666a03c087c29bdf273e15d6e70098d3455bdd8d54bff6b",
+    "nodes": [
+      "ServoMotor"
+    ],
+    "textures": 0,
+    "triangles": 1707,
+    "components": [
+      {
+        "material": "SG90_Blue",
+        "min": [
+          1.852,
+          10.6681,
+          -11.5
+        ],
+        "max": [
+          3.3009,
+          17.5735,
+          -6.7217
+        ],
+        "vertices": 512
+      },
+      {
+        "material": "SG90_Blue",
+        "min": [
+          -6.1,
+          0.0,
+          -7.1086
+        ],
+        "max": [
+          6.1,
+          29.0,
+          11.5
+        ],
+        "vertices": 44
+      },
+      {
+        "material": "SG90_Blue",
+        "min": [
+          -1.1318,
+          3.1201,
+          -10.1656
+        ],
+        "max": [
+          4.92,
+          25.4638,
+          -7.1642
+        ],
+        "vertices": 138
+      },
+      {
+        "material": "SG90_Blue",
+        "min": [
+          -5.7763,
+          0.5814,
+          -7.103
+        ],
+        "max": [
+          5.9287,
+          28.4049,
+          10.7507
+        ],
+        "vertices": 32
+      },
+      {
+        "material": "SG90_Blue",
+        "min": [
+          -1.0096,
+          3.5749,
+          -10.036
+        ],
+        "max": [
+          4.7966,
+          25.0121,
+          -7.1563
+        ],
+        "vertices": 138
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -6.1,
+          20.3849,
+          -7.1086
+        ],
+        "max": [
+          6.1,
+          29.0,
+          11.5
+        ],
+        "vertices": 19
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          0.9185,
+          18.5977,
+          -10.1656
+        ],
+        "max": [
+          4.2335,
+          25.4638,
+          -7.1642
+        ],
+        "vertices": 22
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -5.7763,
+          24.0635,
+          -7.103
+        ],
+        "max": [
+          5.9287,
+          28.4049,
+          10.7507
+        ],
+        "vertices": 16
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          0.9574,
+          18.6634,
+          -10.036
+        ],
+        "max": [
+          4.1379,
+          25.0121,
+          -7.1563
+        ],
+        "vertices": 18
+      }
+    ]
+  },
+  "slideSwitch.glb": {
+    "bytes": 97552,
+    "sha256": "06c0b5ad43680b82ebbce3f8e8142cef192d862ab36c7689ab15065c5412dc11",
+    "nodes": [
+      "Selector Switch - SS12D00"
+    ],
+    "textures": 0,
+    "triangles": 2196,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2238,
+          1.3201,
+          0.0767
+        ],
+        "max": [
+          0.3336,
+          1.6986,
+          0.2037
+        ],
+        "vertices": 87
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.4276,
+          1.8103,
+          0.0767
+        ],
+        "max": [
+          0.3321,
+          2.1103,
+          0.2037
+        ],
+        "vertices": 39
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.2236,
+          2.5926,
+          0.0767
+        ],
+        "max": [
+          -0.6699,
+          2.9168,
+          0.2037
+        ],
+        "vertices": 104
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.7761,
+          0.8431,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          1.1694,
+          0.2037
+        ],
+        "vertices": 83
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.778,
+          2.6236,
+          0.0767
+        ],
+        "max": [
+          1.3346,
+          2.9472,
+          0.2037
+        ],
+        "vertices": 104
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2254,
+          2.2166,
+          0.0767
+        ],
+        "max": [
+          0.334,
+          2.4967,
+          0.2037
+        ],
+        "vertices": 58
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.7763,
+          2.1904,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          2.5167,
+          0.2037
+        ],
+        "vertices": 81
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2248,
+          0.9089,
+          0.0767
+        ],
+        "max": [
+          0.3321,
+          1.2351,
+          0.2037
+        ],
+        "vertices": 81
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.4276,
+          0.6227,
+          0.0767
+        ],
+        "max": [
+          0.3321,
+          0.7992,
+          0.2037
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.2926,
+          0.0,
+          -4.7498
+        ],
+        "max": [
+          4.2926,
+          3.7084,
+          4.7498
+        ],
+        "vertices": 132
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.4285,
+          3.0297,
+          0.0767
+        ],
+        "max": [
+          -0.668,
+          3.3314,
+          0.2037
+        ],
+        "vertices": 39
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.5728,
+          3.0297,
+          0.0767
+        ],
+        "max": [
+          1.3348,
+          3.2985,
+          0.2037
+        ],
+        "vertices": 12
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.2253,
+          1.7704,
+          0.0767
+        ],
+        "max": [
+          -0.6671,
+          2.0663,
+          0.2037
+        ],
+        "vertices": 33
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.5728,
+          1.2532,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          1.4297,
+          0.2037
+        ],
+        "vertices": 28
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.4276,
+          2.8289,
+          0.0767
+        ],
+        "max": [
+          0.3338,
+          3.3026,
+          0.2037
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.7786,
+          0.4718,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          0.7337,
+          0.2037
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.4276,
+          2.6293,
+          0.0767
+        ],
+        "max": [
+          -0.3477,
+          2.6845,
+          0.2037
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.5714,
+          1.5233,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          1.7757,
+          0.2037
+        ],
+        "vertices": 43
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          0.5714,
+          1.8485,
+          0.0767
+        ],
+        "max": [
+          1.333,
+          2.1009,
+          0.2037
+        ],
+        "vertices": 48
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -1.4303,
+          2.1814,
+          0.0767
+        ],
+        "max": [
+          -0.6706,
+          2.4813,
+          0.2037
+        ],
+        "vertices": 36
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -0.2197,
+          2.6293,
+          0.0767
+        ],
+        "max": [
+          0.3321,
+          2.6845,
+          0.2037
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -4.2926,
+          1.3208,
+          -1.8034
+        ],
+        "max": [
+          4.2926,
+          3.7084,
+          2.2098
+        ],
+        "vertices": 58
+      }
+    ]
+  },
+  "thermalRelay.glb": {
+    "bytes": 32232,
+    "sha256": "e72481682681976277c1526028a4ca899afe521ac9b0066357268339dd7ee4c6",
+    "nodes": [
+      "Thermal Overload Relay THR"
+    ],
+    "textures": 0,
+    "triangles": 528,
+    "components": [
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -18.25,
+          5.5,
+          21.0
+        ],
+        "max": [
+          -11.75,
+          10.5,
+          23.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          -8.25,
+          5.5,
+          21.0
+        ],
+        "max": [
+          -1.75,
+          10.5,
+          23.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          1.75,
+          5.5,
+          21.0
+        ],
+        "max": [
+          8.25,
+          10.5,
+          23.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Brass",
+        "min": [
+          11.75,
+          5.5,
+          21.0
+        ],
+        "max": [
+          18.25,
+          10.5,
+          23.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -16.0,
+          52.0,
+          -11.75
+        ],
+        "max": [
+          -12.0,
+          64.0,
+          -9.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          -2.0,
+          52.0,
+          -11.75
+        ],
+        "max": [
+          2.0,
+          64.0,
+          -9.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Copper",
+        "min": [
+          12.0,
+          52.0,
+          -11.75
+        ],
+        "max": [
+          16.0,
+          64.0,
+          -9.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -18.2,
+          4.8,
+          21.25
+        ],
+        "max": [
+          -11.8,
+          11.2,
+          24.75
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -8.2,
+          4.8,
+          21.25
+        ],
+        "max": [
+          -1.8,
+          11.2,
+          24.75
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.8,
+          4.8,
+          21.25
+        ],
+        "max": [
+          8.2,
+          11.2,
+          24.75
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          11.8,
+          4.8,
+          21.25
+        ],
+        "max": [
+          18.2,
+          11.2,
+          24.75
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -22.5,
+          0.0,
+          -28.75
+        ],
+        "max": [
+          22.5,
+          52.0,
+          23.25
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          2.8,
+          32.8486,
+          23.25
+        ],
+        "max": [
+          9.2,
+          39.1514,
+          28.75
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          11.5,
+          33.0,
+          23.0
+        ],
+        "max": [
+          16.5,
+          39.0,
+          27.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -15.5,
+          28.5,
+          23.25
+        ],
+        "max": [
+          -4.5,
+          39.5,
+          26.25
+        ],
+        "vertices": 42
+      },
+      {
+        "material": "Plastic_Yellow",
+        "min": [
+          -14.0,
+          20.0,
+          23.05
+        ],
+        "max": [
+          -6.0,
+          24.0,
+          24.05
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "timer.glb": {
+    "bytes": 42844,
+    "sha256": "4e6b185df3733a1a32cdc52e24f81827ba4d71b775acf5ac148bc5a1b824761f",
+    "nodes": [
+      "Timer Relay 12V"
+    ],
+    "textures": 0,
+    "triangles": 724,
+    "components": [
+      {
+        "material": "Lens_Green",
+        "min": [
+          -8.0,
+          50.0,
+          -10.9624
+        ],
+        "max": [
+          -5.0,
+          51.5,
+          -8.0376
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Lens_Red",
+        "min": [
+          5.0,
+          50.0,
+          -10.9624
+        ],
+        "max": [
+          8.0,
+          51.5,
+          -8.0376
+        ],
+        "vertices": 30
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.9,
+          0.0,
+          -6.9
+        ],
+        "max": [
+          -5.1,
+          7.0,
+          -5.1
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.9,
+          0.0,
+          5.1
+        ],
+        "max": [
+          -5.1,
+          7.0,
+          6.9
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.9,
+          0.0,
+          -6.9
+        ],
+        "max": [
+          -1.1,
+          7.0,
+          -5.1
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -2.9,
+          0.0,
+          5.1
+        ],
+        "max": [
+          -1.1,
+          7.0,
+          6.9
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.1,
+          0.0,
+          -6.9
+        ],
+        "max": [
+          2.9,
+          7.0,
+          -5.1
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          1.1,
+          0.0,
+          5.1
+        ],
+        "max": [
+          2.9,
+          7.0,
+          6.9
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.1,
+          0.0,
+          -6.9
+        ],
+        "max": [
+          6.9,
+          7.0,
+          -5.1
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          5.1,
+          0.0,
+          5.1
+        ],
+        "max": [
+          6.9,
+          7.0,
+          6.9
+        ],
+        "vertices": 26
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -10.75,
+          7.0,
+          -13.75
+        ],
+        "max": [
+          10.75,
+          12.0,
+          13.75
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -5.5,
+          50.6,
+          -4.0
+        ],
+        "max": [
+          5.5,
+          55.5,
+          7.0
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_LightGray",
+        "min": [
+          -10.5,
+          12.0,
+          -13.5
+        ],
+        "max": [
+          10.5,
+          50.0,
+          13.5
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -8.2,
+          50.0,
+          -6.7
+        ],
+        "max": [
+          8.2,
+          50.6,
+          9.7
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -0.7,
+          55.4,
+          0.5
+        ],
+        "max": [
+          0.7,
+          55.8,
+          5.5
+        ],
+        "vertices": 8
+      }
+    ]
+  },
+  "toggleSwitch.glb": {
+    "bytes": 261108,
+    "sha256": "8367871c3f465e3eed5a34302857f8b2a5efe7c46cb8104184cb657b648191f2",
+    "nodes": [
+      "MTS-102"
+    ],
+    "textures": 0,
+    "triangles": 3500,
+    "components": [
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -5.5039,
+          0.4935,
+          -1.2312
+        ],
+        "max": [
+          5.5039,
+          11.4935,
+          -0.7312
+        ],
+        "vertices": 89
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.6,
+          2.0416,
+          -5.7238
+        ],
+        "max": [
+          6.6,
+          9.9545,
+          16.7688
+        ],
+        "vertices": 501
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.6176,
+          1.9932,
+          1.7679
+        ],
+        "max": [
+          4.6187,
+          9.9938,
+          3.2696
+        ],
+        "vertices": 195
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.3781,
+          4.491,
+          -16.7688
+        ],
+        "max": [
+          0.3532,
+          7.4937,
+          -3.1536
+        ],
+        "vertices": 89
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -4.6183,
+          1.9931,
+          -2.7316
+        ],
+        "max": [
+          4.6174,
+          9.9939,
+          -1.2296
+        ],
+        "vertices": 208
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -6.0041,
+          0.0,
+          -0.2312
+        ],
+        "max": [
+          6.5,
+          11.9959,
+          1.7688
+        ],
+        "vertices": 103
+      },
+      {
+        "material": "Plastic_Blue",
+        "min": [
+          -4.3781,
+          2.9789,
+          -15.7035
+        ],
+        "max": [
+          2.9867,
+          9.0082,
+          3.2633
+        ],
+        "vertices": 621
+      }
+    ]
+  },
+  "voltmeter.glb": {
+    "bytes": 26064,
+    "sha256": "48914f64d3db812c8c2a365e5322c00bcfaf9bd8c0da1b028ad1ef18a9337544",
+    "nodes": [
+      "Voltmeter DC V"
+    ],
+    "textures": 0,
+    "triangles": 428,
+    "components": [
+      {
+        "material": "LCD_Screen",
+        "min": [
+          -16.0,
+          18.6,
+          -23.0
+        ],
+        "max": [
+          16.0,
+          19.4,
+          -5.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          8.8,
+          21.5,
+          22.8
+        ],
+        "max": [
+          13.2,
+          23.0,
+          27.2
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Metal_Silver",
+        "min": [
+          -13.2,
+          21.5,
+          22.8
+        ],
+        "max": [
+          -8.8,
+          23.0,
+          27.2
+        ],
+        "vertices": 34
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -18.0,
+          17.9,
+          -25.0
+        ],
+        "max": [
+          18.0,
+          19.1,
+          -3.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -10.5,
+          18.0,
+          -4.5
+        ],
+        "max": [
+          10.5,
+          22.0,
+          16.5
+        ],
+        "vertices": 50
+      },
+      {
+        "material": "Plastic_Black",
+        "min": [
+          -15.2,
+          18.0,
+          20.8638
+        ],
+        "max": [
+          -6.8,
+          21.5,
+          29.1362
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_DarkGray",
+        "min": [
+          -21.0,
+          2.5,
+          -33.0
+        ],
+        "max": [
+          21.0,
+          18.5,
+          33.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          -24.0,
+          0.0,
+          -36.0
+        ],
+        "max": [
+          24.0,
+          18.0,
+          36.0
+        ],
+        "vertices": 8
+      },
+      {
+        "material": "Plastic_Red",
+        "min": [
+          6.8,
+          18.0,
+          20.8638
+        ],
+        "max": [
+          15.2,
+          21.5,
+          29.1362
+        ],
+        "vertices": 38
+      },
+      {
+        "material": "Plastic_White",
+        "min": [
+          -1.5,
+          21.55,
+          -3.0
+        ],
+        "max": [
+          1.5,
+          23.05,
+          15.0
+        ],
+        "vertices": 8
+      }
+    ]
+  }
+}

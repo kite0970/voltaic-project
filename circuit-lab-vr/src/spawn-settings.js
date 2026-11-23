@@ -1,0 +1,2 @@
+import{catalog}from'./engine.js';
+export function spawnPartSettings(type,modelId,role){const c=catalog[type],defaults={};for(const key of ['ratedVoltage','maxVoltage','ratedCurrent','ratedPower','capacityAh','internalResistance','currentLimit','startVoltage','totalResistance'])if(c[key]!==undefined)defaults[key]=c[key];const match=modelId?.match(/^battery_([0-9_]+)v$/),voltage=match?Number(match[1].replace('_','.')):null;return{...defaults,...role,value:role?.value??(voltage||c.value)};}

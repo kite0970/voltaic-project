@@ -1,0 +1,420 @@
+[
+  {
+    "id": "alarm",
+    "loaded": true,
+    "meshes": 4,
+    "size": [
+      52,
+      54,
+      52
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "ammeter",
+    "loaded": true,
+    "meshes": 7,
+    "size": [
+      48,
+      23.05,
+      72
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      26.022774,
+      17.129049,
+      47.872306
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "battery_12v",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      125.6,
+      16,
+      62.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery_1_5v",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      19.2,
+      16,
+      62.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery_24v",
+    "loaded": true,
+    "meshes": 6,
+    "size": [
+      78,
+      32.25,
+      110.1
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "battery_3v (1)",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      34.4,
+      16,
+      62.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery_3v",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      34.4,
+      16,
+      62.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery_6v",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      64.8,
+      16,
+      62.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "battery_9v",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      26.022774,
+      17.129049,
+      47.872306
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "breaker",
+    "loaded": true,
+    "meshes": 6,
+    "size": [
+      18,
+      72,
+      59.8
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "buzzer (1)",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      12,
+      14.65,
+      12
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "buzzer",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      12,
+      14.65,
+      12
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "capacitor",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      4.002942,
+      4.002151,
+      8.500242
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "cds",
+    "loaded": true,
+    "meshes": 4,
+    "size": [
+      5.1,
+      13.95,
+      5.1
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "contactor",
+    "loaded": true,
+    "meshes": 6,
+    "size": [
+      45,
+      77.5,
+      64.2
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "dcMotor",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      20,
+      15,
+      38
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "diode",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      6.58,
+      2.37101,
+      9.91
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "emergencyStop",
+    "loaded": true,
+    "meshes": 4,
+    "size": [
+      40.4347,
+      40.44043,
+      70.39051
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "fuse",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      20.000072,
+      5.1,
+      5.099788
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "fuse_holder",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      21.599998,
+      5.796155,
+      11.751672
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "lamp",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      26,
+      24.2,
+      19
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "led",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      5.367508,
+      5.63477,
+      24.292486
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "limitSwitch",
+    "loaded": true,
+    "meshes": 4,
+    "size": [
+      33.7,
+      71,
+      18.1
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "pilotLamp",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      29,
+      46.5,
+      29
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "potentiometer",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      24.5,
+      18.299999,
+      16
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "pushButton",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      6.200256,
+      8.300066,
+      6.200238
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "pushButton_tactile",
+    "loaded": true,
+    "meshes": 3,
+    "size": [
+      12,
+      10.628797,
+      13.542924
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "relay",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      22.60622,
+      36.576,
+      15.265726
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "resistor",
+    "loaded": true,
+    "meshes": 5,
+    "size": [
+      10.800002,
+      2.402157,
+      7.201522
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "selectorSwitch",
+    "loaded": true,
+    "meshes": 4,
+    "size": [
+      30,
+      58.85,
+      29
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "selectorSwitch_pcb",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      12.7,
+      10.25878,
+      8.1
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "servo",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      12.2,
+      29,
+      23
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "slideSwitch",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      8.585202,
+      3.7084,
+      9.4996
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "thermalRelay",
+    "loaded": true,
+    "meshes": 8,
+    "size": [
+      45,
+      64,
+      57.5
+    ],
+    "electricalSupported": false
+  },
+  {
+    "id": "timer",
+    "loaded": true,
+    "meshes": 7,
+    "size": [
+      21.5,
+      55.8,
+      27.5
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "toggleSwitch",
+    "loaded": true,
+    "meshes": 2,
+    "size": [
+      13.2,
+      11.995915,
+      33.537666
+    ],
+    "electricalSupported": true
+  },
+  {
+    "id": "voltmeter",
+    "loaded": true,
+    "meshes": 6,
+    "size": [
+      48,
+      23.05,
+      72
+    ],
+    "electricalSupported": true
+  }
+]

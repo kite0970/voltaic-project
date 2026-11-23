@@ -1,0 +1,4 @@
+import test from'node:test';import assert from'node:assert/strict';import{createPickupGesture}from'./pickup-gesture.js';
+test('single click does not pick up; second press consumes one pair',()=>{const g=createPickupGesture();assert.equal(g.press('battery',0),false);assert.equal(g.press('battery',200),true);assert.equal(g.press('battery',300),false);assert.equal(g.press('battery',400),true)});
+test('different bins and slow clicks cannot accidentally spawn or grab',()=>{const g=createPickupGesture();assert.equal(g.press('a',0),false);assert.equal(g.press('b',100),false);assert.equal(g.press('a',200),false);assert.equal(g.press('a',800),false);assert.equal(g.press('a',950),true)});
+test('cancellation resets double press and reversed time never picks up',()=>{const g=createPickupGesture();g.press('r',100);g.reset();assert.equal(g.press('r',200),false);assert.equal(g.press('r',150),false);assert.equal(g.press('r',250),true)});

@@ -1,0 +1,3 @@
+import{isSource}from'./circuit-graph.js';
+import{solve}from'./engine.js';
+export function measureResistance(parts,wires,probes,on,options={}){if(on)return{error:'전원을 먼저 차단하세요.'};if(probes.length!==2||!probes.every(Boolean))return{error:'두 프로브를 연결하세요.'};let passive=parts.filter(p=>!isSource(p));if(probes.some(t=>!passive.some(p=>t.startsWith(p.id+':'))&&!/^pad-|^bb-/.test(t)))return{error:'전원 단자에서 프로브를 분리하세요.'};let valid=wires.filter(w=>w.every(t=>(passive.some(p=>t.startsWith(p.id+':'))||/^pad-|^bb-/.test(t))));let r=solve([...structuredClone(passive),{id:'test',type:'battery',value:1}],[...valid,['test:0',probes[0]],['test:1',probes[1]]],true,options);return {value:r.current<1e-8?Infinity:Math.max(0,1/r.current-.2)}}

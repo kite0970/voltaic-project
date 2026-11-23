@@ -1,0 +1,2 @@
+// Keyboard camera input is independent from pointer and XR input.
+export function bindKeyboardNavigation(target,{enabled,turn}){const key=e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)||e.target?.isContentEditable||!enabled())return;const delta={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(delta){e.preventDefault();turn(...delta)}};target.addEventListener('keydown',key);return()=>target.removeEventListener('keydown',key)}
