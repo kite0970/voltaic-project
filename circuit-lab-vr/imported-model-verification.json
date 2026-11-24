@@ -1,0 +1,545 @@
+{
+  "note": "Geometry and scene transforms checked by Three.js. Texture decoding and interactive rendering verified separately in browser.",
+  "models": [
+    {
+      "id": "alarm",
+      "size": [
+        52,
+        54,
+        52
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "ammeter",
+      "size": [
+        48,
+        23.05,
+        72
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery",
+      "size": [
+        26.022774,
+        17.129049,
+        47.872306
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_12v",
+      "size": [
+        125.6,
+        16,
+        62.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_1_5v",
+      "size": [
+        19.2,
+        16,
+        62.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_24v",
+      "size": [
+        78,
+        32.25,
+        110.1
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_3v (1)",
+      "size": [
+        34.4,
+        16,
+        62.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_3v",
+      "size": [
+        34.4,
+        16,
+        62.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_6v",
+      "size": [
+        64.8,
+        16,
+        62.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "battery_9v",
+      "size": [
+        26.022774,
+        17.129049,
+        47.872306
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "breaker",
+      "size": [
+        18,
+        72,
+        59.8
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "buzzer (1)",
+      "size": [
+        12,
+        14.65,
+        12
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "buzzer",
+      "size": [
+        12,
+        14.65,
+        12
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "capacitor",
+      "size": [
+        4.002942,
+        4.002151,
+        8.500242
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "cds",
+      "size": [
+        5.1,
+        13.95,
+        5.1
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "contactor",
+      "size": [
+        45,
+        77.5,
+        64.2
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "dcMotor",
+      "size": [
+        20,
+        15,
+        38
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "diode",
+      "size": [
+        6.58,
+        2.37101,
+        9.91
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "emergencyStop",
+      "size": [
+        40.4347,
+        40.44043,
+        70.39051
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "fuse",
+      "size": [
+        20.000072,
+        5.1,
+        5.099788
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "fuse_holder",
+      "size": [
+        21.599998,
+        5.796155,
+        11.751672
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "lamp",
+      "size": [
+        26,
+        24.2,
+        19
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "led",
+      "size": [
+        5.367508,
+        5.63477,
+        24.292486
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "limitSwitch",
+      "size": [
+        33.7,
+        71,
+        18.1
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "pilotLamp",
+      "size": [
+        29,
+        46.5,
+        29
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "potentiometer",
+      "size": [
+        24.5,
+        18.299999,
+        16
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "pushButton",
+      "size": [
+        6.200256,
+        8.300066,
+        6.200238
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "pushButton_tactile",
+      "size": [
+        12,
+        10.628797,
+        13.542924
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "relay",
+      "size": [
+        22.60622,
+        36.576,
+        15.265726
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "resistor",
+      "size": [
+        10.800002,
+        2.402157,
+        7.201522
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "selectorSwitch",
+      "size": [
+        30,
+        58.85,
+        29
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "selectorSwitch_pcb",
+      "size": [
+        12.7,
+        10.25878,
+        8.1
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "servo",
+      "size": [
+        12.2,
+        29,
+        23
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "slideSwitch",
+      "size": [
+        8.585202,
+        3.7084,
+        9.4996
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "thermalRelay",
+      "size": [
+        45,
+        64,
+        57.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "timer",
+      "size": [
+        21.5,
+        55.8,
+        27.5
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "toggleSwitch",
+      "size": [
+        13.2,
+        11.995915,
+        33.537666
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "voltmeter",
+      "size": [
+        48,
+        23.05,
+        72
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "breadboard_link",
+      "size": [
+        9.685888,
+        10.680794,
+        4.866286
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "fuse_2p",
+      "size": [
+        36,
+        58,
+        78
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "breadboard",
+      "size": [
+        83,
+        8.5,
+        55.782964
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "eocr_12p",
+      "size": [
+        54,
+        68.2,
+        70
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "keypad4x4",
+      "size": [
+        69,
+        3.2,
+        91.075
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "lcd1602_i2c",
+      "size": [
+        80,
+        19,
+        36
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "arduinoUno",
+      "size": [
+        75.494,
+        11.918098,
+        53.34
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "rfidCard",
+      "size": [
+        85.6,
+        0.85,
+        54
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "socket_8p",
+      "size": [
+        40,
+        24.35,
+        56
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "floatlessSwitch_8p",
+      "size": [
+        40,
+        62,
+        48
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "relay_8p",
+      "size": [
+        35,
+        56.05,
+        35
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "mccb_3p",
+      "size": [
+        75,
+        68,
+        130
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "pushButton_22mm",
+      "size": [
+        30,
+        54,
+        29.6
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "flickerRelay_8p",
+      "size": [
+        40,
+        62.225,
+        48
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "tempController",
+      "size": [
+        48.4,
+        66.7,
+        48
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "socket_12p",
+      "size": [
+        48,
+        26.35,
+        68
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "acMotor3p",
+      "size": [
+        96,
+        92.05,
+        116.4
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "plcUnit",
+      "size": [
+        90,
+        62,
+        100
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "mfrc522",
+      "size": [
+        60,
+        6.5,
+        40
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "terminalBlock_din",
+      "size": [
+        52,
+        22,
+        30
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "terminalBlock_3p",
+      "size": [
+        10.5,
+        13.750031,
+        7.6
+      ],
+      "geometryLoaded": true
+    },
+    {
+      "id": "terminalBlock",
+      "size": [
+        9.8,
+        13,
+        7.3
+      ],
+      "geometryLoaded": true
+    }
+  ]
+}

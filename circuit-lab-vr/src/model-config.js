@@ -29,3 +29,5 @@ export const terminalColors=['#ff5364','#4baaff','#e6bf44','#69c58b','#e88e53','
 glbTypes.toggleSwitch={name:'토글 스위치 (3핀)',value:0,unit:'ON',limit:1,step:1,description:'교육용 SPDT · COM–NO / COM–NC 전환 · 본체 클릭으로 레버 전환'};
 
 export const directControl=p=>contactMomentary(p)||['switch','toggleSwitch','selectorSwitch','potentiometer','breaker','emergencyStop'].includes(p.type);
+
+for(const m of Object.values(registry))if(!glbTypes[m.type]&&!defaultModels[m.type])glbTypes[m.type]={name:m.id,value:0,unit:"GLB",limit:0,step:0,unsupported:true,description:m.reason||"Shape only"};
