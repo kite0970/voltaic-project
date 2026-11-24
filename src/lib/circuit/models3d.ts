@@ -29,6 +29,10 @@ export interface Model3dSpec {
 
 const AFICIONADO_CREDIT =
   '"Electronics Components" (https://sketchfab.com/3d-models/electronics-components-2d438fc3577a46f3ab7ad0bf88ab9f32) by Aficionado, CC-BY-4.0';
+const ARDUINO_CREDIT =
+  '"Arduino Uno" (https://sketchfab.com/3d-models/arduino-uno-775a2bf901a74fd190f175f5f0dcf2d0) by kakaeka, CC-BY-4.0';
+const BREADBOARD_CREDIT =
+  '"Breadboard Arduino" (https://sketchfab.com/3d-models/breadboard-arduino-e98f8d8a0e284b818f7540f118fb2ab5) by syukurmanhia3, CC-BY-4.0';
 
 /** 배터리 전압(1.5V / 3V / 6V / 9V / 12V / 24V)별 전용 3D 모델 메타데이터 */
 export const BATTERY_MODELS_3D: Record<BatteryVoltage, Model3dSpec> = {
@@ -401,9 +405,133 @@ export const MODELS_3D: Record<ComponentType, Model3dSpec> = {
     ],
     dynamicMaterials: { actuatorSlot: "Plastic_Red" },
   },
+
+  terminalBlock: {
+    url: "/models/terminalBlock.glb",
+    size: [9.8, 13.0, 7.3],
+    terminals: {
+      "IN+": [-2.5, 6.5, -2.8],
+      "IN-": [-2.5, 6.5, 2.8],
+      "OUT+": [2.5, 6.5, -2.8],
+      "OUT-": [2.5, 6.5, 2.8],
+    },
+    materials: ["Metal_Silver", "Plastic_Blue"],
+  },
+
+  arduinoUno: {
+    url: "/models/arduinoUno.glb",
+    size: [75.49, 11.92, 53.34],
+    terminals: {
+      D13: [-2.2, 8.0, -23.87],
+      D12: [0.32, 8.0, -23.87],
+      D11: [2.84, 8.0, -23.87],
+      D10: [5.36, 8.0, -23.87],
+      D9: [7.88, 8.0, -23.87],
+      D8: [10.4, 8.0, -23.87],
+      D7: [14.52, 8.0, -24.2],
+      D6: [17.06, 8.0, -24.2],
+      D5: [19.6, 8.0, -24.2],
+      D4: [22.14, 8.0, -24.2],
+      D3: [24.68, 8.0, -24.2],
+      D2: [27.22, 8.0, -24.2],
+      D0: [32.3, 8.0, -24.2],
+      "3.3V": [4.46, 8.0, 23.63],
+      "5V": [7.0, 8.0, 23.63],
+      GND: [9.54, 8.0, 23.63],
+      A0: [19.49, 7.7, 23.71],
+      A1: [22.03, 7.7, 23.71],
+      A2: [24.57, 7.7, 23.71],
+      A3: [27.11, 7.7, 23.71],
+      A4: [29.65, 7.7, 23.71],
+      A5: [32.19, 7.7, 23.71],
+    },
+    materials: [
+      "Arduino_ATmega328P",
+      "Arduino_Cap_Left",
+      "Arduino_Cap_Right",
+      "Arduino_DC_Jack",
+      "Arduino_Header_A0_A5",
+      "Arduino_Header_D0_D7",
+      "Arduino_Header_D8_AREF",
+      "Arduino_Header_Power",
+      "Arduino_ICSP_Pin",
+      "Arduino_PCB",
+      "Arduino_Pin_Base",
+      "Arduino_USB_Port",
+    ],
+    credit: ARDUINO_CREDIT,
+  },
+
+  mfrc522: {
+    url: "/models/mfrc522.glb",
+    size: [60.0, 6.5, 40.0],
+    terminals: {
+      SDA: [-27.5, 6.2, -8.89],
+      SCK: [-27.5, 6.2, -6.35],
+      MOSI: [-27.5, 6.2, -3.81],
+      MISO: [-27.5, 6.2, -1.27],
+      IRQ: [-27.5, 6.2, 1.27],
+      GND: [-27.5, 6.2, 3.81],
+      RST: [-27.5, 6.2, 6.35],
+      "3.3V": [-27.5, 6.2, 8.89],
+    },
+    materials: [
+      "Ceramic_Tan",
+      "LED_Power",
+      "MFRC522_PCB_Top",
+      "Metal_Gold",
+      "Metal_Silver",
+      "PCB_Blue",
+      "Plastic_Black",
+      "Plastic_DarkGray",
+      "Plastic_White",
+    ],
+    dynamicMaterials: { emissiveSlot: "LED_Power" },
+  },
+
+  keypad4x4: {
+    url: "/models/keypad4x4.glb",
+    size: [69.0, 3.2, 91.08],
+    terminals: {
+      R1: [-8.89, 1.6, 45.4],
+      R2: [-6.35, 1.6, 45.4],
+      R3: [-3.81, 1.6, 45.4],
+      R4: [-1.27, 1.6, 45.4],
+      C1: [1.27, 1.6, 45.4],
+      C2: [3.81, 1.6, 45.4],
+      C3: [6.35, 1.6, 45.4],
+      C4: [8.89, 1.6, 45.4],
+    },
+    materials: ["Keypad_Face", "Metal_Silver", "Plastic_Black", "Plastic_DarkGray", "Ribbon_Clear"],
+  },
+
+  lcd1602: {
+    url: "/models/lcd1602_i2c.glb",
+    size: [80.0, 19.0, 36.0],
+    terminals: {
+      GND: [-39.5, 5.2, -3.81],
+      VCC: [-39.5, 5.2, -1.27],
+      SDA: [-39.5, 5.2, 1.27],
+      SCL: [-39.5, 5.2, 3.81],
+    },
+    materials: [
+      "LCD_PCB_Top",
+      "LCD_Screen",
+      "Metal_Black",
+      "Metal_Gold",
+      "Metal_Silver",
+      "PCB_Black",
+      "PCB_Green",
+      "Plastic_Black",
+      "Plastic_Blue",
+      "Plastic_DarkGray",
+      "Plastic_White",
+    ],
+    dynamicMaterials: { emissiveSlot: "LCD_Screen" },
+  },
 };
 
-/** 보조 하드웨어 파생 모델 (퓨즈 홀더, 기판형 택트 버튼, 기판형 셀렉터 스위치) */
+/** 보조 하드웨어 파생 모델 (퓨즈 홀더, 기판형 택트 버튼, 기판형 셀렉터 스위치, 3P 단자대, RFID 카드, 브레드보드) */
 export const VARIANT_MODELS_3D = {
   fuseHolder: {
     url: "/models/fuse_holder.glb",
@@ -419,6 +547,22 @@ export const VARIANT_MODELS_3D = {
     url: "/models/selectorSwitch_pcb.glb",
     size: [12.7, 10.26, 8.1] as Vec3,
     materials: ["Metal_Silver", "Plastic_Black"] as const,
+  },
+  terminalBlock3p: {
+    url: "/models/terminalBlock_3p.glb",
+    size: [10.5, 13.75, 7.6] as Vec3,
+    materials: ["Metal_Silver", "Plastic_Green"] as const,
+  },
+  rfidCard: {
+    url: "/models/rfidCard.glb",
+    size: [85.6, 0.85, 54.0] as Vec3,
+    materials: ["Plastic_White", "RFID_Card_Front"] as const,
+  },
+  breadboard: {
+    url: "/models/breadboard.glb",
+    size: [83.0, 8.5, 55.78] as Vec3,
+    materials: ["Breadboard_Body"] as const,
+    credit: BREADBOARD_CREDIT,
   },
 } as const;
 

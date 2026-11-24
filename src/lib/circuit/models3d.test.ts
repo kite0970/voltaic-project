@@ -12,6 +12,8 @@ import {
   size3dOf,
   terminalWorldPosition3d,
 } from "./models3d";
+import { E12_VALUES } from "./advice";
+import { decodeResistorBands, encodeResistorBands } from "./resistorColorCode";
 import type { ComponentType } from "./types";
 
 const PUBLIC_DIR = path.resolve(__dirname, "../../../public");
@@ -119,5 +121,44 @@ describe("3D 부품 메타데이터 및 단자 좌표 (models3d.ts)", () => {
     const p2 = terminalWorldPosition3d(r0, "2");
     expect(p2[0] - p1[0]).toBeCloseTo(10.0, 4);
     expect(p1[1]).toBeCloseTo(0.5, 4);
+  });
+
+  it("단일 저항 3D 모델(resistor.glb)에 TEXCOORD_0(UV 좌표)가 포함되어 있어 텍스처 교체만으로 4색띠/5색띠/오차 변경이 가능하다", () => {
+    const resistorGlbPath = path.join(PUBLIC_DIR, MODELS_3D.resistor.url);
+    const { gltf } = parseGlbHeaderAndJson(resistorGlbPath);
+    const fullGltf = gltf as unknown as {
+      meshes: { primitives: { attributes: Record<string, number> }[] }[];
+      accessors: { type: string; min: number[]; max: number[] }[];
+    };
+
+    for (const prim of fullGltf.meshes[0].primitives) {
+      expect(prim.attributes.TEXCOORD_0).toBeDefined();
+      const uvAcc = fullGltf.accessors[prim.attributes.TEXCOORD_0];
+      expect(uvAcc.type).toBe("VEC2");
+      expect(uvAcc.min[0]).toBeGreaterThanOrEqual(0);
+      expect(uvAcc.max[0]).toBeLessThanOrEqual(1);
+    }
+
+    // IEC 60062 대표 저항값들의 4색띠/5색띠 인코딩 및 양방향 디코딩 검증
+    expect(encodeResistorBands(1, 4, 5).colors).toEqual(["brown", "black", "gold", "gold"]);
+    expect(encodeResistorBands(4.7, 4, 5).colors).toEqual(["yellow", "violet", "gold", "gold"]);
+    expect(encodeResistorBands(330, 4, 5).colors).toEqual(["orange", "orange", "brown", "gold"]);
+    expect(encodeResistorBands(470, 4, 5).colors).toEqual(["yellow", "violet", "brown", "gold"]);
+    expect(encodeResistorBands(1000, 4, 1).colors).toEqual(["brown", "black", "red", "brown"]);
+    expect(encodeResistorBands(330, 5, 1).colors).toEqual(["orange", "orange", "black", "black", "brown"]);
+    expect(encodeResistorBands(4700, 5, 1).colors).toEqual(["yellow", "violet", "black", "brown", "brown"]);
+
+    for (const ohms of E12_VALUES) {
+      for (const bands of [4, 5] as const) {
+        for (const tol of [1, 2, 5, 10] as const) {
+          const enc = encodeResistorBands(ohms, bands, tol);
+          expect(enc.colors).toHaveLength(bands);
+          const dec = decodeResistorBands(enc.colors);
+          expect(dec.resistance).toBeCloseTo(ohms, 4);
+          expect(dec.bands).toBe(bands);
+          expect(dec.tolerance).toBe(tol);
+        }
+      }
+    }
   });
 });

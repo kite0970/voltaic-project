@@ -13,8 +13,10 @@ import {
   size3dOf,
   terminalWorldPosition3d,
 } from "@/lib/circuit/models3d";
+import { encodeResistorBands, paintResistorTextureCanvas } from "@/lib/circuit/resistorColorCode";
+import { paintLcd1602Canvas } from "@/lib/smartDoorLock";
 import type { SimulationResult } from "@/lib/circuit/simulate";
-import type { AnyComponent, LedColor, TerminalRef, Vec3 } from "@/lib/circuit/types";
+import type { AnyComponent, LedColor, ResistorBandCount, ResistorTolerance, TerminalRef, Vec3 } from "@/lib/circuit/types";
 import { postToHost } from "@/lib/embed/bridge";
 import { BOARD, findFreeSpot, sizeOf } from "@/lib/editor/geometry";
 import type { RoutedWire, WireTone } from "@/lib/editor/wiring";
@@ -39,30 +41,70 @@ const LED_HEX: Record<LedColor, string> = {
   white: "#f8fafc",
 };
 
-const DIGIT_BAND_HEX: string[] = [
-  "#18181b", // 0 black
-  "#78350f", // 1 brown
-  "#dc2626", // 2 red
-  "#ea580c", // 3 orange
-  "#eab308", // 4 yellow
-  "#16a34a", // 5 green
-  "#2563eb", // 6 blue
-  "#9333ea", // 7 violet
-  "#6b7280", // 8 gray
-  "#f8fafc", // 9 white
-];
+const resistorTextureCache = new Map<string, THREE.CanvasTexture>();
+const lcdTextureCache = new Map<string, THREE.CanvasTexture>();
 
-function resistorBandColors(ohms: number): [string, string, string] {
-  const safe = Math.max(1, Math.round(ohms));
-  const exp = Math.max(0, Math.floor(Math.log10(safe)) - 1);
-  const twoDigits = Math.min(99, Math.max(10, Math.round(safe / 10 ** exp)));
-  const d1 = Math.floor(twoDigits / 10);
-  const d2 = twoDigits % 10;
-  return [
-    DIGIT_BAND_HEX[d1] ?? "#78350f",
-    DIGIT_BAND_HEX[d2] ?? "#18181b",
-    DIGIT_BAND_HEX[Math.min(9, exp)] ?? "#dc2626",
-  ];
+/** 16×2 I2C LCD 3D 모델(lcd1602_i2c.glb)의 LCD_Screen 슬롯용 실시간 CanvasTexture를 생성/캐시한다 */
+export function getLcd1602Texture(options: {
+  line1: string;
+  line2: string;
+  powered: boolean;
+  backlight: boolean;
+}): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const key = `${options.line1}|${options.line2}|${options.powered ? 1 : 0}|${options.backlight ? 1 : 0}`;
+  const cached = lcdTextureCache.get(key);
+  if (cached) return cached;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  paintLcd1602Canvas(ctx, canvas.width, canvas.height, options);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  lcdTextureCache.set(key, texture);
+  return texture;
+}
+
+/**
+ * 단일 저항 3D 모델(resistor.glb)에 매핑할 동적 UV 텍스처(CanvasTexture)를 생성/캐시한다.
+ * 모델 지오메트리는 1개만 유지하고, 저항값·색띠 수(4/5)·허용오차·정격전력에 따라 텍스처만 교체한다.
+ */
+export function getResistorBandTexture(options: {
+  resistance: number;
+  bands?: ResistorBandCount;
+  tolerance?: ResistorTolerance;
+  ratedW?: number;
+}): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const key = `${options.resistance}|${options.bands ?? 4}|${options.tolerance ?? (options.bands === 5 ? 1 : 5)}|${options.ratedW ?? 0.25}`;
+  const cached = resistorTextureCache.get(key);
+  if (cached) return cached;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  paintResistorTextureCanvas(ctx, canvas.width, canvas.height, options);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  resistorTextureCache.set(key, texture);
+  return texture;
 }
 
 export interface CircuitCanvas3DProps {
@@ -95,6 +137,7 @@ export function CircuitCanvas3D({
     selection?.kind === "component" ? doc.components.find((c) => c.id === selection.id) : undefined;
 
   const hasAttributedPart = doc.components.some((c) => c.type === "dcMotor" || c.type === "servo");
+  const hasArduinoPart = doc.components.some((c) => c.type === "arduinoUno");
 
   const handleBoardMove = useCallback(
     (pt: THREE.Vector3) => {
@@ -279,6 +322,20 @@ export function CircuitCanvas3D({
             by Aficionado (CC-BY-4.0)
           </span>
         )}
+        {hasArduinoPart && (
+          <span className="pointer-events-auto rounded-lg bg-slate-900/80 px-2.5 py-1 backdrop-blur">
+            3D Arduino Uno by{" "}
+            <a
+              href="https://sketchfab.com/3d-models/arduino-uno-775a2bf901a74fd190f175f5f0dcf2d0"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-slate-200"
+            >
+              kakaeka
+            </a>{" "}
+            (CC-BY-4.0)
+          </span>
+        )}
       </div>
     </div>
   );
@@ -404,12 +461,46 @@ function Component3DNode({
           m.emissive.set("#ef4444");
           m.emissiveIntensity = current > 0.01 ? 2.2 : 0.08;
         } else if (component.type === "resistor") {
-          const [b1, b2, b3] = resistorBandColors(component.properties.resistance);
-          if (m.name === "Band_Brown") m.color.set(b1);
-          if (m.name === "Band_Red") m.color.set(b2);
-          if (m.name === "Band_Gold") m.color.set(b3);
+          if (m.name !== "Metal_Silver") {
+            const tex = getResistorBandTexture(component.properties);
+            if (tex) {
+              m.color.set("#ffffff");
+              m.map = tex;
+              m.roughness = (component.properties.ratedW ?? 0.25) >= 1 ? 0.75 : 0.35;
+              m.metalness = 0.04;
+              m.needsUpdate = true;
+            } else {
+              const encoded = encodeResistorBands(
+                component.properties.resistance,
+                component.properties.bands ?? 4,
+                component.properties.tolerance,
+              );
+              if (m.name === "Band_Brown") m.color.set(encoded.hexes[0]);
+              if (m.name === "Band_Red") m.color.set(encoded.hexes[1]);
+              if (m.name === "Band_Gold") m.color.set(encoded.hexes[encoded.hexes.length - 1]);
+            }
+          }
         } else if (component.type === "fuse" && m.name === "Metal_Copper") {
           m.color.set(component.properties.blown ? "#1e293b" : "#d97706");
+        } else if (component.type === "mfrc522" && m.name === "LED_Power") {
+          const powered = !!compResult?.powered;
+          m.emissive.set(powered ? "#ef4444" : "#1e293b");
+          m.emissiveIntensity = powered ? 2.2 : 0.05;
+        } else if (component.type === "lcd1602" && m.name === "LCD_Screen") {
+          const powered = !!compResult?.powered;
+          const tex = getLcd1602Texture({
+            line1: component.properties.line1,
+            line2: component.properties.line2,
+            powered,
+            backlight: component.properties.backlight,
+          });
+          if (tex) {
+            m.color.set("#ffffff");
+            m.map = tex;
+            m.emissive.set(powered && component.properties.backlight ? "#65a30d" : "#000000");
+            m.emissiveIntensity = powered && component.properties.backlight ? 0.35 : 0;
+            m.needsUpdate = true;
+          }
         }
       }
     });
@@ -417,6 +508,7 @@ function Component3DNode({
 
   // DC 모터 회전 및 서보 각도 애니메이션
   const animGroupRef = useRef<THREE.Group>(null);
+  const servoArmRef = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
     if (component.type === "dcMotor" && animGroupRef.current) {
       const v = compResult?.voltage ?? 0;
@@ -424,12 +516,16 @@ function Component3DNode({
         animGroupRef.current.rotation.z += delta * v * 4.0;
       }
     }
+    if (component.type === "servo" && servoArmRef.current) {
+      const targetRad = ((component.properties.angle - 90) * Math.PI) / 180;
+      servoArmRef.current.rotation.y += (targetRad - servoArmRef.current.rotation.y) * Math.min(1, delta * 10);
+    }
   });
 
-  // 더블클릭 시 스위치/버튼 상태 즉시 토글
+  // 더블클릭 시 스위치/버튼/도어락 상태 즉시 토글
   const handleDoubleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    const { setProps } = useEditor.getState();
+    const { setProps, doc: currentDoc } = useEditor.getState();
     switch (component.type) {
       case "pushButton":
       case "emergencyStop":
@@ -452,6 +548,20 @@ function Component3DNode({
           setProps(component.id, { on: !component.properties.on });
         }
         break;
+      case "arduinoUno": {
+        const next = component.properties.lockState === "unlocked" ? "locked" : "unlocked";
+        setProps(component.id, { lockState: next, authSource: next === "unlocked" ? "rfid" : "idle" });
+        for (const c of currentDoc.components) {
+          if (c.type === "servo") setProps(c.id, { angle: next === "unlocked" ? 90 : 0 });
+          if (c.type === "lcd1602") {
+            setProps(c.id, {
+              line1: next === "unlocked" ? "RFID Accepted" : "Scan Card...",
+              line2: next === "unlocked" ? "Door Open" : "SMART DOOR LOCK",
+            });
+          }
+        }
+        break;
+      }
       default:
         if (!readonly) useEditor.getState().rotateComponent(component.id);
         break;
@@ -499,6 +609,24 @@ function Component3DNode({
         onDoubleClick={handleDoubleClick}
       >
         <primitive object={clonedScene} />
+        {/* SG90 서보 각도(0° 잠금 ↔ 90° 열림) 실시간 3D 래치 암 인디케이터 */}
+        {component.type === "servo" && (
+          <group ref={servoArmRef} position={[0, h + 1.2, 5.2]}>
+            <mesh position={[0, 0, 0]}>
+              <cylinderGeometry args={[2.6, 2.6, 2.2, 16]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.35} />
+            </mesh>
+            <mesh position={[8.5, 0, 0]}>
+              <boxGeometry args={[17, 2.0, 4.2]} />
+              <meshStandardMaterial
+                color={component.properties.angle >= 60 ? "#22c55e" : "#f97316"}
+                emissive={component.properties.angle >= 60 ? "#16a34a" : "#ea580c"}
+                emissiveIntensity={0.35}
+                roughness={0.3}
+              />
+            </mesh>
+          </group>
+        )}
       </group>
 
       {/* 부품 이름 및 상태 배지 */}
@@ -512,6 +640,9 @@ function Component3DNode({
               ` [${component.properties.on ? "ON" : "OFF"}]`}
             {(component.type === "pushButton" || component.type === "emergencyStop") &&
               ` [${component.properties.pressed ? "누름" : "열림"}]`}
+            {component.type === "servo" && ` [${component.properties.angle}°]`}
+            {component.type === "arduinoUno" &&
+              ` [${component.properties.lockState === "unlocked" ? "열림" : component.properties.lockState === "denied" ? "거부" : "잠김"}]`}
           </div>
         </Html>
       )}

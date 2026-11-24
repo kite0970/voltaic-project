@@ -36,6 +36,7 @@ MODEL_MAP = {
     "capacitor.glb": "CAPACITOR/C-VERT__D-4__L-5__P-1,5__TMP-105__C-1u__U-16.gltf",
     "contactor.glb": "CONTACTOR/Magnetic Contactor MC.gltf",
     "thermalRelay.glb": "THERMAL RELAY/Thermal Overload Relay THR.gltf",
+    "terminalBlock.glb": "TERMINAL SCREW/TERMINAL SCREW.gltf",
     # 6 Battery Voltage Variants (1.5V, 3V, 6V, 9V, 12V, 24V)
     "battery_1_5v.glb": "BATTERY/Battery Holder 1xAA 1.5V.gltf",
     "battery_3v.glb": "BATTERY/Battery Holder 2xAA 3V.gltf",
@@ -43,10 +44,11 @@ MODEL_MAP = {
     "battery_9v.glb": "battery_9V.gltf",
     "battery_12v.glb": "BATTERY/Battery Holder 8xAA 12V.gltf",
     "battery_24v.glb": "BATTERY/SMPS 24V 5A.gltf",
-    # 3 Additional Hardware Variants
+    # 4 Additional Hardware Variants
     "fuse_holder.glb": "FUSE GLASS/Fuse Holder.gltf",
     "pushButton_tactile.glb": "tactile switch/tactil_btn_sq v4.glb",
     "selectorSwitch_pcb.glb": "Switch/Selector Switch.gltf",
+    "terminalBlock_3p.glb": "bornera-3/bornera-3.gltf",
 }
 
 

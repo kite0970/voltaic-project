@@ -2,7 +2,9 @@
 
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { getResistorBandTexture } from "@/components/editor/CircuitCanvas3D";
 import type { BomRow } from "@/lib/bom";
 import { BATTERY_VOLTAGES, CATALOG } from "@/lib/circuit/catalog";
 import {
@@ -11,9 +13,12 @@ import {
   VARIANT_MODELS_3D,
   type Model3dSpec,
 } from "@/lib/circuit/models3d";
+import { RESISTOR_COLOR_TABLE, encodeResistorBands } from "@/lib/circuit/resistorColorCode";
 import type { SimulationResult } from "@/lib/circuit/simulate";
-import type { CircuitDoc, ComponentType, Vec3 } from "@/lib/circuit/types";
+import type { CircuitDoc, ComponentType, ResistorBandCount, ResistorTolerance, Vec3 } from "@/lib/circuit/types";
+import { fmtOhm } from "@/lib/format";
 import type { VoltaicInboundMessage, VoltaicOutboundMessage } from "@/lib/embed/bridge";
+import { SMART_LOCK_STEPS } from "@/lib/smartDoorLock";
 import { doc, part, wires } from "@/lib/templates";
 
 interface LogEntry {
@@ -29,6 +34,52 @@ const PRESET_SCENARIOS: {
   desc: string;
   build: () => CircuitDoc;
 }[] = [
+  ...SMART_LOCK_STEPS.map((stage) => ({
+    id: stage.id,
+    title: `🔐 [${stage.drawingNo}] ${stage.title}`,
+    desc: `${stage.goal} (${stage.pinSummary[0]})`,
+    build: () => stage.build("locked"),
+  })),
+  {
+    id: "ext-controller",
+    title: "🎛️ 6V 외부 기기 연결용 다목적 컨트롤러 (E-303 · TB1 단자대 출력)",
+    desc: "퓨즈·역접보호·2단 속도 셀렉터·조광 가변저항·스크류 단자대(TB1)를 통해 외부 DC 모터를 구동하는 회로",
+    build: () =>
+      doc(
+        [
+          part("battery", "BT1", 3, 20, { voltage: 6 }),
+          part("fuse", "F1", 3, 11, { rating: 1 }),
+          part("diode", "D1", 10, 11),
+          part("toggleSwitch", "SW1", 17, 11, { on: true }),
+          part("resistor", "R1", 17, 3, { resistance: 330 }),
+          part("potentiometer", "RV1", 25, 2, { total: 1000, wiper: 0.2 }),
+          part("led", "LED1", 34, 3, { color: "green" }),
+          part("selectorSwitch", "SS1", 24, 10, { position: 1 }),
+          part("resistor", "R2", 30, 15, { resistance: 10, ratedW: 5 }),
+          part("voltmeter", "VM1", 24, 20),
+          part("terminalBlock", "TB1", 36, 10, { loadOhms: 0 }),
+          part("dcMotor", "M1", 43, 10),
+        ],
+        wires(
+          "BT1:+ F1:1",
+          "F1:2 D1:A",
+          "D1:K SW1:1",
+          "SW1:2 R1:1",
+          "R1:2 RV1:1",
+          "RV1:W LED1:A",
+          "LED1:K BT1:-",
+          "SW1:2 SS1:COM",
+          "SS1:1 TB1:IN+",
+          "SS1:2 R2:1",
+          "R2:2 TB1:IN+",
+          "TB1:IN- BT1:-",
+          "TB1:IN+ VM1:+",
+          "VM1:- BT1:-",
+          "TB1:OUT+ M1:+",
+          "M1:- TB1:OUT-",
+        ),
+      ),
+  },
   {
     id: "led-basic",
     title: "🔦 9V 배터리 + 470Ω 저항 + 적색 LED",
@@ -440,8 +491,15 @@ function ModelGalleryInspector() {
   ];
 
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [resistorOhms, setResistorOhms] = useState<number>(330);
+  const [resistorBands, setResistorBands] = useState<ResistorBandCount>(4);
+  const [resistorTol, setResistorTol] = useState<ResistorTolerance>(5);
+  const [resistorRatedW, setResistorRatedW] = useState<number>(0.25);
+
   const current = entries[selectedIdx] ?? entries[0];
   const maxDim = Math.max(...current.spec.size, 20);
+  const encodedPreview =
+    current.key === "resistor" ? encodeResistorBands(resistorOhms, resistorBands, resistorTol) : null;
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -490,7 +548,15 @@ function ModelGalleryInspector() {
           <gridHelper args={[160, 16, "#334155", "#1e293b"]} />
 
           <Suspense fallback={null}>
-            <SingleModelPreview key={current.spec.url} spec={current.spec} />
+            <SingleModelPreview
+              key={current.spec.url}
+              spec={current.spec}
+              resistorOptions={
+                current.key === "resistor"
+                  ? { resistance: resistorOhms, bands: resistorBands, tolerance: resistorTol, ratedW: resistorRatedW }
+                  : undefined
+              }
+            />
           </Suspense>
         </Canvas>
       </main>
@@ -502,6 +568,86 @@ function ModelGalleryInspector() {
         </span>
         <h3 className="mt-1.5 text-base font-extrabold text-white">{current.title}</h3>
         <p className="font-mono text-xs text-slate-400">{current.spec.url}</p>
+
+        {current.key === "resistor" && encodedPreview && (
+          <div className="mt-4 rounded-xl border border-sky-500/40 bg-slate-950 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold text-sky-300">
+                🎨 단일 3D 모델 UV 텍스처 실시간 교체
+              </span>
+              <span className="font-mono text-[11px] font-bold text-amber-300">
+                {fmtOhm(resistorOhms)} ±{resistorTol}%
+              </span>
+            </div>
+            <p className="mt-1 text-[10px] text-slate-400">
+              `resistor.glb` 1개 모델에 `TEXCOORD_0` UV와 동적 `CanvasTexture`를 입혀 색띠만 교체합니다.
+            </p>
+            <div className="mt-2 flex gap-1">
+              {([4, 5] as const).map((b) => (
+                <button
+                  key={b}
+                  onClick={() => {
+                    setResistorBands(b);
+                    setResistorTol(b === 5 ? 1 : 5);
+                  }}
+                  className={`flex-1 rounded-lg py-1 text-[11px] font-extrabold ${
+                    resistorBands === b ? "bg-sky-500 text-slate-950" : "bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  {b}색띠 ({b === 4 ? "탄소피막" : "금속피막"})
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 grid grid-cols-4 gap-1">
+              {[1, 47, 330, 470, 1000, 4700, 10_000, 100_000].map((v) => (
+                <button
+                  key={v}
+                  onClick={() => setResistorOhms(v)}
+                  className={`rounded-md py-1 font-mono text-[10px] font-bold ${
+                    resistorOhms === v ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  {fmtOhm(v)}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-1">
+              {([1, 2, 5, 10] as const).map((tol) => (
+                <button
+                  key={tol}
+                  onClick={() => setResistorTol(tol)}
+                  className={`flex-1 rounded-md py-1 text-[10px] font-bold ${
+                    resistorTol === tol ? "bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  ±{tol}%
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-1">
+              {[
+                { w: 0.25, label: "1/4W 색띠" },
+                { w: 5, label: "5W 시멘트" },
+              ].map((opt) => (
+                <button
+                  key={opt.w}
+                  onClick={() => setResistorRatedW(opt.w)}
+                  className={`flex-1 rounded-md py-1 text-[10px] font-bold ${
+                    resistorRatedW === opt.w ? "bg-sky-400 text-slate-950" : "bg-slate-800 text-slate-300"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex items-center justify-between rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px]">
+              <span className="text-slate-400">현재 색띠:</span>
+              <span className="font-extrabold text-white">
+                {encodedPreview.colors.map((c) => RESISTOR_COLOR_TABLE[c].shortLabel).join(" - ")}
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 rounded-xl bg-slate-950 p-3">
           <div className="text-[11px] font-bold text-slate-400">바운딩 박스 치수 (`1 unit = 1 mm`)</div>
@@ -547,9 +693,51 @@ function ModelGalleryInspector() {
   );
 }
 
-function SingleModelPreview({ spec }: { spec: Model3dSpec }) {
+function SingleModelPreview({
+  spec,
+  resistorOptions,
+}: {
+  spec: Model3dSpec;
+  resistorOptions?: {
+    resistance: number;
+    bands?: ResistorBandCount;
+    tolerance?: ResistorTolerance;
+    ratedW?: number;
+  };
+}) {
   const gltf = useGLTF(spec.url);
-  const cloned = gltf.scene.clone(true);
+  const cloned = useMemo(() => {
+    const c = gltf.scene.clone(true);
+    c.traverse((node) => {
+      if ((node as THREE.Mesh).isMesh) {
+        const mesh = node as THREE.Mesh;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) => m.clone());
+        } else if (mesh.material) {
+          mesh.material = mesh.material.clone();
+        }
+      }
+    });
+    return c;
+  }, [gltf.scene]);
+
+  useEffect(() => {
+    if (!resistorOptions) return;
+    const tex = getResistorBandTexture(resistorOptions);
+    if (!tex) return;
+    cloned.traverse((node) => {
+      if (!(node as THREE.Mesh).isMesh) return;
+      const mesh = node as THREE.Mesh;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial && m.name !== "Metal_Silver") {
+          m.color.set("#ffffff");
+          m.map = tex;
+          m.needsUpdate = true;
+        }
+      }
+    });
+  }, [cloned, resistorOptions]);
 
   return (
     <group>

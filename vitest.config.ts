@@ -7,4 +7,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  test: {
+    exclude: ["circuit-lab-vr/**", "node_modules/**", ".next/**"],
+  },
 });

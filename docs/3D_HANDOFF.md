@@ -1,112 +1,149 @@
-# Handoff: `electronics_components` 3D 에셋 표준화 및 `voltaic-project` 연동 가이드
+# Handoff: VOLTAIC 3D 에셋 파이프라인 · 회로 시뮬레이터 · 신규 부품(Phase 1~4) 인수인계 가이드
 
-## 1. 현재까지 완료된 작업 요약 (Done)
-
-[electronics_components](file:///Users/kimsuyeon/Downloads/3d/electronics_components) 폴더 내 모든 3D 에셋의 검수, 폴리곤 최적화, 파트별 PBR 재질 분리, 스케일·원점 정규화 및 누락 부품 생성을 완료하여 **`voltaic-project`의 27종 부품 카탈로그 전체(100%)**가 준비되었습니다.
-
-1. **폴리곤(트라이앵글) 최적화 완료**:
-   - CAD 변환 원본의 중복 정점 병합(`remove_doubles`) + 평면 병합(`dissolve_limited`) + `DECIMATE(COLLAPSE)` 적용
-   - 전체 용량 **63.5 MB → 13.45 MB** (개별 모델당 **20 KB ~ 342 KB**, **380 ~ 5,760 tris**)
-2. **파트별 다중 PBR 재질(`materials`) 분할 부여 완료**:
-   - 기존에 `materials: []`(무채색) 상태였던 모든 개별 모델에 대해 메쉬 아일랜드(Loose Parts) 및 기하학적 영역 분할을 수행하여 단일 메쉬 내 다중 `primitives`로 파트별 PBR 재질을 부여함 (버텍스 수 증가 없음)
-3. **단위(`1 unit = 1 mm`) 및 원점(`(0, 0, 0)`) 정규화 완료**:
-   - `cm` 단위였던 `battery_9V.gltf`를 `×10` 스케일 보정하여 전 모델 `mm` 단위로 통일
-   - 모든 모델의 바운딩 박스 기준 **가로·세로 중심 `X = 0, Z = 0`, 바닥면 `Y = 0` (`min_y = 0`)**으로 정렬 완료 (에디터에서 회전 시 제자리 회전 보장)
-4. **오염 데이터 정리 및 `scene.gltf` 추출 완료**:
-   - `electrolytic snap` 내부에 잘못 들어 있던 `FUSE` 노드 제거, `Switch/MTS-102`의 `Untitled` 노드명 정규화
-   - [scene.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/scene.gltf)에서 [DC MOTOR/DC Brushed Motor.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/DC%20MOTOR/DC%20Brushed%20Motor.gltf) 및 [SERVO MOTOR/ServoMotor.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/SERVO%20MOTOR/ServoMotor.gltf) 분리 추출
-5. **누락 부품 18종 신규 생성 완료**:
-   - 기본/메이커 부품 3종(`cds`, `buzzer`, `lamp`), 배터리 전압별 홀더/SMPS 5종(`1.5V`, `3V`, `6V`, `12V`, `24V`), 산업용 제어 부품 8종(`timer`, `pilotLamp`, `alarm`, `limitSwitch`, `breaker`, `contactor`, `thermalRelay`, `Ø22 Rotary Selector`), 계측기 2종(`ammeter`, `voltmeter`) 생성 완료
+> **최종 갱신일**: 2026-11-24
+> **작업 루트**: `/Users/kimsuyeon/Downloads/3d` (앱 저장소: `voltaic-project/`)
+> **연결 원격 저장소**: `https://github.com/kite0970/voltaic-project.git`
 
 ---
 
-## 2. `ComponentType` (27종) ↔ 3D 파일 및 동적 재질 매핑 레퍼런스
+## 1. 현재 Git 브랜치 및 워킹 트리 상태
 
-다음 단계에서 `voltaic-project/src/lib/circuit/models3d.ts`를 작성할 때 바로 참조할 수 있는 매핑 표입니다.
+| 로컬 브랜치 | 원격 추적 브랜치 | 최신 커밋 | 비고 |
+|---|---|---|---|
+| `main` *(현재 체크아웃)* | `origin/main` | `12e49d0` Soften connection feedback and circuit buzzer audio | `origin/main` 최신 커밋(`circuit-lab-vr/`, `README.md`) 반영 완료. 아래 로컬 3D/도면/신규 GLB 작업은 **미커밋(Uncommitted)** 상태로 보존 중 |
+| `circuit-diagram` | `origin/circuit-diagram` | `d386726` feat: 전기기능사 실기 시퀀스 회로도 및 PLC 래더 산업 제어 시뮬레이터 신규 탭 추가 | 최신 커밋 추적 생성 완료. 로컬 3D 에디터와는 **아직 병합하지 않음** (요청 전까지 분리 유지) |
+| `3d-only` | `origin/3d-only` | `3e8a637` Add 3D circuit builder, 36 GLB models, and external embed bridge (standalone) | 초기 36종 GLB 기준 독립 스냅샷 (최신 단자대·저항 UV·신규 20종 GLB는 아직 미푸시) |
 
-### 2-1. 기본 / 메이커 부품 (16종)
-
-| `ComponentType` | 단자 (`terminals`) | 대표 3D 파일 경로 (`electronics_components/` 기준) | 바운딩 박스 (`W × H × D` mm) | 주요 재질 슬롯 (`materials[].name`) | 시뮬레이션 연동 포인트 |
-|---|---|---|---|---|---|
-| `battery` (1.5V) | `["+", "-"]` | [BATTERY/Battery Holder 1xAA 1.5V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BATTERY/Battery%20Holder%201xAA%201.5V.gltf) | `19.2 × 16.0 × 62.5` | `Plastic_Black`, `Metal_Copper`, `Plastic_Red`, `Metal_Silver` | `properties.voltage`에 따라 모델 분기 |
-| `battery` (3V) | `["+", "-"]` | [BATTERY/Battery Holder 2xAA 3V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BATTERY/Battery%20Holder%202xAA%203V.gltf) | `34.4 × 16.0 × 62.5` | 동상 | 동상 |
-| `battery` (6V) | `["+", "-"]` | [BATTERY/Battery Holder 4xAA 6V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BATTERY/Battery%20Holder%204xAA%206V.gltf) | `64.8 × 16.0 × 62.5` | 동상 | 동상 |
-| `battery` (9V) | `["+", "-"]` | [battery_9V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/battery_9V.gltf) | `26.02 × 17.13 × 47.87` | `Metal_Silver`, `Metal_Copper`, `Plastic_Black` | 기본값(9V) |
-| `battery` (12V) | `["+", "-"]` | [BATTERY/Battery Holder 8xAA 12V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BATTERY/Battery%20Holder%208xAA%2012V.gltf) | `125.6 × 16.0 × 62.5` | `Plastic_Black`, `Metal_Copper`, `Plastic_Red`, `Metal_Silver` | 동상 |
-| `battery` (24V) | `["+", "-"]` | [BATTERY/SMPS 24V 5A.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BATTERY/SMPS%2024V%205A.gltf) | `78.0 × 32.25 × 110.1` | `Metal_Aluminum`, `Plastic_Black`, `Lens_Green`, `Metal_Silver` | 상용 전원(SMPS) |
-| `pushButton` | `["1", "2"]` | [push button/botton.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/push%20button/botton.gltf)<br>(또는 [tactile switch/tactil_btn_sq v4.glb](file:///Users/kimsuyeon/Downloads/3d/electronics_components/tactile%20switch/tactil_btn_sq%20v4.glb)) | `6.2 × 8.3 × 6.2`<br>(`12.0 × 10.63 × 13.54`) | `Plastic_Red`, `Plastic_Black`, `Metal_Silver` | `pressed` 시 캡(`Plastic_Red`) Y위치 하강, `nc` 여부로 녹색/적색 변경 |
-| `slideSwitch` | `["1", "2"]` | [Switch/Selector Switch - SS12D00.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Switch/Selector%20Switch%20-%20SS12D00.gltf) | `8.59 × 3.71 × 9.5` | `Plastic_Black`, `Metal_Silver` | `on` 상태 표시 |
-| `toggleSwitch` | `["1", "2"]` | [Switch/MTS-102.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Switch/MTS-102.gltf) | `13.2 × 12.0 × 33.54` | `Plastic_Blue`, `Metal_Silver` | `on` 상태 표시 |
-| `cds` | `["1", "2"]` | [CDS/GL5528 CDS.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/CDS/GL5528%20CDS.gltf) | `5.1 × 13.95 × 5.1` | `CDS_Track_Orange`, `Ceramic_Cream`, `Glass_Clear`, `Metal_Silver` | `properties.light` 밝기 연동 |
-| `resistor` | `["1", "2"]` | [RESISTOR/marron 1.1k.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/RESISTOR/marron%201.1k.gltf) | `10.8 × 2.4 × 7.2` | `Resistor_Tan`, `Band_Brown`, `Band_Red`, `Band_Gold`, `Metal_Silver` | 저항값(`resistance`)에 따라 색띠 머티리얼 컬러 동적 변경 |
-| `potentiometer` | `["1", "W", "3"]` | [POTENTIOMETER/POTENTIOMETER.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/POTENTIOMETER/POTENTIOMETER.gltf) | `24.5 × 18.3 × 16.0` | `Plastic_Blue`, `Metal_Silver`, `Metal_Brass` | `wiper` (0~1) 값 연동 |
-| `fuse` | `["1", "2"]` | [FUSE GLASS/3A Fuse.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/FUSE%20GLASS/3A%20Fuse.gltf)<br>(홀더: [Fuse Holder.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/FUSE%20GLASS/Fuse%20Holder.gltf)) | `20.0 × 5.1 × 5.1`<br>(`21.6 × 5.8 × 11.75`) | `Glass_Clear`, `Metal_Copper`, `Metal_Silver` | `blown: true` 시 내부 `Metal_Copper` 색상 어둡게/단선 표시 |
-| `diode` | `["A", "K"]` | [DIODE/DIODE.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/DIODE/DIODE.gltf) | `6.58 × 2.37 × 9.91` | `Plastic_Black`, `Diode_Stripe`, `Metal_Silver` | `Diode_Stripe` 쪽이 `K`(캐소드) 단자 |
-| `led` | `["A", "K"]` | [led_5mm.glb](file:///Users/kimsuyeon/Downloads/3d/electronics_components/led_5mm.glb) | `5.37 × 5.63 × 24.29` | `LED_Lens_Red`, `Metal_Silver` | `LED_Lens_Red`의 `baseColor`를 `properties.color`(적/황/녹/청/백)로, `emissive` 강도를 전류(`I`)에 비례하여 변경 |
-| `lamp` | `["1", "2"]` | [LAMP/Miniature Lamp E10.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/LAMP/Miniature%20Lamp%20E10.gltf) | `26.0 × 24.2 × 19.0` | `Glass_Clear`, `Filament_Glow`, `Metal_Brass`, `Plastic_Black`, `Metal_Silver` | 전류(`I`)에 비례하여 `Filament_Glow`의 `emissive` 밝기 조절 |
-| `dcMotor` | `["+", "-"]` | [DC MOTOR/DC Brushed Motor.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/DC%20MOTOR/DC%20Brushed%20Motor.gltf) | `20.0 × 15.0 × 38.0` | `BlackPlastic`, `BrownEpoxy`, `CopperContacts`, `glossmetal`, `stainless_steel` | 전압(`V`)에 비례하여 샤프트 회전 애니메이션 |
-| `buzzer` | `["+", "-"]` | [BUZZER/Piezo Buzzer 12mm.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BUZZER/Piezo%20Buzzer%2012mm.gltf) | `12.0 × 14.65 × 12.0` | `Plastic_Black`, `Plastic_White`, `Metal_Brass`, `Metal_Silver` | 동작 시 음파/진동 링 표시 |
-| `servo` | `["V+", "GND", "SIG"]` | [SERVO MOTOR/ServoMotor.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/SERVO%20MOTOR/ServoMotor.gltf) | `12.2 × 29.0 × 23.0` | `SG90_Blue`, `Plastic_White` | `properties.angle` (0~180°)에 따라 상단 혼(`Plastic_White`) 회전 |
-| `ammeter` | `["+", "-"]` | [METER/Ammeter DC A.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/METER/Ammeter%20DC%20A.gltf) | `48.0 × 23.05 × 72.0` | `Plastic_Yellow`, `LCD_Screen`, `Plastic_Red`, `Plastic_Black`, `Metal_Silver` | 측정 전류 표시 |
-| `voltmeter` | `["+", "-"]` | [METER/Voltmeter DC V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/METER/Voltmeter%20DC%20V.gltf) | `48.0 × 23.05 × 72.0` | `Plastic_Red`, `LCD_Screen`, `Plastic_Black`, `Metal_Silver` | 측정 전압 표시 |
+### 주의사항 (테스트/설정)
+- `origin/main` 업데이트로 독립 VR 프로젝트 `voltaic-project/circuit-lab-vr/`가 추가되었습니다.
+- `circuit-lab-vr/src/*.test.js`(15개)는 `node:test` 기반 파일이므로 루트에서 `npm test` 실행 시 Vitest가 함께 탐지합니다.
+  - 기존 루트 `src/` **13개 스위트 · 168개 테스트는 모두 통과**합니다.
+  - 추후 로컬 설정 정리 시 `vitest.config.ts`에 `test: { exclude: ["circuit-lab-vr/**", "node_modules/**"] }`를 추가하면 깔끔하게 분리됩니다.
 
 ---
 
-### 2-2. 산업용 제어 부품 (11종 — `INDUSTRIAL_PARTS`)
+## 2. 현재까지 완료된 작업 요약 (Done)
 
-| `ComponentType` | 단자 (`terminals`) | 대표 3D 파일 경로 (`electronics_components/` 기준) | 바운딩 박스 (`W × H × D` mm) | 주요 재질 슬롯 (`materials[].name`) |
+### A. 3D 회로 빌더 · 외부 임베드 · 기본 28종 카탈로그 (웹 연동 완료)
+1. **기본 27종 + 외부 연결 단자대(`terminalBlock`) = 총 28종 `ComponentType` 2D/3D 등록 완료**
+   - [models3d.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.ts), [models3d.test.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.test.ts): 28종 대표 모델 + 전압별 배터리 6종 + 보조 변형 4종 = **38개 `.glb` 메타데이터 및 단자 좌표 등록·검증 완료**.
+2. **외부 기기 연결용 다목적 DC 컨트롤러 (E-303) 2D 도면 및 실사용 검수 완료**
+   - 2D 회로도([controller-schematic-2d.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/controller-schematic-2d.svg)) 및 3D 치수 반영 배치도([controller-layout-2d.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/controller-layout-2d.svg)) 생성 완료.
+   - 7가지 실사용 전기 시나리오 + 3D 바운딩 박스 간섭 자동 검수([controller.test.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/controller.test.ts)) 통과.
+3. **단일 저항 3D 모델(`resistor.glb`) IEC 60062 색띠 UV 텍스처 실시간 교체 시스템 완료**
+   - [upgrade_resistor_uv.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_resistor_uv.py): 세라믹 몸통 전체에 원통형 `TEXCOORD_0` 부여.
+   - [resistorColorCode.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/resistorColorCode.ts): 4색띠/5색띠 인코더·디코더 및 동적 `CanvasTexture` 생성기.
+   - [Inspector.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/Inspector.tsx), [CircuitCanvas3D.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/CircuitCanvas3D.tsx), [/test-3d/page.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/app/test-3d/page.tsx): 단일 저항 모델에서 4/5색띠, 허용오차, 개별 색띠 클릭 조작 시 지오메트리 변경 없이 텍스처만 실시간 교체.
+4. **3D 독립 빌더 및 외부 임베드 브릿지 완료**
+   - `/3d` ([Standalone3DBuilder.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/Standalone3DBuilder.tsx)), `/test-3d`, [bridge.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/embed/bridge.ts), [EmbedModal.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/EmbedModal.tsx), [external-host-demo.html](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/external-host-demo.html).
+
+### B. 신규 회로 부품 분석 및 Phase 1~4 20종 GLB 제작·패키징 완료 (웹 코드 미등록 상태)
+- 분석 대상: `Smart-Door-Lock-System-main/`(아두이노 RFID+키패드 도어락) 및 `origin/circuit-diagram`(Q-Net 2025-2026 전기기능사 실기 + PLC 래더)
+- 상세 부품 대조표: [3D_PARTS_ROADMAP.md](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/docs/3D_PARTS_ROADMAP.md)
+- **`public/models/` 전체 `.glb` 에셋 수**: 기존 38종 + 신규 20종 = **총 58개 `.glb` 완비**
+  - 모든 파일 glTF 2.0 표준 준수, 외부 URI 0건, `extensionsRequired` 없음, `1 unit = 1 mm`, Y-up 수평 정렬, `accessors[0].min[1] == 0.0`, X/Z 원점 정렬.
+  - **VR 웹(`circuit-lab-vr` Three.js `GLTFLoader` + `glb-model.jsx` + `audit-glb.py`) 전수 호환성 감사 통과**: **58/58 PASSED · 0 FAILED · 0 WARNINGS** (전 텍스처 POT 2의 거듭제곱 규격화, `arduinoUno.glb` VRAM 17.33MB→8.33MB 절감, `relay_8p.glb` `Cover_Clear` 분리 적용).
+
+---
+
+## 3. 신규 제작·패키징 완료된 20종 GLB 사양표 (`public/models/`)
+
+> 아래 20종은 `.glb` 파일 생성·검수까지 완료되었으며, 사용자 요청에 따라 **`models3d.ts` / `catalog.ts` / 웹 3D 에디터 코드에는 아직 등록하지 않은 상태**입니다.
+
+### Phase 1: 기존 원본 GLTF/GLB 변환·정규화 패키징 (3종)
+
+| 파일명 | 크기 | 치수 (`W × H × D` mm) | 주요 재질 슬롯 | 비고 / 라이선스 |
+|---|---:|---|---|---|
+| `arduinoUno.glb` | 530.9 KB | `75.49 × 11.92 × 53.34` | `Arduino_PCB`, `Arduino_USB_Port`, `Arduino_ATmega328P`, `Arduino_Header_*` 등 12종 | CC-BY-4.0 (`kakaeka`), 원본 4.4MB→531KB, VR VRAM 8.33MB 최적화, 수평(+Y)·1mm 정규화 |
+| `breadboard.glb` | 153.9 KB | `83.00 × 8.50 × 55.78` | `Breadboard_Body` | CC-BY-4.0 (`syukurmanhia3`), 400홀 하프 보드, `KHR_materials_pbrSpecularGlossiness`→표준 PBR 변환 완료 |
+| `breadboard_link.glb` | 261.7 KB | `9.69 × 10.68 × 4.87` | `Metal_Silver`, `Plastic_Red` | 브레드보드 점퍼 링크 클립 |
+
+### Phase 2: `Smart-Door-Lock-System-main` 신규 제작 (4종)
+
+| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / 특징 |
+|---|---:|---|---|
+| `mfrc522.glb` | 124.5 KB | `60.00 × 6.50 × 40.00` | `LED_Power`(발광), 8P 2.54mm SPI 헤더(`SDA~3.3V`), 13.56MHz 안테나 실크스크린 |
+| `rfidCard.glb` | 36.1 KB | `85.60 × 0.85 × 54.00` | ISO/IEC 14443A 표준 R3.18 라운드 PVC 카드, `RFID_Card_Front` |
+| `keypad4x4.glb` | 70.3 KB | `69.00 × 3.20 × 91.08` | 16개 양각 돔 키(`1~9, 0, A~D, *, #`) + 하단 8선 플랫 리본 + 8P 2.54mm 커넥터(`R1~R4, C1~C4`) |
+| `lcd1602_i2c.glb` | 118.3 KB | `80.00 × 19.00 × 36.00` | **독립 `[0,1]` UV `LCD_Screen`**(실시간 `CanvasTexture` 16×2 문자 교체 지원) + 후면 PCF8574 I2C 백팩/4P 헤더(`GND, VCC, SDA, SCL`) |
+
+### Phase 3: 전기기능사 공개문제 01번 핵심 부품 (9종)
+
+| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / Q-Net 9p 공인 핀맵 |
+|---|---:|---|---|
+| `mccb_3p.glb` | 89.4 KB | `75.00 × 68.00 × 130.00` | `MCCB_Lever`(차단기 레버), 3P 6단자(`1,3,5 → 2,4,6`) |
+| `eocr_12p.glb` | 77.0 KB | `54.00 × 68.20 × 70.00` | `LED_Power`, `LED_Trip`, 3개 설정 노브(`D-TIME/O-TIME/LOAD`), 12P(`1~6 / 7~12`) |
+| `relay_8p.glb` | 128.0 KB | `35.00 × 56.05 × 35.00` | `Cover_Clear` 투명 커버(VR `Glass` 발광 필터 분리) 내부 구리 코일·접점 + `LED_Coil` + 8P 옥탈 플러그 |
+| `flickerRelay_8p.glb` | 84.9 KB | `40.00 × 62.23 × 48.00` | `LED_Power`, `LED_Flicker`, 0~10초 다이얼(`2-7 COIL / 8-5 NC / 8-6 NO`) |
+| `floatlessSwitch_8p.glb` | 77.9 KB | `40.00 × 62.00 × 48.00` | `LED_Power`, `LED_Water`, `E1(7)/E2(8)/E3(1)` 수위 다이어그램 명판 |
+| `socket_12p.glb` | 170.9 KB | `48.00 × 26.35 × 68.00` | Q-Net 9p 표준 12P 소켓 (`1~6 / 7~12` 각인) + 12스크류 + DIN 클립 |
+| `socket_8p.glb` | 126.9 KB | `40.00 × 24.35 × 56.00` | Q-Net 9p 표준 8P 소켓 (**`6,5,4,3 / 7,8,1,2`** 각인) + 8스크류 + DIN 클립 |
+| `acMotor3p.glb` | 112.7 KB | `96.00 × 92.05 × 116.40` | `Motor_Shaft`(회전 슬롯), 냉각핀 주철 프레임 + 상단 단자함 명판(`U/V/W/PE`) |
+| `terminalBlock_din.glb` | 85.6 KB | `52.00 × 22.00 × 30.00` | DIN 4P 바리어 단자대(`TB1~TB4`) + 8스크류 + `L1/L2/L3/PE` 마커 스트립 |
+
+### Phase 4: 산업제어 확장 (4종)
+
+| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / 특징 |
+|---|---:|---|---|
+| `pushButton_22mm.glb` | 90.5 KB | `30.00 × 54.00 × 29.60` | `Button_Cap`(동적 적/녹 색상 & 눌림), Φ22mm 크롬 베젤 + 1a1b 4단자 |
+| `fuse_2p.glb` | 70.3 KB | `36.00 × 58.00 × 78.00` | `Fuse_Carrier`, `LED_Blown`, DIN 2P 10×38mm (`F1 L1` 갈색 / `F2 L3` 회색) |
+| `tempController.glb` | 105.5 KB | `48.40 × 66.70 × 48.00` | **독립 `[0,1]` UV `TC_Display`**(실시간 PV/SV 7-세그먼트 교체 지원) + `LED_Out` |
+| `plcUnit.glb` | 238.8 KB | `90.00 × 62.00 × 100.00` | **개별 동적 LED 10개**(`LED_Run`, `LED_Err`, `LED_I0~I3`, `LED_Q0~Q3`) + 상/하 16스크류 단자 |
+
+---
+
+## 4. 자동화 스크립트 인덱스 (`voltaic-project/scripts/`)
+
+| 스크립트 | 용도 | 실행 명령 |
+|---|---|---|
+| [optimize_all.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/optimize_all.py) | `electronics_components/` Blender 5.0 폴리곤 최적화 | `Blender --background --python scripts/optimize_all.py` |
+| [fix_section4.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/fix_section4.py) | PBR 재질 분할·mm 스케일·원점 정규화·모터/서보 추출 | `python3 scripts/fix_section4.py` |
+| [generate_missing_parts.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_missing_parts.py) | 기본 카탈로그 누락 부품 18종 생성 | `python3 scripts/generate_missing_parts.py` |
+| [package_glb_models.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/package_glb_models.py) | 기본 38종 `.glb` 패키징 (`terminalBlock` 포함) | `python3 scripts/package_glb_models.py` |
+| [upgrade_resistor_uv.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_resistor_uv.py) | `resistor.glb` 원통형 UV(`TEXCOORD_0`) 업그레이드 | `python3 scripts/upgrade_resistor_uv.py` |
+| [export_controller_2d_svg.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/export_controller_2d_svg.tsx) | E-303 컨트롤러 2D 회로도/배치도 SVG 출력 모듈 | `controller.test.ts`에서 호출 |
+| [package_extra_models.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/package_extra_models.py) | **Phase 1**: `arduinoUno.glb`, `breadboard.glb`, `breadboard_link.glb` 패키징 | `python3 scripts/package_extra_models.py` |
+| [generate_phase2_smartlock.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase2_smartlock.py) | **Phase 2**: Smart Lock 4종 신규 GLB 생성 | `python3 scripts/generate_phase2_smartlock.py` |
+| [generate_phase3_industrial.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase3_industrial.py) | **Phase 3**: 전기기능사 핵심 9종 신규 GLB 생성 | `python3 scripts/generate_phase3_industrial.py` |
+| [generate_phase4_controls.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase4_controls.py) | **Phase 4**: 산업제어 확장 4종 신규 GLB 생성 | `python3 scripts/generate_phase4_controls.py` |
+| [export_smartlock_2d_svgs.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/export_smartlock_2d_svgs.tsx) | **Smart Door Lock 5단계 2D 회로도/3D 연동 SVG 출력** (`SL-101`~`SL-105`) | `smartDoorLock.test.ts`에서 호출 |
+
+---
+
+## 5. Smart Door Lock 5단계 실습 회로 & 2D↔3D 연동 (완료)
+
+`Smart-Door-Lock-System-main`의 핀맵(`Codes/Diagram.json` · `Codes/Sketch.ino`)을 그대로 따르면서, 실물 LED 보호용 `220Ω` 저항(`R1`, `R2`)을 추가한 5단계 누적 실습 커리큘럼을 웹 에디터·도면·메이커 프로젝트·템플릿·`/test-3d`에 완전 통합했습니다.
+
+| 도면 번호 | 단계 | 추가 부품 | 2D 회로도 SVG | 핵심 핀 연결 |
 |---|---|---|---|---|
-| `relay` | `["A1", "A2", "COM", "NO", "NC"]` | [CIT AUTOMOTIVE RELAY/CIT AUTOMOTIVE RELAY.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/CIT%20AUTOMOTIVE%20RELAY/CIT%20AUTOMOTIVE%20RELAY.gltf) | `22.61 × 36.58 × 15.27` | `Plastic_Blue`, `Metal_Silver` |
-| `capacitor` | `["+", "-"]` | [CAPACITOR/C-VERT__...gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/CAPACITOR/C-VERT__D-4__L-5__P-1,5__TMP-105__C-1u__U-16.gltf) | `4.0 × 4.0 × 8.5` | `Cap_Navy`, `Cap_Stripe` (`-` 단자 측), `Metal_Silver` |
-| `selectorSwitch` | `["COM", "1", "2"]` | [Switch/Rotary Selector Switch 22mm.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Switch/Rotary%20Selector%20Switch%2022mm.gltf)<br>(기판형: [Switch/Selector Switch.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Switch/Selector%20Switch.gltf)) | `30.0 × 58.85 × 29.0`<br>(`12.7 × 10.26 × 8.1`) | `Plastic_Black`, `Plastic_White`, `Metal_Silver`, `Plastic_DarkGray` |
-| `emergencyStop` | `["1", "2"]` | [Switch/Emergency Switch.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Switch/Emergency%20Switch.gltf) | `40.43 × 40.44 × 70.39` | `Plastic_Red`, `Plastic_Yellow`, `Plastic_Black`, `Metal_Silver` |
-| `timer` | `["A1", "A2", "COM", "NO"]` | [TIMER RELAY/Timer Relay 12V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/TIMER%20RELAY/Timer%20Relay%2012V.gltf) | `21.5 × 55.8 × 27.5` | `Plastic_LightGray`, `Plastic_Blue`, `Plastic_White`, `Lens_Green`, `Lens_Red`, `Metal_Silver` |
-| `pilotLamp` | `["1", "2"]` | [PILOT LAMP/Pilot Lamp 22mm.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/PILOT%20LAMP/Pilot%20Lamp%2022mm.gltf) | `29.0 × 46.5 × 29.0` | `Lens_Green` (`properties.color` 연동), `Plastic_Black`, `Metal_Brass`, `Metal_Silver` |
-| `alarm` | `["+", "-"]` | [ALARM/Siren Alarm 12V.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/ALARM/Siren%20Alarm%2012V.gltf) | `52.0 × 54.0 × 52.0` | `Lens_Red` (경광등 발광), `Metal_Silver`, `Plastic_Black`, `Plastic_DarkGray` |
-| `limitSwitch` | `["COM", "NO", "NC"]` | [LIMIT SWITCH/Limit Switch Roller.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/LIMIT%20SWITCH/Limit%20Switch%20Roller.gltf) | `33.7 × 71.0 × 18.1` | `Plastic_Blue`, `Metal_Silver`, `Plastic_Black`, `Metal_Brass` |
-| `breaker` | `["1", "2"]` | [BREAKER/DC Circuit Breaker 1P.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/BREAKER/DC%20Circuit%20Breaker%201P.gltf) | `18.0 × 72.0 × 59.8` | `Plastic_LightGray`, `Plastic_White`, `Plastic_Blue`, `Plastic_Green`, `Metal_Silver` |
-| `contactor` | `["A1", "A2", "1", "2", "13", "14", "21", "22"]` | [CONTACTOR/Magnetic Contactor MC.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/CONTACTOR/Magnetic%20Contactor%20MC.gltf) | `45.0 × 77.5 × 64.2` | `Plastic_Black`, `Plastic_DarkGray`, `Plastic_Blue`, `Plastic_Red`, `Metal_Brass`, `Metal_Silver` |
-| `thermalRelay` | `["1", "2", "95", "96"]` | [THERMAL RELAY/Thermal Overload Relay THR.gltf](file:///Users/kimsuyeon/Downloads/3d/electronics_components/THERMAL%20RELAY/Thermal%20Overload%20Relay%20THR.gltf) | `45.0 × 64.0 × 57.5` | `Plastic_Black`, `Metal_Copper`, `Plastic_White`, `Plastic_Blue`, `Plastic_Red`, `Metal_Silver` |
+| `SL-101` | 1단계: 전원·상태 LED·부저 | `U1`(Arduino Uno), `R1`/`R2`(220Ω), `LED1`(초록), `LED2`(빨강), `BZ1` | [smartlock-step1.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step1.svg) | `D7→R1→LED1`, `D8→R2→LED2`, `A0→BZ1` |
+| `SL-102` | 2단계: SG90 서보 잠금장치 | `SV1`(SG90 Servo) | [smartlock-step2.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step2.svg) | `5V→V+`, `GND→GND`, `D6→SIG` (`0°↔90°`) |
+| `SL-103` | 3단계: 16×2 I2C LCD | `LCD1`(1602 I2C LCD) | [smartlock-step3.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step3.svg) | `5V→VCC`, `GND→GND`, `A4→SDA`, `A5→SCL` |
+| `SL-104` | 4단계: MFRC522 RFID 리더 | `RFID1`(MFRC522 3.3V SPI) | [smartlock-step4.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step4.svg) | **`3.3V→3.3V`**, `D10→SDA`, `D13→SCK`, `D11→MOSI`, `D12→MISO`, `D9→RST` |
+| `SL-105` | 5단계(완성): 4×4 키패드 | `KP1`(4×4 멤브레인 키패드) | [smartlock-step5.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step5.svg) | `R1~R3→A1~A3`, `R4→D0`, `C1~C4→D2~D5` |
+
+- **2D ↔ 3D 매끄러운 연동 구현**:
+  - `models3d.ts`: `arduinoUno`, `mfrc522`, `keypad4x4`, `lcd1602`의 실측 mm 핀 좌표(상·하 헤더 핀 22개 포함) 등록 및 전 단계 3D 바운딩 박스 간섭 **0건** + 2D 직교 배선 fallback **0건** 자동 테스트 검증.
+  - `CircuitCanvas3D.tsx`: `LCD_Screen` 실시간 5×7 도트매트릭스 `CanvasTexture` 렌더링, `mfrc522` `LED_Power` 발광, `SG90` 3D 래치 암 `0°↔90°` 실시간 회전 애니메이션, 3D 상에서 `U1` 더블클릭 즉시 잠금/해제 토글.
+  - `simulate.ts` & `Inspector.tsx`: Arduino Uno 자체 5V/3.3V 전원·CMOS GPIO MNA 해석, **MFRC522를 5V에 잘못 연결 시 `rfid-overvoltage` 과전압 경고** 검출, Inspector에서 RFID 카드 태그(등록/미등록) 및 4×4 키패드 `1234#` 직접 입력 시뮬레이션.
+- **검증 결과**: `npm test` **14/14 파일 · 188/188 테스트 통과**, `npm run build` **Next.js 프로덕션 빌드 및 정적 페이지 7/7 성공**.
 
 ---
 
-## 3. 자동화 파이프라인 스크립트 위치 (재실행·수정용)
+## 6. 다음 세션 권장 작업 (Next Steps)
 
-향후 모델 색상을 바꾸거나 폴리곤 비율, 치수를 조정하고 싶을 때 아래 스크립트들을 바로 재실행할 수 있습니다:
-
-1. **폴리곤 최적화 스크립트 (Blender 5.0 CLI용)**:
-   - 경로: [optimize_all.py](file:///Users/kimsuyeon/.gemini/antigravity-cli/brain/7cd831d3-dfec-4f7e-95aa-97dd26dcbfe8/scratch/optimize_all.py)
-   - 실행: `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python <path>/optimize_all.py`
-2. **파트별 PBR 재질 분할 · 스케일(`mm`) · 원점(`(0,0,0)`) 정규화 · 모터/서보 추출 스크립트 (순수 Python)**:
-   - 경로: [fix_section4.py](file:///Users/kimsuyeon/.gemini/antigravity-cli/brain/7cd831d3-dfec-4f7e-95aa-97dd26dcbfe8/scratch/fix_section4.py)
-   - 실행: `python3 <path>/fix_section4.py` (멱등성 보장 — 여러 번 실행해도 중복 스케일링/오류 없음)
-3. **누락 부품 18종 파라메트릭 생성 스크립트 (순수 Python)**:
-   - 경로: [generate_missing_parts.py](file:///Users/kimsuyeon/.gemini/antigravity-cli/brain/7cd831d3-dfec-4f7e-95aa-97dd26dcbfe8/scratch/generate_missing_parts.py)
-   - 실행: `python3 <path>/generate_missing_parts.py`
-4. **`voltaic-project/public/models/` 단일 `.glb` 패키징 스크립트 (순수 Python)**:
-   - 경로: [package_glb_models.py](file:///Users/kimsuyeon/.gemini/antigravity-cli/brain/7cd831d3-dfec-4f7e-95aa-97dd26dcbfe8/scratch/package_glb_models.py)
-   - 실행: `python3 <path>/package_glb_models.py`
+1. **전기기능사 01번 / PLC 제어함 3D 데모 확장**
+   - Phase 3~4 GLB(`mccb_3p`, `fuse_2p`, `eocr_12p`, `contactor`, `relay_8p`, `timer`, `flickerRelay_8p`, `floatlessSwitch_8p`, `acMotor3p`, `tempController`, `plcUnit`)를 `catalog.ts`/`models3d.ts`에 등록하고 제어함 실습 회로 구성.
+2. **브랜치 통합 및 Git 푸시**
+   - 필요 시 `circuit-diagram` 브랜치(`ExamSequenceViewer`, `PlcLadderViewer`)의 2개 탭 통합 후 원격 브랜치 커밋 및 푸시.
 
 ---
 
-## 4. 다음 단계 작업 목록 (Next Steps — Phase 3 & Phase 4)
+## 7. 라이선스 크레딧 요약 (CC-BY-4.0 필수 표기 대상)
 
-다음 세션에서 `voltaic-project`에 3D 뷰어를 붙일 때 아래 순서대로 진행하면 됩니다:
-
-1. **✅ Step 1 (완료): `voltaic-project/public/models/`로 단일 `.glb` 에셋 패키징 완료**
-   - 27종 `ComponentType` 대표 모델(`<type>.glb`) + 전압별 배터리 6종(`battery_1_5v.glb` ~ `battery_24v.glb`) + 서브 변형 3종(`fuse_holder.glb`, `pushButton_tactile.glb`, `selectorSwitch_pcb.glb`) 등 **총 36개 `.glb` 파일(합계 3.76 MB)**이 [public/models](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/models) 경로에 생성 및 검증 완료되었습니다.
-2. **✅ Step 2 (완료): 3D 부품 메타데이터 및 단자 좌표 정의 ([models3d.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.ts), [models3d.test.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.test.ts))**
-   - 27종 전체 부품(`MODELS_3D`), 전압별 배터리 6종(`BATTERY_MODELS_3D`), 보조 파생 3종(`VARIANT_MODELS_3D`)의 `.glb` 경로, 실제 바운딩 박스 치수(`size: Vec3`), 단자별 3D 로컬 좌표(`terminals: Record<string, Vec3>`), 동적 PBR 재질 슬롯(`dynamicMaterials`) 정의 완료.
-   - 3D 회전·크기·월드 좌표 계산 헬퍼 함수(`getModel3dSpec`, `rotateVec3Y`, `size3dOf`, `componentWorldPosition3d`, `terminalWorldPosition3d`) 구현 및 36개 `.glb` 바이너리 대조 검증 통과.
-3. **✅ Step 3 (완료): Three.js / React Three Fiber 의존성 설치 및 3D 회로 조립 페이지·외부 연동 구현**
-   - [CircuitCanvas3D.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/CircuitCanvas3D.tsx): 27종 `.glb` 모델 렌더링, 단자 구슬 클릭 기반 3D 전선 연결(`clickTerminal`), 부품 3D 보드 드래그 이동(`moveComponent`), 스위치/버튼 더블클릭 토글, 실시간 시뮬레이션 시각화(LED·전구·표시등 발광 `emissive`, 저항 4색띠 자동 변경, DC모터 회전, 3D 전선 전류 입자 애니메이션) 구현 완료.
-   - [Standalone3DBuilder.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/Standalone3DBuilder.tsx) & [/3d/page.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/app/3d/page.tsx): 바로 3D 회로 조립 화면으로 진입하며 외부 웹사이트에서 `<iframe>`으로 임베드할 수 있는 `/3d` 전용 라우트 구현 완료 (`?embed=1`, `?readonly=1`, `?c=<encodedCircuit>` 지원).
-   - [bridge.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/embed/bridge.ts) & [EmbedModal.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/EmbedModal.tsx): 외부 웹사이트와 `window.postMessage`로 양방향 통신(`voltaic:load-doc`, `voltaic:add-component`, `voltaic:connect`, `voltaic:set-props`, `voltaic:circuit-change` 등)하는 브릿지 및 임베드 코드 복사 모달 구현 완료.
-   - [next.config.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/next.config.ts): `/3d` 및 `/models/*` 경로에 `frame-ancestors *` 및 `Access-Control-Allow-Origin: *` 헤더 설정 완료.
-4. **✅ Step 4 (완료): 라이선스 크레딧 표기 및 통합 테스트 웹페이지 구현**
-   - `CircuitCanvas3D.tsx` 하단에 `dcMotor` / `servo` 배치 시 CC-BY-4.0 출처 배지 자동 표시.
-   - **통합 테스트 벤치 웹페이지 ([/test-3d/page.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/app/test-3d/page.tsx))**:
-     - **탭 1**: `<iframe src="/3d?embed=1">` 임베드 + 6가지 시나리오 원클릭 회로 조립(`voltaic:load-doc`) + 원격 부품 추가/단자 배선(`postMessage`) + 실시간 시뮬레이션 수치·BOM·이벤트 로그 모니터
-     - **탭 2**: 전체 36종 `.glb` 3D 모델 턴테이블 뷰어 + 바운딩 박스 와이어프레임 + 3D 단자 핀 위치 구슬/좌표 전수 검수 갤러리
-   - **순수 외부 웹사이트 데모 HTML ([external-host-demo.html](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/external-host-demo.html))**: 프레임워크 없는 일반 외부 HTML 페이지에서 `<iframe>`과 `postMessage`로 3D 회로를 제어하는 독립 예제 페이지.
-   - Vitest 전체 12개 스위트(153개 테스트) 및 `next build` 프로덕션 빌드 무오류 통과.
+| 모델 | 출처 / 작성자 | 라이선스 |
+|---|---|---|
+| `dcMotor.glb`, `servo.glb` | "Electronics Components" by `Aficionado` (Sketchfab) | CC-BY-4.0 |
+| `arduinoUno.glb` | "Arduino Uno" by `kakaeka` (Sketchfab) | CC-BY-4.0 |
+| `breadboard.glb` | "Breadboard Arduino" by `syukurmanhia3` (Sketchfab) | CC-BY-4.0 |
+| 그 외 절차적/CAD 생성 모델 54종 | VOLTAIC 자체 파이프라인 생성 | 프로젝트 라이선스 |
