@@ -34,3 +34,5 @@
 
 ## Tablet workflow repair
 Starting opens the fixed tablet collection screen. Double-press each module button to create it; green checks confirm collection. After all 11 modules are present, the tablet shows the current pair of pins. Select pin 1 and pin 2 manually to create each of 32 wires. The workbench button collapses the tablet to reveal the opaque yellow terminal markers and line. Power and authentication controls appear only after wiring validates. The common power button also rejects incomplete wiring. Verified the entire collection, wiring and RFID authentication using only native 3D tablet clicks in the browser.
+
+Visibility repair: collecting a module now collapses the enlarged tablet and focuses the PC camera on the workbench, revealing the actual model. The smart lock power module sits at the front left. The inactive bench DC supply is hidden during this experiment to avoid covering the modules. Power, servo and buzzer terminals protrude outside their placeholder housings. Browser QA confirmed clicking the two actual 3D power/controller pins creates a real wire and advances the yellow guide.
