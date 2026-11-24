@@ -31,3 +31,6 @@
 검증: 전체 자동 테스트 132개 통과. PC 브라우저에서 11개 부품 수집, 32개 실제 배선, 미등록 RFID 거부, 1234# 및 등록 카드 인증, 서보 90°와 5초 재잠금 확인. 실제 VR 헤드셋/컨트롤러 실기 검증은 아직 수행하지 않았습니다.
 
 제품 실습 통합 수정: PC·공간·태블릿은 동일한 제품 목록과 시작 경로를 사용합니다. 도어락 전용 메뉴를 제거하고 잘못 연결됐던 태블릿 조건부 표시를 수정했습니다. 태블릿 제품 카드는 태블릿 크기에 맞춘 전용 배치를 사용합니다.
+
+## Tablet workflow repair
+Starting opens the fixed tablet collection screen. Double-press each module button to create it; green checks confirm collection. After all 11 modules are present, the tablet shows the current pair of pins. Select pin 1 and pin 2 manually to create each of 32 wires. The workbench button collapses the tablet to reveal the opaque yellow terminal markers and line. Power and authentication controls appear only after wiring validates. The common power button also rejects incomplete wiring. Verified the entire collection, wiring and RFID authentication using only native 3D tablet clicks in the browser.
