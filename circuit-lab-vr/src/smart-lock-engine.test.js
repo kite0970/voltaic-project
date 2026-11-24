@@ -15,3 +15,5 @@ test('no supply gives no voltage, LCD needs I2C, servo load changes current',()=
 import slots from './smart-lock-assets.json' with {type:'json'};
 import {lockPinLocal} from './smart-lock-config.js';
 test('linked GLB pins override placeholder coordinates for all eight model kinds',()=>{assert.equal(Object.values(slots).filter(Boolean).length,8);for(const m of lockModules){const slot=slots[m.kind];if(!slot)continue;assert.equal(m.placeholder,false);for(const pin of m.pins){assert.ok(slot.pins[pin],m.id+':'+pin);assert.deepEqual(lockPinLocal(m,pin),slot.pins[pin]);assert.ok(slot.pins[pin].every(Number.isFinite))}}});
+
+test('door hinge opens only after unlocking and holds the bolt until the door closes',()=>{let d=full();assert.equal(event(d,{type:'door'}).doorOpen,false);d=event(d,{type:'card',uid:'01020304'});d=tick(d,5);d=event(d,{type:'door'});assert.equal(d.doorOpen,true);d=tick(d,65);assert.equal(d.doorAngle,82);assert.equal(d.mode,'unlocked');assert.equal(d.angle,90);d=event(d,{type:'door'});d=tick(d,15);assert.equal(d.doorAngle,0);assert.equal(d.mode,'locked');assert.equal(d.angle,0)});
