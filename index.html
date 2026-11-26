@@ -185,7 +185,7 @@
           </div>
           <h2 class="section-title">COMPONENTS</h2>
           <p class="section-description">
-            회로를 구성하는 11가지 핵심 전자 부품을 한눈에 살펴보세요.
+            회로를 구성하는 55가지 핵심 전자 부품을 한눈에 살펴보세요.
             각 부품의 2D 일러스트와 핀 구조, 회로에서의 필수적인 역할과 작동 원리를 안내합니다.
           </p>
         </div>
@@ -504,16 +504,21 @@
 
       </div>
 
+      <div class="lab-level-action-row">
+        <p id="labLevelDescription">이 난이도의 회로를 선택해 직접 만들어 보세요.</p>
+        <button type="button" id="labStartLevelBtn">이 난이도에서 학습하기 →</button>
+      </div>
+
       <div class="lab-mission-area">
         <div class="lab-mission-header">
           <div>
             <span class="lab-eyebrow">MISSION LIST</span>
             <h3 id="labMissionTitle">BEGINNER MISSIONS</h3>
           </div>
-          <span id="labMissionCount">4 MISSIONS</span>
+          <span id="labMissionCount">6 MISSIONS</span>
         </div>
 
-        <div id="labMissionList" class="lab-mission-grid">
+        <div id="labMissionList" class="lab-mission-grid" hidden>
           <!-- JavaScript에서 난이도별 미션 생성 -->
         </div>
       </div>
@@ -530,25 +535,35 @@
         </div>
 
         <div class="lab-learning-steps">
-          <button class="lab-learning-step active" data-learning-step="1">
+          <button class="lab-learning-step active" data-learning-step="0">
             01. 완성 회로
           </button>
-          <button class="lab-learning-step" data-learning-step="2">
+          <button class="lab-learning-step" data-learning-step="1">
             02. 작동 원리
           </button>
-          <button class="lab-learning-step" data-learning-step="3">
+          <button class="lab-learning-step" data-learning-step="2">
             03. 직접 만들기
           </button>
-          <button class="lab-learning-step" data-learning-step="4">
+          <button class="lab-learning-step" data-learning-step="3">
             04. 회로 실행
           </button>
-          <button class="lab-learning-step" data-learning-step="5">
+          <button class="lab-learning-step" data-learning-step="4">
             05. 결과 확인
           </button>
         </div>
 
         <div id="labLearningContent" class="lab-learning-content">
           <!-- 선택한 학습 단계의 콘텐츠 -->
+        </div>
+
+        <div class="lab-learning-progress">
+          <div><span id="labLearningProgressLabel">1 / 5 단계</span><strong id="labLearningProgressPercent">20%</strong></div>
+          <div class="lab-learning-progress-track"><span id="labLearningProgressBar"></span></div>
+        </div>
+        <div class="lab-learning-controls">
+          <button type="button" id="labLearningPrevious">← 이전 단계</button>
+          <button type="button" id="labLearningHint">힌트 보기</button>
+          <button type="button" id="labLearningNext">다음 단계 →</button>
         </div>
 
       </div>
@@ -686,6 +701,11 @@
           <div id="labSimulationMessage" class="lab-simulation-message" aria-live="polite">
             부품을 배치하고 연결한 다음 회로를 실행하세요.
           </div>
+      <div id="labCircuitMetrics" class="lab-circuit-metrics" hidden aria-live="polite">
+        <span>전원 <b id="labMetricVoltage">—</b></span>
+        <span>저항 <b id="labMetricResistance">—</b></span>
+        <span>전류 <b id="labMetricCurrent">—</b></span>
+      </div>
 
         </div>
 
@@ -696,6 +716,19 @@
         <span class="lab-eyebrow">SELECTED COMPONENT</span>
         <h3 id="labSelectedName"></h3>
         <p id="labSelectedDescription"></p>
+        <div id="labSimulationSupport" class="lab-simulation-support" role="status"></div>
+        <div class="lab-component-controls">
+          <label id="labResistorControl" hidden>저항값
+            <select id="labResistorValue" aria-label="저항값 선택">
+              <option value="">값 미지정</option>
+              <option value="220">220 Ω</option>
+              <option value="330">330 Ω</option>
+              <option value="1000">1 kΩ</option>
+              <option value="10000">10 kΩ</option>
+            </select>
+          </label>
+          <button type="button" id="labSwitchToggle" hidden>스위치 켜기</button>
+        </div>
       </div>
 
     </div>
@@ -869,5 +902,7 @@
   <!-- JavaScript Modules -->
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script src="circuit-simulation.js"></script>
+  <script src="step-learn.js"></script>
 </body>
 </html>

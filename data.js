@@ -72,7 +72,7 @@ const VOLTAIC_DATA = {
     wireGnd: '#6C969D'
   },
 
-  // 11 Core Components Registry
+  // Electronic components registry
   components: [
     {
       id: 'battery',
@@ -1772,7 +1772,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "beginner",
     "levelName": "BEGINNER — 초급자",
     "index": 1,
-    "title": "LED 조명 켜기",
+    "title": "LED 조명 만들기",
     "subtitle": "기본 폐회로 구성과 LED 점등",
     "concepts": [
       "전압(Voltage)",
@@ -1866,7 +1866,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "beginner",
     "levelName": "BEGINNER — 초급자",
     "index": 2,
-    "title": "스위치로 LED 켜고 끄기",
+    "title": "버튼으로 LED 켜기",
     "subtitle": "기계식 접점 스위칭 제어",
     "concepts": [
       "스위치(Switch)",
@@ -1874,10 +1874,10 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
       "접점 연결",
       "수동 제어"
     ],
-    "summary": "누를 때만 접점이 닫혀 전류를 통전시키는 푸시 버튼을 회로에 직렬로 배치하여 수동 조명 제어를 실습합니다.",
+    "summary": "푸시 버튼 접점을 LED 회로에 직렬로 넣고 접점이 열리고 닫힐 때 회로 상태가 바뀌는 것을 확인합니다.",
     "duration": "15분",
     "difficulty": "★☆☆☆☆",
-    "principle": "평상시 버튼 접점은 떨어져 있어 개방 회로(Open Circuit) 상태로 전류가 흐르지 않습니다. 사용자가 버튼을 누르면 내부 접편이 닿아 폐회로가 되며 LED가 즉시 켜집니다.",
+    "principle": "평상시 버튼 접점은 떨어져 있어 개방 회로(Open Circuit) 상태로 전류가 흐르지 않습니다. 작업 화면에서 푸시 버튼을 선택한 뒤 스위치 ON으로 접점을 닫으면 폐회로가 되어 LED가 켜지고, OFF로 바꾸면 다시 꺼집니다.",
     "parts": [
       {
         "type": "battery",
@@ -1906,9 +1906,9 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     ],
     "guideSteps": [
       "1. 배터리(+) 단자를 푸시 버튼의 1번 단자에 연결합니다.",
-      "2. 버튼의 2번 단자를 330Ω 저항에 연결합니다.",
+      "2. 버튼의 반대쪽 접점(2A)을 330Ω 저항에 연결합니다. 4핀 버튼은 1A–1B와 2A–2B가 각각 내부 연결되고, 작업 화면에서 ON으로 바꾸면 두 쌍 사이가 이어집니다.",
       "3. 저항 출력을 LED 양극(+)에, LED 음극(-)을 배터리(-)에 연결합니다.",
-      "4. 회로를 실행하고 스위치를 클릭하여 실시간 ON/OFF 제어를 경험합니다."
+      "4. 푸시 버튼을 선택하고 스위치 켜기 버튼을 눌러 ON으로 만든 다음 회로를 실행해 LED 점등을 확인합니다. 스위치를 OFF로 바꾸고 다시 실행해 회로가 끊기는 것도 확인합니다."
     ],
     "defaultSetup": {
       "components": [
@@ -1954,7 +1954,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
         },
         {
           "fromComp": "btn-1",
-          "fromPin": 1,
+          "fromPin": 2,
           "toComp": "res-1",
           "toPin": 0
         },
@@ -2230,7 +2230,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "intermediate",
     "levelName": "INTERMEDIATE — 중급자",
     "index": 1,
-    "title": "가변저항으로 LED 밝기 조절하기",
+    "title": "가변저항으로 LED 밝기 조절",
     "subtitle": "아날로그 저항 변화와 조명 디밍",
     "concepts": [
       "가변저항(Potentiometer)",
@@ -2343,7 +2343,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "intermediate",
     "levelName": "INTERMEDIATE — 중급자",
     "index": 2,
-    "title": "CDS 센서를 활용한 자동 조명",
+    "title": "CDS 센서 자동 조명",
     "subtitle": "광도전 효과 기반 스마트 야간등",
     "concepts": [
       "CDS 센서(LDR)",
@@ -2482,7 +2482,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "intermediate",
     "levelName": "INTERMEDIATE — 중급자",
     "index": 3,
-    "title": "버튼과 부저 연결하기",
+    "title": "버튼과 부저 회로",
     "subtitle": "청각적 오디오 알람 시스템",
     "concepts": [
       "피에조 부저(Piezo Buzzer)",
@@ -2621,7 +2621,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "intermediate",
     "levelName": "INTERMEDIATE — 중급자",
     "index": 4,
-    "title": "스위치로 DC 모터 제어하기",
+    "title": "스위치로 모터 제어하기",
     "subtitle": "전자기력을 이용한 회전 동력 제어",
     "concepts": [
       "DC 모터(Brushed Motor)",
@@ -2873,7 +2873,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "advanced",
     "levelName": "ADVANCED — 상급자",
     "index": 2,
-    "title": "버튼과 서보 모터 연결하기",
+    "title": "버튼과 서보 모터 제어",
     "subtitle": "정밀 각도 위치 제어 메커니즘",
     "concepts": [
       "서보 모터(Servo Motor)",
@@ -2998,7 +2998,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "advanced",
     "levelName": "ADVANCED — 상급자",
     "index": 3,
-    "title": "센서와 부저를 결합한 알림 회로",
+    "title": "센서와 부저를 조합한 회로",
     "subtitle": "환경 임계치 기반 오디오 경보 시스템",
     "concepts": [
       "센서 인터페이싱",
@@ -3136,7 +3136,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "advanced",
     "levelName": "ADVANCED — 상급자",
     "index": 4,
-    "title": "여러 부품을 조합한 응용 회로",
+    "title": "복합 회로 구성",
     "subtitle": "스위치+가변저항+모터+LED 멀티 인터랙션 머신",
     "concepts": [
       "시스템 통합(System Integration)",
@@ -3295,7 +3295,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "expert",
     "levelName": "EXPERT — 전문가",
     "index": 1,
-    "title": "전압과 전류 계산하기",
+    "title": "전압과 전류 계산",
     "subtitle": "옴의 법칙과 회로 수치 계측 검증",
     "concepts": [
       "옴의 법칙(V=IR)",
@@ -3387,7 +3387,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "expert",
     "levelName": "EXPERT — 전문가",
     "index": 2,
-    "title": "저항값 직접 설계하기",
+    "title": "저항값 설계",
     "subtitle": "목표 전류(20mA) 맞춤형 저항 산출",
     "concepts": [
       "저항 설계 공식",
@@ -3479,7 +3479,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "expert",
     "levelName": "EXPERT — 전문가",
     "index": 3,
-    "title": "퓨즈를 활용한 보호 회로 만들기",
+    "title": "퓨즈를 활용한 보호 회로",
     "subtitle": "과전류 차단 및 화재 예방 안전단",
     "concepts": [
       "1A 퓨즈(Cartridge Fuse)",
@@ -3592,7 +3592,7 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
     "level": "expert",
     "levelName": "EXPERT — 전문가",
     "index": 4,
-    "title": "회로 오류 분석 및 진단하기",
+    "title": "회로 오류 분석 및 진단",
     "subtitle": "디버깅 및 결함 회로 진단 수리",
     "concepts": [
       "오류 진단(Fault Diagnosis)",
@@ -3702,3 +3702,217 @@ High 신호가 1.0ms이면 0도, 1.5ms이면 90도(중립), 2.0ms이면 180도�
   }
 ]
 };
+
+// Additional hands-on missions use the same component registry and validator
+// as the base curriculum; these examples intentionally require manual wiring.
+function makeStepLearnMission(extra) {
+  const setupComponents = extra.parts.map(part => ({
+    id: part.id, type: part.type, x: part.x, y: part.y, rot: 0, val: part.spec
+  }));
+  return {
+    id: extra.id,
+    level: extra.level,
+    levelName: extra.levelName,
+    index: extra.index,
+    title: extra.title,
+    subtitle: extra.subtitle,
+    concepts: extra.concepts,
+    summary: extra.summary,
+    duration: extra.duration || '15분',
+    difficulty: extra.difficulty,
+    principle: extra.principle,
+    parts: extra.parts.map(({ type, name, spec, role }) => ({ type, name, spec, role })),
+    guideSteps: extra.guideSteps,
+    defaultSetup: { components: setupComponents, targetWires: extra.targetWires },
+    successTakeaways: extra.successTakeaways,
+    ...(extra.requiredSwitchOn ? { requiredSwitchOn: extra.requiredSwitchOn } : {})
+  };
+}
+
+const VOLTAIC_ADDITIONAL_STEP_MISSIONS = [
+  makeStepLearnMission({
+    id: 'b5', level: 'beginner', levelName: 'BEGINNER — 초급자', index: 5,
+    title: '다이오드 방향 확인하기', subtitle: '한 방향으로만 흐르는 전류와 극성',
+    concepts: ['다이오드', '애노드(A)', '캐소드(K)', '극성'],
+    summary: '저항과 다이오드를 연결하고, 다이오드의 방향이 전류의 흐름을 어떻게 바꾸는지 확인합니다.',
+    difficulty: '★★☆☆☆', principle: '다이오드는 애노드(A)에서 캐소드(K) 방향으로 전류를 통과시키고 반대 방향은 차단합니다. 전원을 반대로 연결하면 회로 검사에서 극성 오류가 표시됩니다.',
+    parts: [
+      { id: 'bat-1', type: 'battery', x: 70, y: 145, name: '9V 배터리', spec: '9V DC', role: '회로에 직류 전압을 공급합니다.' },
+      { id: 'res-1', type: 'resistor', x: 280, y: 145, name: '220Ω 저항', spec: '220Ω', role: '전류를 제한합니다.' },
+      { id: 'dio-1', type: 'diode', x: 490, y: 145, name: '정류 다이오드', spec: 'A → K', role: '전류가 한 방향으로 흐르도록 합니다.' }
+    ],
+    guideSteps: [
+      '9V 배터리의 + 단자를 220Ω 저항의 한쪽 단자에 연결합니다.',
+      '저항의 반대쪽을 다이오드의 A(애노드) 단자에 연결합니다.',
+      '다이오드 K(캐소드) 단자를 배터리 − 단자에 연결합니다.',
+      '회로를 실행해 CLOSED LOOP를 확인하고, 안내된 A/K 방향을 살펴봅니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'res-1', toPin: 0 },
+      { fromComp: 'res-1', fromPin: 1, toComp: 'dio-1', toPin: 0 },
+      { fromComp: 'dio-1', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '다이오드의 A에서 K 방향으로 전류가 흐르는 기본 극성을 확인했습니다.'
+  }),
+  makeStepLearnMission({
+    id: 'b6', level: 'beginner', levelName: 'BEGINNER — 초급자', index: 6,
+    title: '3V 배터리로 LED 회로 만들기', subtitle: '낮은 전압 전원과 LED 극성',
+    concepts: ['3V 전원', '전류 제한 저항', 'LED 극성'],
+    summary: '3V 배터리 홀더, 저항, LED를 연결해 전원 전압이 달라져도 폐회로와 극성을 확인하는 연습을 합니다.',
+    difficulty: '★★☆☆☆', principle: '배터리가 회로에 전위차를 제공하고, 저항은 전류를 제한합니다. LED는 A(애노드)에서 K(캐소드) 방향으로 연결해야 켜집니다.',
+    parts: [
+      { id: 'bat-1', type: 'battery-3v', x: 70, y: 145, name: '3V 배터리 홀더', spec: '3V DC', role: 'AA 배터리 2개로 직류 전원을 공급합니다.' },
+      { id: 'res-1', type: 'resistor', x: 280, y: 145, name: '220Ω 저항', spec: '220Ω', role: 'LED 회로의 전류를 제한합니다.' },
+      { id: 'led-1', type: 'led', x: 490, y: 145, name: 'LED', spec: 'A → K', role: '전기에너지를 빛으로 바꿉니다.' }
+    ],
+    guideSteps: [
+      '3V 배터리 홀더의 + 단자를 220Ω 저항의 한쪽 단자에 연결합니다.',
+      '저항의 반대쪽 단자를 LED의 A(애노드)에 연결합니다.',
+      'LED의 K(캐소드)를 배터리 홀더의 − 단자에 연결합니다.',
+      '회로를 실행해 연결 상태와 LED 반응을 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'res-1', toPin: 0 },
+      { fromComp: 'res-1', fromPin: 1, toComp: 'led-1', toPin: 0 },
+      { fromComp: 'led-1', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '전원 전압과 무관하게 LED 극성과 직렬 저항이 필요하다는 점을 확인했습니다.'
+  }),
+  makeStepLearnMission({
+    id: 'i5', level: 'intermediate', levelName: 'INTERMEDIATE — 중급자', index: 5,
+    title: '두 모터를 병렬로 작동하기', subtitle: '분기 회로와 스위치 제어',
+    concepts: ['병렬 분기', 'DC 모터', '유지형 스위치'],
+    summary: '스위치 뒤에서 두 모터로 전원을 분기해 병렬 부하를 만들고 두 모터의 작동을 확인합니다.',
+    difficulty: '★★★☆☆', principle: '병렬 회로의 각 가지는 전원 양극과 음극 사이에 별도의 경로를 만듭니다. 스위치를 열면 두 가지의 전류 경로가 함께 끊깁니다.',
+    requiredSwitchOn: ['sw-1'],
+    parts: [
+      { id: 'bat-1', type: 'battery', x: 70, y: 145, name: '9V 배터리', spec: '9V DC', role: '두 부하에 전원을 공급합니다.' },
+      { id: 'sw-1', type: 'slide-switch', x: 255, y: 145, name: '슬라이드 스위치', spec: 'SPDT', role: '두 병렬 가지의 전원을 함께 제어합니다.' },
+      { id: 'motor-1', type: 'dc-motor', x: 465, y: 90, name: 'DC 모터 1', spec: 'DC', role: '전기에너지를 회전 운동으로 바꿉니다.' },
+      { id: 'motor-2', type: 'dc-motor', x: 465, y: 215, name: 'DC 모터 2', spec: 'DC', role: '두 번째 병렬 부하로 작동합니다.' }
+    ],
+    guideSteps: [
+      '배터리 +를 슬라이드 스위치 COM 단자에 연결합니다.',
+      '스위치의 한쪽 출력 단자를 두 모터의 첫 번째 단자에 각각 연결합니다.',
+      '두 모터의 남은 단자를 배터리 −에 각각 연결합니다.',
+      '스위치를 ON으로 바꾸고 실행해 두 모터가 함께 작동하는지 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'sw-1', toPin: 1 },
+      { fromComp: 'sw-1', fromPin: 2, toComp: 'motor-1', toPin: 0 },
+      { fromComp: 'motor-1', fromPin: 1, toComp: 'bat-1', toPin: 1 },
+      { fromComp: 'sw-1', fromPin: 2, toComp: 'motor-2', toPin: 0 },
+      { fromComp: 'motor-2', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '하나의 스위치가 두 개의 병렬 모터 가지를 동시에 제어합니다.'
+  }),
+  makeStepLearnMission({
+    id: 'i6', level: 'intermediate', levelName: 'INTERMEDIATE — 중급자', index: 6,
+    title: '파일럿 램프 두 개 연결하기', subtitle: '병렬 표시등과 전원 스위치',
+    concepts: ['파일럿 램프', '병렬 연결', '전원 제어'],
+    summary: '제어 패널 표시등 두 개를 병렬로 연결하고 스위치로 함께 켜고 끕니다.',
+    difficulty: '★★★☆☆', principle: '병렬 연결에서는 각 표시등이 전원에 나란히 연결됩니다. 어느 한 가지에 연결 문제가 생겨도 다른 가지의 경로는 별도로 유지됩니다.',
+    requiredSwitchOn: ['sw-1'],
+    parts: [
+      { id: 'bat-1', type: 'battery', x: 70, y: 145, name: '9V 배터리', spec: '9V DC', role: '표시등 회로의 전원입니다.' },
+      { id: 'sw-1', type: 'toggle-switch', x: 255, y: 145, name: '토글 스위치', spec: 'SPDT', role: '두 표시등에 공급되는 전원을 제어합니다.' },
+      { id: 'lamp-1', type: 'pilot-lamp', x: 475, y: 90, name: '파일럿 램프 1', spec: '표시등', role: '첫 번째 작동 상태를 표시합니다.' },
+      { id: 'lamp-2', type: 'pilot-lamp', x: 475, y: 215, name: '파일럿 램프 2', spec: '표시등', role: '두 번째 병렬 표시등입니다.' }
+    ],
+    guideSteps: [
+      '배터리 +를 토글 스위치 COM 단자에 연결합니다.',
+      '스위치의 출력 단자에서 두 파일럿 램프의 한쪽 단자로 각각 분기합니다.',
+      '두 파일럿 램프의 남은 단자를 배터리 −에 연결합니다.',
+      '스위치를 ON으로 바꾸고 실행해 표시등 두 개를 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'sw-1', toPin: 1 },
+      { fromComp: 'sw-1', fromPin: 2, toComp: 'lamp-1', toPin: 0 },
+      { fromComp: 'lamp-1', fromPin: 1, toComp: 'bat-1', toPin: 1 },
+      { fromComp: 'sw-1', fromPin: 2, toComp: 'lamp-2', toPin: 0 },
+      { fromComp: 'lamp-2', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '두 표시등이 병렬 가지로 연결되고 토글 스위치가 공통 전원을 제어합니다.'
+  }),
+  makeStepLearnMission({
+    id: 'a5', level: 'advanced', levelName: 'ADVANCED — 상급자', index: 5,
+    title: '릴레이 접점으로 표시등 제어하기', subtitle: '코일과 출력 접점의 역할',
+    concepts: ['릴레이 코일', 'NO 접점', '파일럿 램프'],
+    summary: '릴레이 코일에 전원을 공급하고 접점을 전환해 파일럿 램프를 제어합니다.',
+    difficulty: '★★★★☆', principle: '릴레이 코일 A1/A2에 전원이 인가되면 내부 접점 COM(11)과 NO(14)가 연결됩니다. 이 학습 모델에서는 접점 상태를 부품 선택 후 스위치 제어 버튼으로 바꿉니다.',
+    requiredSwitchOn: ['relay-1'],
+    parts: [
+      { id: 'bat-1', type: 'battery', x: 70, y: 145, name: '9V 배터리', spec: '9V DC', role: '릴레이 코일과 램프 회로의 전원입니다.' },
+      { id: 'relay-1', type: 'relay', x: 280, y: 145, name: '5핀 릴레이', spec: 'A1/A2 · 11/14', role: '코일 동작으로 출력 접점을 전환합니다.' },
+      { id: 'lamp-1', type: 'pilot-lamp', x: 500, y: 145, name: '파일럿 램프', spec: '표시등', role: '릴레이 출력 접점의 상태를 보여줍니다.' }
+    ],
+    guideSteps: [
+      '배터리 +와 −를 릴레이 코일 A1, A2에 각각 연결합니다.',
+      '배터리 +를 릴레이 COM(11) 접점에 연결합니다.',
+      '릴레이 NO(14)를 파일럿 램프 한쪽에 연결하고 램프의 남은 단자를 배터리 −에 연결합니다.',
+      '릴레이를 선택해 ON으로 바꾼 다음 실행해 램프의 작동을 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'relay-1', toPin: 0 },
+      { fromComp: 'relay-1', fromPin: 1, toComp: 'bat-1', toPin: 1 },
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'relay-1', toPin: 2 },
+      { fromComp: 'relay-1', fromPin: 4, toComp: 'lamp-1', toPin: 0 },
+      { fromComp: 'lamp-1', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '릴레이 코일과 출력 접점의 배선을 구분하고 접점 상태에 따른 부하 제어를 확인했습니다.'
+  }),
+  makeStepLearnMission({
+    id: 'e5', level: 'expert', levelName: 'EXPERT — 전문가', index: 5,
+    title: '직렬 저항의 합성값 계산하기', subtitle: '직렬 저항과 옴의 법칙',
+    concepts: ['직렬 저항', '합성 저항', '옴의 법칙'],
+    summary: '220Ω과 330Ω 저항을 직렬로 연결하고 합성 저항과 이상적인 전류를 확인합니다.',
+    difficulty: '★★★★☆', principle: '직렬 저항은 R합 = R1 + R2로 합산됩니다. 9V 전원에 220Ω과 330Ω을 직렬 연결하면 합성 저항은 550Ω이고, 이상적인 전류는 I = V/R = 9/550A입니다.',
+    parts: [
+      { id: 'bat-1', type: 'battery', x: 70, y: 145, name: '9V 배터리', spec: '9V DC', role: '회로 전압을 제공합니다.' },
+      { id: 'res-1', type: 'resistor', x: 280, y: 145, name: '저항 1', spec: '220Ω', role: '첫 번째 직렬 저항입니다.' },
+      { id: 'res-2', type: 'resistor', x: 490, y: 145, name: '저항 2', spec: '330Ω', role: '두 번째 직렬 저항입니다.' }
+    ],
+    guideSteps: [
+      '배터리 +를 첫 번째 저항에 연결합니다.',
+      '첫 번째 저항의 반대쪽을 두 번째 저항에 연결합니다.',
+      '두 번째 저항의 남은 단자를 배터리 −에 연결해 폐회로를 만듭니다.',
+      '두 저항을 각각 220Ω, 330Ω으로 설정하고 실행해 합성 저항과 계산 전류를 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'bat-1', fromPin: 0, toComp: 'res-1', toPin: 0 },
+      { fromComp: 'res-1', fromPin: 1, toComp: 'res-2', toPin: 0 },
+      { fromComp: 'res-2', fromPin: 1, toComp: 'bat-1', toPin: 1 }
+    ],
+    successTakeaways: '직렬 저항의 합성값과 전류를 작업판의 저항 설정에 따른 계산값으로 확인했습니다.'
+  }),
+  makeStepLearnMission({
+    id: 'e6', level: 'expert', levelName: 'EXPERT — 전문가', index: 6,
+    title: '24V 회로의 저항과 전류 계산하기', subtitle: '전원 사양을 반영한 옴의 법칙',
+    concepts: ['24V DC 전원', '1kΩ 저항', '전류 계산'],
+    summary: '24V 전원과 1kΩ 저항으로 폐회로를 만들고 전원 전압과 저항값으로 계산된 전류를 확인합니다.',
+    difficulty: '★★★★☆', principle: '옴의 법칙에 따라 I = V/R입니다. 24V와 1kΩ을 사용하면 이상적인 계산 전류는 0.024A(24mA)입니다. 이 단순 모델은 전원과 저항 외의 실제 부하·전력 정격은 계산하지 않습니다.',
+    parts: [
+      { id: 'psu-1', type: 'battery-24v', x: 70, y: 145, name: '24V SMPS', spec: '24V DC', role: '작업판의 DC 전원 모델입니다.' },
+      { id: 'res-1', type: 'resistor', x: 390, y: 145, name: '1kΩ 저항', spec: '1kΩ', role: '전류 계산을 위한 부하 저항입니다.' }
+    ],
+    guideSteps: [
+      'SMPS의 DC + 출력 단자를 1kΩ 저항 한쪽에 연결합니다. AC 입력 단자는 사용하지 않습니다.',
+      '저항의 반대쪽을 SMPS의 DC − 출력 단자에 연결합니다.',
+      '저항값을 1kΩ으로 설정한 뒤 회로를 실행합니다.',
+      '표시된 전압·저항·전류가 24V / 1kΩ / 24mA인지 확인합니다.'
+    ],
+    targetWires: [
+      { fromComp: 'psu-1', fromPin: 2, toComp: 'res-1', toPin: 0 },
+      { fromComp: 'res-1', fromPin: 1, toComp: 'psu-1', toPin: 3 }
+    ],
+    successTakeaways: '작업판에 지정한 24V 전원과 1kΩ 저항으로 계산된 이상적인 전류를 확인했습니다.'
+  })
+];
+
+VOLTAIC_DATA.stepLearnMissions.push(...VOLTAIC_ADDITIONAL_STEP_MISSIONS);
+for (const mission of VOLTAIC_ADDITIONAL_STEP_MISSIONS) {
+  const level = VOLTAIC_DATA.learningLevels.find(item => item.levelId === mission.level);
+  if (!level) continue;
+  level.circuitCount += 1;
+  level.topics.push(mission.title);
+}
