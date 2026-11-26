@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOLTAIC | 전기를 이해하고, 직접 연결하다</title>
+  <meta name="description" content="전기 지식이 부족한 디자인 전공자, 초보자, 메이커를 위한 직관적인 2D 회로 교육 및 제작 플랫폼 VOLTAIC">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Favicon Icon (Vector SVG Inline) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23392B58'/><path d='M16 6 L10 18 L15 18 L13 26 L22 14 L17 14 Z' fill='%2399D5C9'/></svg>">
+</head>
+<body class="blueprint-grid-bg">
+
+  <!-- ==========================================================================
+       SITE HEADER & FIXED NAVIGATION
+       ========================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container nav-container">
+      <!-- Brand Logo -->
+      <a href="#home" class="brand-logo" aria-label="VOLTAIC 홈으로 이동">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span>VOLTAIC</span>
+        <span class="brand-badge">CIRCUIT 2.0</span>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav role="navigation" aria-label="메인 네비게이션">
+        <ul class="nav-menu">
+          <li><a href="#home" class="nav-link active">HOME</a></li>
+          <li><a href="#circuit-learn" class="nav-link">CIRCUIT LEARN</a></li>
+          <li><a href="#components" class="nav-link">COMPONENTS</a></li>
+          <li><a href="#free-create" class="nav-link">FREE CREATE</a></li>
+          <li><a href="#my-work" class="nav-link">MY WORK</a></li>  
+        </ul>
+      </nav>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <a href="#voltaicLabView" data-open-lab class="btn-header-cta" title="2D CIRCUIT LAB 실습실 진입">
+          <span>2D CIRCUIT LAB</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+        <button class="mobile-nav-toggle" aria-label="모바일 메뉴 열기">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main role="main">
+    <!-- ==========================================================================
+         SECTION 01: HERO
+         ========================================================================== -->
+    <section class="hero-section" id="home">
+      <div class="container hero-grid">
+        <!-- Hero Text Content -->
+        <div class="hero-content">
+          <div class="eyebrow-tag">
+            <span>BEGINNER TO MAKER PLATFORM</span>
+          </div>
+
+          <h1 class="hero-headline">
+            전기를 이해하고,<br>
+            <span class="accent">직접 연결하다.</span>
+          </h1>
+
+          <p class="hero-subhead">
+            복잡하게만 느껴졌던 전기 회로를 쉽고 직관적으로 배우고, 나만의 회로를 만들어 보세요.
+            디자인 전공자와 초보자를 위한 2D 기반 인터랙티브 전자 회로 교육 플랫폼입니다.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#voltaicLabView" data-open-lab class="btn btn-primary" title="2D CIRCUIT LAB 진입">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>회로 학습 시작하기</span>
+            </a>
+            <a href="#voltaicLabView" data-open-lab class="btn btn-secondary" title="브레드보드 자유 회로 제작 공간 진입">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>자유 제작하기</span>
+            </a>
+          </div>
+
+          <!-- Hero Metrics Strip -->
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <span class="metric-value">4단계</span>
+              <span class="metric-label">체계적 커리큘럼</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <span class="metric-value">11종</span>
+              <span class="metric-label">전자 핵심 부품 도감</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <span class="metric-value">100% 2D</span>
+              <span class="metric-label">직관적 완성형 회로</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual: Real Completed 2D Interactive Circuit Loop -->
+        <div class="hero-visual-card">
+          <div class="hero-card-header">
+            <div class="circuit-status-indicator">
+              <span class="status-dot active" id="heroStatusDot"></span>
+              <span id="heroStatusText">CLOSED LOOP (통전 상태)</span>
+            </div>
+            <span class="circuit-mode-pill">INTERACTIVE 2D SCHEMATIC</span>
+          </div>
+
+          <div class="hero-canvas-container" id="heroCanvasContainer">
+            <!-- Rendered dynamically by script.js -->
+          </div>
+
+          <div class="hero-card-footer">
+            <button class="circuit-toggle-btn" id="heroCircuitToggleBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>스위치 열기 (OFF)</span>
+            </button>
+            <span class="circuit-telemetry" id="heroTelemetry">V: 3.0V DC | I: 15.2mA | R: 220Ω (정상 점등)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 02: CIRCUIT LEARN (The Core Section)
+         ========================================================================== -->
+    <section class="learn-section" id="circuit-learn">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow-tag">
+            <span>CIRRICULUM &amp; SCHEMATICS</span>
+          </div>
+          <h2 class="section-title">CIRCUIT LEARN</h2>
+          <p class="section-description">
+            나의 수준에 맞는 회로부터 시작해 보세요.
+            초급자부터 전문가까지 단계별로 부품의 수와 결선 구조가 심화되며, 완성된 2D 회로로 원리를 한눈에 마스터합니다.
+          </p>
+        </div>
+
+        <!-- 5 Circuit Level Cards Grid -->
+        <div class="learn-cards-grid" id="circuitLearnGrid">
+          <!-- Dynamically loaded from data.js: 
+               1. 초급자 BEGINNER
+               2. 중급자 INTERMEDIATE
+               3. 상급자 ADVANCED
+               4. 전문가 EXPERT
+               5. 자유로 만들기 FREE CREATE (Distinct Highlight Card) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 03: COMPONENTS (부품 도감)
+         ========================================================================== -->
+    <section class="components-section" id="components">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow-tag">
+            <span>ELECTRONIC ENCYCLOPEDIA</span>
+          </div>
+          <h2 class="section-title">COMPONENTS</h2>
+          <p class="section-description">
+            회로를 구성하는 11가지 핵심 전자 부품을 한눈에 살펴보세요.
+            각 부품의 2D 일러스트와 핀 구조, 회로에서의 필수적인 역할과 작동 원리를 안내합니다.
+          </p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="comp-filter-bar">
+          <button class="filter-btn active" data-filter="all" id="filterBtnAll">전체 부품</button>
+          <button class="filter-btn" data-filter="전원">전원 (Power)</button>
+          <button class="filter-btn" data-filter="스위치">입력 스위치 (Switch)</button>
+          <button class="filter-btn" data-filter="센서">센서 (Sensor)</button>
+          <button class="filter-btn" data-filter="수동">수동 소자 (Passive)</button>
+          <button class="filter-btn" data-filter="액추에이터">액추에이터 (Actuator)</button>
+          <button class="filter-btn" data-filter="출력">출력 소자 (Output)</button>
+          <button class="filter-btn" data-filter="보호">보호 소자 (Protection)</button>
+          <button class="filter-btn" data-filter="계측기">계측기 (Measurement)</button>
+          <button class="filter-btn" data-filter="산업용">산업용 (Industrial)</button>
+        </div>
+
+        <!-- 11 Components Grid -->
+        <div class="components-grid" id="componentsGrid">
+          <!-- Rendered dynamically by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 04: FREE CREATE (자유 제작 & 추천)
+         ========================================================================== -->
+    <section class="free-create-section" id="free-create">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow-tag">
+            <span>GOAL-ORIENTED PROTOTYPING</span>
+          </div>
+          <h2 class="section-title">FREE CREATE</h2>
+          <p class="section-description">
+            원하는 제작 목표를 선택하면 필요한 부품 목록과 최적의 추천 회로 블루프린트를 즉시 제안해 드립니다.
+          </p>
+        </div>
+
+        <div class="free-create-grid">
+          <!-- Left: Goal Selector Menu -->
+          <div class="goal-selector-panel">
+            <h3 class="goal-panel-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="12 8 8 12 12 16 12 8"></polygon>
+              </svg>
+              <span>만들고 싶은 결과 선택하기</span>
+            </h3>
+
+            <div class="goal-buttons-list" id="goalButtonsList">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+          </div>
+
+          <!-- Right: Dynamic Blueprint Preview Box -->
+          <div class="blueprint-preview-box" id="blueprintPreviewBox">
+            <!-- Rendered dynamically by script.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 05: MY WORK (내 작업실)
+         ========================================================================== -->
+    <section class="mywork-section" id="my-work">
+      <div class="container">
+        <div class="mywork-top-bar">
+          <div>
+            <div class="eyebrow-tag">
+              <span>MY WORKSPACE &amp; HISTORY</span>
+            </div>
+            <h2 class="section-title" style="margin-bottom: 0;">MY WORK</h2>
+          </div>
+          <div class="mywork-stats-strip">
+            <div class="stat-pill" id="myWorkTotalCount">3개 보관 중</div>
+            <button class="btn btn-secondary" type="button" data-open-lab>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>새 회로 프로젝트 시작</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- My Work Cards Grid -->
+        <div class="mywork-grid" id="myWorkGrid">
+          <!-- Rendered dynamically from localStorage & data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECTION 06: BOTTOM CTA & FOOTER (Midnight Violet #2D0320)
+         ========================================================================== -->
+    <div class="footer-cta-wrapper">
+      <!-- High-Impact Bottom CTA Banner -->
+      <section class="cta-banner-section">
+        <div class="container">
+          <div class="eyebrow-tag" style="background: rgba(153, 213, 201, 0.15); color: #99D5C9; border-color: rgba(153, 213, 201, 0.3);">
+            <span>TAKE YOUR NEXT STEP</span>
+          </div>
+          <h2 class="cta-headline">MAKE YOUR OWN CIRCUIT.</h2>
+          <p class="cta-subtext">
+            배운 내용을 바탕으로 직접 회로를 만들고 새로운 가능성을 발견하세요.
+            디자인과 기술이 만나는 창의적인 전기 회로 제작이 지금 시작됩니다.
+          </p>
+          <a href="#voltaicLabView" data-open-lab class="btn btn-cta-giant" title="2D CIRCUIT LAB 시작하기">
+            <span>START CREATING</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Site Footer -->
+      <footer class="site-footer" role="contentinfo">
+        <div class="container">
+          <div class="footer-top-grid">
+            <!-- Brand Column -->
+            <div>
+              <div class="footer-brand-title">
+                <div class="brand-icon" style="background: #99D5C9; color: #2D0320;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </div>
+                <span>VOLTAIC</span>
+              </div>
+              <p class="footer-brand-desc">
+                전기 지식이 없는 비전공자, 디자이너, 초보 메이커를 위한 미니멀 에디토리얼 전기 회로 교육 및 설계 시스템입니다.
+              </p>
+            </div>
+
+            <!-- Links Column 1: Learning -->
+            <div>
+              <h4 class="footer-col-title">CIRCUIT LEARN</h4>
+              <ul class="footer-links-list">
+                <li><a href="#card-beginner" class="footer-link">초급자 (BEGINNER)</a></li>
+                <li><a href="#card-intermediate" class="footer-link">중급자 (INTERMEDIATE)</a></li>
+                <li><a href="#card-advanced" class="footer-link">상급자 (ADVANCED)</a></li>
+                <li><a href="#card-expert" class="footer-link">전문가 (EXPERT)</a></li>
+                <li><a href="#card-free-create" class="footer-link">자유로 만들기</a></li>
+              </ul>
+            </div>
+
+            <!-- Links Column 2: Platform -->
+            <div>
+              <h4 class="footer-col-title">EXPLORE</h4>
+              <ul class="footer-links-list">
+                <li><a href="#components" class="footer-link">전자 부품 도감 (11종)</a></li>
+                <li><a href="#free-create" class="footer-link">목표별 맞춤 회로 추천</a></li>
+                <li><a href="#my-work" class="footer-link">내 작업실 및 BOM 내보내기</a></li>
+                <li><a href="javascript:openCircuitDetailModal('led-basic')" class="footer-link">샘플 회로 튜토리얼</a></li>
+              </ul>
+            </div>
+
+            <!-- Color Palette System Specification -->
+            <div>
+              <h4 class="footer-col-title">DESIGN PALETTE</h4>
+              <div class="footer-palette-showcase">
+                <div class="palette-swatch-row">
+                  <span class="swatch-color-chip" style="background: #99D5C9;"></span>
+                  <span>Pearl Aqua: #99D5C9</span>
+                </div>
+                <div class="palette-swatch-row">
+                  <span class="swatch-color-chip" style="background: #6C969D;"></span>
+                  <span>Pacific Blue: #6C969D</span>
+                </div>
+                <div class="palette-swatch-row">
+                  <span class="swatch-color-chip" style="background: #645E9D;"></span>
+                  <span>Dusty Grape: #645E9D</span>
+                </div>
+                <div class="palette-swatch-row">
+                  <span class="swatch-color-chip" style="background: #392B58;"></span>
+                  <span>Dark Amethyst: #392B58</span>
+                </div>
+                <div class="palette-swatch-row">
+                  <span class="swatch-color-chip" style="background: #2D0320;"></span>
+                  <span>Midnight Violet: #2D0320</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Bar -->
+          <div class="footer-bottom-bar">
+            <span>&copy; 2026 VOLTAIC Platform. All rights reserved. Minimal Editorial Circuit System.</span>
+            <span>Designed for Beginners, Design Majors &amp; Makers.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+<!-- =========================================================
+     VOLTAIC 2D CIRCUIT LAB
+     STEP LEARN / FREE CREATE
+     ========================================================= -->
+
+<section id="voltaicLabView" class="voltaic-lab-view" hidden>
+
+  <!-- LAB HEADER -->
+  <header class="lab-topbar">
+    <div class="lab-brand">
+      <button type="button" class="lab-back-btn" data-lab-back>
+        ← HOME
+      </button>
+      <div>
+        <strong>VOLTAIC</strong>
+        <span>2D CIRCUIT LAB</span>
+      </div>
+    </div>
+
+    <div class="lab-topbar-status">
+      <span class="lab-status-dot"></span>
+      INTERACTIVE LEARNING SPACE
+    </div>
+  </header>
+
+  <!-- LAB MAIN -->
+  <div class="lab-main-container">
+
+    <!-- LAB INTRO -->
+    <div class="lab-intro">
+      <span class="lab-eyebrow">LEARN · DESIGN · EXPERIMENT</span>
+      <h1>2D CIRCUIT LAB</h1>
+      <p>
+        전자 부품을 이해하고 직접 연결하면서
+        나만의 회로를 만들어 보세요.
+      </p>
+    </div>
+
+    <!-- MODE SELECT -->
+    <div id="labModeSelect" class="lab-mode-grid">
+
+      <button type="button"
+              class="lab-mode-card"
+              data-lab-mode="step">
+
+        <span class="lab-mode-number">01 / LEARNING</span>
+        <span class="lab-mode-icon">◈</span>
+        <h2>STEP LEARN</h2>
+        <p>
+          기초부터 전문가 과정까지,
+          단계별 미션을 따라 회로의 원리를 배워보세요.
+        </p>
+        <span class="lab-mode-action">학습 시작하기 →</span>
+      </button>
+
+      <button type="button"
+              class="lab-mode-card lab-mode-free"
+              data-lab-mode="free">
+
+        <span class="lab-mode-number">02 / EXPERIMENT</span>
+        <span class="lab-mode-icon">⌘</span>
+        <h2>FREE CREATE</h2>
+        <p>
+          정해진 미션 없이 원하는 부품을 배치하고
+          자유롭게 회로를 설계해 보세요.
+        </p>
+        <span class="lab-mode-action">자유 제작하기 →</span>
+      </button>
+
+    </div>
+
+    <!-- STEP LEARN VIEW -->
+    <div id="stepLearnView" class="lab-workspace-view" hidden>
+
+      <div class="lab-subnav">
+        <button type="button" data-lab-home>← 모드 선택</button>
+        <span>STEP LEARN / 단계별 회로 학습</span>
+      </div>
+
+      <div class="lab-section-heading">
+        <span class="lab-eyebrow">YOUR LEARNING PATH</span>
+        <h2>난이도를 선택하세요.</h2>
+        <p>기초 개념부터 복합 회로 설계까지 순서대로 학습할 수 있습니다.</p>
+      </div>
+
+      <div class="lab-level-grid">
+
+        <button class="lab-level-card beginner active"
+                data-level="beginner">
+          <span>LEVEL 01</span>
+          <strong>BEGINNER</strong>
+          <small>초급자</small>
+          <p>전압, 전류, 저항과 기본 회로</p>
+        </button>
+
+        <button class="lab-level-card intermediate"
+                data-level="intermediate">
+          <span>LEVEL 02</span>
+          <strong>INTERMEDIATE</strong>
+          <small>중급자</small>
+          <p>센서와 입력 부품의 활용</p>
+        </button>
+
+        <button class="lab-level-card advanced"
+                data-level="advanced">
+          <span>LEVEL 03</span>
+          <strong>ADVANCED</strong>
+          <small>상급자</small>
+          <p>여러 부품을 활용한 제어 회로</p>
+        </button>
+
+        <button class="lab-level-card expert"
+                data-level="expert">
+          <span>LEVEL 04</span>
+          <strong>EXPERT</strong>
+          <small>전문가</small>
+          <p>회로 설계와 분석 및 진단</p>
+        </button>
+
+      </div>
+
+      <div class="lab-mission-area">
+        <div class="lab-mission-header">
+          <div>
+            <span class="lab-eyebrow">MISSION LIST</span>
+            <h3 id="labMissionTitle">BEGINNER MISSIONS</h3>
+          </div>
+          <span id="labMissionCount">4 MISSIONS</span>
+        </div>
+
+        <div id="labMissionList" class="lab-mission-grid">
+          <!-- JavaScript에서 난이도별 미션 생성 -->
+        </div>
+      </div>
+
+      <!-- MISSION DETAIL -->
+      <div id="labMissionDetail" class="lab-mission-detail" hidden>
+
+        <div class="lab-mission-detail-header">
+          <div>
+            <span class="lab-eyebrow">CIRCUIT MISSION</span>
+            <h3 id="labCurrentMissionTitle">LED 조명 켜기</h3>
+          </div>
+          <button type="button" data-mission-close>목록으로</button>
+        </div>
+
+        <div class="lab-learning-steps">
+          <button class="lab-learning-step active" data-learning-step="1">
+            01. 완성 회로
+          </button>
+          <button class="lab-learning-step" data-learning-step="2">
+            02. 작동 원리
+          </button>
+          <button class="lab-learning-step" data-learning-step="3">
+            03. 직접 만들기
+          </button>
+          <button class="lab-learning-step" data-learning-step="4">
+            04. 회로 실행
+          </button>
+          <button class="lab-learning-step" data-learning-step="5">
+            05. 결과 확인
+          </button>
+        </div>
+
+        <div id="labLearningContent" class="lab-learning-content">
+          <!-- 선택한 학습 단계의 콘텐츠 -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FREE CREATE VIEW -->
+    <div id="freeCreateView" class="lab-workspace-view" hidden>
+
+      <div class="lab-subnav">
+        <button type="button" data-lab-home>← 모드 선택</button>
+        <span>FREE CREATE / 자유 회로 제작</span>
+      </div>
+
+      <div class="lab-section-heading">
+        <span class="lab-eyebrow">BUILD YOUR OWN CIRCUIT</span>
+        <h2>자유롭게 회로를 설계하세요.</h2>
+        <p>부품을 선택하고 작업판에 배치한 다음 단자를 연결해 보세요.</p>
+      </div>
+
+      <div class="lab-editor-layout">
+
+        <!-- COMPONENT LIBRARY -->
+        <aside class="lab-component-panel">
+
+          <div class="lab-panel-heading">
+            <div>
+              <span class="lab-eyebrow">COMPONENT LIBRARY</span>
+              <h3>전자 부품</h3>
+            </div>
+            <span>11 PARTS</span>
+          </div>
+
+          <div class="lab-component-category">
+            <h4>POWER & INPUT</h4>
+            <div id="labPowerComponents" class="lab-component-list"></div>
+          </div>
+
+          <div class="lab-component-category">
+            <h4>SENSOR & PASSIVE</h4>
+            <div id="labPassiveComponents" class="lab-component-list"></div>
+          </div>
+
+          <div class="lab-component-category">
+            <h4>OUTPUT & ACTUATOR</h4>
+            <div id="labOutputComponents" class="lab-component-list"></div>
+          </div>
+
+          <button type="button" id="labGuideToggle" class="lab-guide-btn">
+            ⓘ 사용 방법 보기
+          </button>
+
+          <div id="labGuideContent" class="lab-guide-content" hidden>
+            <strong>기본 조작 방법</strong>
+            <p>① 부품을 선택해 작업판에 배치하세요.</p>
+            <p>② 부품을 드래그해 위치를 이동하세요.</p>
+            <p>③ 단자를 클릭하고 다른 단자를 클릭해 연결하세요.</p>
+            <p>④ 부품을 선택하고 Delete 키로 삭제하세요.</p>
+            <p>⑤ Ctrl 또는 Cmd + Z로 이전 작업을 취소하세요.</p>
+          </div>
+
+        </aside>
+
+        <!-- CIRCUIT CANVAS -->
+        <div class="lab-canvas-section">
+
+          <div class="lab-toolbar">
+            <div class="lab-toolbar-left">
+              <span class="lab-canvas-title">CIRCUIT WORKSPACE</span>
+              <span id="labCircuitStatus" class="lab-circuit-status">
+                READY
+              </span>
+            </div>
+
+            <div class="lab-toolbar-actions">
+              <button type="button" id="labRunBtn" class="lab-run-btn">실행</button>
+              <button type="button" id="labStopBtn">정지</button>
+              <button type="button" id="labResetBtn">초기화</button>
+              <button type="button" id="labSaveBtn">저장</button>
+              <button type="button" id="labRotateBtn">회전</button>
+              <button type="button" id="labDeleteBtn">삭제</button>
+              <button type="button" id="labUndoBtn">실행 취소</button>
+            
+          </div>
+
+          <div id="labCircuitBoard" class="lab-circuit-board">
+
+            <div class="lab-board-label">
+              <span>+</span>
+              POWER RAIL
+            </div>
+
+            <div id="labBreadboard" class="lab-breadboard">
+
+              <div class="lab-board-rail positive"></div>
+              <div class="lab-board-rail negative"></div>
+
+              <div class="lab-board-terminal-area">
+                <div class="lab-board-holes" id="labBoardHolesTop"></div>
+                <div class="lab-board-center-gap"></div>
+                <div class="lab-board-holes" id="labBoardHolesBottom"></div>
+              </div>
+
+            </div>
+
+            <svg id="labWireLayer"
+                 class="lab-wire-layer"
+                 xmlns="http://www.w3.org/2000/svg">
+            </svg>
+
+            <div id="labComponentsLayer" class="lab-components-layer"></div>
+
+            <div id="labCanvasEmpty" class="lab-canvas-empty">
+              <span>＋</span>
+              <strong>회로 제작을 시작해 보세요.</strong>
+              <p>왼쪽 라이브러리에서 부품을 선택하세요.</p>
+            </div>
+
+          </div>
+
+          <div class="lab-bottom-toolbar">
+            <div class="lab-bottom-info">
+              <span id="labPartCount">부품 0개</span>
+              <span id="labWireCount">전선 0개</span>
+            </div>
+
+            <div class="lab-bottom-actions">
+              <button type="button" id="labBottomStopBtn" disabled>■ 정지</button>
+              <button type="button" id="labBottomRunBtn" disabled class="lab-run-btn">
+                ▶ 회로 실행
+              </button>
+              <button type="button" id="labBottomSaveBtn" disabled>저장</button>
+            </div>
+          </div>
+
+          <div id="labSimulationMessage" class="lab-simulation-message" aria-live="polite">
+            부품을 배치하고 연결한 다음 회로를 실행하세요.
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- SELECTED COMPONENT INFO -->
+      <div id="labSelectedInfo" class="lab-selected-info" hidden>
+        <span class="lab-eyebrow">SELECTED COMPONENT</span>
+        <h3 id="labSelectedName"></h3>
+        <p id="labSelectedDescription"></p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+  <!-- ==========================================================================
+       MODAL 1: CIRCUIT DETAIL VIEW (Requirement 6 Layout Specification)
+       ========================================================================== -->
+  <div class="modal-overlay" id="circuitDetailModal" role="dialog" aria-modal="true" aria-labelledby="modalCircuitName">
+    <div class="modal-dialog">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <span class="level-badge beginner" id="modalCircuitBadge">초급자 BEGINNER</span>
+          <h3 class="modal-circuit-name" id="modalCircuitName">LED 조명 만들기</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeModals()" aria-label="창 닫기">&times;</button>
+      </div>
+
+      <!-- Modal Body (8-Part Structure) -->
+      <div class="modal-scroll-body">
+        <!-- 1. Circuit Introduction & Meta -->
+        <div>
+          <p id="modalCircuitSummary" style="font-size: 1.05rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 12px;"></p>
+          <div style="display: flex; gap: 18px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--c-dark-amethyst);">
+            <span id="modalCircuitDuration">소요 시간: 15분</span>
+            <span>·</span>
+            <span id="modalCircuitDifficulty">난이도: ★☆☆☆☆</span>
+          </div>
+        </div>
+
+        <!-- 2. Completed 2D Vector Circuit Schematic -->
+        <div>
+          <h4 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 12px;">
+            2. 완성된 회로 2D 다이어그램 (폐회로 연결도)
+          </h4>
+          <div class="detail-diagram-box" id="modalDiagramContainer">
+            <!-- Dynamically injected SVG -->
+          </div>
+        </div>
+
+        <!-- 3 & 4. Required Components & Role of Each Component (BOM Table) -->
+        <div>
+          <h4 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 8px;">
+            3. 필요한 전자 부품 목록 및 4. 각 부품의 역할
+          </h4>
+          <table class="detail-bom-table">
+            <thead>
+              <tr>
+                <th style="width: 45px;">No.</th>
+                <th style="width: 170px;">부품명</th>
+                <th style="width: 150px;">규격 및 사양</th>
+                <th>회로에서의 핵심 역할</th>
+                <th style="width: 70px;">수량</th>
+              </tr>
+            </thead>
+            <tbody id="modalBomTbody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 5. Operating Principle (작동 원리) -->
+        <div>
+          <h4 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 10px;">
+            5. 회로가 작동하는 원리 (Operating Principle)
+          </h4>
+          <div class="principle-box" id="modalOperatingPrinciple">
+            <!-- Editorial explanation text -->
+          </div>
+        </div>
+
+        <!-- 6. Assembly Steps (회로를 만드는 순서) -->
+        <div>
+          <h4 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 10px;">
+            6. 회로를 만드는 순서 (Step-by-Step Guide)
+          </h4>
+          <div class="step-cards-list" id="modalAssemblyStepsList">
+            <!-- Dynamically populated steps -->
+          </div>
+        </div>
+
+        <!-- 7. Precautions (제작 시 주의사항) -->
+        <div>
+          <div class="precaution-alert-box">
+            <h5 class="precaution-alert-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display: inline-block; vertical-align: -3px; margin-right: 6px;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              7. 제작 시 필수 주의사항 (Safety &amp; Circuit Precautions)
+            </h5>
+            <ul class="precaution-alert-list" id="modalPrecautionsList">
+              <!-- Dynamically populated precautions -->
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Modal Footer: Make This Circuit CTA Button -->
+      <div class="modal-footer">
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">
+          원리와 부품을 숙지하셨다면 직접 조립을 시작해보세요.
+        </span>
+        <button class="btn btn-primary" onclick="closeModals(); openCircuitLab();">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>이 회로 직접 만들기 (2D CIRCUIT LAB)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: COMPONENT DETAIL VIEW (Requirement 7 Specification)
+       ========================================================================== -->
+  <div class="modal-overlay" id="componentDetailModal" role="dialog" aria-modal="true" aria-labelledby="compModalNameKo">
+    <div class="modal-dialog comp-modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <span class="comp-category-tag" id="compModalCategory" style="margin-bottom: 0;">전원 (Power)</span>
+          <h3 class="modal-circuit-name" id="compModalNameKo">배터리</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeModals()" aria-label="창 닫기">&times;</button>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div style="display: flex; gap: 24px; align-items: center;">
+          <div class="comp-icon-box" id="compModalIcon" style="width: 90px; height: 90px; flex-shrink: 0;">
+            <!-- SVG Icon -->
+          </div>
+          <div>
+            <div id="compModalNameEn" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--c-pacific-blue); margin-bottom: 6px;"></div>
+            <div id="compModalSpecs" style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary); background: var(--bg-subtle); padding: 4px 10px; border-radius: 4px;"></div>
+          </div>
+        </div>
+
+        <div>
+          <h5 style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 6px;">1. 주요 기능 (Function)</h5>
+          <p id="compModalFunction" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65;"></p>
+        </div>
+
+        <div>
+          <h5 style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 6px;">2. 사용 목적 (Design &amp; Maker Purpose)</h5>
+          <p id="compModalPurpose" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65;"></p>
+        </div>
+
+        <div>
+          <h5 style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--c-dark-amethyst); margin-bottom: 6px;">3. 회로에서의 핵심 역할 (Circuit Role)</h5>
+          <p id="compModalRole" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65;"></p>
+        </div>
+
+        <div class="precaution-alert-box" style="margin-top: 6px;">
+          <h5 class="precaution-alert-title" style="margin-bottom: 4px;">4. 사용 시 주의사항 (Caution &amp; Safety)</h5>
+          <p id="compModalCaution" style="font-size: 0.88rem; color: #6A3A3A; line-height: 1.6;"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">닫기</button>
+        <button class="btn btn-primary" onclick="closeModals(); openCircuitDetailModal('led-basic');">
+          <span>이 부품이 사용된 추천 회로 학습하기</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
