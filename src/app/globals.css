@@ -1,7 +1,88 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+/*
+ * VOLTAIC 디자인 토큰 (도면 톤)
+ * 이름은 쓰임새로 짓는다. 화면 코드에는 hex 대신 이 토큰만 쓴다. 전체 목록은 /design 에서 본다.
+ * static: 클래스에 안 쓰여도 SVG 등에서 var(--color-…)로 쓸 수 있게 늘 내보낸다.
+ */
+@theme static {
+  /* 바탕: 청사진 도면 용지 */
+  --color-paper: #edf2f9;
+  --color-paper-grid: #d9e3f0;
+  --color-paper-grid-major: #c2d2e7;
+  /* 면: 패널·카드 */
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f5f8fc;
+  /* 선 */
+  --color-line: #d2dcea;
+  --color-line-strong: #a7b8d0;
+  /* 글자 3단계 + 비활성 */
+  --color-ink: #0f1b2d;
+  --color-ink-2: #3d4b62;
+  --color-ink-3: #66758c;
+  --color-ink-disabled: #a3aebd;
+  /* 포인트 1: 딥 네이비 = 버튼·선택 */
+  --color-primary: #1e3a8a;
+  --color-primary-strong: #142a66;
+  --color-primary-soft: #e2e8f6;
+  --color-primary-ink: #ffffff;
+  /* 포인트 2: 노랑 = 강조·보상·전류 흐름 */
+  --color-accent: #f2b200;
+  --color-accent-soft: #fff3c7;
+  --color-accent-ink: #5c4300;
+  /* 상태: 정상·경고·위험 (활성 = 전류 흐름 = accent) */
+  --color-ok: #17845a;
+  --color-ok-soft: #e1f3ea;
+  --color-warn: #d9650b;
+  --color-warn-soft: #fdeedf;
+  --color-danger: #cf3434;
+  --color-danger-soft: #fbe6e6;
+  /* 도선: + 쪽, − 쪽 */
+  --color-wire-pos: #cf3434;
+  --color-wire-neg: #0f1b2d;
+
+  /* 글자 5단계: 12 · 14 · 16 · 20 · 28 */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-lead: 16px;
+  --text-lead--line-height: 24px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-display: 28px;
+  --text-display--line-height: 36px;
+
+  /* 모서리 2단계, 그림자 1단계 (간격은 Tailwind 기본 4px 단위를 그대로 쓴다) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-panel: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 12px rgb(15 27 45 / 0.06);
+}
+
+/* 도면 모눈: 4칸(20px)마다 굵은 선 */
+.blueprint {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-paper-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--color-paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    20px 20px,
+    20px 20px;
+}
+
+/* 수치는 고정폭 숫자 */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 body {
