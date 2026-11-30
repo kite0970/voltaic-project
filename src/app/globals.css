@@ -26,25 +26,27 @@
   --color-ink-2: #3d4b62;
   --color-ink-3: #66758c;
   --color-ink-disabled: #a3aebd;
-  /* 포인트 1: 딥 네이비 = 버튼·선택 */
+  /* 포인트: 딥 네이비 = 버튼·선택 */
   --color-primary: #1e3a8a;
   --color-primary-strong: #142a66;
+  --color-primary-hover: #4a67c7;
   --color-primary-soft: #e2e8f6;
   --color-primary-ink: #ffffff;
-  /* 포인트 2: 노랑 = 강조·보상·전류 흐름 */
-  --color-accent: #f2b200;
-  --color-accent-soft: #fff3c7;
-  --color-accent-ink: #5c4300;
-  /* 상태: 정상·경고·위험 (활성 = 전류 흐름 = accent) */
-  --color-ok: #17845a;
-  --color-ok-soft: #e1f3ea;
-  --color-warn: #d9650b;
-  --color-warn-soft: #fdeedf;
-  --color-danger: #cf3434;
-  --color-danger-soft: #fbe6e6;
-  /* 도선: + 쪽, − 쪽 */
-  --color-wire-pos: #cf3434;
-  --color-wire-neg: #0f1b2d;
+  /* 상태: 성공 · 경고 · 위험 */
+  --color-ok: #12a150;
+  --color-ok-soft: #e2f5e9;
+  --color-ok-ink: #0b6b35;
+  --color-warn: #e5a500;
+  --color-warn-soft: #fff4cc;
+  --color-warn-ink: #6b4d00;
+  --color-danger: #d93636;
+  --color-danger-soft: #fde8e8;
+  --color-danger-ink: #a11f1f;
+  /* 전선: 기본 · 완성 · 전류 흐름 (후보 2개 중 하나로 정한다) */
+  --color-wire: #2b3a55;
+  --color-wire-done: #12a150;
+  --color-flow: #0ea5e9;
+  --color-flow-alt: #7c3aed;
 
   /* 글자 5단계: 12 · 14 · 16 · 20 · 28 */
   --text-caption: 12px;
