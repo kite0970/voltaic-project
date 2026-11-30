@@ -36,17 +36,17 @@
   --color-ok: #12a150;
   --color-ok-soft: #e2f5e9;
   --color-ok-ink: #0b6b35;
-  --color-warn: #e5a500;
-  --color-warn-soft: #fff4cc;
-  --color-warn-ink: #6b4d00;
+  --color-warn: #ee7a12;
+  --color-warn-soft: #ffeedd;
+  --color-warn-ink: #8a3b00;
   --color-danger: #d93636;
   --color-danger-soft: #fde8e8;
   --color-danger-ink: #a11f1f;
-  /* 전선: 기본 · 완성 · 전류 흐름 (후보 2개 중 하나로 정한다) */
+  /* 전선: 기본 · 완성 · 전류 흐름(노란 번개) */
   --color-wire: #2b3a55;
   --color-wire-done: #12a150;
-  --color-flow: #0ea5e9;
-  --color-flow-alt: #7c3aed;
+  --color-flow: #f5b800;
+  --color-flow-ink: #5c4300;
 
   /* 글자 5단계: 12 · 14 · 16 · 20 · 28 */
   --text-caption: 12px;
