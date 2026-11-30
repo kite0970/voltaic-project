@@ -1,12 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 // 3D 뷰어는 브라우저에서만 그린다
 const PartViewer3D = dynamic(() => import("./PartViewer3D"), {
   ssr: false,
   loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">3D 부품 불러오는 중…</div>,
+});
+
+const PrintAssembly3D = dynamic(() => import("./PrintAssembly3D"), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">받침판 불러오는 중…</div>,
 });
 
 /**
@@ -65,25 +70,64 @@ const TYPE = [
   { name: "작은 글자", px: 12, weight: 500, sample: "2번째 수업 · 3분이면 돼요" },
 ];
 
-/** 초보자가 이미 아는 모양: 이모지 + 쉬운 이름 */
-const EMOJI = [
-  ["🔋", "건전지"],
-  ["💡", "꼬마전구"],
-  ["🔴", "LED 불빛"],
-  ["🔘", "누름 버튼"],
-  ["🎚️", "스위치"],
-  ["〰️", "저항"],
-  ["fan", "모터"],
-  ["🔔", "부저"],
-  ["🧲", "전자석"],
-  ["📏", "전류계"],
+/** 부품은 실물 3D 그림(public/parts/*.png). VR과 같은 모델을 같은 조명·각도로 찍었다. */
+const PART_ICONS = [
+  ["battery_9v", "건전지 9V"],
+  ["battery_3v", "건전지 묶음"],
+  ["slideSwitch", "밀기 스위치"],
+  ["toggleSwitch", "젖히기 스위치"],
+  ["pushButton_tactile", "누름 버튼"],
+  ["pushButton_22mm", "PB 누름 버튼"],
+  ["resistor", "저항"],
+  ["potentiometer", "가변 저항"],
+  ["led", "LED"],
+  ["lamp", "꼬마전구"],
+  ["pilotLamp", "표시등"],
+  ["buzzer", "부저"],
+  ["dcMotor", "모터"],
+  ["servo", "서보 모터"],
+  ["diode", "다이오드"],
+  ["capacitor", "콘덴서"],
+  ["cds", "빛 센서"],
+  ["fuse", "퓨즈"],
+  ["breaker", "차단기"],
+  ["emergencyStop", "비상 정지"],
+  ["voltmeter", "전압계"],
+  ["ammeter", "전류계"],
+  ["breadboard", "브레드보드"],
+  ["breadboard_link", "점퍼 전선"],
+] as const;
+
+/** 상태·동작에만 쓰는 이모지 */
+const STATUS_EMOJI = [
   ["✅", "성공"],
   ["⚠️", "경고"],
   ["⛔", "위험"],
-  ["↩️", "되돌리기"],
-  ["▶️", "실행"],
+  ["⏸️", "멈춤"],
   ["📒", "배운 것"],
+  ["🔒", "아직 잠김"],
 ] as const;
+
+/** 실물 부품 그림 */
+function PartIcon({ id, size = 40, lit = false, className = "" }: { id: string; size?: number; lit?: boolean; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/parts/${id}${lit ? "-on" : ""}.png`}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      className={`shrink-0 select-none object-contain ${className}`}
+      style={lit ? { filter: "drop-shadow(0 0 6px rgb(255 70 50 / 0.75))" } : undefined}
+    />
+  );
+}
+
+/** SVG 안에 실물 부품 그림을 가운데 기준으로 놓는다 */
+function PartImg({ id, cx, cy, size }: { id: string; cx: number; cy: number; size: number }) {
+  return <image href={`/parts/${id}.png`} x={cx - size / 2} y={cy - size / 2} width={size} height={size} />;
+}
 
 export default function DesignPage() {
   const [gray, setGray] = useState(false);
@@ -174,14 +218,46 @@ export default function DesignPage() {
           </div>
         </Section>
 
-        <Section no="04" title="아이콘" note="초보자가 이미 아는 이모지를 씁니다. 대신 늘 같은 크기의 칸에 넣고, 옆에 쉬운 이름을 붙여서 장난스러워 보이지 않게 합니다.">
-          <div className="grid grid-cols-4 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-8">
-            {EMOJI.map(([e, name]) => (
-              <div key={name} className="flex flex-col items-center gap-2 bg-surface px-2 py-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-surface-sunken text-[22px] leading-none">{e === "fan" ? <FanIcon /> : e}</span>
+        <Section
+          no="04"
+          title="아이콘"
+          note="부품은 실물 그대로 보여 줍니다. VR과 같은 3D 모델을 같은 조명, 같은 각도로 찍은 그림이라 화면에서 본 부품을 VR과 실제 부품 상자에서 바로 알아봅니다. 이모지는 상태와 동작에만 씁니다."
+        >
+          <Label>부품 · 실물 3D 그림</Label>
+          <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-6 lg:grid-cols-8">
+            {PART_ICONS.map(([id, name]) => (
+              <div key={id} className="flex flex-col items-center gap-1.5 bg-surface px-2 pb-3 pt-2">
+                <PartIcon id={id} size={64} />
                 <span className="text-caption text-ink-2">{name}</span>
               </div>
             ))}
+          </div>
+          <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr]">
+            <div>
+              <Label>상태 · 동작 · 이모지</Label>
+              <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line">
+                {STATUS_EMOJI.map(([e, name]) => (
+                  <div key={name} className="flex items-center gap-2 bg-surface px-3 py-2.5">
+                    <span className="text-[18px] leading-none">{e}</span>
+                    <span className="text-caption text-ink-2">{name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label>켜진 모습</Label>
+              <div className="mt-2 flex items-center gap-5 rounded-md border border-line bg-surface px-4 py-2">
+                <span className="flex items-center gap-2 text-caption text-ink-3">
+                  <PartIcon id="led" size={48} /> 꺼짐
+                </span>
+                <span className="flex items-center gap-2 text-caption font-semibold text-ink">
+                  <PartIcon id="led" size={48} lit /> 켜짐
+                </span>
+                <span className="flex items-center gap-2 text-caption font-semibold text-ink">
+                  <PartIcon id="lamp" size={48} lit /> 켜짐
+                </span>
+              </div>
+            </div>
           </div>
         </Section>
 
@@ -228,8 +304,9 @@ export default function DesignPage() {
           <Schematic />
         </Section>
 
-        <Section no="12" title="3D 부품 보기 · 결합" note="VR 실험실과 같은 3D 모델(3d-only 브랜치)을 그대로 씁니다. 마우스로 돌리고 휠로 확대해 실제 모양을 익힌 뒤, 순서대로 꽂아 봅니다. 다 끝나면 같은 회로를 VR에서 이어서 만듭니다.">
+        <Section no="12" title="3D 부품 보기 · 결합" note="VR 실험실과 같은 3D 모델을 씁니다. 먼저 부품을 돌려 보며 생김새를 익히고, 3D 프린터로 뽑은 받침판에 하나씩 끼워 회로를 완성합니다. 받침판은 STL로 받아 직접 출력할 수 있습니다.">
           <Assembly />
+          <PrintBuild />
         </Section>
 
         <Section no="13" title="위험 시뮬레이션" note="실제로 하면 다치거나 부품이 망가지는 실수를 여기서 먼저 해 봅니다. 위험한 정도를 게이지로 보여 주고, '실제였다면 어떻게 될까'와 '안전하게 고치는 법'을 같이 알려 줍니다.">
@@ -567,7 +644,7 @@ function BoltMark({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
 function PartSample({ state }: { state: State }) {
   const box = { x: 26, y: 10, width: 68, height: 40, rx: 4, fill: v("surface") };
   const glow = state === "전류 흐름" || state === "완성";
-  const bulb = <BulbArt x={60} y={31} on={glow} scale={0.62} />;
+  const bulb = <PartImg id={glow ? "lamp-on" : "lamp"} cx={60} cy={30} size={44} />;
   switch (state) {
     case "기본":
       return (
@@ -634,68 +711,6 @@ function PartSample({ state }: { state: State }) {
   }
 }
 
-/* ── 부품 그림 (실제와 닮게, 기호 대신) ── */
-
-function BulbArt({ x, y, on, scale = 1 }: { x: number; y: number; on?: boolean; scale?: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      {on && <circle r={24} fill="#fff4b8" opacity={0.9} />}
-      <circle cy={-4} r={14} fill={on ? "#fffbe6" : "#f3f6fa"} stroke={v("ink-2")} strokeWidth={2} />
-      <path d="M-5 -2 Q-2.5 -9 0 -2 Q2.5 -9 5 -2" fill="none" stroke={on ? "#f08c00" : v("ink-3")} strokeWidth={2} strokeLinecap="round" />
-      <rect x={-7} y={9} width={14} height={10} rx={2} fill={v("line-strong")} stroke={v("ink-2")} strokeWidth={1.5} />
-    </g>
-  );
-}
-
-function BatteryArt({ x, y, volts }: { x: number; y: number; volts: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      {/* + 쪽(오른쪽)이 금색 머리와 볼록한 꼭지 */}
-      <rect x={-34} y={-15} width={62} height={30} rx={4} fill="#2b3a55" />
-      <rect x={10} y={-15} width={18} height={30} rx={4} fill="#d9a400" />
-      <rect x={10} y={-15} width={6} height={30} fill="#d9a400" />
-      <rect x={28} y={-6} width={6} height={12} rx={1.5} fill="#8794a8" />
-      <text x={-12} y={5} textAnchor="middle" fontSize="13" fontWeight={700} fill="#fff" className="num">
-        {volts}
-      </text>
-      <text x={-30} y={-21} textAnchor="middle" fontSize="15" fontWeight={700} fill={v("ink-2")}>
-        −
-      </text>
-      <text x={30} y={-21} textAnchor="middle" fontSize="15" fontWeight={700} fill={v("ink-2")}>
-        +
-      </text>
-    </g>
-  );
-}
-
-function SwitchArt({ x, y, on }: { x: number; y: number; on: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={-26} y={-10} width={52} height={20} rx={4} fill="#fff" stroke={v("ink-2")} strokeWidth={2} />
-      <rect x={on ? 2 : -22} y={-6} width={20} height={12} rx={3} fill={on ? v("primary") : v("line-strong")} />
-      <text x={0} y={26} textAnchor="middle" fontSize="11" fontWeight={700} fill={on ? v("primary") : v("ink-3")}>
-        {on ? "켜짐" : "꺼짐"}
-      </text>
-    </g>
-  );
-}
-
-function ResistorArt({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={-24} y={-9} width={48} height={18} rx={9} fill="#e9d3a6" stroke="#b08a4a" strokeWidth={1.5} />
-      {[
-        [-13, "#e6b800"],
-        [-5, "#7b3fa0"],
-        [3, "#7a4a1f"],
-        [14, "#c8a24a"],
-      ].map(([bx, col]) => (
-        <rect key={String(bx)} x={Number(bx)} y={-9} width={4} height={18} fill={String(col)} />
-      ))}
-    </g>
-  );
-}
-
 /* ── 바로 보이는 피드백 ── */
 
 function StatusStrip({ tone, emoji, title, hint }: { tone: "ok" | "warn" | "danger"; emoji: string; title: string; hint: string }) {
@@ -728,9 +743,9 @@ function Feedback() {
             <path d="M120 150 V60 H220" fill="none" stroke={v("wire")} strokeWidth={3} strokeLinejoin="round" />
             <path d="M300 60 H380 V96" fill="none" stroke={v("warn")} strokeWidth={3} strokeDasharray="6 5" strokeLinecap="round" />
             <path d="M380 140 V170 H120 V165" fill="none" stroke={v("wire")} strokeWidth={3} strokeLinejoin="round" />
-            <BatteryArt x={120} y={150} volts="3V" />
-            <SwitchArt x={260} y={60} on />
-            <BulbArt x={380} y={118} scale={0.9} />
+            <PartImg id="battery_3v" cx={120} cy={148} size={70} />
+            <PartImg id="slideSwitch" cx={260} cy={60} size={56} />
+            <PartImg id="lamp" cx={380} cy={118} size={56} />
             <Mark x={380} y={80} kind="warn" />
             {/* 꼬리표 */}
             <g transform="translate(398 70)">
@@ -743,7 +758,7 @@ function Feedback() {
             <text x={120} y={196} textAnchor="middle" fontSize="12" fill={v("ink-2")}>
               건전지
             </text>
-            <text x={260} y={100} textAnchor="middle" fontSize="12" fill={v("ink-2")}>
+            <text x={260} y={98} textAnchor="middle" fontSize="12" fill={v("ink-2")}>
               스위치
             </text>
           </svg>
@@ -772,8 +787,8 @@ function Components() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel title="버튼">
         <div className="flex flex-wrap gap-2">
-          <button className={btn.primary}>▶️ 실행하기</button>
-          <button className={btn.secondary}>↩️ 되돌리기</button>
+          <button className={btn.primary}>실행하기</button>
+          <button className={btn.secondary}>되돌리기</button>
           <button className={btn.ghost}>도면으로 보기</button>
           <button className={btn.danger}>지우기</button>
           <button className={btn.disabled} disabled>
@@ -959,34 +974,47 @@ const LIBRARY: { group: string; items: [string, string, string][] }[] = [
   {
     group: "전원",
     items: [
-      ["🔋", "건전지", "전기를 밀어 보내요"],
-      ["🔌", "전원 장치", "콘센트 전기를 낮춰 줘요"],
+      ["battery_9v", "건전지 9V", "전기를 밀어 보내요"],
+      ["battery_3v", "건전지 묶음", "AA 두 개를 이어 3V"],
     ],
   },
   {
     group: "누르고 켜기",
     items: [
-      ["🎚️", "스위치", "밀어서 켜고 꺼요"],
-      ["🟢", "PB 누름 버튼", "누르는 동안만 이어져요"],
+      ["slideSwitch", "밀기 스위치", "밀어서 켜고 꺼요"],
+      ["toggleSwitch", "젖히기 스위치", "손잡이를 젖혀 켜요"],
+      ["pushButton_tactile", "누름 버튼", "누르는 동안만 이어져요"],
+      ["pushButton_22mm", "PB 누름 버튼", "제어반의 실행·정지 버튼"],
     ],
   },
   {
     group: "빛 · 소리 · 움직임",
     items: [
-      ["💡", "꼬마전구", "전기를 받으면 빛나요"],
-      ["🔴", "LED 불빛", "한쪽으로만 받아 빛나요"],
-      ["🔔", "부저", "삐 소리를 내요"],
-      ["fan", "모터", "빙글빙글 돌아요"],
+      ["led", "LED", "한쪽으로만 받아 빛나요"],
+      ["lamp", "꼬마전구", "전기를 받으면 빛나요"],
+      ["pilotLamp", "표시등", "운전·정지를 알려 줘요"],
+      ["buzzer", "부저", "삐 소리를 내요"],
+      ["dcMotor", "모터", "빙글빙글 돌아요"],
     ],
   },
   {
     group: "지켜 주기",
     items: [
-      ["〰️", "저항", "전기가 덜 흐르게 막아요"],
-      ["🧯", "퓨즈", "너무 많이 흐르면 끊어져요"],
+      ["resistor", "저항", "전기가 덜 흐르게 막아요"],
+      ["potentiometer", "가변 저항", "돌려서 세기를 바꿔요"],
+      ["fuse", "퓨즈", "너무 많이 흐르면 끊어져요"],
+      ["diode", "다이오드", "한쪽으로만 보내요"],
+    ],
+  },
+  {
+    group: "재 보기",
+    items: [
+      ["voltmeter", "전압계", "미는 힘을 재요"],
+      ["ammeter", "전류계", "흐르는 양을 재요"],
     ],
   },
 ];
+const LIBRARY_COUNT = LIBRARY.reduce((n, g) => n + g.items.length, 0);
 
 /** 전기기능사 제어반의 누름 버튼 (PB1 초록 · PB2 빨강) */
 function PanelButton({ code, label, color, onClick, pressed }: { code: string; label: string; color: "green" | "red"; onClick(): void; pressed: boolean }) {
@@ -1026,14 +1054,15 @@ function PilotLamp({ code, label, color, on }: { code: string; label: string; co
 function Board() {
   const [running, setRunning] = useState(true);
   const [query, setQuery] = useState("");
-  const loop = "M222 290 H270 V100 H300 M372 100 H450 M530 100 H580 V170 M580 236 V330 H110 V290 H138";
+  const loop = "M204 296 H270 V100 H318 M356 100 H446 M534 100 H576 V236 M586 232 V340 H110 V296 H156";
+  const flow = "M204 296 H270 V100 H576 V236 H586 V340 H110 V296 H156";
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
       {/* 부품 목록 */}
       <aside className="flex flex-col rounded-md border border-line bg-surface">
         <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
           <span className="text-body font-bold">부품</span>
-          <span className="num text-caption text-ink-3">10개</span>
+          <span className="num text-caption text-ink-3">{LIBRARY_COUNT}개</span>
         </div>
         <div className="p-3">
           <input
@@ -1043,7 +1072,7 @@ function Board() {
             className="h-9 w-full rounded-sm border border-line-strong bg-surface-sunken px-3 text-body outline-none placeholder:text-ink-disabled focus:border-primary"
           />
         </div>
-        <div className="flex flex-col gap-3 px-3 pb-3">
+        <div className="flex max-h-[560px] flex-col gap-3 overflow-y-auto px-3 pb-3">
           {LIBRARY.map((g) => {
             const items = g.items.filter(([, n]) => n.includes(query.trim()));
             if (!items.length) return null;
@@ -1054,7 +1083,9 @@ function Board() {
                   {items.map(([e, n, d]) => (
                     <li key={n}>
                       <button className="flex w-full items-center gap-2.5 rounded-sm border border-transparent px-1.5 py-1.5 text-left transition hover:border-primary-hover hover:bg-primary-soft">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-surface-sunken text-[18px] leading-none">{e === "fan" ? <FanIcon /> : e}</span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-sunken">
+                          <PartIcon id={e} size={36} />
+                        </span>
                         <span className="min-w-0">
                           <span className="block text-body font-semibold">{n}</span>
                           <span className="block truncate text-caption text-ink-3">{d}</span>
@@ -1087,8 +1118,8 @@ function Board() {
               <PilotLamp code="GL" label="정지" color="green" on={!running} />
             </div>
             <div className="hidden flex-col gap-1 sm:flex">
-              <button className={btn.secondary}>↩️ 되돌리기</button>
-              <button className={btn.ghost}>🗑️ 지우기</button>
+              <button className={btn.secondary}>되돌리기</button>
+              <button className={btn.ghost}>지우기</button>
             </div>
           </div>
         </div>
@@ -1103,41 +1134,49 @@ function Board() {
           </div>
         )}
         <div className="blueprint relative">
-          <svg viewBox="0 0 760 360" className="h-auto w-full">
+          <svg viewBox="0 0 760 390" className="h-auto w-full">
+            <defs>
+              <radialGradient id="led-glow">
+                <stop offset="0" stopColor="#ff5a4a" stopOpacity="0.55" />
+                <stop offset="1" stopColor="#ff5a4a" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <SheetFrame w={760} h={390} cols={8} rows={4} no="VOL-001" name="손전등" />
             <path d={loop} fill="none" stroke={running ? v("wire-done") : v("wire")} strokeWidth={running ? 4 : 3} strokeLinejoin="round" strokeLinecap="round" />
-            {running && <Bolts d="M222 290 H270 V100 H580 V330 H110 V290 H138" dur={5} count={9} />}
-            <BatteryArt x={180} y={290} volts="9V" />
-            <SwitchArt x={336} y={100} on={running} />
-            <ResistorArt x={490} y={100} />
-            <g transform="translate(580 200)">
-              {running && <circle r={26} fill="#ffe0e0" opacity={0.9} />}
-              <path d="M-12 8 V-6 A12 12 0 0 1 12 -6 V8 Z" fill={running ? "#e5484d" : "#c9a3a5"} stroke="#a11f1f" strokeWidth={1.5} />
-              <rect x={-14} y={8} width={28} height={6} rx={1.5} fill="#c43a3f" />
-              <path d="M-6 14 V36 M6 14 V30" stroke="#8794a8" strokeWidth={2.5} />
-            </g>
+            {running && <Bolts d={flow} dur={5} count={9} />}
+            {running && <circle cx={581} cy={172} r={46} fill="url(#led-glow)" />}
+            <PartImg id="battery_9v" cx={180} cy={290} size={100} />
+            <PartImg id="slideSwitch" cx={337} cy={100} size={72} />
+            <PartImg id="resistor-side" cx={490} cy={100} size={100} />
+            <PartImg id={running ? "led-on" : "led"} cx={580} cy={201} size={110} />
+            <text x={212} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">+</text>
+            <text x={140} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">−</text>
+            <text x={337} y={142} textAnchor="middle" fontSize="11" fontWeight={700} fill={running ? v("primary") : v("ink-3")}>
+              {running ? "켜짐" : "꺼짐"}
+            </text>
             {running && (
               <>
-                <BoltMark x={222} y={290} size={0.9} />
-                <BoltMark x={580} y={170} size={0.9} />
+                <BoltMark x={204} y={296} size={0.9} />
+                <BoltMark x={576} y={236} size={0.9} />
               </>
             )}
             {[
-              [180, 325, "건전지 9V"],
-              [336, 146, "스위치"],
-              [490, 132, "저항 470Ω"],
-              [640, 205, "LED 불빛"],
-            ].map(([x, y, t]) => (
-              <text key={String(t)} x={Number(x)} y={Number(y)} textAnchor={x === 640 ? "start" : "middle"} fontSize="14" fontWeight={600} fill={v("ink")}>
+              [180, 356, "건전지 9V", "middle"],
+              [337, 160, "스위치", "middle"],
+              [490, 140, "저항 470Ω", "middle"],
+              [612, 228, "LED", "start"],
+            ].map(([x, y, t, a]) => (
+              <text key={String(t)} x={Number(x)} y={Number(y)} textAnchor={a as "start" | "middle"} fontSize="14" fontWeight={600} fill={v("ink")}>
                 {t}
               </text>
             ))}
             <Step x={270} y={200} n={1} />
-            <Step x={336} y={60} n={2} />
-            <Step x={490} y={62} n={3} />
-            <Step x={612} y={150} n={4} />
-            <Step x={380} y={330} n={5} />
+            <Step x={337} y={58} n={2} />
+            <Step x={490} y={58} n={3} />
+            <Step x={624} y={160} n={4} />
+            <Step x={380} y={340} n={5} />
           </svg>
-          <div className="absolute left-3 top-3 w-56 rounded-md border border-line-strong bg-surface/95 p-3 shadow-panel">
+          <div className="absolute left-[4.5%] top-[9%] hidden w-52 rounded-md border border-line-strong bg-surface/95 p-3 shadow-panel md:block">
             <p className="text-caption text-ink-3">회로 이름</p>
             <p className="text-body font-bold">손전등</p>
             <ol className="mt-2 flex flex-col gap-1 text-caption text-ink-2">
@@ -1161,45 +1200,94 @@ function Board() {
   );
 }
 
-/* ── 모터 아이콘: 선풍기 ── */
+/* ── 도면 틀: 구역 번호와 표제란 (실무 도면처럼) ── */
 
-function FanIcon() {
+function SheetFrame({ w, h, cols, rows, no, name }: { w: number; h: number; cols: number; rows: number; no: string; name: string }) {
+  const m = 8;
+  const band = 12;
+  const ix = m + band;
+  const iw = w - ix * 2;
+  const ih = h - ix * 2;
+  const tb = { w: 150, h: 36 };
+  const tx = w - ix - tb.w;
+  const ty = h - ix - tb.h;
+  const line = v("line-strong");
+  const ink3 = v("ink-3");
   return (
-    <svg viewBox="0 0 32 32" className="h-7 w-7" aria-label="선풍기 모양 모터">
-      <circle cx="16" cy="13" r="10.5" fill="#e8f1fb" stroke="#4a67c7" strokeWidth="1.6" />
-      {[0, 120, 240].map((r) => (
-        <path key={r} d="M16 13 C13 7 15 4.5 18 5 C20.5 5.5 19.5 10 16 13 Z" fill="#4a90e2" transform={`rotate(${r} 16 13)`} />
-      ))}
-      <circle cx="16" cy="13" r="2" fill="#1e3a8a" />
-      <path d="M16 23.5 V27 M11 28.5 H21" stroke="#2b3a55" strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <g fontFamily="var(--font-jetbrains), monospace">
+      <rect x={m} y={m} width={w - m * 2} height={h - m * 2} fill="none" stroke={line} />
+      <rect x={ix} y={ix} width={iw} height={ih} fill="none" stroke={v("ink-3")} strokeWidth={1.2} />
+      {Array.from({ length: cols }, (_, i) => {
+        const x0 = ix + (iw / cols) * i;
+        const cx = x0 + iw / cols / 2;
+        return (
+          <g key={`c${i}`}>
+            {i > 0 && <path d={`M${x0} ${m} V${ix} M${x0} ${h - ix} V${h - m}`} stroke={line} />}
+            <text x={cx} y={m + 9} textAnchor="middle" fontSize="8" fill={ink3}>{i + 1}</text>
+            <text x={cx} y={h - m - 3} textAnchor="middle" fontSize="8" fill={ink3}>{i + 1}</text>
+          </g>
+        );
+      })}
+      {Array.from({ length: rows }, (_, i) => {
+        const y0 = ix + (ih / rows) * i;
+        const cy = y0 + ih / rows / 2 + 3;
+        const letter = String.fromCharCode(65 + i);
+        return (
+          <g key={`r${i}`}>
+            {i > 0 && <path d={`M${m} ${y0} H${ix} M${w - ix} ${y0} H${w - m}`} stroke={line} />}
+            <text x={m + 6} y={cy} textAnchor="middle" fontSize="8" fill={ink3}>{letter}</text>
+            <text x={w - m - 6} y={cy} textAnchor="middle" fontSize="8" fill={ink3}>{letter}</text>
+          </g>
+        );
+      })}
+      <g transform={`translate(${tx} ${ty})`}>
+        <rect width={tb.w} height={tb.h} fill={v("surface")} stroke={v("ink-3")} strokeWidth={1.2} />
+        <path d={`M0 ${tb.h / 2} H${tb.w} M64 ${tb.h / 2} V${tb.h} M112 ${tb.h / 2} V${tb.h}`} stroke={line} />
+        <text x={6} y={12} fontSize="8.5" fontWeight={700} fill={v("ink")} fontFamily="var(--font-pretendard), sans-serif">
+          VOLTAIC · 회로 작업판
+        </text>
+        <text x={6} y={30} fontSize="8" fill={v("ink-2")}>{no}</text>
+        <text x={70} y={30} fontSize="8" fill={v("ink-2")} fontFamily="var(--font-pretendard), sans-serif">{name}</text>
+        <text x={118} y={30} fontSize="8" fill={v("ink-2")}>NTS</text>
+      </g>
+    </g>
   );
 }
 
 /* ── 00 서비스 흐름 ── */
 
 const JOURNEY = [
-  ["📖", "배우기", "개념을 하나씩"],
-  ["✏️", "연습", "직접 만들어 보기"],
-  ["📐", "실무 회로도", "현장 도면 읽기"],
-  ["🧾", "부품 주문", "필요한 것만 사기"],
-  ["🧩", "3D 결합", "부품을 꽂아 보기"],
-  ["🧯", "위험 테스트", "실수를 먼저 겪기"],
-  ["🥽", "VR 실습", "실제처럼 만들기"],
+  ["배우기", "개념을 하나씩"],
+  ["연습", "직접 만들어 보기"],
+  ["실무 회로도", "현장 도면 읽기"],
+  ["부품 주문", "필요한 것만 사기"],
+  ["3D 결합", "받침판에 끼워 보기"],
+  ["위험 테스트", "실수를 먼저 겪기"],
+  ["VR 실습", "실제처럼 만들기"],
 ] as const;
 
 function Journey() {
   return (
-    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-      {JOURNEY.map(([e, title, sub], i) => (
-        <li key={title} className={`relative rounded-md border bg-surface px-3 py-3 ${i === 6 ? "border-primary" : "border-line"}`}>
-          <span className="num text-caption text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-          <span className="mt-1 block text-[22px] leading-none">{e}</span>
-          <span className="mt-2 block text-body font-bold">{title}</span>
-          <span className="block text-caption text-ink-3">{sub}</span>
-          {i < 6 && <span className="absolute -right-2 top-1/2 z-10 hidden h-px w-2 bg-line-strong lg:block" />}
-        </li>
-      ))}
+    <ol className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-7">
+      {JOURNEY.map(([title, sub], i) => {
+        const last = i === JOURNEY.length - 1;
+        return (
+          <li key={title} className="relative">
+            <div className="flex items-center">
+              <span
+                className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-caption font-bold ${
+                  last ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink-2"
+                }`}
+              >
+                {i + 1}
+              </span>
+              {!last && <span className="ml-2 hidden h-0.5 flex-1 bg-line-strong lg:block" />}
+            </div>
+            <p className={`mt-2.5 text-body font-bold ${last ? "text-primary" : ""}`}>{title}</p>
+            <p className="text-caption text-ink-3">{sub}</p>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -1218,7 +1306,7 @@ function Learning() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Panel title="수업 진행 표시">
         <p className="text-caption text-ink-3">3번째 수업</p>
-        <p className="text-title font-bold">🍿 전자레인지 속 불빛</p>
+        <p className="text-title font-bold">전자레인지 속 불빛</p>
         <ol className="mt-4 grid grid-cols-5 gap-1">
           {steps.map((st, i) => (
             <li key={st} className="flex flex-col gap-1.5">
@@ -1231,7 +1319,7 @@ function Learning() {
           ))}
         </ol>
         <div className="mt-5 rounded-md border border-line bg-surface-sunken p-4">
-          <p className="text-lead font-bold">🚧 저항은 오르막길이에요</p>
+          <p className="text-lead font-bold">저항은 오르막길이에요</p>
           <p className="mt-1 text-body text-ink-2">전선은 평평한 길이라 전기가 쉽게 지나가요. 저항은 오르막이라 전기가 덜 흘러요.</p>
         </div>
       </Panel>
@@ -1249,7 +1337,7 @@ function Learning() {
                 }`}
               >
                 {o.t}
-                {chosen && <span>{o.ok ? "✅ 정답" : "❌ 다시"}</span>}
+                {chosen && <span className="text-caption font-bold">{o.ok ? "정답" : "다시 골라 보세요"}</span>}
               </button>
             );
           })}
@@ -1263,12 +1351,12 @@ function Learning() {
 /* ── 10 부품 주문 ── */
 
 const PARTS = [
-  { e: "🔋", name: "건전지 9V", spec: "네모난 건전지 1개", need: 1, price: 1500 },
-  { e: "🎚️", name: "스위치", spec: "밀어서 켜고 끄는 것", need: 1, price: 300 },
-  { e: "〰️", name: "저항 470Ω", spec: "LED를 지켜 주는 부품 · 10개 묶음", need: 1, price: 500 },
-  { e: "🔴", name: "LED 불빛 (빨강)", spec: "5mm · 10개 묶음", need: 1, price: 1000 },
-  { e: "🔌", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선 · 20개", need: 1, price: 3000 },
-  { e: "🟫", name: "브레드보드", spec: "납땜 없이 꽂는 판", need: 1, price: 2500 },
+  { id: "battery_9v", name: "건전지 9V", spec: "네모난 건전지 1개", need: 1, price: 1500 },
+  { id: "slideSwitch", name: "밀기 스위치", spec: "밀어서 켜고 끄는 것", need: 1, price: 300 },
+  { id: "resistor", name: "저항 470Ω", spec: "LED를 지켜 주는 부품 · 10개 묶음", need: 1, price: 500 },
+  { id: "led", name: "LED 빨강", spec: "5mm · 10개 묶음", need: 1, price: 1000 },
+  { id: "breadboard_link", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선 · 20개", need: 1, price: 3000 },
+  { id: "breadboard", name: "브레드보드", spec: "납땜 없이 꽂는 판", need: 1, price: 2500 },
 ];
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -1280,7 +1368,9 @@ function Order() {
       <div className="grid gap-3 sm:grid-cols-2">
         {PARTS.map((p, i) => (
           <div key={p.name} className="flex gap-3 rounded-md border border-line bg-surface p-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-surface-sunken text-[24px]">{p.e}</span>
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-sunken">
+              <PartIcon id={p.id} size={56} />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="text-body font-bold">{p.name}</p>
               <p className="text-caption text-ink-3">{p.spec}</p>
@@ -1302,7 +1392,7 @@ function Order() {
         ))}
       </div>
       <div className="h-fit rounded-md border border-line bg-surface">
-        <div className="border-b border-line px-4 py-2.5 text-body font-semibold">🧾 손전등 회로 준비물</div>
+        <div className="border-b border-line px-4 py-2.5 text-body font-semibold">손전등 회로 준비물</div>
         <ul className="divide-y divide-line px-4">
           {PARTS.map((p, i) =>
             qty[i] ? (
@@ -1320,8 +1410,8 @@ function Order() {
           <span className="num text-title font-bold">{won(total)}</span>
         </div>
         <div className="flex flex-col gap-2 px-4 pb-4">
-          <button className={btn.primary}>🛒 쇼핑몰에서 한 번에 찾기</button>
-          <button className={btn.secondary}>📄 준비물 목록 저장 (PDF)</button>
+          <button className={btn.primary}>쇼핑몰에서 한 번에 찾기</button>
+          <button className={btn.secondary}>준비물 목록 PDF로 저장</button>
         </div>
       </div>
     </div>
@@ -1331,11 +1421,11 @@ function Order() {
 /* ── 11 실무형 회로도 ── */
 
 const SYMBOLS = [
-  { name: "건전지", code: "BT", mean: "전기를 밀어 보내는 통. 긴 쪽이 +", art: "battery" },
-  { name: "스위치", code: "SW", mean: "길을 열고 닫는 문", art: "switch" },
-  { name: "저항", code: "R", mean: "전기가 덜 흐르게 막는 부품", art: "resistor" },
-  { name: "꼬마전구", code: "L", mean: "전기를 받으면 빛나요", art: "lamp" },
-  { name: "LED 불빛", code: "LED", mean: "한쪽으로만 전기를 받아 빛나요", art: "led" },
+  { name: "건전지", code: "BT", mean: "전기를 밀어 보내는 통. 긴 쪽이 +", art: "battery", id: "battery_9v" },
+  { name: "스위치", code: "SW", mean: "길을 열고 닫는 문", art: "switch", id: "slideSwitch" },
+  { name: "저항", code: "R", mean: "전기가 덜 흐르게 막는 부품", art: "resistor", id: "resistor" },
+  { name: "꼬마전구", code: "L", mean: "전기를 받으면 빛나요", art: "lamp", id: "lamp" },
+  { name: "LED", code: "LED", mean: "한쪽으로만 전기를 받아 빛나요", art: "led", id: "led" },
 ] as const;
 
 function Sym({ kind }: { kind: (typeof SYMBOLS)[number]["art"] }) {
@@ -1380,17 +1470,17 @@ function Schematic() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div className="grid gap-px overflow-hidden rounded-md border border-line-strong bg-line-strong sm:grid-cols-2">
-        <div className="bg-surface">
-          <p className="border-b border-line px-3 py-2 text-caption font-semibold text-ink-3">🖐️ 그림으로</p>
-          <svg viewBox="0 0 300 200" className="blueprint h-auto w-full">
-            <path d="M92 150 H120 V50 H140 M196 50 H220 V96 M220 150 V175 H40 V150 H48" fill="none" stroke={v("wire")} strokeWidth={3} strokeLinejoin="round" />
-            <BatteryArt x={70} y={150} volts="9V" />
-            <SwitchArt x={168} y={50} on />
-            <BulbArt x={220} y={122} scale={0.8} on />
+        <div className="blueprint">
+          <p className="border-b border-line bg-surface px-3 py-2 text-caption font-semibold text-ink-3">실물 그림</p>
+          <svg viewBox="0 0 300 200" className="h-auto w-full">
+            <path d="M92 150 H120 V50 H150 M186 50 H220 V96 M220 148 V178 H40 V150 H50" fill="none" stroke={v("wire-done")} strokeWidth={3} strokeLinejoin="round" />
+            <PartImg id="battery_9v" cx={70} cy={146} size={72} />
+            <PartImg id="slideSwitch" cx={168} cy={50} size={52} />
+            <PartImg id="lamp-on" cx={220} cy={122} size={64} />
           </svg>
         </div>
         <div className="bg-surface">
-          <p className="border-b border-line px-3 py-2 text-caption font-semibold text-ink-3">📐 회로도로 (현장에서 쓰는 그림)</p>
+          <p className="border-b border-line px-3 py-2 text-caption font-semibold text-ink-3">회로도 · 현장에서 쓰는 그림</p>
           <svg viewBox="0 0 300 200" className="h-auto w-full bg-surface">
             <g stroke={v("ink")} strokeWidth={2} fill="none" strokeLinecap="round">
               <path d="M60 150 V50 H130 M170 50 H240 V90 M240 120 V160 H60 V160" />
@@ -1419,6 +1509,8 @@ function Schematic() {
         <ul className="divide-y divide-line">
           {SYMBOLS.map((sy) => (
             <li key={sy.name} className="flex items-center gap-3 py-2.5">
+              <PartIcon id={sy.id} size={40} />
+              <span className="text-ink-disabled">→</span>
               <Sym kind={sy.art} />
               <div className="min-w-0">
                 <p className="text-body font-bold">
@@ -1437,77 +1529,152 @@ function Schematic() {
 
 /* ── 12 3D 부품 보기 · 결합 ── */
 
-const MODELS = [
-  { file: "battery_9v", e: "🔋", name: "건전지 9V" },
-  { file: "slideSwitch", e: "🎚️", name: "스위치" },
-  { file: "resistor", e: "〰️", name: "저항" },
-  { file: "led", e: "🔴", name: "LED 불빛" },
-  { file: "lamp", e: "💡", name: "꼬마전구" },
-  { file: "dcMotor", e: "fan", name: "모터" },
-  { file: "buzzer", e: "🔔", name: "부저" },
-  { file: "pushButton_22mm", e: "🟢", name: "PB 누름 버튼" },
-  { file: "pilotLamp", e: "🚨", name: "표시등" },
-] as const;
+const MODELS = PART_ICONS.filter(([id]) => id !== "battery_3v");
 
 function Assembly() {
-  const [model, setModel] = useState<(typeof MODELS)[number]["file"]>("led");
+  const [model, setModel] = useState<string>("led");
   const [spin, setSpin] = useState(true);
-  const steps = [
-    { t: "브레드보드 놓기", s: "done" },
-    { t: "건전지 연결하기", s: "done" },
-    { t: "LED 꽂기 · 긴 다리가 +", s: "now" },
-    { t: "저항 꽂기", s: "todo" },
-    { t: "스위치 연결하기", s: "todo" },
-  ] as const;
-  const current = MODELS.find((m) => m.file === model)!;
+  const current = MODELS.find(([id]) => id === model)!;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
       <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-          <span className="text-body font-semibold">🧩 3D 부품 보기 · {current.name}</span>
-          <button onClick={() => setSpin((v) => !v)} className={`h-8 rounded-sm px-2.5 text-caption font-semibold ${spin ? "bg-primary-soft text-primary" : "text-ink-2 hover:bg-surface-sunken"}`}>
-            🔄 자동으로 돌리기 {spin ? "켜짐" : "꺼짐"}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+          <span className="text-body font-bold">
+            부품 보기 <span className="font-normal text-ink-3">· {current[1]}</span>
+          </span>
+          <button
+            onClick={() => setSpin((s) => !s)}
+            className={`h-8 rounded-sm border px-2.5 text-caption font-semibold transition ${spin ? "border-primary bg-primary-soft text-primary" : "border-line text-ink-2 hover:border-primary-hover"}`}
+          >
+            저절로 돌기 {spin ? "켜짐" : "꺼짐"}
           </button>
         </div>
-        <div className="h-[340px]">
-          <PartViewer3D url={`/models/${model}.glb`} autoRotate={spin} />
+        <div className="h-[380px]">
+          <PartViewer3D id={model} autoRotate={spin} />
         </div>
-        <div className="flex flex-wrap gap-1.5 border-t border-line p-2.5">
-          {MODELS.map((m) => (
+        <p className="border-t border-line px-4 py-2 text-caption text-ink-3">끌어서 돌리고, 휠로 확대해요. VR 실험실에서 쓰는 모델과 같은 파일이에요.</p>
+      </div>
+      <div className="rounded-md border border-line bg-surface">
+        <div className="flex items-baseline justify-between border-b border-line px-4 py-2.5">
+          <span className="text-body font-bold">부품 고르기</span>
+          <span className="num text-caption text-ink-3">{MODELS.length}개</span>
+        </div>
+        <div className="grid max-h-[416px] grid-cols-3 gap-1.5 overflow-y-auto p-2.5 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+          {MODELS.map(([id, name]) => (
             <button
-              key={m.file}
-              onClick={() => setModel(m.file)}
-              className={`flex h-9 items-center gap-1.5 rounded-sm border px-2.5 text-caption font-semibold transition ${
-                m.file === model ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface text-ink-2 hover:border-primary-hover"
+              key={id}
+              onClick={() => setModel(id)}
+              className={`flex flex-col items-center gap-1 rounded-sm border px-1 pb-1.5 pt-1 text-[11px] font-semibold leading-tight transition ${
+                id === model ? "border-primary bg-primary-soft text-primary" : "border-transparent text-ink-2 hover:border-primary-hover hover:bg-surface-sunken"
               }`}
             >
-              <span className="text-[15px] leading-none">{m.e === "fan" ? <span className="inline-block h-4 w-4 [&_svg]:h-4 [&_svg]:w-4"><FanIcon /></span> : m.e}</span>
-              {m.name}
+              <PartIcon id={id} size={48} />
+              {name}
             </button>
           ))}
         </div>
-        <p className="border-t border-line px-3 py-2 text-caption text-ink-3">마우스로 끌어 돌리고, 휠로 확대해요. 모델은 VR 실험실과 같은 파일이에요.</p>
       </div>
-      <div className="flex flex-col gap-4">
-        <Panel title="결합 순서 3 / 5">
-          <ol className="flex flex-col gap-2">
-            {steps.map((st, i) => (
-              <li key={st.t} className={`flex items-center gap-3 rounded-sm px-2 py-1.5 ${st.s === "now" ? "bg-primary-soft" : ""}`}>
-                <span
-                  className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
-                    st.s === "done" ? "bg-ok text-white" : st.s === "now" ? "bg-primary text-white" : "border border-line-strong text-ink-3"
-                  }`}
+    </div>
+  );
+}
+
+const PRINT_STEPS = [
+  { title: "받침판 확인", hint: "출력한 받침판의 홈 네 곳을 확인해요." },
+  { title: "건전지 넣기", hint: "+ 단자가 오른쪽을 보게 눕혀 넣어요." },
+  { title: "스위치 끼우기", hint: "꺼짐 쪽으로 밀어 둔 채 끼워요." },
+  { title: "저항 올리기", hint: "받침 두 개 위에 걸쳐 올려요. 방향은 상관없어요." },
+  { title: "LED 꽂기", hint: "긴 다리(+)가 저항 쪽을 보게 꽂아요." },
+  { title: "전선 잇기", hint: "+ 에서 출발해 한 바퀴 돌아 − 로 와요." },
+  { title: "켜 보기", hint: "스위치를 켜면 LED가 빛나요." },
+];
+
+function PrintBuild() {
+  const [step, setStep] = useState(0);
+  const [exploded, setExploded] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const last = PRINT_STEPS.length - 1;
+  useEffect(() => {
+    if (!auto || step >= last) return;
+    const t = setTimeout(() => setStep((s) => Math.min(last, s + 1)), 1700);
+    return () => clearTimeout(t);
+  }, [auto, step, last]);
+  const playing = auto && step < last;
+  const go = (n: number) => {
+    setAuto(false);
+    setStep(Math.max(0, Math.min(last, n)));
+  };
+  const cur = PRINT_STEPS[step];
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+          <span className="text-body font-bold">
+            받침판에 끼우기 <span className="font-normal text-ink-3">· 손전등</span>
+          </span>
+          <span className="num rounded-sm bg-surface-sunken px-2 py-0.5 text-caption text-ink-3">PLA 출력물 · 124 × 74 mm</span>
+        </div>
+        <div className={`border-l-4 px-4 py-2 text-body ${step === last ? "border-ok bg-ok-soft" : "border-primary bg-primary-soft"}`}>
+          <b className={step === last ? "text-ok-ink" : "text-primary"}>
+            {step + 1}. {cur.title}
+          </b>{" "}
+          <span className="text-ink-2">{cur.hint}</span>
+        </div>
+        <div className="h-[420px]">
+          <PrintAssembly3D step={step} exploded={exploded} />
+        </div>
+      </div>
+      <div className="flex flex-col rounded-md border border-line bg-surface">
+        <div className="flex items-baseline justify-between border-b border-line px-4 py-2.5">
+          <span className="text-body font-bold">끼우는 순서</span>
+          <span className="num text-caption text-ink-3">
+            {step + 1} / {PRINT_STEPS.length}
+          </span>
+        </div>
+        <ol className="flex flex-1 flex-col gap-0.5 p-2">
+          {PRINT_STEPS.map((st, i) => {
+            const state = i < step ? "done" : i === step ? "now" : "todo";
+            return (
+              <li key={st.title}>
+                <button
+                  onClick={() => go(i)}
+                  className={`flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left transition ${state === "now" ? "bg-primary-soft" : "hover:bg-surface-sunken"}`}
                 >
-                  {st.s === "done" ? "✓" : i + 1}
-                </span>
-                <span className={`text-body ${st.s === "now" ? "font-bold text-primary" : st.s === "done" ? "text-ink-2" : "text-ink-3"}`}>{st.t}</span>
+                  <span
+                    className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
+                      state === "done" ? "bg-ok text-white" : state === "now" ? "bg-primary text-white" : "border border-line-strong text-ink-3"
+                    }`}
+                  >
+                    {state === "done" ? "✓" : i + 1}
+                  </span>
+                  <span className={`text-body ${state === "now" ? "font-bold text-primary" : state === "done" ? "text-ink-2" : "text-ink-3"}`}>{st.title}</span>
+                </button>
               </li>
-            ))}
-          </ol>
-        </Panel>
-        <div className="rounded-md border border-primary bg-primary-soft p-4">
-          <p className="text-body font-bold text-primary">🥽 다 꽂으면 VR에서 이어서</p>
-          <p className="mt-1 text-caption text-ink-2">같은 손전등 회로가 VR 작업대에 그대로 올라가요.</p>
+            );
+          })}
+        </ol>
+        <div className="flex flex-col gap-2 border-t border-line p-3">
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => go(step - 1)} disabled={step === 0} className={step === 0 ? btn.disabled : btn.secondary}>
+              이전
+            </button>
+            <button onClick={() => go(step + 1)} disabled={step === last} className={step === last ? btn.disabled : btn.primary}>
+              다음
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                if (step >= last) setStep(0);
+                setAuto((a) => !a || step >= last);
+              }}
+              className={`${btn.ghost} flex-1`}
+            >
+              {playing ? "멈추기" : "처음부터 저절로"}
+            </button>
+            <button onClick={() => setExploded((e) => !e)} className={`${exploded ? btn.primary : btn.ghost} flex-1`}>
+              띄워서 보기
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1538,10 +1705,10 @@ function Gauge({ level }: { level: number }) {
 }
 
 const DANGERS = [
-  { e: "⛔", t: "합선", how: "건전지 + 와 − 를 전선으로 바로 잇기", real: "건전지가 뜨거워지고 부풀거나 터질 수 있어요.", fix: "전선 사이에 꼭 부품(전구, 저항)을 넣어요.", level: 92 },
-  { e: "💥", t: "과전압", how: "3V 꼬마전구에 9V 건전지 잇기", real: "필라멘트가 번쩍하고 끊어져요. 다시 켜지지 않아요.", fix: "알맞은 전압을 고르거나 저항을 함께 달아요.", level: 70 },
-  { e: "🔥", t: "과열", how: "작은 저항으로 큰 전류 흘리기", real: "저항이 뜨거워져 손을 데거나 연기가 나요.", fix: "더 큰 저항이나 와트가 높은 저항을 써요.", level: 58 },
-  { e: "⚡", t: "감전 (220V)", how: "벽 콘센트 전기를 맨손으로 만지기", real: "사람이 크게 다칠 수 있어요. 실제로는 절대 하면 안 돼요.", fix: "콘센트 전기는 VR과 시뮬레이션으로만 배워요.", level: 100 },
+  { id: "battery_9v", t: "합선", how: "건전지 + 와 − 를 전선으로 바로 잇기", real: "건전지가 뜨거워지고 부풀거나 터질 수 있어요.", fix: "전선 사이에 꼭 부품(전구, 저항)을 넣어요.", level: 92 },
+  { id: "lamp", t: "과전압", how: "3V 꼬마전구에 9V 건전지 잇기", real: "필라멘트가 번쩍하고 끊어져요. 다시 켜지지 않아요.", fix: "알맞은 전압을 고르거나 저항을 함께 달아요.", level: 70 },
+  { id: "resistor", t: "과열", how: "작은 저항으로 큰 전류 흘리기", real: "저항이 뜨거워져 손을 데거나 연기가 나요.", fix: "더 큰 저항이나 와트가 높은 저항을 써요.", level: 58 },
+  { id: "breaker", t: "감전 220V", how: "벽 콘센트 전기를 맨손으로 만지기", real: "사람이 크게 다칠 수 있어요. 실제로는 절대 하면 안 돼요.", fix: "콘센트 전기는 VR과 시뮬레이션으로만 배워요.", level: 100 },
 ];
 
 function Danger() {
@@ -1550,8 +1717,11 @@ function Danger() {
       {DANGERS.map((d) => (
         <div key={d.t} className="flex flex-col rounded-md border border-line bg-surface">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-            <p className="text-lead font-bold">
-              {d.e} {d.t}
+            <p className="flex items-center gap-2.5 text-lead font-bold">
+              <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-surface-sunken">
+                <PartIcon id={d.id} size={36} />
+              </span>
+              {d.t}
             </p>
             <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${d.level >= 85 ? "bg-danger-soft text-danger-ink" : "bg-warn-soft text-warn-ink"}`}>
               {d.level >= 85 ? "아주 위험" : "주의"}
@@ -1570,7 +1740,7 @@ function Danger() {
             </p>
           </div>
           <div className="border-t border-line px-4 py-3">
-            <button className={`${btn.secondary} w-full`}>🧪 시뮬레이션으로 해 보기</button>
+            <button className={`${btn.secondary} w-full`}>시뮬레이션으로 해 보기</button>
           </div>
         </div>
       ))}
@@ -1590,15 +1760,16 @@ function VrReady() {
   const left = items.filter((i) => i.done < i.of).length;
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-      <Panel title="🥽 VR 실험실에 들어가기 전에">
+      <Panel title="VR 실험실에 들어가기 전에">
         <ul className="flex flex-col gap-3">
           {items.map((i) => {
             const ok = i.done >= i.of;
             return (
               <li key={i.t}>
                 <div className="flex items-center justify-between text-body">
-                  <span className={ok ? "text-ink-2" : "font-semibold text-ink"}>
-                    {ok ? "✅" : "⬜"} {i.t}
+                  <span className={`flex items-center gap-2 ${ok ? "text-ink-2" : "font-semibold text-ink"}`}>
+                    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-white" : "border border-line-strong"}`}>{ok ? "✓" : ""}</span>
+                    {i.t}
                   </span>
                   <span className="num text-caption text-ink-3">
                     {i.done} / {i.of}
@@ -1618,7 +1789,7 @@ function VrReady() {
           <p className="mt-1 text-body text-ink-2">{left}가지만 더 하면 VR 실험실 문이 열려요. 위험한 실수는 여기서 먼저 겪어 보고 들어가요.</p>
         </div>
         <button className={`${btn.disabled} w-full`} disabled>
-          🔒 VR 실험실 들어가기 ({left}개 남음)
+          VR 실험실 들어가기 · {left}개 남음
         </button>
       </div>
     </div>
