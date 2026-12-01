@@ -40,9 +40,9 @@
   --text-accent: #392B58;
 
   /* Typography Families */
-  --font-display: 'Pretendard', sans-serif;
-  --font-sans: 'Pretendard', sans-serif;
-  --font-mono: 'Pretendard', monospace;
+  --font-display: 'Space Grotesk', 'Pretendard', sans-serif;
+  --font-sans: 'Space Grotesk', 'Pretendard', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Space Grotesk', 'Pretendard', monospace;
 
   /* Spacings & Layout */
   --container-max: 1280px;

@@ -33,9 +33,11 @@
 
 ### 2.2 타이포그래피 (Typography)
 
-- **Display & Headings**: `'Space Grotesk'`, sans-serif (미니멀하고 현대적인 테크니컬 서체)
-- **Body & Editorial**: `'Plus Jakarta Sans'`, `'Noto Sans KR'`, sans-serif (가독성 높은 본문)
-- **Technical & Telemetry**: `'JetBrains Mono'`, monospace (전압, 전류, 저항 스펙 레이블)
+- **영문 Display, Headings & Body**: `'Space Grotesk'` (Google Fonts 웹폰트)
+- **한글 Display, Headings & Body**: `'Pretendard'` (Pretendard 1.3.9 동적 서브셋 웹폰트)
+- **혼합 글꼴 스택**: CSS에서 Space Grotesk를 먼저 적용하고, 한글 글리프는 Pretendard로 표시
+- **기본 글자 크기**: `15px`; 히어로, 섹션, 하단 CTA 제목 크기도 함께 줄여 화면의 글자 비중을 낮춤
+- **기술 정보 및 계측 표시**: Space Grotesk 우선, 한글은 Pretendard로 대체 표시
 
 ---
 
