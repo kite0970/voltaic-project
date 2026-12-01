@@ -9,8 +9,6 @@
    - Canvas/Base:    #FFFFFF & #F8FAFA (Clean, crisp, generous whitespace)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
   /* Palette definition */
   --c-pearl-aqua: #99D5C9;
@@ -42,9 +40,9 @@
   --text-accent: #392B58;
 
   /* Typography Families */
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', 'Noto Sans KR', -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Pretendard', sans-serif;
+  --font-sans: 'Pretendard', sans-serif;
+  --font-mono: 'Pretendard', monospace;
 
   /* Spacings & Layout */
   --container-max: 1280px;
@@ -67,7 +65,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: 15px;
   scroll-behavior: smooth;
   scroll-padding-top: 85px;
   -webkit-font-smoothing: antialiased;
@@ -76,6 +74,7 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-size: 0.97rem;
   background-color: var(--bg-body);
   color: var(--text-primary);
   line-height: 1.6;
@@ -162,7 +161,7 @@ img, svg {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: 2.35rem;
+  font-size: 2.1rem;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--c-dark-amethyst);
@@ -417,7 +416,7 @@ img, svg {
 
 .hero-headline {
   font-family: var(--font-display);
-  font-size: 3.3rem;
+  font-size: 3rem;
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.035em;
@@ -1342,7 +1341,7 @@ img, svg {
 
 .cta-headline {
   font-family: var(--font-display);
-  font-size: 3.5rem;
+  font-size: 3.1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #FFFFFF;
@@ -1678,7 +1677,7 @@ img, svg {
     gap: 40px;
   }
   .hero-headline {
-    font-size: 2.7rem;
+    font-size: 2.45rem;
   }
   .learn-cards-grid {
     grid-template-columns: 1fr;
@@ -1708,13 +1707,13 @@ img, svg {
     display: flex;
   }
   .hero-headline {
-    font-size: 2.2rem;
+    font-size: 2rem;
   }
   .section-title {
     font-size: 1.9rem;
   }
   .cta-headline {
-    font-size: 2.4rem;
+    font-size: 2.15rem;
   }
   .components-grid {
     grid-template-columns: 1fr;
