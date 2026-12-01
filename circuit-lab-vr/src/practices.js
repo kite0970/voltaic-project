@@ -18,7 +18,6 @@ const chain=ids=>ids.map((id,i)=>[id+':1',ids[(i+1)%ids.length]+':0']);
 const series=ids=>[['b:0',ids[0]+':0'],...ids.slice(0,-1).map((id,i)=>[id+':1',ids[i+1]+':0']),[ids.at(-1)+':1','b:1']];
 const entry=(id,title,category,roles,wires,goal,principle,extra={})=>({id:'practice-'+id,title,category,roles,wires,objective:goal,principle,goal,level:'기초',minutes:12,product:category==='움직임'?'fan':category==='소리'?'bell':'lamp',phase:1,sources:['kids'],...extra});
 export const practices=[...devicePractices,
- entry('dimmer','밝기 조절 조명','조명',[battery(),p('r','resistor',100,-.6,-.5),p('v','potentiometer',220,.45,-.5),p('l','led',2,1.5,-.5),sw('s',.7,.6)],series(['r','v','l','s']),'가변저항을 돌려 조명 밝기를 바꾸세요. 최대 밝기에서도 LED를 안전하게 보호하세요.','고정 저항이 최대 전류를 제한하고 가변저항이 전류와 LED 밝기를 바꿉니다.',{sources:['electronics'],control:'potentiometer',check:'dimmer'}),
  entry('fan','회전 속도 조절 선풍기','움직임',[battery(),p('v','potentiometer',5,-.5,-.5),motor(),sw()],series(['v','m','s']),'가변저항으로 선풍기의 속도를 바꾸고 기동 전압을 관찰하세요.','모터 단자 전압에 따라 속도가 바뀝니다. 40Ω 등가저항·기동전압 근사이며 실제 토크·역기전력 모델은 아닙니다.',{sources:['motor'],control:'potentiometer',check:'fan'}),
  entry('battery-series','배터리 직렬 연결','조명',[battery(),p('b2','battery',3,-.6,.5,{capacityAh:2}),p('r','resistor',220,.2,-.5),p('l','led',2,1.5,-.5)],[['b:0','b2:1'],['b2:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 6V 전원을 만들고 LED를 안전하게 켜세요.','직렬은 전압을 더하고 동일 전지의 Ah 용량은 유지합니다.',{check:'battery-series'}),
  entry('battery-parallel','배터리 병렬 연결','조명',[battery(),p('b2','battery',3,-.6,.5,{capacityAh:2}),p('r','resistor',220,.2,-.5),p('l','led',2,1.5,-.5)],[['b:0','b2:0'],['b:1','b2:1'],['b:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 전압을 유지하면서 용량을 늘리세요.','동일한 병렬 전지는 3V를 유지하고 용량은 4Ah가 됩니다.',{check:'battery-parallel'}),
@@ -27,17 +26,6 @@ export const practices=[...devicePractices,
  entry('and','두 스위치 AND 조명','자동 제어',[battery(),resistor(),led(),sw('s',-.5,.6),sw('s2',1,.6)],series(['r','l','s','s2']),'두 스위치를 모두 켰을 때만 조명이 켜지게 만드세요.','직렬 접점 두 개가 모두 닫혀야 전류가 흐릅니다. 논리 IC 대신 실제 스위치 회로로 AND를 구현합니다.',{check:'and',control:'switches'}),
  entry('or','두 스위치 OR 조명','자동 제어',[battery(),resistor(),led(),sw('s',-.5,.6),sw('s2',1,.6)],[['b:0','r:0'],['r:1','l:0'],['l:1','s:0'],['l:1','s2:0'],['s:1','b:1'],['s2:1','b:1']],'두 스위치 중 하나만 켜져도 조명이 켜지게 만드세요.','병렬 접점 중 하나라도 닫히면 전류 경로가 생깁니다.',{check:'or',control:'switches'}),
  entry('doorbell','전자 초인종','소리',[battery(),p('z','buzzer',100,.25,-.5),sw()],series(['z','s']),'스위치가 켜진 동안에만 3V 능동 부저가 울리게 만드세요.','능동 부저에는 발진 회로가 포함됩니다. 이 모델은 100Ω 입력부하와 최소 기동전압 2V를 사용합니다.',{level:'응용',check:'doorbell',sources:['buzzer']}),
- ...[
- ['street','자동 가로등','조명','조도 센서·가변저항·트랜지스터','어두워지면 조명이 켜지는 분압·스위칭 회로',2,['night']],
- ['alarm','자기 감지 도난 경보기','센서','NC 리드 센서·자석','문 열림에 따른 접점과 부저 회로',2,['electronics']],
- ['car','방향 제어 자동차','움직임','6단자 DPDT 스위치','교차 배선으로 모터 극성을 바꾸는 회로',2,['motor']],
- ['delay','지연 소등 조명','조명','커패시터·트랜지스터','축적 전하의 방전으로 소등을 늦추는 회로',3,['electronics']],
- ['vent','온도 감지 자동 환풍기','센서','온도 센서·트랜지스터','온도에 따른 분압과 모터 제어',2,['electronics']],
- ['water','수위 감지 경보','센서','수위 센서·트랜지스터','수위에 따른 도전 상태와 부저 제어',2,['electronics']],
- ['beacon','점멸 비상등','자동 제어','커패시터·555 타이머','시간에 따른 충방전과 발진',3,['electronics']],
- ['traffic','자동 신호등','자동 제어','555 타이머·4017 카운터','클록과 순차 출력으로 점등 순서 제어',3,['electronics']],
- ['reaction','반응속도 측정 게임','자동 제어','타이머·카운터·논리 게이트','클록·입력 감지·시간 측정',3,['kids']],
- ].map(([id,title,category,requires,principle,phase,sources])=>({id:'practice-'+id,title,category,requires,principle,phase,sources,level:phase===2?'응용':'심화',minutes:20,product:category==='움직임'?'fan':category==='소리'||category==='센서'?'bell':'lamp',goal:principle,objective:principle,roles:[],wires:[],blocked:`${requires}의 ${phase===3?'시간 의존·다중 단자':'센서·다중 단자'} 계산 모델이 아직 없어 실행할 수 없습니다.`})),
 ];
 export const modelRoadmap=[['가변저항','3단자 트랙/와이퍼','구현'],['다이오드','구간 선형 순방향 모델','구현'],['능동 부저','100Ω DC 입력·2V 기동','구현'],['커패시터','충방전 상태 적분','3차 필요'],['트랜지스터','3단자 비선형 전류','2차 필요'],['조도·온도·자기·수위 센서','환경값과 전기적 출력','2차 필요'],['DPDT 스위치','6단자 교차 접점','2차 필요'],['타이머·카운터 IC·논리 게이트','전원 핀·입력·출력·시간 상태','3차 필요']];
 const setAllSwitches=parts=>parts.map(p=>['switch','toggleSwitch'].includes(p.type)?{...p,value:1}:p);
