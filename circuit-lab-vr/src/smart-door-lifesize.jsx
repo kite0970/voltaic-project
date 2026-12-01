@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {SpatialButton} from './xr';
 import {Wire} from './components';
 import {doorDimensions as D,doorTestReadiness,constrainDoorWalk} from './smart-door-test.js';
+import{VRPropModel}from'./vr-props.jsx';
 const Box=({size,position=[0,0,0],color='#344b59',transparent=false,opacity=1,...props})=><mesh position={position} {...props}><boxGeometry args={size}/><meshStandardMaterial color={color} transparent={transparent} opacity={opacity} depthWrite={!transparent} roughness={.6}/></mesh>;
 export function SmartDoorToolbar({api}){const a=api.current,d=a.data.smartLock;if(!d)return null;const r=doorTestReadiness(a.result,a.on);return <section className="smart-door-test-toolbar" style={{padding:'12px 18px',background:'#eef5f8',border:'1px solid #bfd2dc',borderRadius:12,margin:'12px 0'}}><b>스마트 도어락 · 900 × 2100 mm</b><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}><button onClick={()=>a.setDoorMode('circuit')} aria-pressed={a.doorMode==='circuit'}>Circuit Mode · 회로 설계</button><button onClick={()=>a.setDoorMode('experience')} aria-pressed={a.doorMode==='experience'}>Experience Mode · 실제 체험</button><button onClick={()=>a.setDoorXray(!a.doorXray)}>X-Ray {a.doorXray?'ON':'OFF'}</button><button onClick={()=>a.doorTeleport([1.65,0,-.85])}>문 앞 시점 초기화</button></div><p role="status">{r.ok?r.reason:`${r.part}: ${r.reason}`}</p>{a.doorMode==='experience'&&<small>WASD 이동 · 드래그로 둘러보기 · 문이 열린 뒤 직접 통과 · VR 스틱 이동/순간이동. 눈높이 1.6m는 PC 기준이며 VR은 실제 추적 높이를 사용합니다.</small>}</section>}
 export function LifeSizeSmartDoor({api}){const leaf=useRef(),sensorLatch=useRef(false),openLatch=useRef(false),[info,Info]=useState(null),{camera,gl}=useThree(),a=api.current,d=a.data.smartLock,r=doorTestReadiness(a.result,a.on),s=a.result.smartLock,xray=a.doorXray;
@@ -21,27 +22,11 @@ export function LifeSizeSmartDoor({api}){const leaf=useRef(),sensorLatch=useRef(
  const doorAction=()=>r.ok?a.lockEvent({type:'door'}):a.lockNotice(r.reason);
  return <group>
  <group position={[D.centerX,0,D.wallZ]}>
- <Box size={[2.5,.04,3.2]} position={[0,-.02,0]} color="#c6cdd0"/>
- <Box size={[.70,2.5,.15]} position={[-.85,1.25,0]} color="#dce5ea"/><Box size={[.70,2.5,.15]} position={[.85,1.25,0]} color="#dce5ea"/><Box size={[1,.35,.15]} position={[0,2.325,0]} color="#dce5ea"/>
- {[-.485,.485].map(x=><Box key={x} size={[.07,2.16,.16]} position={[x,1.08,0]} color="#71838c"/>)}<Box size={[1.04,.07,.16]} position={[0,2.135,0]} color="#71838c"/>
- {[.28,1.75].map(y=><mesh key={y} position={[-.45,y,0]}><cylinderGeometry args={[.018,.018,.12,16]}/><meshStandardMaterial color="#b8c4c9" metalness={.8}/></mesh>)}
- <group ref={leaf} position={[-.45,0,0]}>
- <Box size={[D.width,D.height,D.depth]} position={[.45,1.05,0]} color="#b58b63" transparent={xray} opacity={xray?.2:1} {...command(doorAction)}/>
- <Box size={[.11,.29,.028]} position={[.79,1.05,.05]} color="#263c4d" {...details('잠금장치','서보가 볼트를 후퇴시키면 문을 열 수 있습니다.',d.angle>=80?'해제':'잠김')}/>
- <Box size={[.15,.025,.04]} position={[.74,.96,.085]} color="#c6cfd2" {...command(doorAction)}/><Box size={[.15,.025,.04]} position={[.74,.96,-.085]} color="#c6cfd2" {...command(doorAction)}/>
- <Box size={[.19,.26,.03]} position={[.78,1.55,.055]} color="#344b59"/>
+ <group {...command(doorAction)}><VRPropModel file="vr_smart_door_lifesize" doorAngle={d.doorAngle||0} lockAngle={d.angle||0} xray={xray}/><mesh position={[0,1.05,.12]}><boxGeometry args={[D.width,D.height,.22]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/></mesh></group>
+ <group>
  {['1','2','3','4','5','6','7','8','9','*','0','#'].map((key,i)=><SpatialButton key={key} position={[.72+(i%3)*.06,1.63-Math.floor(i/3)*.055,.08]} width={.05} height={.045} fontSize={.025} label={key} onClick={()=>a.lockEvent({type:'key',key})}/>)}
- <Box size={[.10,.025,.025]} position={[.88-.06*Math.min(1,d.angle/90),1.05,0]} color="#d7dfe0" {...details('잠금 볼트','계산된 서보 회전각에 따라 이동합니다.',`${d.angle.toFixed(0)}°`)}/>
- {xray&&<>
- <Box size={[.13,.16,.03]} position={[.72,1.23,0]} color="#2871a6" {...details('잠금 구동 모터','실제 회로의 서보 전원·PWM 연결로 동작합니다.',s.powered.servo&&s.wired.servo?`${d.angle.toFixed(0)}°`:'전원 또는 신호 미연결')}/>
- <Box size={[.12,.17,.025]} position={[.70,1.53,0]} color="#147d8c" {...details('제어 보드','RFID 인증을 판단하고 모터 제어 명령을 전달합니다.',s.board?'동작':'정지')}/>
- <Wire points={[[.70,1.53,.035],[.72,1.23,.035]]} style="dcPositive" straight current={a.result.values.servo?.i||0} flowVisible={a.flowVisible}/>
- <Line points={[[.62,1.53,.04],[.62,1.23,.04],[.72,1.23,.04]]} color="#10B981" lineWidth={2.2} dashed dashSize={.025} gapSize={.015}/>
- {s.command&&<mesh position={[.62,1.34,.04]} rotation={[0,0,Math.PI]} raycast={()=>null}><coneGeometry args={[.018,.055,8]}/><meshBasicMaterial color="#10B981"/></mesh>}
- <Text position={[.43,1.35,.06]} fontSize={.035} color="#315972" raycast={()=>null}>실선: 계산 전류 / 점선: 논리 명령 {s.command?'ON':'OFF'}</Text>
- </>}
- </group>
- <Box size={[.12,.16,.035]} position={[.64,1.4,.11]} color={s.powered.rfid?'#185c95':'#73858c'} {...command(()=>r.ok?a.lockEvent({type:'card',uid:'01020304'}):a.lockNotice(r.reason))}/>
+ {xray&&<><VRPropModel file="vr_power_supply_5v" position={[.70,1.23,.02]} scale={.003125} powered={!!s.powered.servo}/><Wire points={[[.70,1.53,.035],[.72,1.23,.035]]} style="dcPositive" straight current={a.result.values.servo?.i||0} flowVisible={a.flowVisible}/><Line points={[[.62,1.53,.04],[.62,1.23,.04],[.72,1.23,.04]]} color="#10B981" lineWidth={2.2} dashed dashSize={.025} gapSize={.015}/>{s.command&&<mesh position={[.62,1.34,.04]} rotation={[0,0,Math.PI]} raycast={()=>null}><coneGeometry args={[.018,.055,8]}/><meshBasicMaterial color="#10B981"/></mesh>}<Text position={[.43,1.35,.06]} fontSize={.035} color="#315972" raycast={()=>null}>실선: 계산 전류 / 점선: 논리 명령 {s.command?'ON':'OFF'}</Text></>}
+ <mesh position={[.64,1.4,.11]} {...command(()=>r.ok?a.lockEvent({type:'card',uid:'01020304'}):a.lockNotice(r.reason))}><boxGeometry args={[.15,.20,.07]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/></mesh>
  <Text position={[.64,1.54,.14]} fontSize={.035} color="#315972" raycast={()=>null}>등록 RFID · 누르기</Text>
  <SpatialButton position={[.65,1.12,.14]} width={.23} height={.09} fontSize={.03} label="체험 / 설계" onClick={()=>a.setDoorMode(a.doorMode==='experience'?'circuit':'experience')}/>
  <SpatialButton position={[.65,.98,.14]} width={.23} height={.09} fontSize={.03} label={xray?'X-Ray 끄기':'X-Ray 켜기'} onClick={()=>a.setDoorXray(!xray)}/>
@@ -52,6 +37,7 @@ export function LifeSizeSmartDoor({api}){const leaf=useRef(),sensorLatch=useRef(
  </group>
  <Line points={[[.05,.83,-1.25],[.8,.83,-1.25],[.8,.05,-1.25],[2.45,.05,-2.6],[2.45,1.4,-2.6]]} color="#71838c" lineWidth={3}/>
  {[['문 정면',[1.65,0,-.85]],['문 뒷면',[1.65,0,-3.7]],['문 측면',[2.7,0,-2.1]]].map(([label,p])=><group key={label} position={[p[0],.012,p[2]]} {...command(()=>a.doorTeleport(p))} userData={{xrAction:{kind:'teleport',point:p}}}><mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.16,24]}/><meshBasicMaterial color="#8faebc"/></mesh><Text rotation={[-Math.PI/2,0,0]} position={[0,.004,0]} fontSize={.04} color="#17394d">{label}</Text></group>)}
+ </group>
  </group>
 }
 export function SmartDoorFirstPerson({api,active}){const{camera,gl,controls}=useThree(),keys=useRef(new Set()),saved=useRef(),drag=useRef(),transition=useRef(false);

@@ -1,0 +1,300 @@
+{
+  "totalModels": 12,
+  "passed": 12,
+  "failed": 0,
+  "totalMB": 8.7,
+  "totalTris": 35410,
+  "models": [
+    {
+      "file": "vr_bench_power_supply.glb",
+      "kb": 1411.9,
+      "tris": 3188,
+      "materials": 13,
+      "ormCount": 13,
+      "normalCount": 13,
+      "images": 27,
+      "yMin": 0.0,
+      "rootSize": [
+        645.0,
+        388.0,
+        347.0
+      ],
+      "nodes": [
+        "BenchPSU_Root",
+        "BenchPSU_Body",
+        "Knob_Voltage",
+        "Knob_Current"
+      ],
+      "animationHooks": {
+        "units": "mm",
+        "worktopScale": 0.003125,
+        "voltageKnobNode": "Knob_Voltage",
+        "currentKnobNode": "Knob_Current",
+        "displayMaterial": "PSU_Display"
+      },
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_guide_tablet.glb",
+      "kb": 124.6,
+      "tris": 514,
+      "materials": 6,
+      "ormCount": 6,
+      "normalCount": 6,
+      "images": 10,
+      "yMin": 0.0,
+      "rootSize": [
+        740.0,
+        560.0,
+        45.8
+      ],
+      "nodes": [
+        "Guide_Tablet"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_lab_chair.glb",
+      "kb": 358.9,
+      "tris": 1736,
+      "materials": 5,
+      "ormCount": 5,
+      "normalCount": 5,
+      "images": 11,
+      "yMin": 0.0,
+      "rootSize": [
+        0.5857,
+        0.975,
+        0.6123
+      ],
+      "nodes": [
+        "Lab_Chair"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_lab_monitor.glb",
+      "kb": 208.7,
+      "tris": 970,
+      "materials": 6,
+      "ormCount": 6,
+      "normalCount": 6,
+      "images": 11,
+      "yMin": 0.0,
+      "rootSize": [
+        1280.0,
+        1204.0,
+        210.0
+      ],
+      "nodes": [
+        "Lab_Monitor"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_multimeter.glb",
+      "kb": 507.0,
+      "tris": 2812,
+      "materials": 12,
+      "ormCount": 12,
+      "normalCount": 12,
+      "images": 17,
+      "yMin": 0.0,
+      "rootSize": [
+        284.0,
+        400.0,
+        95.0
+      ],
+      "nodes": [
+        "Multimeter_DMM87"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_power_supply_5v.glb",
+      "kb": 1512.1,
+      "tris": 3486,
+      "materials": 13,
+      "ormCount": 13,
+      "normalCount": 13,
+      "images": 27,
+      "yMin": 0.0,
+      "rootSize": [
+        228.0,
+        155.0,
+        171.0
+      ],
+      "nodes": [
+        "Power5V_Root",
+        "Power5V_Body",
+        "Rocker_Switch"
+      ],
+      "animationHooks": {
+        "units": "mm",
+        "worktopScale": 0.003125,
+        "rockerNode": "Rocker_Switch",
+        "rockerOnRadX": -0.2,
+        "rockerOffRadX": 0.2,
+        "ledMaterial": "Power_Status_LED"
+      },
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_probe_black.glb",
+      "kb": 359.9,
+      "tris": 2070,
+      "materials": 4,
+      "ormCount": 4,
+      "normalCount": 4,
+      "images": 7,
+      "yMin": 0.0,
+      "rootSize": [
+        35.0,
+        35.0,
+        213.0
+      ],
+      "nodes": [
+        "vr_probe_black"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_probe_red.glb",
+      "kb": 359.9,
+      "tris": 2070,
+      "materials": 4,
+      "ormCount": 4,
+      "normalCount": 4,
+      "images": 7,
+      "yMin": 0.0,
+      "rootSize": [
+        35.0,
+        35.0,
+        213.0
+      ],
+      "nodes": [
+        "vr_probe_red"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_smart_door_lifesize.glb",
+      "kb": 2427.7,
+      "tris": 14884,
+      "materials": 15,
+      "ormCount": 15,
+      "normalCount": 15,
+      "images": 34,
+      "yMin": 0.0,
+      "rootSize": [
+        2.5,
+        2.5,
+        2.0
+      ],
+      "nodes": [
+        "LifeSizeSmartDoor_Root",
+        "Wall_Frame",
+        "Door_Pivot",
+        "Door_Leaf",
+        "Deadbolt_Latch",
+        "Samsung_Lock_Unit"
+      ],
+      "animationHooks": {
+        "units": "meters",
+        "doorPivotNode": "Door_Pivot",
+        "doorOpenRadY": -1.43,
+        "deadboltNode": "Deadbolt_Latch",
+        "deadboltRetractMetersX": -0.05,
+        "touchPanelMaterial": "Lock_TouchPanel_Glass",
+        "doorLeafMaterial": "Door_Leaf_Wood",
+        "rfidLedMaterial": "RFID_Status_LED"
+      },
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_trash_bin.glb",
+      "kb": 924.4,
+      "tris": 1270,
+      "materials": 8,
+      "ormCount": 8,
+      "normalCount": 8,
+      "images": 17,
+      "yMin": 0.0,
+      "rootSize": [
+        370.0,
+        610.0,
+        352.0
+      ],
+      "nodes": [
+        "TrashBin_Root",
+        "TrashBin_Body",
+        "Lid_Pivot"
+      ],
+      "animationHooks": {
+        "units": "mm",
+        "worktopScale": 0.003125,
+        "lidPivotNode": "Lid_Pivot",
+        "lidOpenRadX": -0.65
+      },
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_workbench_main.glb",
+      "kb": 400.0,
+      "tris": 1374,
+      "materials": 8,
+      "ormCount": 8,
+      "normalCount": 8,
+      "images": 16,
+      "yMin": 0.0,
+      "rootSize": [
+        2.892,
+        0.8285,
+        1.49
+      ],
+      "nodes": [
+        "Workbench_Main"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "file": "vr_workbench_test.glb",
+      "kb": 310.1,
+      "tris": 1036,
+      "materials": 6,
+      "ormCount": 6,
+      "normalCount": 6,
+      "images": 11,
+      "yMin": 0.0,
+      "rootSize": [
+        1.11,
+        0.824,
+        1.516
+      ],
+      "nodes": [
+        "Workbench_Test"
+      ],
+      "animationHooks": null,
+      "passed": true,
+      "errors": []
+    }
+  ]
+}
