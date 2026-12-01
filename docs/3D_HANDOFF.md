@@ -22,6 +22,7 @@
 ### 테스트 · 감사 · 빌드 검증 상태 (2026-12-01 기준)
 - **Tier-1 GLB 전수 품질 감사 (`audit_tier1_glbs.py`)**: **60/60 PASSED · 0 FAILED** (`22.81 MB`, `158,013 tris`, **ORM 60/60**, **Normal 60/60**, **Vertex AO `COLOR_0` 60/60**, **POT 텍스처 100%**, `Y_min == 0.0`, 외부 URI 0건)
 - **Draco+WebP 압축 미러 (`public/models_compressed/`)**: **60/60 압축 완료** (`22.81 MB → 4.13 MB`, **-81.9%** 절감)
+- **VR 코드 생성 3D 오브젝트 Tier-1 GLB 12종 (`public/models_vr_props/`)**: **12/12 PASSED** (`8.70 MB`, `35,410 tris`, **ORM 12/12**, **Normal 12/12**, **Vertex AO 12/12**, **POT 100%**, `Y_min == 0.0`, Draco+WebP 압축본 `public/models_vr_props_compressed/` `1.29 MB` `-85.2%`) — 실물 크기 스마트 도어(1:1 + 삼성 도어락 장착), 5V 교육용 전원 박스, 가변 DC 파워서플라이, 디지털 멀티미터+적/흑 프로브, 쓰레기통, 메인/보조 ESD 작업대, 실험실 의자, 대형 모니터, 가이드 태블릿. 상세 교체 계획서: [docs/VR_TIER1_MODEL_REPLACEMENT_PLAN.md](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/docs/VR_TIER1_MODEL_REPLACEMENT_PLAN.md)
 - **루트 테스트 (`npm --prefix voltaic-project test`)**: **14/14 파일 · 194/194 테스트 통과** (`models3d.test.ts`, `smartDoorLock.test.ts` 도어락 배선 판정 6종 포함, `controller.test.ts` 등)
 - **프로덕션 빌드 (`npm --prefix voltaic-project run build`)**: Next.js 15.5.4 타입 체크 · 린트 · 정적 페이지(7/7) 빌드 성공
 - **VR 앱 (`circuit-lab-vr`)**: 38/38 Tier-1 GLB 동기화 완료, Three.js `GLTFLoader` **38/38 파싱 성공** (`validate-glb.mjs`), `model-registry.json` SHA-256/폴리곤 갱신, **`npm test` 126/126 테스트 전원 통과**

@@ -1,0 +1,81 @@
+{
+  "compression": "Draco (level=6, pos=14b, nrm=10b, uv=12b, col=8b) + WebP (q=90)",
+  "totalFiles": 12,
+  "totalSrcMB": 8.7,
+  "totalDstMB": 1.29,
+  "totalSavedPct": 85.2,
+  "files": [
+    {
+      "file": "vr_bench_power_supply.glb",
+      "srcKB": 1411.9,
+      "dstKB": 190.7,
+      "savedPct": 86.5
+    },
+    {
+      "file": "vr_guide_tablet.glb",
+      "srcKB": 124.6,
+      "dstKB": 27.1,
+      "savedPct": 78.3
+    },
+    {
+      "file": "vr_lab_chair.glb",
+      "srcKB": 358.9,
+      "dstKB": 70.9,
+      "savedPct": 80.2
+    },
+    {
+      "file": "vr_lab_monitor.glb",
+      "srcKB": 208.7,
+      "dstKB": 32.4,
+      "savedPct": 84.5
+    },
+    {
+      "file": "vr_multimeter.glb",
+      "srcKB": 507.0,
+      "dstKB": 91.0,
+      "savedPct": 82.0
+    },
+    {
+      "file": "vr_power_supply_5v.glb",
+      "srcKB": 1512.1,
+      "dstKB": 192.1,
+      "savedPct": 87.3
+    },
+    {
+      "file": "vr_probe_black.glb",
+      "srcKB": 359.9,
+      "dstKB": 61.2,
+      "savedPct": 83.0
+    },
+    {
+      "file": "vr_probe_red.glb",
+      "srcKB": 359.9,
+      "dstKB": 61.2,
+      "savedPct": 83.0
+    },
+    {
+      "file": "vr_smart_door_lifesize.glb",
+      "srcKB": 2427.7,
+      "dstKB": 359.7,
+      "savedPct": 85.2
+    },
+    {
+      "file": "vr_trash_bin.glb",
+      "srcKB": 924.4,
+      "dstKB": 120.9,
+      "savedPct": 86.9
+    },
+    {
+      "file": "vr_workbench_main.glb",
+      "srcKB": 400.0,
+      "dstKB": 67.7,
+      "savedPct": 83.1
+    },
+    {
+      "file": "vr_workbench_test.glb",
+      "srcKB": 310.1,
+      "dstKB": 43.5,
+      "savedPct": 86.0
+    }
+  ]
+}
