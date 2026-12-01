@@ -88,8 +88,8 @@ function LoadedVRProp({
     }
 
     if (file === 'vr_bench_power_supply') {
-      if (refs.voltageKnob) refs.voltageKnob.rotation.y = -(voltage / 12) * Math.PI * 1.5;
-      if (refs.currentKnob) refs.currentKnob.rotation.y = -(current / 2) * Math.PI * 1.5;
+      if (refs.voltageKnob) refs.voltageKnob.rotation.z = 2.356 - THREE.MathUtils.clamp(voltage / 12, 0, 1) * 4.712;
+      if (refs.currentKnob) refs.currentKnob.rotation.z = 2.356 - THREE.MathUtils.clamp(current / 2, 0, 1) * 4.712;
     }
   }, [refs, file, doorAngle, lockAngle, xray, powered, voltage, current]);
 

@@ -2,35 +2,36 @@
   "totalModels": 12,
   "passed": 12,
   "failed": 0,
-  "totalMB": 9.09,
-  "totalTris": 35410,
+  "totalMB": 7.45,
+  "totalTris": 34538,
   "models": [
     {
       "file": "vr_bench_power_supply.glb",
-      "kb": 1411.9,
-      "tris": 3188,
-      "materials": 13,
+      "kb": 176.6,
+      "tris": 2870,
+      "materials": 12,
       "ormCount": 13,
       "normalCount": 13,
-      "images": 27,
+      "images": 25,
       "yMin": 0.0,
       "rootSize": [
         645.0,
-        388.0,
-        347.0
+        414,
+        344
       ],
       "nodes": [
-        "BenchPSU_Root",
         "BenchPSU_Body",
+        "Knob_Current",
         "Knob_Voltage",
-        "Knob_Current"
+        "BenchPSU_Root"
       ],
       "animationHooks": {
         "units": "mm",
         "worktopScale": 0.003125,
         "voltageKnobNode": "Knob_Voltage",
         "currentKnobNode": "Knob_Current",
-        "displayMaterial": "PSU_Display"
+        "displayMaterial": "PSU_Display",
+        "knobRotationAxis": "z"
       },
       "passed": true,
       "errors": []
@@ -100,17 +101,17 @@
     },
     {
       "file": "vr_multimeter.glb",
-      "kb": 507.0,
-      "tris": 2812,
-      "materials": 12,
+      "kb": 71.3,
+      "tris": 2258,
+      "materials": 10,
       "ormCount": 12,
       "normalCount": 12,
-      "images": 17,
+      "images": 16,
       "yMin": 0.0,
       "rootSize": [
-        284.0,
-        400.0,
-        95.0
+        312,
+        410,
+        81.5
       ],
       "nodes": [
         "Multimeter_DMM87"
