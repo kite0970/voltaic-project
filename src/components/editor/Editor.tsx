@@ -7,7 +7,7 @@ import { fmtOhm } from "@/lib/format";
 import { type SimulationResult, simulate } from "@/lib/circuit/simulate";
 import type { CircuitDoc, ComponentType } from "@/lib/circuit/types";
 import { coach } from "@/lib/coach";
-import { decodeCircuit } from "@/lib/community";
+import { decodeCircuit, encodeCircuit } from "@/lib/community";
 import { type Pt, terminalPoint } from "@/lib/editor/geometry";
 import { routeWires, wireTones } from "@/lib/editor/wiring";
 import { type FollowState, follow } from "@/lib/follow";
@@ -29,11 +29,14 @@ import { LessonOverlay, LessonSteps, isValidSession } from "../levels/LessonPane
 import { LevelChooser } from "../levels/LevelChooser";
 import { projectKey } from "../levels/ProjectsPanel";
 import { CircuitCanvas } from "./CircuitCanvas";
+import { CircuitCanvas3D } from "./CircuitCanvas3D";
 import { DiagnosticsBar } from "./DiagnosticsBar";
 import { Guide } from "./Guide";
 import { Inspector } from "./Inspector";
 import { Sidebar } from "./Sidebar";
 import { Toolbar } from "./Toolbar";
+import { buildBom } from "@/lib/bom";
+import { attachVoltaicBridge, postToHost } from "@/lib/embed/bridge";
 
 /** 왕초보가 수업 밖에서 놀 때 보여줄 기본 부품 */
 const SPROUT_PARTS: ComponentType[] = ["battery", "lamp", "led", "resistor", "slideSwitch", "dcMotor", "ammeter"];
@@ -73,6 +76,23 @@ function Workspace() {
 
   // 왕초보·초보는 내부 저항 없는 배터리로 계산해 3V·0.3A처럼 딱 떨어지게 보여준다
   const result = useMemo(() => simulate(doc, { idealBattery: beginner }), [doc, beginner]);
+  const resultRef = useRef(result);
+  resultRef.current = result;
+
+  useEffect(() => {
+    return attachVoltaicBridge(() => resultRef.current);
+  }, []);
+
+  useEffect(() => {
+    postToHost({
+      type: "voltaic:circuit-change",
+      doc,
+      code: encodeCircuit(doc),
+      result,
+      bom: buildBom(doc, result),
+    });
+  }, [doc, result]);
+
   const guide = useMemo(() => coach(doc, result, pending), [doc, result, pending]);
 
   // 따라 만들기 (수업·회로 광장·미션 답안) 또는 견습 메이커의 시간차 힌트
@@ -195,17 +215,28 @@ function Workspace() {
       <main className="relative flex min-w-0 flex-1 flex-col bg-[#F8FAFC]">
         <Toolbar result={result} />
         <div className="relative min-h-0 flex-1">
-          <CircuitCanvas
-            routed={routed}
-            tones={tones}
-            result={result}
-            coachTerminals={terminals}
-            guideLayer={guideLayer}
-            playful={beginner}
-            focus={focus}
-            probe={probe}
-            onProbe={useEditor.getState().probeAt}
-          />
+          {view === "3d" ? (
+            <CircuitCanvas3D
+              routed={routed}
+              tones={tones}
+              result={result}
+              coachTerminals={terminals}
+              probe={probe}
+              onProbe={useEditor.getState().probeAt}
+            />
+          ) : (
+            <CircuitCanvas
+              routed={routed}
+              tones={tones}
+              result={result}
+              coachTerminals={terminals}
+              guideLayer={guideLayer}
+              playful={beginner}
+              focus={focus}
+              probe={probe}
+              onProbe={useEditor.getState().probeAt}
+            />
+          )}
           <Inspector result={result} />
           {session ? (
             <>

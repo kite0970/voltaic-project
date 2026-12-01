@@ -1,5 +1,6 @@
 "use client";
 
+import { encodeResistorBands } from "@/lib/circuit/resistorColorCode";
 import type { ComponentResult } from "@/lib/circuit/simulate";
 import type { AnyComponent, LedColor, Rotation } from "@/lib/circuit/types";
 
@@ -70,15 +71,6 @@ const Lead = ({ x1, y1, x2, y2, color = LEAD }: { x1: number; y1: number; x2: nu
   <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={3} strokeLinecap="round" />
 );
 
-const BAND_COLORS = ["#000000", "#8b4513", "#dc2626", "#f97316", "#facc15", "#16a34a", "#2563eb", "#7c3aed", "#6b7280", "#ffffff"];
-
-/** 4색띠 저항 컬러 코드 (두 자리 + 승수) */
-function resistorBands(ohms: number): string[] {
-  const exp = Math.max(0, Math.floor(Math.log10(ohms)) - 1);
-  const digits = Math.round(ohms / 10 ** exp);
-  return [BAND_COLORS[Math.floor(digits / 10) % 10], BAND_COLORS[digits % 10], BAND_COLORS[exp] ?? BAND_COLORS[0]];
-}
-
 function Illustration({ component: c, result, interactive, onToggle, onPress }: Props) {
   const rot = c.rot;
   const stop = (e: React.PointerEvent) => e.stopPropagation();
@@ -104,7 +96,7 @@ function Illustration({ component: c, result, interactive, onToggle, onPress }: 
       );
 
     case "resistor": {
-      const bands = resistorBands(c.properties.resistance);
+      const encoded = encodeResistorBands(c.properties.resistance, c.properties.bands ?? 4, c.properties.tolerance);
       // 저항이 먹은 전기는 열이 된다: 소비 전력만큼 붉게 달아오른다
       const heat = Math.min(1, Math.abs(result?.power ?? 0) / 1);
       if ((c.properties.ratedW ?? 0.25) >= 1) {
@@ -122,6 +114,9 @@ function Illustration({ component: c, result, interactive, onToggle, onPress }: 
           </g>
         );
       }
+      // IEC 60062 규격: 유효숫자·승수 띠는 좌측에 등간격 배치, 오차 띠는 우측 캡에 넓은 간격(Reading Gap)을 두고 배치
+      const xs = encoded.bands === 5 ? [23, 29, 35, 41, 52] : [24, 31, 38, 51];
+      const bw = encoded.bands === 5 ? 3.5 : 4;
       return (
         <g>
           {heat > 0.03 && (
@@ -129,11 +124,10 @@ function Illustration({ component: c, result, interactive, onToggle, onPress }: 
           )}
           <Lead x1={0} y1={20} x2={18} y2={20} />
           <Lead x1={62} y1={20} x2={80} y2={20} />
-          <rect x={18} y={11} width={44} height={18} rx={8} fill="#e9d5b0" stroke="#c4a574" />
-          {bands.map((color, i) => (
-            <rect key={i} x={25 + i * 7} y={11} width={4} height={18} fill={color} />
+          <rect x={18} y={11} width={44} height={18} rx={8} fill={encoded.bodyHex} stroke={encoded.bodyStrokeHex} />
+          {encoded.hexes.map((color, i) => (
+            <rect key={i} x={xs[i]} y={11} width={bw} height={18} fill={color} />
           ))}
-          <rect x={51} y={11} width={4} height={18} fill="#ca8a04" />
         </g>
       );
     }
@@ -761,6 +755,234 @@ function Illustration({ component: c, result, interactive, onToggle, onPress }: 
         </g>
       );
     }
+
+    case "terminalBlock": {
+      const loadOhms = c.properties.loadOhms ?? 0;
+      return (
+        <g>
+          {/* IN+ / OUT+ (y=20) & IN- / OUT- (y=60) 리드 */}
+          <Lead x1={0} y1={20} x2={12} y2={20} color="#ef4444" />
+          <Lead x1={68} y1={20} x2={80} y2={20} color="#ef4444" />
+          <Lead x1={0} y1={60} x2={12} y2={60} color="#334155" />
+          <Lead x1={68} y1={60} x2={80} y2={60} color="#334155" />
+          {/* 파란색 2구 스크류 터미널 블록 바디 */}
+          <rect x={12} y={6} width={56} height={68} rx={6} fill="#1d4ed8" stroke="#1e3a8a" strokeWidth={2} />
+          <line x1={12} y1={40} x2={68} y2={40} stroke="#1e3a8a" strokeWidth={1.5} />
+          {/* 내부 관통 도체 바 */}
+          <rect x={16} y={17} width={48} height={6} rx={2} fill="#94a3b8" opacity={0.45} />
+          <rect x={16} y={57} width={48} height={6} rx={2} fill="#94a3b8" opacity={0.45} />
+          {/* 스크류 헤드 2개 (+) / (−) */}
+          {[20, 60].map((cy) => (
+            <g key={cy}>
+              <circle cx={40} cy={cy} r={9} fill="#e2e8f0" stroke="#475569" strokeWidth={1.5} />
+              <line x1={34} y1={cy} x2={46} y2={cy} stroke="#334155" strokeWidth={2} />
+              <line x1={40} y1={cy - 4} x2={40} y2={cy + 4} stroke="#334155" strokeWidth={1.5} />
+            </g>
+          ))}
+          <UText x={21} y={13} rot={rot} size={7.5} fill="#fecaca">
+            IN+
+          </UText>
+          <UText x={59} y={13} rot={rot} size={7.5} fill="#fecaca">
+            OUT+
+          </UText>
+          <UText x={21} y={49} rot={rot} size={7.5} fill="#cbd5e1">
+            IN−
+          </UText>
+          <UText x={59} y={49} rot={rot} size={7.5} fill="#cbd5e1">
+            OUT−
+          </UText>
+          {loadOhms > 0 && (
+            <UText x={40} y={40} rot={rot} size={7.5} fill="#fde047">
+              {`부하 ${loadOhms}Ω`}
+            </UText>
+          )}
+        </g>
+      );
+    }
+
+    case "arduinoUno": {
+      const { powerOn, lockState } = c.properties;
+      const topPins = [
+        ["D13", 20], ["D12", 40], ["D11", 60], ["D10", 80], ["D9", 100], ["D8", 120],
+        ["D7", 140], ["D6", 160], ["D5", 180], ["D4", 200], ["D3", 220], ["D2", 240], ["D0", 260],
+      ] as const;
+      const botPins = [
+        ["3.3V", 40], ["5V", 80], ["GND", 120],
+        ["A0", 160], ["A1", 180], ["A2", 200], ["A3", 220], ["A4", 240], ["A5", 260],
+      ] as const;
+      const badgeColor = !powerOn ? "#64748b" : lockState === "unlocked" ? "#16a34a" : lockState === "denied" ? "#dc2626" : "#0284c7";
+      const badgeText = !powerOn ? "OFF" : lockState === "unlocked" ? "OPEN" : lockState === "denied" ? "DENIED" : "LOCKED";
+      return (
+        <g>
+          {/* Arduino Uno Teal PCB (280 x 120 px = 14 x 6 grid) */}
+          <rect x={8} y={8} width={264} height={104} rx={8} fill="#0e7490" stroke="#164e63" strokeWidth={2.5} />
+          {/* USB-B port & DC barrel jack on left */}
+          <rect x={2} y={24} width={28} height={24} rx={3} fill="#cbd5e1" stroke="#475569" strokeWidth={1.5} />
+          <rect x={2} y={76} width={26} height={20} rx={3} fill="#1e293b" stroke="#0f172a" strokeWidth={1.5} />
+          {/* ATmega328P DIP-28 chip */}
+          <rect x={122} y={66} width={112} height={22} rx={3} fill="#1e293b" stroke="#0f172a" strokeWidth={1.5} />
+          <UText x={178} y={77} rot={rot} size={8} fill="#94a3b8">
+            ATmega328P
+          </UText>
+          {/* Title & status badge */}
+          <UText x={82} y={44} rot={rot} size={13} fill="#ffffff">
+            ARDUINO UNO
+          </UText>
+          <rect x={162} y={32} width={58} height={20} rx={10} fill={badgeColor} />
+          <UText x={191} y={42} rot={rot} size={9} fill="#ffffff">
+            {badgeText}
+          </UText>
+          {/* Top Digital Header Pins */}
+          <rect x={14} y={6} width={252} height={12} rx={2} fill="#0f172a" />
+          {topPins.map(([label, px]) => (
+            <g key={label}>
+              <Lead x1={px} y1={0} x2={px} y2={8} color="#94a3b8" />
+              <circle cx={px} cy={12} r={2.5} fill="#facc15" />
+              <UText x={px} y={25} rot={rot} size={6.5} fill="#e0f2fe">
+                {label}
+              </UText>
+            </g>
+          ))}
+          {/* Bottom Power & Analog Header Pins */}
+          <rect x={34} y={102} width={232} height={12} rx={2} fill="#0f172a" />
+          {botPins.map(([label, px]) => (
+            <g key={label}>
+              <Lead x1={px} y1={112} x2={px} y2={120} color={label === "5V" || label === "3.3V" ? "#ef4444" : label === "GND" ? "#334155" : "#94a3b8"} />
+              <circle cx={px} cy={108} r={2.5} fill="#facc15" />
+              <UText x={px} y={96} rot={rot} size={6.5} fill="#e0f2fe">
+                {label}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+
+    case "mfrc522": {
+      const powered = !!result?.powered;
+      const pins = [
+        ["SDA", 20], ["SCK", 40], ["MOSI", 60], ["MISO", 80],
+        ["IRQ", 100], ["GND", 120], ["RST", 140], ["3.3V", 160],
+      ] as const;
+      return (
+        <g>
+          {/* Blue MFRC522 PCB (200 x 100 px = 10 x 5 grid, horizontal) */}
+          <rect x={8} y={6} width={184} height={86} rx={8} fill="#1d4ed8" stroke="#1e3a8a" strokeWidth={2.2} />
+          <rect x={118} y={16} width={62} height={54} rx={8} fill="none" stroke="#60a5fa" strokeWidth={2.2} />
+          <rect x={126} y={23} width={46} height={40} rx={5} fill="none" stroke="#93c5fd" strokeWidth={1.6} />
+          <circle cx={149} cy={43} r={4} fill="#eff6ff" />
+          <path d="M139 33 A14 14 0 0 0 139 53 M159 33 A14 14 0 0 1 159 53" fill="none" stroke="#eff6ff" strokeWidth={2} />
+          <circle cx={24} cy={20} r={4} fill={powered ? "#ef4444" : "#475569"} />
+          <UText x={68} y={22} rot={rot} size={10} fill="#ffffff">
+            MFRC522
+          </UText>
+          <UText x={68} y={37} rot={rot} size={7.5} fill="#bfdbfe">
+            RFID 3.3V SPI
+          </UText>
+          {c.properties.cardPresent && (
+            <g>
+              <rect x={30} y={46} width={76} height={18} rx={9} fill={c.properties.validCard ? "#16a34a" : "#dc2626"} />
+              <UText x={68} y={55} rot={rot} size={7.5} fill="#ffffff">
+                {c.properties.validCard ? "CARD OK" : "DENIED"}
+              </UText>
+            </g>
+          )}
+          <rect x={14} y={82} width={154} height={10} rx={2} fill="#0f172a" />
+          {pins.map(([label, px]) => (
+            <g key={label}>
+              <Lead x1={px} y1={90} x2={px} y2={100} color={label === "3.3V" ? "#ef4444" : label === "GND" ? "#334155" : "#f59e0b"} />
+              <circle cx={px} cy={87} r={2.4} fill="#facc15" />
+              <UText x={px} y={76} rot={rot} size={6} fill="#e0f2fe">
+                {label}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+
+    case "keypad4x4": {
+      const keys = [
+        ["1", "2", "3", "A"],
+        ["4", "5", "6", "B"],
+        ["7", "8", "9", "C"],
+        ["*", "0", "#", "D"],
+      ];
+      const pins = [
+        ["R1", 20], ["R2", 40], ["R3", 60], ["R4", 80],
+        ["C1", 100], ["C2", 120], ["C3", 140], ["C4", 160],
+      ] as const;
+      return (
+        <g>
+          {/* Charcoal 4x4 membrane keypad body (180 x 180 px = 9 x 9 grid) */}
+          <rect x={8} y={6} width={164} height={152} rx={12} fill="#334155" stroke="#1e293b" strokeWidth={2.2} />
+          <rect x={14} y={12} width={152} height={140} rx={8} fill="#1e293b" stroke="#64748b" strokeWidth={1.2} />
+          {keys.map((row, r) =>
+            row.map((k, col) => {
+              const isRed = col === 3 || k === "*" || k === "#";
+              const x = 22 + col * 36;
+              const y = 18 + r * 32;
+              return (
+                <g key={k}>
+                  <rect x={x} y={y} width={30} height={26} rx={5} fill={isRed ? "#dc2626" : "#2563eb"} stroke="#e2e8f0" strokeWidth={1} />
+                  <UText x={x + 15} y={y + 13} rot={rot} size={11} fill="#ffffff">
+                    {k}
+                  </UText>
+                </g>
+              );
+            }),
+          )}
+          {/* Bottom 8-pin ribbon connector */}
+          <rect x={14} y={158} width={152} height={14} rx={2} fill="#0f172a" />
+          {pins.map(([label, px]) => (
+            <g key={label}>
+              <Lead x1={px} y1={170} x2={px} y2={180} color="#94a3b8" />
+              <UText x={px} y={165} rot={rot} size={6.5} fill="#e2e8f0">
+                {label}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+
+    case "lcd1602": {
+      const powered = !!result?.powered;
+      const lit = powered && c.properties.backlight;
+      const pins = [
+        ["GND", 20], ["VCC", 40], ["SDA", 60], ["SCL", 80],
+      ] as const;
+      return (
+        <g>
+          {/* Emerald green 1602A PCB (200 x 100 px = 10 x 5 grid) */}
+          <rect x={10} y={4} width={186} height={92} rx={6} fill="#15803d" stroke="#14532d" strokeWidth={2} />
+          {/* Black LCD metal bezel */}
+          <rect x={42} y={16} width={144} height={68} rx={4} fill="#0f172a" />
+          {/* Active 16x2 HD44780 yellow-green screen */}
+          <rect x={50} y={24} width={128} height={52} rx={2} fill={lit ? "#84cc16" : "#365314"} stroke="#3f6212" strokeWidth={1.5} />
+          {powered && (
+            <>
+              <UText x={114} y={40} rot={rot} size={10} fill="#14532d">
+                {c.properties.line1.slice(0, 16)}
+              </UText>
+              <UText x={114} y={60} rot={rot} size={10} fill="#14532d">
+                {c.properties.line2.slice(0, 16)}
+              </UText>
+            </>
+          )}
+          {/* Left 4-pin I2C header */}
+          {pins.map(([label, py]) => (
+            <g key={label}>
+              <Lead x1={0} y1={py} x2={12} y2={py} color={label === "VCC" ? "#ef4444" : label === "GND" ? "#334155" : "#f59e0b"} />
+              <circle cx={14} cy={py} r={2.5} fill="#facc15" />
+              <UText x={28} y={py} rot={rot} size={7} fill="#dcfce7">
+                {label}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
   }
 }
 
@@ -1233,5 +1455,143 @@ function IecSymbol({ component: c, interactive, onToggle, onPress }: Props) {
           </UText>
         </g>
       );
+    case "terminalBlock":
+      return (
+        <g>
+          <rect x={0} y={0} width={80} height={80} fill="transparent" />
+          {/* 단자대 외곽 프레임 (KS C IEC 60617 단자 스트립) */}
+          <rect x={22} y={6} width={36} height={68} {...s} fill="#fff" />
+          <line x1={22} y1={40} x2={58} y2={40} {...s} strokeWidth={1.2} />
+          {/* 1번 극 (+): IN+ ↔ OUT+ */}
+          <L x1={0} y1={20} x2={35} y2={20} />
+          <L x1={45} y1={20} x2={80} y2={20} />
+          <circle cx={40} cy={20} r={5} {...s} fill="#fff" />
+          {/* 2번 극 (−): IN- ↔ OUT- */}
+          <L x1={0} y1={60} x2={35} y2={60} />
+          <L x1={45} y1={60} x2={80} y2={60} />
+          <circle cx={40} cy={60} r={5} {...s} fill="#fff" />
+          <UText x={12} y={12} rot={rot} size={7.5} fill={INK}>
+            IN+
+          </UText>
+          <UText x={68} y={12} rot={rot} size={7.5} fill={INK}>
+            OUT+
+          </UText>
+          <UText x={12} y={70} rot={rot} size={7.5} fill={INK}>
+            IN−
+          </UText>
+          <UText x={68} y={70} rot={rot} size={7.5} fill={INK}>
+            OUT−
+          </UText>
+        </g>
+      );
+    case "arduinoUno": {
+      const topPins = [
+        ["D13", 20], ["D12", 40], ["D11", 60], ["D10", 80], ["D9", 100], ["D8", 120],
+        ["D7", 140], ["D6", 160], ["D5", 180], ["D4", 200], ["D3", 220], ["D2", 240], ["D0", 260],
+      ] as const;
+      const botPins = [
+        ["3.3V", 40], ["5V", 80], ["GND", 120],
+        ["A0", 160], ["A1", 180], ["A2", 200], ["A3", 220], ["A4", 240], ["A5", 260],
+      ] as const;
+      return (
+        <g>
+          <rect x={8} y={10} width={264} height={100} {...s} fill="#fff" />
+          <UText x={140} y={54} rot={rot} size={13} fill={INK}>
+            MCU : ARDUINO UNO R3
+          </UText>
+          <UText x={140} y={70} rot={rot} size={9} fill={INK}>
+            5V / 3.3V · ATmega328P
+          </UText>
+          {topPins.map(([lbl, px]) => (
+            <g key={lbl}>
+              <L x1={px} y1={0} x2={px} y2={10} />
+              <UText x={px} y={22} rot={rot} size={7} fill={INK}>
+                {lbl}
+              </UText>
+            </g>
+          ))}
+          {botPins.map(([lbl, px]) => (
+            <g key={lbl}>
+              <L x1={px} y1={110} x2={px} y2={120} />
+              <UText x={px} y={98} rot={rot} size={7} fill={INK}>
+                {lbl}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+    case "mfrc522": {
+      const pins = [
+        ["SDA", 20], ["SCK", 40], ["MOSI", 60], ["MISO", 80],
+        ["IRQ", 100], ["GND", 120], ["RST", 140], ["3.3V", 160],
+      ] as const;
+      return (
+        <g>
+          <rect x={8} y={6} width={184} height={84} {...s} fill="#fff" />
+          <UText x={100} y={36} rot={rot} size={11} fill={INK}>
+            RFID : MFRC522 (3.3V SPI)
+          </UText>
+          {pins.map(([lbl, px]) => (
+            <g key={lbl}>
+              <L x1={px} y1={90} x2={px} y2={100} />
+              <UText x={px} y={78} rot={rot} size={6.5} fill={INK}>
+                {lbl}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+    case "keypad4x4": {
+      const pins = [
+        ["R1", 20], ["R2", 40], ["R3", 60], ["R4", 80],
+        ["C1", 100], ["C2", 120], ["C3", 140], ["C4", 160],
+      ] as const;
+      return (
+        <g>
+          <rect x={10} y={8} width={160} height={158} {...s} fill="#fff" />
+          <UText x={90} y={76} rot={rot} size={12} fill={INK}>
+            4×4 KEYPAD
+          </UText>
+          <UText x={90} y={96} rot={rot} size={9} fill={INK}>
+            MATRIX (16 KEYS)
+          </UText>
+          {pins.map(([lbl, px]) => (
+            <g key={lbl}>
+              <L x1={px} y1={166} x2={px} y2={180} />
+              <UText x={px} y={156} rot={rot} size={7.5} fill={INK}>
+                {lbl}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
+    case "lcd1602": {
+      const pins = [
+        ["GND", 20], ["VCC", 40], ["SDA", 60], ["SCL", 80],
+      ] as const;
+      return (
+        <g>
+          <rect x={14} y={6} width={180} height={88} {...s} fill="#fff" />
+          <rect x={54} y={24} width={126} height={52} {...s} strokeWidth={1.2} />
+          <UText x={117} y={42} rot={rot} size={9.5} fill={INK}>
+            16×2 I2C LCD
+          </UText>
+          <UText x={117} y={58} rot={rot} size={8} fill={INK}>
+            {c.properties.line1.slice(0, 14)}
+          </UText>
+          {pins.map(([lbl, py]) => (
+            <g key={lbl}>
+              <L x1={0} y1={py} x2={14} y2={py} />
+              <UText x={34} y={py} rot={rot} size={7.5} fill={INK}>
+                {lbl}
+              </UText>
+            </g>
+          ))}
+        </g>
+      );
+    }
   }
 }

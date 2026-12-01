@@ -24,7 +24,18 @@ const WIRE_COLORS: Record<WireTone, string> = {
 };
 
 /** 극성이 있어 단자 이름을 보여줄 부품 */
-const LABELED_TERMINALS = new Set<ComponentType>(["potentiometer", "servo", "selectorSwitch", "limitSwitch", "thermalRelay"]);
+const LABELED_TERMINALS = new Set<ComponentType>([
+  "potentiometer",
+  "servo",
+  "selectorSwitch",
+  "limitSwitch",
+  "thermalRelay",
+  "terminalBlock",
+  "arduinoUno",
+  "mfrc522",
+  "keypad4x4",
+  "lcd1602",
+]);
 
 interface Props {
   routed: RoutedWire[];
@@ -81,6 +92,22 @@ export function valueLabel(c: AnyComponent): string {
       return `${c.properties.capacitance}µF`;
     case "pushButton":
       return c.properties.nc ? "b접점" : "";
+    case "terminalBlock":
+      return c.properties.loadOhms && c.properties.loadOhms > 0 ? `출력포트 (${c.properties.loadOhms}Ω)` : "외부기기 출력포트";
+    case "arduinoUno":
+      return !c.properties.powerOn
+        ? "전원 OFF"
+        : c.properties.lockState === "unlocked"
+          ? "🔓 문 열림"
+          : c.properties.lockState === "denied"
+            ? "🚨 인증 거부"
+            : "🔒 잠금 대기";
+    case "mfrc522":
+      return c.properties.cardPresent ? (c.properties.validCard ? "🪪 카드 승인" : "⛔ 미등록 카드") : "3.3V SPI";
+    case "keypad4x4":
+      return c.properties.entered ? `입력: ${"*".repeat(c.properties.entered.length)}` : "4×4 비밀번호";
+    case "lcd1602":
+      return c.properties.line1 || "I2C 0x27";
     default:
       return "";
   }

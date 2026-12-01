@@ -1,9 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { E12_VALUES } from "@/lib/circuit/advice";
 import { BATTERY, BATTERY_VOLTAGES, CATALOG, cdsResistance } from "@/lib/circuit/catalog";
+import {
+  DIGIT_COLORS,
+  FIRST_DIGIT_COLORS,
+  MULTIPLIER_COLORS,
+  RESISTOR_COLOR_TABLE,
+  TOLERANCE_COLORS,
+  decodeResistorBands,
+  encodeResistorBands,
+  type ResistorBandColor,
+} from "@/lib/circuit/resistorColorCode";
 import type { SimulationResult } from "@/lib/circuit/simulate";
-import type { AnyComponent, BatteryVoltage, LedColor } from "@/lib/circuit/types";
+import type { AnyComponent, BatteryVoltage, Component, LedColor, ResistorBandCount, ResistorTolerance } from "@/lib/circuit/types";
 import { FRIENDLY, PRECISE, fmtI, fmtOhm, fmtV } from "@/lib/format";
 import { useEditor } from "@/store/editor";
 import { useProfile } from "@/store/profile";
@@ -97,23 +108,7 @@ function Controls({ c, result }: { c: AnyComponent; result: SimulationResult }) 
           </Field>
         );
       }
-      const idx = nearestIndex(E12_VALUES, c.properties.resistance);
-      return (
-        <Field label="저항값" value={fmtOhm(c.properties.resistance)}>
-          <input
-            type="range"
-            onPointerDown={checkpoint}
-            min={0}
-            max={E12_VALUES.length - 1}
-            value={idx}
-            onChange={(e) => setProps(c.id, { resistance: E12_VALUES[Number(e.target.value)] }, false)}
-            className={slider}
-          />
-          <p className="mt-1 text-[11px] text-slate-400">
-            표준 E12 계열 값으로 바뀌어요 (실제로 살 수 있는 값) · 정격 {c.properties.ratedW ?? 0.25}W
-          </p>
-        </Field>
-      );
+      return <ResistorControls c={c} />;
     }
 
     case "potentiometer":
@@ -435,6 +430,225 @@ function Controls({ c, result }: { c: AnyComponent; result: SimulationResult }) 
           </p>
         </>
       );
+
+    case "terminalBlock":
+      return (
+        <>
+          <Field label="가상 외부 부하 (OUT+ ↔ OUT−)">
+            <Segmented
+              value={c.properties.loadOhms ?? 0}
+              options={[
+                { value: 0, label: "직접 배선" },
+                { value: 20, label: "20Ω 모터" },
+                { value: 50, label: "50Ω 부하" },
+                { value: 100, label: "100Ω" },
+              ]}
+              onChange={(loadOhms) => setProps(c.id, { loadOhms })}
+            />
+          </Field>
+          <p className="rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] leading-relaxed text-slate-600">
+            OUT+·OUT− 단자에 외부 기기(모터·램프 등)를 직접 배선하거나, 위 버튼으로 가상 외부 부하를 걸어 출력 전압·전류를 검수할 수 있어요.
+          </p>
+        </>
+      );
+
+    case "arduinoUno": {
+      const syncDoorLockState = (lockState: "locked" | "unlocked" | "denied", line1: string, line2: string) => {
+        setProps(c.id, { lockState });
+        const comps = useEditor.getState().doc.components;
+        for (const other of comps) {
+          if (other.type === "servo") setProps(other.id, { angle: lockState === "unlocked" ? 90 : 0 });
+          if (other.type === "lcd1602") setProps(other.id, { line1, line2 });
+        }
+      };
+      return (
+        <>
+          <Field label="USB 5V / 3.3V 전원">
+            <Segmented
+              value={c.properties.powerOn ? "on" : "off"}
+              options={[
+                { value: "on", label: "전원 ON (5V)" },
+                { value: "off", label: "전원 OFF" },
+              ]}
+              onChange={(v) => setProps(c.id, { powerOn: v === "on" })}
+            />
+          </Field>
+          <Field label="스마트 도어락 동작 시험">
+            <div className="grid grid-cols-1 gap-1.5">
+              <button
+                type="button"
+                onClick={() => syncDoorLockState("locked", "Scan Card...", "SMART DOOR LOCK")}
+                className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                  c.properties.lockState === "locked"
+                    ? "border-sky-500 bg-sky-50 text-sky-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                🔒 잠금 대기 (적색 LED ON · 서보 0°)
+              </button>
+              <button
+                type="button"
+                onClick={() => syncDoorLockState("unlocked", "RFID Accepted", "Door Open")}
+                className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                  c.properties.lockState === "unlocked"
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                🔓 인증 성공 · 문 열림 (녹색 LED · 부저 · 서보 90°)
+              </button>
+              <button
+                type="button"
+                onClick={() => syncDoorLockState("denied", "Access Denied", "Wrong Password")}
+                className={`rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                  c.properties.lockState === "denied"
+                    ? "border-red-500 bg-red-50 text-red-900"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                🚨 인증 거부 · 경고 (적색 LED · 부저 경보 · 서보 0°)
+              </button>
+            </div>
+          </Field>
+        </>
+      );
+    }
+
+    case "mfrc522": {
+      const triggerRfid = (cardPresent: boolean, validCard: boolean) => {
+        setProps(c.id, { cardPresent, validCard });
+        const lockState = !cardPresent ? "locked" : validCard ? "unlocked" : "denied";
+        const line1 = !cardPresent ? "Scan Card..." : validCard ? "RFID Accepted" : "Access Denied";
+        const line2 = !cardPresent ? "SMART DOOR LOCK" : validCard ? "Door Open" : "Invalid UID";
+        for (const other of useEditor.getState().doc.components) {
+          if (other.type === "arduinoUno") setProps(other.id, { lockState, authSource: cardPresent ? "rfid" : "idle" });
+          if (other.type === "servo") setProps(other.id, { angle: lockState === "unlocked" ? 90 : 0 });
+          if (other.type === "lcd1602") setProps(other.id, { line1, line2 });
+        }
+      };
+      return (
+        <>
+          <Field label="RFID 카드 태깅 시뮬레이션 (UID: 01 02 03 04)">
+            <div className="grid grid-cols-1 gap-1.5">
+              <button
+                type="button"
+                onClick={() => triggerRfid(true, true)}
+                className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+              >
+                🪪 등록 카드 태깅 → 문 열림
+              </button>
+              <button
+                type="button"
+                onClick={() => triggerRfid(true, false)}
+                className="rounded-lg border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800 hover:bg-red-100"
+              >
+                ⛔ 미등록 카드 태깅 → 접근 거부
+              </button>
+              <button
+                type="button"
+                onClick={() => triggerRfid(false, true)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                ↩ 카드 뗌 (잠금 대기)
+              </button>
+            </div>
+          </Field>
+          <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800">
+            MFRC522는 반드시 3.3V 전원에 연결해야 해요. 5V 핀에 잘못 연결하면 과전압 경고가 발생해요.
+          </p>
+        </>
+      );
+    }
+
+    case "keypad4x4": {
+      const pressKey = (key: string) => {
+        const comps = useEditor.getState().doc.components;
+        const syncAll = (lockState: "locked" | "unlocked" | "denied", line1: string, line2: string) => {
+          for (const other of comps) {
+            if (other.type === "arduinoUno") setProps(other.id, { lockState, authSource: "keypad" });
+            if (other.type === "servo") setProps(other.id, { angle: lockState === "unlocked" ? 90 : 0 });
+            if (other.type === "lcd1602") setProps(other.id, { line1, line2 });
+          }
+        };
+        if (key === "*") {
+          setProps(c.id, { entered: "", lastKey: "*" });
+          syncAll("locked", "Scan Card...", "SMART DOOR LOCK");
+          return;
+        }
+        if (key === "#") {
+          const ok = c.properties.entered === "1234";
+          setProps(c.id, { entered: "", lastKey: "#" });
+          syncAll(ok ? "unlocked" : "denied", ok ? "Correct" : "Wrong Password", ok ? "Door Open" : "Access Denied");
+          return;
+        }
+        const next = (c.properties.entered + key).slice(0, 8);
+        setProps(c.id, { entered: next, lastKey: key });
+        for (const other of comps) {
+          if (other.type === "lcd1602") setProps(other.id, { line1: "Enter Password", line2: "*".repeat(next.length) });
+        }
+      };
+      const pad = ["1", "2", "3", "A", "4", "5", "6", "B", "7", "8", "9", "C", "*", "0", "#", "D"];
+      return (
+        <>
+          <Field label={`비밀번호 입력 (기본값: 1234 + #)`}>
+            <div className="mb-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-bold tracking-widest text-lime-300">
+              {c.properties.entered ? "*".repeat(c.properties.entered.length) : "대기 중..."}
+            </div>
+            <div className="grid grid-cols-4 gap-1">
+              {pad.map((k) => {
+                const isFn = k === "A" || k === "B" || k === "C" || k === "D" || k === "*" || k === "#";
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => pressKey(k)}
+                    className={`rounded-md py-1.5 text-xs font-black text-white shadow-sm transition active:scale-95 ${
+                      isFn ? "bg-rose-600 hover:bg-rose-700" : "bg-blue-600 hover:bg-blue-700"
+                    }`}
+                  >
+                    {k}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+        </>
+      );
+    }
+
+    case "lcd1602":
+      return (
+        <>
+          <Field label="LCD 백라이트">
+            <Segmented
+              value={c.properties.backlight ? "on" : "off"}
+              options={[
+                { value: "on", label: "백라이트 ON" },
+                { value: "off", label: "백라이트 OFF" },
+              ]}
+              onChange={(v) => setProps(c.id, { backlight: v === "on" })}
+            />
+          </Field>
+          <Field label="1행 표시 텍스트 (최대 16자)">
+            <input
+              type="text"
+              maxLength={16}
+              value={c.properties.line1}
+              onChange={(e) => setProps(c.id, { line1: e.target.value })}
+              className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-800"
+            />
+          </Field>
+          <Field label="2행 표시 텍스트 (최대 16자)">
+            <input
+              type="text"
+              maxLength={16}
+              value={c.properties.line2}
+              onChange={(e) => setProps(c.id, { line2: e.target.value })}
+              className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-800"
+            />
+          </Field>
+        </>
+      );
   }
 }
 
@@ -525,4 +739,173 @@ function nearestIndex(values: number[], v: number) {
   let best = 0;
   for (let i = 1; i < values.length; i++) if (Math.abs(values[i] - v) < Math.abs(values[best] - v)) best = i;
   return best;
+}
+
+/**
+ * 단일 저항 부품에서 저항값 슬라이더, 4색띠/5색띠 규격 전환, 허용오차(±%),
+ * 그리고 각 색띠를 직접 클릭하여 변경할 수 있는 통합 컨트롤러
+ */
+function ResistorControls({ c }: { c: Component<"resistor"> }) {
+  const { setProps, checkpoint } = useEditor.getState();
+  const [activeBandIdx, setActiveBandIdx] = useState<number>(0);
+
+  const bands: ResistorBandCount = c.properties.bands ?? 4;
+  const ratedW = c.properties.ratedW ?? 0.25;
+  const encoded = encodeResistorBands(c.properties.resistance, bands, c.properties.tolerance);
+  const idx = nearestIndex(E12_VALUES, c.properties.resistance);
+  const safeBandIdx = Math.min(activeBandIdx, encoded.colors.length - 1);
+
+  const bandRoleLabels =
+    bands === 5
+      ? ["1띠(백)", "2띠(십)", "3띠(일)", "4띠(승수)", "5띠(오차)"]
+      : ["1띠(십)", "2띠(일)", "3띠(승수)", "4띠(오차)"];
+
+  const isMultiplierBand = (i: number) => i === encoded.colors.length - 2;
+  const isToleranceBand = (i: number) => i === encoded.colors.length - 1;
+
+  const paletteForBand = (i: number): readonly ResistorBandColor[] => {
+    if (i === 0) return FIRST_DIGIT_COLORS;
+    if (isMultiplierBand(i)) return MULTIPLIER_COLORS;
+    if (isToleranceBand(i)) return TOLERANCE_COLORS;
+    return DIGIT_COLORS;
+  };
+
+  const handlePickBandColor = (bandIndex: number, color: ResistorBandColor) => {
+    const nextColors = [...encoded.colors];
+    nextColors[bandIndex] = color;
+    const decoded = decodeResistorBands(nextColors);
+    setProps(c.id, {
+      resistance: decoded.resistance,
+      bands: decoded.bands,
+      tolerance: decoded.tolerance,
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <Field label="저항값" value={`${fmtOhm(c.properties.resistance)} ±${encoded.tolerance}%`}>
+        <input
+          type="range"
+          onPointerDown={checkpoint}
+          min={0}
+          max={E12_VALUES.length - 1}
+          value={idx}
+          onChange={(e) => setProps(c.id, { resistance: E12_VALUES[Number(e.target.value)] }, false)}
+          className={slider}
+        />
+      </Field>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        <Field label="색띠 규격">
+          <Segmented<ResistorBandCount>
+            value={bands}
+            options={[
+              { value: 4, label: "4색띠" },
+              { value: 5, label: "5색띠" },
+            ]}
+            onChange={(nextBands) => {
+              const defaultTol: ResistorTolerance = nextBands === 5 ? 1 : 5;
+              setProps(c.id, { bands: nextBands, tolerance: c.properties.tolerance ?? defaultTol });
+            }}
+          />
+        </Field>
+        <Field label="외형 / 정격">
+          <Segmented<number>
+            value={ratedW >= 1 ? 5 : 0.25}
+            options={[
+              { value: 0.25, label: "1/4W 색띠" },
+              { value: 5, label: "5W 시멘트" },
+            ]}
+            onChange={(nextW) => setProps(c.id, { ratedW: nextW })}
+          />
+        </Field>
+      </div>
+
+      {ratedW < 1 && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              IEC 60062 색띠 직접 조작 (클릭)
+            </span>
+            <span className="text-[10px] font-bold text-[#1E3A8A]">
+              {encoded.colors.map((col) => RESISTOR_COLOR_TABLE[col].shortLabel).join(" · ")}
+            </span>
+          </div>
+
+          {/* 인터랙티브 색띠 미리보기 바 */}
+          <div className="relative flex h-10 items-center justify-center">
+            <div className="h-1.5 w-4 bg-slate-400" />
+            <div
+              className="relative flex h-8 flex-1 items-stretch justify-between rounded-lg border px-2 shadow-inner"
+              style={{ background: encoded.bodyHex, borderColor: encoded.bodyStrokeHex }}
+            >
+              {encoded.colors.map((col, i) => {
+                const spec = RESISTOR_COLOR_TABLE[col];
+                const active = i === safeBandIdx;
+                const isTol = isToleranceBand(i);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setActiveBandIdx(i)}
+                    title={`${bandRoleLabels[i]}: ${spec.label}`}
+                    className={`relative flex w-5 flex-col items-center justify-center transition ${
+                      isTol ? "ml-3" : ""
+                    } ${active ? "z-10 scale-y-110 ring-2 ring-[#0F172A]" : "opacity-95 hover:opacity-100"}`}
+                    style={{ background: spec.hex, color: spec.textHex }}
+                  >
+                    <span className="text-[9px] font-black leading-none">{spec.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="h-1.5 w-4 bg-slate-400" />
+          </div>
+
+          {/* 각 띠 선택 탭 */}
+          <div className="mt-2 flex gap-1">
+            {encoded.colors.map((col, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setActiveBandIdx(i)}
+                className={`flex-1 rounded-md py-1 text-[10px] font-extrabold transition ${
+                  i === safeBandIdx ? "bg-[#0F172A] text-white shadow" : "bg-white text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {bandRoleLabels[i]}
+              </button>
+            ))}
+          </div>
+
+          {/* 선택된 띠의 표준 색상 팔레트 */}
+          <div className="mt-2 grid grid-cols-5 gap-1">
+            {paletteForBand(safeBandIdx).map((colId) => {
+              const spec = RESISTOR_COLOR_TABLE[colId];
+              const selected = encoded.colors[safeBandIdx] === colId;
+              const subText = isToleranceBand(safeBandIdx)
+                ? `±${spec.tolerance}%`
+                : isMultiplierBand(safeBandIdx)
+                  ? spec.multiplierLabel
+                  : `${spec.digit}`;
+              return (
+                <button
+                  key={colId}
+                  type="button"
+                  onClick={() => handlePickBandColor(safeBandIdx, colId)}
+                  className={`flex flex-col items-center justify-center rounded-md border px-1 py-1 text-[9px] font-extrabold transition ${
+                    selected ? "scale-105 border-[#0F172A] ring-2 ring-[#1E3A8A]/40" : "border-slate-300/80 opacity-90 hover:opacity-100"
+                  }`}
+                  style={{ background: spec.hex, color: spec.textHex }}
+                >
+                  <span>{spec.shortLabel}</span>
+                  <span className="text-[8px] opacity-90">{subText}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

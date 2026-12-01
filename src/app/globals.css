@@ -1,12 +1,84 @@
 @import "tailwindcss";
 
+/*
+ * VOLTAIC design tokens (design-system-guide/voltaic-tokens.css v1.0)
+ * `static` keeps every token in CSS output so SVG and 3D overlays can read them via var().
+ */
+@theme static {
+  /* Backgrounds: blueprint drawing paper */
+  --color-paper: #edf2f9;
+  --color-paper-grid: #d9e3f0;
+  --color-paper-grid-major: #c2d2e7;
+  /* Surfaces: panels and cards */
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f5f8fc;
+  /* Lines */
+  --color-line: #d2dcea;
+  --color-line-strong: #a7b8d0;
+  /* Text: three levels + disabled */
+  --color-ink: #0f1b2d;
+  --color-ink-2: #3d4b62;
+  --color-ink-3: #66758c;
+  --color-ink-disabled: #a3aebd;
+  /* Accent: deep navy = buttons and selection */
+  --color-primary: #1e3a8a;
+  --color-primary-strong: #142a66;
+  --color-primary-hover: #4a67c7;
+  --color-primary-soft: #e2e8f6;
+  --color-primary-ink: #ffffff;
+  /* Status: success / warning / danger */
+  --color-ok: #12a150;
+  --color-ok-soft: #e2f5e9;
+  --color-ok-ink: #0b6b35;
+  --color-warn: #ee7a12;
+  --color-warn-soft: #ffeedd;
+  --color-warn-ink: #8a3b00;
+  --color-danger: #d93636;
+  --color-danger-soft: #fde8e8;
+  --color-danger-ink: #a11f1f;
+  /* Wires: legacy state mode and fault (fluorescent pink) */
+  --color-wire: #2b3a55;
+  --color-wire-done: #12a150;
+  --color-wire-fault: #ff2bd6;
+  /* KEC 121.2 wire identification colors (2D) */
+  --color-kec-l1: #8b4513;
+  --color-kec-l2: #1e293b;
+  --color-kec-l3: #94a3b8;
+  --color-kec-n: #2563eb;
+  --color-kec-dc-plus: #ef4444;
+  --color-kec-dc-minus: #1e293b;
+  --color-kec-pe: #16a34a;
+  --color-kec-pe-stripe: #facc15;
+  --color-kec-fe: #ec4899;
+  --color-kec-control: #eab308;
+  --color-kec-signal: #10b981;
+  /* Current flow */
+  --color-flow: #f5b800;
+  --color-flow-ink: #5c4300;
+  /* Type scale: 12 / 14 / 16 / 20 / 28 */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-lead: 16px;
+  --text-lead--line-height: 24px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-display: 28px;
+  --text-display--line-height: 36px;
+  /* Radii & shadow */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-panel: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 12px rgb(15 27 45 / 0.06);
+}
+
 @theme inline {
   --font-sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 }
 
 body {
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 

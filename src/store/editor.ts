@@ -14,7 +14,7 @@ import type {
 import { BOARD, type Pt, canPlace, findFreeSpot, rectOf, terminalPoint } from "@/lib/editor/geometry";
 
 export type Selection = { kind: "component" | "wire"; id: string } | null;
-export type View = "build" | "schematic";
+export type View = "build" | "3d" | "schematic";
 /** 테스터기 모드: 전압(전원 ON) / 저항·통전(전원을 빼고 측정) */
 export type ProbeMode = "V" | "R" | "beep";
 

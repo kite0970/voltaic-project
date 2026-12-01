@@ -4,11 +4,15 @@ export type LedColor = "red" | "yellow" | "green" | "blue" | "white";
 
 export type BatteryVoltage = 1.5 | 3 | 6 | 9 | 12 | 24;
 
+export type ResistorBandCount = 4 | 5;
+
+export type ResistorTolerance = 1 | 2 | 0.5 | 0.25 | 0.1 | 5 | 10;
+
 /** 부품 타입별 조절 가능한 속성 (PRD 5장) */
 export interface PartProperties {
   battery: { voltage: BatteryVoltage };
-  /** ratedW 생략 시 1/4W (교육용 큰 저항은 5W) */
-  resistor: { resistance: number; ratedW?: number };
+  /** ratedW 생략 시 1/4W (교육용 큰 저항은 5W), bands 생략 시 4색띠, tolerance 생략 시 ±5%(금색) */
+  resistor: { resistance: number; ratedW?: number; bands?: ResistorBandCount; tolerance?: ResistorTolerance };
   /** nc: b접점(누르면 끊김). 생략 시 a접점 */
   pushButton: { pressed: boolean; nc?: boolean };
   slideSwitch: { on: boolean };
@@ -45,6 +49,22 @@ export interface PartProperties {
   contactor: { energized: boolean };
   /** 열동형 과부하 계전기 THR: 주회로 1-2 전류가 설정값을 넘으면 트립, 95-96(b) 열림 */
   thermalRelay: { setting: number; tripped: boolean };
+  /** 외부 기기 연결용 스크류 단자대: IN+/IN-를 OUT+/OUT-로 전달하며, 외부 미배선 시 가상 부하(loadOhms) 시험 가능 */
+  terminalBlock: { loadOhms?: number };
+  /** Arduino Uno R3 (USB 5V/3.3V 전원 공급 + 스마트 도어락 GPIO 출력 제어) */
+  arduinoUno: {
+    powerOn: boolean;
+    /** 잠금 상태: locked(대기/잠금), unlocked(인증 성공·문 열림), denied(인증 실패·경고) */
+    lockState: "locked" | "unlocked" | "denied";
+    /** 인증 수단 표시용 */
+    authSource?: "idle" | "rfid" | "keypad";
+  };
+  /** MFRC522 13.56MHz RFID 리더 모듈 (3.3V SPI) */
+  mfrc522: { cardPresent: boolean; validCard: boolean };
+  /** 4x4 멤브레인 매트릭스 키패드 */
+  keypad4x4: { entered: string; lastKey?: string };
+  /** 16x2 I2C 캐릭터 LCD 모듈 (PCF8574) */
+  lcd1602: { line1: string; line2: string; backlight: boolean };
 }
 
 export type ComponentType = keyof PartProperties;

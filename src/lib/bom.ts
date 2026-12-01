@@ -28,10 +28,15 @@ export function partSpec(c: AnyComponent): string {
       return BATTERY[c.properties.voltage].capacityMah === 0
         ? BATTERY[c.properties.voltage].pack
         : `${c.properties.voltage}V · ${BATTERY[c.properties.voltage].pack} · ${BATTERY[c.properties.voltage].capacityMah}mAh`;
-    case "resistor":
-      return (c.properties.ratedW ?? 0.25) >= 1
-        ? `시멘트 저항 ${fmtOhm(c.properties.resistance)} ${c.properties.ratedW}W`
-        : `탄소피막 ${fmtOhm(c.properties.resistance)} ±5% 1/4W`;
+    case "resistor": {
+      if ((c.properties.ratedW ?? 0.25) >= 1) {
+        return `시멘트 저항 ${fmtOhm(c.properties.resistance)} ${c.properties.ratedW}W`;
+      }
+      const bands = c.properties.bands ?? 4;
+      const tol = c.properties.tolerance ?? (bands === 5 ? 1 : 5);
+      const film = bands === 5 ? "금속피막" : "탄소피막";
+      return `${film} ${fmtOhm(c.properties.resistance)} ±${tol}% (${bands}색띠) 1/4W`;
+    }
     case "potentiometer":
       return `B${fmtOhm(c.properties.total).replace("Ω", "")} 선형 가변저항`;
     case "led":
@@ -82,6 +87,16 @@ export function partSpec(c: AnyComponent): string {
       return "멀티미터 전류 측정 (DC A)";
     case "voltmeter":
       return "멀티미터 전압 측정 (DC V)";
+    case "terminalBlock":
+      return "2P 스크류 터미널 블록 (5.08mm 피치, 300V 10A)";
+    case "arduinoUno":
+      return "Arduino Uno R3 (ATmega328P, 5V/3.3V, USB)";
+    case "mfrc522":
+      return "MFRC522 13.56MHz RFID 리더 모듈 (3.3V SPI + 카드)";
+    case "keypad4x4":
+      return "4×4 멤브레인 매트릭스 키패드 (8핀)";
+    case "lcd1602":
+      return "16×2 캐릭터 LCD + PCF8574 I2C 백팩 (5V)";
   }
 }
 
@@ -125,6 +140,11 @@ const UNIT_PRICE: Record<string, number> = {
   capacitor: 150,
   contactor: 22000,
   thermalRelay: 18000,
+  terminalBlock: 500,
+  arduinoUno: 12000,
+  mfrc522: 3500,
+  keypad4x4: 2000,
+  lcd1602: 4500,
   wire: 100,
 };
 
@@ -230,6 +250,14 @@ export function ratingUse(c: AnyComponent, r: ComponentResult | undefined): Rati
       return { ratio: V / BUZZER.maxV, limit: `${BUZZER.maxV}V` };
     case "servo":
       return { ratio: V / SERVO.maxV, limit: `${SERVO.maxV}V` };
+    case "terminalBlock":
+      return { ratio: I / 10, limit: "10A" };
+    case "arduinoUno":
+      return { ratio: I / 0.5, limit: "500mA" };
+    case "mfrc522":
+      return { ratio: V / 3.6, limit: "3.3V" };
+    case "lcd1602":
+      return { ratio: V / 5.5, limit: "5V" };
     default:
       return null;
   }

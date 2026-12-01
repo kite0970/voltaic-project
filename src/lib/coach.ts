@@ -67,6 +67,11 @@ const IO: Record<ComponentType, [string, string]> = {
   capacitor: ["+", "-"],
   contactor: ["1", "2"],
   thermalRelay: ["1", "2"],
+  terminalBlock: ["IN+", "OUT+"],
+  arduinoUno: ["5V", "GND"],
+  mfrc522: ["3.3V", "GND"],
+  keypad4x4: ["R1", "C1"],
+  lcd1602: ["VCC", "GND"],
 };
 
 const TERMINAL_NAMES: Record<string, string> = {
@@ -79,6 +84,10 @@ const TERMINAL_NAMES: Record<string, string> = {
   "2": "2번 단자",
   "V+": "V+ 단자(빨간 선)",
   GND: "GND 단자(갈색 선)",
+  "IN+": "입력 + 단자(IN+)",
+  "IN-": "입력 − 단자(IN−)",
+  "OUT+": "외부 출력 + 단자(OUT+)",
+  "OUT-": "외부 출력 − 단자(OUT−)",
 };
 
 export const describe = (k: string) => {

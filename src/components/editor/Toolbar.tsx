@@ -11,9 +11,11 @@ import { useProfile } from "@/store/profile";
 import { useSession } from "@/store/session";
 import { ProfileButton } from "../levels/ProfileButton";
 import { downloadCsv } from "../pro/BomPanel";
+import { EmbedModal } from "./EmbedModal";
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "build", label: "회로 만들기" },
+  { id: "3d", label: "🧊 3D 회로 조립" },
   { id: "schematic", label: "실무형 2D 회로도 (IEC)" },
 ];
 
@@ -27,6 +29,7 @@ export function Toolbar({ result }: { result: SimulationResult }) {
   const hasParts = useEditor((s) => s.doc.components.length > 0);
   const { setView, undo, redo, loadDoc, toast } = useEditor.getState();
   const [menu, setMenu] = useState<"examples" | "export" | null>(null);
+  const [embedOpen, setEmbedOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const exportSvg = () => {
@@ -59,7 +62,27 @@ export function Toolbar({ result }: { result: SimulationResult }) {
   return (
     <header className="relative z-40 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-8 shadow-sm">
       {spec.playful ? (
-        <span className="text-sm font-black text-[#0F172A]">{inLesson ? "🧪 따라 만들기 놀이터" : "🎨 자유롭게 만들기"}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-black text-[#0F172A]">{inLesson ? "🧪 따라 만들기 놀이터" : "🎨 자유롭게 만들기"}</span>
+          <div className="flex space-x-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
+            {(
+              [
+                { id: "build", label: "2D 회로판" },
+                { id: "3d", label: "🧊 3D 조립" },
+              ] as const
+            ).map((v) => (
+              <button
+                key={v.id}
+                onClick={() => setView(v.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  view === v.id ? "bg-[#0F172A] text-white shadow" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : (
         <div className="flex space-x-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
           {VIEWS.map((v) => (
@@ -179,8 +202,12 @@ export function Toolbar({ result }: { result: SimulationResult }) {
             />
           </div>
         )}
+        <button onClick={() => setEmbedOpen(true)} className={secondaryBtn} title="외부 웹사이트 임베드(iframe) 및 postMessage 연동">
+          🔗 외부 연동
+        </button>
         <ProfileButton />
       </div>
+      {embedOpen && <EmbedModal onClose={() => setEmbedOpen(false)} />}
     </header>
   );
 }

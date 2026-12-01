@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>외부 웹사이트 VOLTAIC 3D 회로 임베드 데모</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 12px 20px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px;
+    }
+    .status-dot.connected { background: #22c55e; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      background: #020617;
+    }
+    .panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #475569; }
+    button.primary { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    input {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: monospace;
+      width: 260px;
+    }
+    pre {
+      background: #020617;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      overflow: auto;
+      flex: 1;
+      margin: 0;
+      color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="badge">EXTERNAL WEBSITE DEMO</span>
+      <strong style="font-size: 14px;">외부 웹사이트 &lt;iframe&gt; + postMessage 양방향 연동 데모</strong>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span id="conn-dot" class="status-dot"></span>
+      <span id="conn-text" style="font-size: 12px; font-weight: 700; color: #cbd5e1;">연결 대기 중...</span>
+      <input id="server-url" value="http://localhost:3000" title="VOLTAIC 서버 주소" />
+      <button onclick="reconnectFrame()">서버 연결</button>
+      <a id="dashboard-link" href="http://localhost:3000/test-3d" style="color: #38bdf8; font-size: 12px; font-weight: 700; text-decoration: none; margin-left: 6px;">통합 테스트 벤치(/test-3d) ↗</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <iframe id="voltaic-frame" allow="fullscreen"></iframe>
+
+    <div class="panel">
+      <div style="font-size: 13px; font-weight: 800;">1. 외부 웹사이트에서 원격 회로 제어 (postMessage 발신)</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+        <button class="primary" onclick="buildSampleLedCircuit()">⚡ 9V + 저항 + LED 회로 자동 결선</button>
+        <button onclick="sendCmd({ type: 'voltaic:add-component', componentType: 'dcMotor' })">+ DC 모터 추가</button>
+        <button onclick="sendCmd({ type: 'voltaic:add-component', componentType: 'servo' })">+ 서보 모터 추가</button>
+        <button onclick="sendCmd({ type: 'voltaic:add-component', componentType: 'slideSwitch' })">+ 슬라이드 스위치 추가</button>
+        <button onclick="sendCmd({ type: 'voltaic:request-state' })">🔄 현재 상태 요청</button>
+        <button onclick="sendCmd({ type: 'voltaic:clear' })">🧹 비우기</button>
+      </div>
+
+      <div style="font-size: 13px; font-weight: 800; margin-top: 8px;">2. 실시간 수신 데이터 (voltaic:circuit-change)</div>
+      <pre id="out">iframe에서 이벤트를 기다리는 중...</pre>
+    </div>
+  </div>
+
+  <script>
+    const frame = document.getElementById("voltaic-frame");
+    const out = document.getElementById("out");
+    const serverInput = document.getElementById("server-url");
+    const connDot = document.getElementById("conn-dot");
+    const connText = document.getElementById("conn-text");
+    const dashboardLink = document.getElementById("dashboard-link");
+
+    // file:// 로 열었거나 다른 포트에서 열었을 때도 자동으로 localhost:3000 으로 연결
+    const defaultOrigin = (location.protocol === "http:" || location.protocol === "https:")
+      ? location.origin
+      : "http://localhost:3000";
+    serverInput.value = defaultOrigin;
+
+    function reconnectFrame() {
+      const base = serverInput.value.replace(/\/+$/, "");
+      connDot.className = "status-dot";
+      connText.textContent = "연결 중...";
+      dashboardLink.href = base + "/test-3d";
+      frame.src = base + "/3d?embed=1";
+    }
+
+    function sendCmd(msg) {
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage(msg, "*");
+      }
+    }
+
+    function buildSampleLedCircuit() {
+      sendCmd({ type: "voltaic:clear" });
+      sendCmd({ type: "voltaic:add-component", componentType: "battery", x: 10, y: 12 });
+      sendCmd({ type: "voltaic:add-component", componentType: "resistor", x: 22, y: 12 });
+      sendCmd({ type: "voltaic:add-component", componentType: "led", x: 34, y: 12 });
+      sendCmd({ type: "voltaic:connect", from: { component: "BT1", terminal: "+" }, to: { component: "R1", terminal: "1" } });
+      sendCmd({ type: "voltaic:connect", from: { component: "R1", terminal: "2" }, to: { component: "LED1", terminal: "A" } });
+      sendCmd({ type: "voltaic:connect", from: { component: "LED1", terminal: "K" }, to: { component: "BT1", terminal: "-" } });
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && typeof event.data.type === "string" && event.data.type.startsWith("voltaic:")) {
+        connDot.className = "status-dot connected";
+        connText.textContent = "연결됨 (양방향 통신 활성)";
+        if (event.data.type === "voltaic:ready") {
+          sendCmd({ type: "voltaic:request-state" });
+        }
+        out.textContent = JSON.stringify(
+          {
+            event: event.data.type,
+            status: event.data.result?.status,
+            summary: event.data.result?.summary,
+            componentsCount: event.data.doc?.components?.length,
+            wiresCount: event.data.doc?.wires?.length,
+            shareCode: event.data.code ? event.data.code.slice(0, 32) + "..." : undefined,
+            bom: event.data.bom,
+          },
+          null,
+          2
+        );
+      }
+    });
+
+    reconnectFrame();
+  </script>
+</body>
+</html>

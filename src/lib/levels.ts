@@ -104,6 +104,11 @@ export const INDUSTRIAL_PARTS = [
   "capacitor",
   "contactor",
   "thermalRelay",
+  "terminalBlock",
+  "arduinoUno",
+  "mfrc522",
+  "keypad4x4",
+  "lcd1602",
 ] as const;
 
 export const levelSpec = (id: LevelId) => LEVELS.find((l) => l.id === id)!;

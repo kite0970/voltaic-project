@@ -72,7 +72,8 @@ export interface Diagnostic {
     | "relay-coil"
     | "lamp-overvoltage-12v"
     | "breaker-trip"
-    | "capacitor-reversed";
+    | "capacitor-reversed"
+    | "rfid-overvoltage";
   message: string;
   componentIds: string[];
 }
@@ -145,21 +146,26 @@ export function simulate({ components, wires }: CircuitInput, options: SimulateO
   }
 
   const batteries = components.filter((c) => c.type === "battery");
-  if (batteries.length === 0) {
+  const arduinos = components.filter((c) => c.type === "arduinoUno");
+  if (batteries.length === 0 && arduinos.length === 0) {
     if (components.length > 0) {
       diagnostics.push({
         level: "error",
         code: "no-power",
-        message: "❌ 오류: 전원이 없습니다 (배터리를 배치하세요)",
+        message: "❌ 오류: 전원이 없습니다 (배터리 또는 아두이노를 배치하세요)",
         componentIds: [],
       });
     }
     return finish(diagnostics, {}, emptySummary(), [], [], {});
   }
 
-  // 넷 → 노드 번호. 첫 배터리의 (-) 넷이 접지(0)
+  // 넷 → 노드 번호. 첫 배터리 (-) 또는 첫 아두이노 GND가 접지(0)
   const nodeIds = new Map<string, number>();
-  nodeIds.set(netOf(nets, batteries[0].id, "-"), 0);
+  if (batteries.length > 0) {
+    nodeIds.set(netOf(nets, batteries[0].id, "-"), 0);
+  } else {
+    nodeIds.set(netOf(nets, arduinos[0].id, "GND"), 0);
+  }
   let nextNode = 1;
   const node = (componentId: string, terminal: string) => {
     const key = netOf(nets, componentId, terminal);
@@ -293,6 +299,18 @@ export function simulate({ components, wires }: CircuitInput, options: SimulateO
       case "timer":
         r.powered = energized.get(c.id);
         break;
+      case "arduinoUno":
+        r.powered = c.properties.powerOn;
+        break;
+      case "mfrc522":
+        r.powered = r.voltage >= 2.8 && r.voltage <= 3.7;
+        break;
+      case "lcd1602":
+        r.powered = r.voltage >= 4.2 && r.voltage <= 5.6;
+        break;
+      case "keypad4x4":
+        r.powered = arduinos.some((a) => a.properties.powerOn);
+        break;
     }
     results[c.id] = r;
   }
@@ -319,6 +337,12 @@ export function simulate({ components, wires }: CircuitInput, options: SimulateO
   let power = 0;
   for (const b of batteries) {
     const r = results[b.id];
+    voltage = Math.max(voltage, r.voltage);
+    current += r.current;
+    power += r.power;
+  }
+  for (const a of arduinos) {
+    const r = results[a.id];
     voltage = Math.max(voltage, r.voltage);
     current += r.current;
     power += r.power;
@@ -549,6 +573,117 @@ function buildElements(
         // SIG 핀은 전기적으로 모델링하지 않는다 (각도는 인스펙터로 가상 조작, PRD 5장)
         probes.set(c.id, resistor(c.id, "V+", "GND", SERVO.idleR));
         break;
+      case "terminalBlock": {
+        const contactR = 0.01;
+        const pos = resistor(c.id, "IN+", "OUT+", contactR);
+        const neg = resistor(c.id, "IN-", "OUT-", contactR);
+        const loadOhms = c.properties.loadOhms && c.properties.loadOhms > 0 ? c.properties.loadOhms : OPEN_R;
+        const dummyLoad = resistor(c.id, "OUT+", "OUT-", loadOhms);
+        const inPlus = node(c.id, "IN+");
+        const inMinus = node(c.id, "IN-");
+        probes.set(c.id, (sol) => {
+          const p = pos(sol);
+          const n = neg(sol);
+          const l = dummyLoad(sol);
+          const voltage = sol.v[inPlus] - sol.v[inMinus];
+          const current = Math.abs(p.current) >= Math.abs(n.current) ? p.current : -n.current;
+          return {
+            current,
+            voltage,
+            power: Math.abs(voltage * current),
+            inflow: {
+              "IN+": p.current,
+              "OUT+": l.current - p.current,
+              "OUT-": -l.current - n.current,
+              "IN-": n.current,
+            },
+          };
+        });
+        break;
+      }
+      case "arduinoUno": {
+        const gnd = node(c.id, "GND");
+        const on = c.properties.powerOn;
+        const state = c.properties.lockState;
+
+        const drivePin = (pin: string, volts: number, rOut: number) => {
+          const pNode = node(c.id, pin);
+          if (!on) {
+            elements.push({ kind: "R", a: pNode, b: gnd, ohms: 1e6 });
+            return (sol: MnaSolution) => (sol.v[pNode] - sol.v[gnd]) / 1e6;
+          }
+          const mid = internalNode();
+          elements.push({ kind: "V", pos: mid, neg: gnd, volts });
+          elements.push({ kind: "R", a: mid, b: pNode, ohms: rOut });
+          return (sol: MnaSolution) => (sol.v[mid] - sol.v[pNode]) / rOut; // positive = current flowing OUT of pin
+        };
+
+        const out5v = drivePin("5V", 5.0, 0.2);
+        const out3v3 = drivePin("3.3V", 3.3, 0.5);
+        const outD7 = drivePin("D7", state === "unlocked" ? 5.0 : 0.0, 25); // Green LED
+        const outD8 = drivePin("D8", state === "unlocked" ? 0.0 : 5.0, 25); // Red LED
+        const outA0 = drivePin("A0", state === "locked" ? 0.0 : 5.0, 25); // Buzzer
+        const outD6 = drivePin("D6", state === "unlocked" ? 2.5 : 0.5, 1000); // Servo PWM signal
+
+        // High-impedance references for SPI / I2C / Keypad input pins so nets never float
+        const passivePins = ["D13", "D12", "D11", "D10", "D9", "D5", "D4", "D3", "D2", "D0", "A1", "A2", "A3", "A4", "A5"];
+        for (const p of passivePins) {
+          elements.push({ kind: "R", a: node(c.id, p), b: gnd, ohms: 1e5 });
+        }
+
+        const n5v = node(c.id, "5V");
+        probes.set(c.id, (sol) => {
+          const i5 = out5v(sol);
+          const i3 = out3v3(sol);
+          const i7 = outD7(sol);
+          const i8 = outD8(sol);
+          const iA0 = outA0(sol);
+          const i6 = outD6(sol);
+          const totalOut = Math.max(0, i5) + Math.max(0, i3) + Math.max(0, i7) + Math.max(0, i8) + Math.max(0, iA0) + Math.max(0, i6);
+          const v5 = on ? sol.v[n5v] - sol.v[gnd] : 0;
+          return {
+            current: totalOut,
+            voltage: v5,
+            power: Math.abs(v5 * totalOut),
+            inflow: {
+              "5V": -i5,
+              "3.3V": -i3,
+              D7: -i7,
+              D8: -i8,
+              A0: -iA0,
+              D6: -i6,
+              GND: i5 + i3 + i7 + i8 + iA0 + i6,
+            },
+          };
+        });
+        break;
+      }
+      case "mfrc522": {
+        const pwr = resistor(c.id, "3.3V", "GND", 130); // ~25mA @ 3.3V
+        const gnd = node(c.id, "GND");
+        for (const pin of ["SDA", "SCK", "MOSI", "MISO", "IRQ", "RST"]) {
+          elements.push({ kind: "R", a: node(c.id, pin), b: gnd, ohms: 1e5 });
+        }
+        probes.set(c.id, pwr);
+        break;
+      }
+      case "lcd1602": {
+        const pwr = resistor(c.id, "VCC", "GND", 250); // ~20mA @ 5V
+        const gnd = node(c.id, "GND");
+        elements.push({ kind: "R", a: node(c.id, "SDA"), b: gnd, ohms: 1e5 });
+        elements.push({ kind: "R", a: node(c.id, "SCL"), b: gnd, ohms: 1e5 });
+        probes.set(c.id, pwr);
+        break;
+      }
+      case "keypad4x4": {
+        const rows = ["R1", "R2", "R3", "R4"];
+        const cols = ["C1", "C2", "C3", "C4"];
+        for (let i = 0; i < 4; i++) {
+          elements.push({ kind: "R", a: node(c.id, rows[i]), b: node(c.id, cols[i]), ohms: 1e5 });
+        }
+        probes.set(c.id, () => ({ current: 0, voltage: 0, power: 0, inflow: {} }));
+        break;
+      }
     }
   }
 
@@ -706,6 +841,15 @@ function diagnose(components: AnyComponent[], results: Record<string, ComponentR
       case "servo":
         if (r.voltage > 0.5 && (r.voltage < SERVO.minV || r.voltage > SERVO.maxV)) {
           push("warning", "servo-voltage", `⚠️ 주의: 서보 전압 범위 이탈 (${r.voltage.toFixed(1)}V, 정격 4.8~6V)`, c.id);
+        }
+        break;
+      case "arduinoUno":
+        if (c.properties.powerOn && r.current > NO_CURRENT_A) anyBatteryCurrent = true;
+        if (!c.properties.powerOn) anyOpenSwitch = true;
+        break;
+      case "mfrc522":
+        if (r.voltage > 3.7) {
+          push("warning", "rfid-overvoltage", `⚠️ 주의: ${c.id} 과전압 (${r.voltage.toFixed(1)}V, 정격 3.3V) — 반드시 3.3V 핀에 연결하세요`, c.id);
         }
         break;
     }

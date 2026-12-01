@@ -1,6 +1,7 @@
 import type { CircuitDoc } from "./circuit/types";
 import { SEED_POSTS } from "./community";
 import { projectById } from "./projects";
+import { SMART_LOCK_STEPS } from "./smartDoorLock";
 import { doc, part, wires } from "./templates";
 
 /**
@@ -123,10 +124,28 @@ export const DRAWINGS: Drawing[] = [
     doc: fromProject("fuse-select"),
   },
   {
+    no: "E-303",
+    title: "외부 기기 연결용 다목적 DC 컨트롤러",
+    category: "보호",
+    notes: [
+      "입력 보호: F1(1A 유리관 퓨즈) 과전류 차단 + D1(1N4007) 배터리 역접 보호 + SW1 주 전원 토글 스위치",
+      "출력 제어 및 단자대(TB1): SS1 셀렉터로 1단(정격 5.04V 고속) / 2단(R2 10Ω 5W 시멘트 저항 경유 3.42V 저속) 전환 후 스크류 단자대(TB1)로 외부 기기(M1)에 공급",
+      "3D 부품 조립 고려: 좌측 전원부·상단 패널 조작부(SW1, RV1, LED1, SS1)·우측 외벽 출력 단자대(TB1)로 구역을 분리하여 3D 바운딩 박스 간섭 0건 확보",
+    ],
+    doc: fromPost("seed-ext-controller"),
+  },
+  {
     no: "E-401",
     title: "전류계·전압계 결선",
     category: "계측",
     notes: ["전류계는 직렬(내부 저항 ≈ 0), 전압계는 병렬(내부 저항 ≈ ∞)", "전류계를 병렬로 대면 단락 — 테스터 퓨즈가 끊어진다"],
     doc: fromPost("seed-meters"),
   },
+  ...SMART_LOCK_STEPS.map((stage) => ({
+    no: stage.drawingNo,
+    title: stage.title,
+    category: "시퀀스" as const,
+    notes: [stage.goal, ...stage.pinSummary, `검수 기준: ${stage.checkpoint}`],
+    doc: () => stage.build("locked"),
+  })),
 ];

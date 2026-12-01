@@ -1,6 +1,7 @@
 import { type SimulationResult, simulate } from "./circuit/simulate";
 import type { AnyComponent, CircuitDoc, ComponentType } from "./circuit/types";
 import { SEED_POSTS } from "./community";
+import { SMART_LOCK_STEPS } from "./smartDoorLock";
 import { doc, part, wires } from "./templates";
 
 /** 24V 기동반 도면 (회로 광장 실무 레퍼런스와 같은 회로) */
@@ -342,6 +343,34 @@ PROJECTS.push(
       return !mcOn(s);
     },
   },
+  ...SMART_LOCK_STEPS.map((stage): Project => ({
+    id: stage.id,
+    title: stage.title,
+    exam: `아두이노 실습 · 스마트 도어락 (${stage.step}/5단계)`,
+    brief: stage.goal,
+    spec: [...stage.pinSummary, `추가 부품: ${stage.addedParts.join(", ")}`],
+    point: stage.checkpoint,
+    drawing: () => stage.build("locked"),
+    check: (d) => {
+      if (ofType(d, "arduinoUno").length === 0) return false;
+      const lockedRes = simulate(patch(d, (c) => (c.type === "arduinoUno" ? { powerOn: true, lockState: "locked" } : null)));
+      const unlockedRes = simulate(patch(d, (c) => (c.type === "arduinoUno" ? { powerOn: true, lockState: "unlocked" } : null)));
+      const noErrors = (r: SimulationResult) => !r.diagnostics.some((x) => x.level === "error");
+      if (!noErrors(lockedRes) || !noErrors(unlockedRes)) return false;
+      if (stage.step >= 1) {
+        const leds = ofType(d, "led");
+        const hasRedLocked = leds.some((l) => l.type === "led" && l.properties.color === "red" && (lockedRes.components[l.id]?.brightness ?? 0) > 0.2);
+        const hasGreenUnlocked = leds.some((l) => l.type === "led" && l.properties.color === "green" && (unlockedRes.components[l.id]?.brightness ?? 0) > 0.2);
+        const hasBuzzer = ofType(d, "buzzer").some((b) => unlockedRes.components[b.id]?.sounding);
+        if (!hasRedLocked || !hasGreenUnlocked || !hasBuzzer) return false;
+      }
+      if (stage.step >= 2 && !ofType(d, "servo").some((s) => unlockedRes.components[s.id]?.powered)) return false;
+      if (stage.step >= 3 && !ofType(d, "lcd1602").some((l) => unlockedRes.components[l.id]?.powered)) return false;
+      if (stage.step >= 4 && !ofType(d, "mfrc522").some((r) => unlockedRes.components[r.id]?.powered)) return false;
+      if (stage.step >= 5 && ofType(d, "keypad4x4").length === 0) return false;
+      return true;
+    },
+  })),
 );
 
 export const projectById = (id: string) => PROJECTS.find((p) => p.id === id);

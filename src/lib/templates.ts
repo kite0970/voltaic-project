@@ -1,5 +1,6 @@
 import { CATALOG } from "./circuit/catalog";
 import type { AnyComponent, CircuitDoc, ComponentType, PartProperties, Wire } from "./circuit/types";
+import { SMART_LOCK_STEPS } from "./smartDoorLock";
 
 export interface Template {
   id: string;
@@ -98,4 +99,52 @@ export const TEMPLATES: Template[] = [
         wires("BT1:+ SW1:1", "SW1:2 SV1:V+", "SV1:GND BT1:-"),
       ),
   },
+  {
+    id: "controller",
+    title: "외부 기기 컨트롤러",
+    emoji: "🎛️",
+    description: "퓨즈·역접보호·2단 출력제어·단자대(TB1)로 외부 기기를 구동해요",
+    build: () =>
+      doc(
+        [
+          part("battery", "BT1", 3, 20, { voltage: 6 }),
+          part("fuse", "F1", 3, 11, { rating: 1 }),
+          part("diode", "D1", 10, 11),
+          part("toggleSwitch", "SW1", 17, 11, { on: true }),
+          part("resistor", "R1", 17, 3, { resistance: 330 }),
+          part("potentiometer", "RV1", 25, 2, { total: 1000, wiper: 0.2 }),
+          part("led", "LED1", 34, 3, { color: "green" }),
+          part("selectorSwitch", "SS1", 24, 10, { position: 1 }),
+          part("resistor", "R2", 30, 15, { resistance: 10, ratedW: 5 }),
+          part("voltmeter", "VM1", 24, 20),
+          part("terminalBlock", "TB1", 36, 10, { loadOhms: 0 }),
+          part("dcMotor", "M1", 43, 10),
+        ],
+        wires(
+          "BT1:+ F1:1",
+          "F1:2 D1:A",
+          "D1:K SW1:1",
+          "SW1:2 R1:1",
+          "R1:2 RV1:1",
+          "RV1:W LED1:A",
+          "LED1:K BT1:-",
+          "SW1:2 SS1:COM",
+          "SS1:1 TB1:IN+",
+          "SS1:2 R2:1",
+          "R2:2 TB1:IN+",
+          "TB1:IN- BT1:-",
+          "TB1:IN+ VM1:+",
+          "VM1:- BT1:-",
+          "TB1:OUT+ M1:+",
+          "M1:- TB1:OUT-",
+        ),
+      ),
+  },
+  ...SMART_LOCK_STEPS.map((stage) => ({
+    id: stage.id,
+    title: `스마트 도어락 ${stage.shortTitle}`,
+    emoji: "🔐",
+    description: stage.goal,
+    build: () => stage.build("locked"),
+  })),
 ];

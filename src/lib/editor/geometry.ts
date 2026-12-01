@@ -48,6 +48,38 @@ export const FOOTPRINTS: Record<ComponentType, Footprint> = {
   capacitor: TWO_PIN("+", "-"),
   contactor: { w: 6, h: 6, terminals: { A1: [0, 2], A2: [0, 4], "1": [2, 0], "2": [2, 6], "13": [4, 0], "14": [4, 6], "21": [6, 2], "22": [6, 4] } },
   thermalRelay: { w: 4, h: 4, terminals: { "1": [1, 0], "2": [1, 4], "95": [3, 0], "96": [3, 4] } },
+  terminalBlock: { w: 4, h: 4, terminals: { "IN+": [0, 1], "IN-": [0, 3], "OUT+": [4, 1], "OUT-": [4, 3] } },
+  arduinoUno: {
+    w: 14,
+    h: 6,
+    terminals: {
+      D13: [1, 0], D12: [2, 0], D11: [3, 0], D10: [4, 0], D9: [5, 0], D8: [6, 0],
+      D7: [7, 0], D6: [8, 0], D5: [9, 0], D4: [10, 0], D3: [11, 0], D2: [12, 0], D0: [13, 0],
+      "3.3V": [2, 6], "5V": [4, 6], GND: [6, 6],
+      A0: [8, 6], A1: [9, 6], A2: [10, 6], A3: [11, 6], A4: [12, 6], A5: [13, 6],
+    },
+  },
+  mfrc522: {
+    w: 10,
+    h: 5,
+    terminals: {
+      SDA: [1, 5], SCK: [2, 5], MOSI: [3, 5], MISO: [4, 5],
+      IRQ: [5, 5], GND: [6, 5], RST: [7, 5], "3.3V": [8, 5],
+    },
+  },
+  keypad4x4: {
+    w: 9,
+    h: 9,
+    terminals: {
+      R1: [1, 9], R2: [2, 9], R3: [3, 9], R4: [4, 9],
+      C1: [5, 9], C2: [6, 9], C3: [7, 9], C4: [8, 9],
+    },
+  },
+  lcd1602: {
+    w: 10,
+    h: 5,
+    terminals: { GND: [0, 1], VCC: [0, 2], SDA: [0, 3], SCL: [0, 4] },
+  },
 };
 
 type Placement = Pick<AnyComponent, "type" | "x" | "y" | "rot">;

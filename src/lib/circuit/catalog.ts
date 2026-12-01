@@ -237,6 +237,55 @@ export const CATALOG: { [K in ComponentType]: PartSpec<K> } = {
     terminals: ["+", "-"],
     defaults: {},
   },
+  terminalBlock: {
+    label: "외부 연결 단자대",
+    prefix: "TB",
+    group: "control",
+    tip: "컨트롤러 내부 배선(IN+, IN−)을 다른 외부 기기(OUT+, OUT−)와 나사로 단단히 연결하는 출력 포트예요.",
+    terminals: ["IN+", "IN-", "OUT+", "OUT-"],
+    optionalTerminals: ["OUT+", "OUT-"],
+    defaults: { loadOhms: 0 },
+  },
+  arduinoUno: {
+    label: "아두이노 우노 (Uno R3)",
+    prefix: "U",
+    group: "power",
+    tip: "USB 5V·3.3V 전원과 디지털/아날로그 GPIO 핀을 제공하는 마이크로컨트롤러 보드예요. 스마트 도어락의 두뇌 역할을 해요.",
+    terminals: [
+      "D13", "D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "D0",
+      "3.3V", "5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5",
+    ],
+    optionalTerminals: [
+      "D13", "D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "D0",
+      "3.3V", "5V", "A0", "A1", "A2", "A3", "A4", "A5",
+    ],
+    defaults: { powerOn: true, lockState: "locked", authSource: "idle" },
+  },
+  mfrc522: {
+    label: "RFID 리더 (MFRC522)",
+    prefix: "RFID",
+    group: "input",
+    tip: "13.56MHz RFID 카드를 읽는 SPI 모듈이에요. 반드시 3.3V 전원에 연결해야 해요 (5V 연결 주의!).",
+    terminals: ["SDA", "SCK", "MOSI", "MISO", "IRQ", "GND", "RST", "3.3V"],
+    optionalTerminals: ["IRQ"],
+    defaults: { cardPresent: false, validCard: true },
+  },
+  keypad4x4: {
+    label: "4×4 멤브레인 키패드",
+    prefix: "KP",
+    group: "input",
+    tip: "행(R1~R4)과 열(C1~C4) 8핀으로 16개 키를 읽는 백업 비밀번호 입력 키패드예요.",
+    terminals: ["R1", "R2", "R3", "R4", "C1", "C2", "C3", "C4"],
+    defaults: { entered: "" },
+  },
+  lcd1602: {
+    label: "16×2 I2C LCD",
+    prefix: "LCD",
+    group: "output",
+    tip: "5V 전원과 I2C 2선(SDA·A4, SCL·A5)만으로 16칸×2줄 상태 문자를 표시하는 LCD 모듈이에요.",
+    terminals: ["GND", "VCC", "SDA", "SCL"],
+    defaults: { line1: "Scan Card...", line2: "Locked", backlight: true },
+  },
 };
 
 /** 전기 모델 상수 (PRD 5장) */

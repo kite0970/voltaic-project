@@ -30,7 +30,7 @@ export const PLANS: Record<LevelId, Plan> = {
   sprout: { threshold: 230, next: "kid", how: "수업 5개(만들기·실험·퀴즈) + 연습 문제" },
   kid: { threshold: 220, next: "apprentice", how: "따라 만들기 9개 + 연습 문제" },
   apprentice: { threshold: 180, next: "maker", how: "혼자 푸는 미션 8개 + 연습 문제" },
-  maker: { threshold: 250, next: "engineer", how: "실무 과제 8개 + 연습 문제" },
+  maker: { threshold: 340, next: "engineer", how: "실무 과제 13개(전기기능사·스마트 도어락) + 연습 문제" },
   engineer: { threshold: 220, next: "pro", how: "고장 찾기 8개 + 연습 문제" },
   pro: { threshold: Infinity, how: "최고 단계" },
 };
