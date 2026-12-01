@@ -45,6 +45,19 @@
   /* 전선: 기본 · 완성 · 전류 흐름(노란 번개) */
   --color-wire: #2b3a55;
   --color-wire-done: #12a150;
+  --color-wire-fault: #ff2bd6;
+  /* KEC 121.2 전선 식별 색 (2D) */
+  --color-kec-l1: #8b4513;
+  --color-kec-l2: #1e293b;
+  --color-kec-l3: #94a3b8;
+  --color-kec-n: #2563eb;
+  --color-kec-dc-plus: #ef4444;
+  --color-kec-dc-minus: #1e293b;
+  --color-kec-pe: #16a34a;
+  --color-kec-pe-stripe: #facc15;
+  --color-kec-fe: #ec4899;
+  --color-kec-control: #eab308;
+  --color-kec-signal: #10b981;
   --color-flow: #f5b800;
   --color-flow-ink: #5c4300;
 
@@ -360,7 +373,13 @@ body {
 .v-press { transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
 .v-press:active { transform: translateY(2px) scale(0.96); }
 
+/* 오류 전선: 형광핑크 + 빛 번짐 + 빠른 깜빡임 / 주의: 주황빛 천천히 */
+@keyframes v-blink-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.v-fault { filter: drop-shadow(0 0 3px #ff2bd6) drop-shadow(0 0 8px rgb(255 43 214 / 0.6)); animation: v-blink-fast 0.9s ease-in-out infinite; }
+@keyframes v-blink-slow { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.5; } }
+.v-caution { animation: v-blink-slow 1.8s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .v-nudge, .v-power, .v-heat, .v-smoke, .v-strip-in { animation: none; }
+  .v-nudge, .v-power, .v-heat, .v-smoke, .v-strip-in, .v-fault, .v-caution { animation: none; }
   .v-knob { transition: none; }
 }

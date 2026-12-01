@@ -172,7 +172,8 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
   const f = done ? faults : NO_FAULTS;
   const flowing = done && f.brightness > 0.02 && !f.burned;
   const bad = f.short || f.burned || f.hotResistor;
-  const wireColor = (polarity: "+" | "−") => (done ? (bad ? "#d93636" : flowing ? "#12a150" : "#2b3a55") : polarity === "+" ? "#d93636" : "#2b3a55");
+  // KEC: 직류 + 적색, − 흑색. 잘못되면 형광핑크.
+  const wireColor = (polarity: "+" | "−") => (done && bad ? "#ff2bd6" : polarity === "+" ? "#ef4444" : "#1e293b");
   return (
     <>
       <group ref={trayRef}>
@@ -210,7 +211,7 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
 
       {/* 검사에서 걸린 실수 */}
       {!exploded && f.noResistor && <Wire points={WIRE_JUMPER} color="#8a93a3" show />}
-      {!exploded && f.short && <Wire points={WIRE_SHORT} color="#d93636" show />}
+      {!exploded && f.short && <Wire points={WIRE_SHORT} color="#ff2bd6" show />}
       {f.hotBattery && <Heat position={[BAT.x + 10, T + 22, BAT.z]} size={90} />}
       {f.hotResistor && <Heat position={[RES.x, T + 8, RES.z]} size={40} />}
       {done && f.short && <Warn at={[BAT.x, T + 30 + lift, BAT.z]} text="합선! 건전지가 뜨거워요" tone="danger" />}

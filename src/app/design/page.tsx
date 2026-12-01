@@ -22,6 +22,7 @@ import {
   type Setup,
 } from "./circuit";
 import { sfx, soundStore } from "./sound";
+import { VOLTAIC_WIRE_ENGINE_V4, buildVoltaicWirePathV4, wireLayersForPath, type WireType } from "./wire";
 
 // 3D 뷰어는 브라우저에서만 그린다
 const PartViewer3D = dynamic(() => import("./PartViewer3D"), {
@@ -215,6 +216,14 @@ export default function DesignPage() {
               </div>
             ))}
           </div>
+        </Section>
+
+        <Section
+          no="01·2"
+          title="전선 색"
+          note="전선은 한국전기설비규정 KEC 121.2 식별 색을 따릅니다. 색은 전선의 역할을 말하고, 전류·경고·오류는 그 위에 겹쳐 보여 줍니다. 잘못된 전선만 형광핑크로 바뀌고 빛이 번지며 깜빡입니다."
+        >
+          <WireGuide />
         </Section>
 
         <Section no="02" title="글자" note="본문은 Pretendard, 숫자는 자리가 흔들리지 않는 고정폭 숫자. 단위 옆에는 늘 쉬운 이름을 같이 씁니다.">
@@ -819,15 +828,24 @@ function PartSample({ state }: { state: State }) {
 const TONE_STRIP: Record<Level, string> = { ok: "border-ok bg-ok-soft", warn: "border-warn bg-warn-soft", danger: "border-danger bg-danger-soft", info: "border-primary bg-primary-soft" };
 const TONE_INK: Record<Level, string> = { ok: "text-ok-ink", warn: "text-warn-ink", danger: "text-danger-ink", info: "text-primary" };
 
-function StatusStrip({ tone, title, hint, action, pulse }: { tone: Level; title: string; hint: string; action?: React.ReactNode; pulse?: number }) {
+function StatusStrip({ tone, title, hint, action, pulse, onCause, causeOn }: { tone: Level; title: string; hint: string; action?: React.ReactNode; pulse?: number; onCause?: () => void; causeOn?: boolean }) {
   return (
     <div key={pulse} className={`flex items-center gap-3 border-l-4 px-4 py-2.5 ${TONE_STRIP[tone]} ${pulse ? "v-strip-in" : ""}`}>
       <span className={tone === "danger" || tone === "warn" ? "v-nudge" : ""}>
         <ToneIcon tone={tone} />
       </span>
-      <p className={`min-w-0 flex-1 text-body font-semibold ${TONE_INK[tone]}`}>
-        {title} <span className="font-normal text-ink-2">{hint}</span>
-      </p>
+      {onCause ? (
+        <button onClick={onCause} aria-pressed={causeOn} className={`min-w-0 flex-1 text-left text-body font-semibold ${TONE_INK[tone]}`} title="누르면 문제 구간만 보여요">
+          <span className="underline decoration-dotted decoration-2 underline-offset-4">{title}</span> <span className="font-normal text-ink-2">{hint}</span>
+          <span className={`ml-2 inline-flex rounded-sm border px-1.5 text-caption font-semibold ${causeOn ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink-2"}`}>
+            {causeOn ? "전체 보기" : "원인 보기"}
+          </span>
+        </button>
+      ) : (
+        <p className={`min-w-0 flex-1 text-body font-semibold ${TONE_INK[tone]}`}>
+          {title} <span className="font-normal text-ink-2">{hint}</span>
+        </p>
+      )}
       {action}
     </div>
   );
@@ -1277,6 +1295,8 @@ function Board() {
   const lab = useCircuitLab(DEFAULT_SETUP);
   const { setup: s, result: r, issues, pulse, update } = lab;
   const [query, setQuery] = useState("");
+  const [wireMode, setWireMode] = useState<"kec" | "state">("kec");
+  const [focus, setFocus] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const replaceRef = useRef(lab.replace);
   replaceRef.current = lab.replace;
@@ -1300,7 +1320,29 @@ function Board() {
   // 부하 단자 자리 (LED는 아래 두 다리, 꼬마전구는 바닥 양옆)
   const [la, lc] = lamp ? [[548, 242], [614, 242]] : [[576, 236], [586, 232]];
   const resPart = s.resistor ? "M356 100 H446 M534 100" : "M356 100";
-  const loop = `M204 296 H270 V100 H318 ${resPart} H${la[0]} V${la[1]} M${lc[0]} ${lc[1]} V340 H110 V296 H156`;
+  void resPart;
+  // 전선 구간: A 건전지+→스위치, B 스위치→저항, C 저항→부하, D 부하→건전지−
+  const segs = {
+    A: "M204 296 H270 V100 H318",
+    B: s.resistor ? "M356 100 H446" : "M356 100 H534",
+    C: `M534 100 H${la[0]} V${la[1]}`,
+    D: `M${lc[0]} ${lc[1]} V340 H110 V296 H156`,
+  } as const;
+  const roles: Record<keyof typeof segs, WireType> = { A: "DC_PLUS", B: "DC_PLUS", C: "DC_PLUS", D: "DC_MINUS" };
+  const ALL = ["A", "B", "C", "D", "battery", "switch", "resistor", "load", "short"];
+  const HL: Record<string, string[]> = {
+    short: ["short", "battery"],
+    load: ["load", "C", "D"],
+    resistor: ["resistor", "B", "C"],
+    battery: ["battery", "A", "D"],
+    switch: ["switch", "A", "B"],
+    power: ALL,
+  };
+  const problem = top.level === "danger" || top.level === "warn";
+  const hl = new Set(problem ? HL[top.target] : []);
+  const focusOn = focus && problem;
+  const op = (k: string) => (focusOn && !hl.has(k) ? 0.18 : 1);
+  const FAULT = VOLTAIC_WIRE_ENGINE_V4.colors.FAULT;
   const flowPath = `M204 296 H270 V100 H${la[0]} V${la[1]} H${lc[0]} V340 H110 V296 H156`;
   const wireColor = loadFlowing ? (danger ? v("danger") : v("wire-done")) : v("wire");
   const tagAt: Record<string, [number, number]> = { battery: [232, 236], short: [214, 214], switch: [376, 72], resistor: [540, 66], load: [lamp ? 640 : 634, 112] };
@@ -1377,6 +1419,8 @@ function Board() {
           title={top.title}
           hint={top.why}
           pulse={pulse}
+          onCause={problem ? () => setFocus((f) => !f) : undefined}
+          causeOn={focusOn}
           action={
             fix && top.level !== "ok" ? (
               <button onClick={() => update(fix, "click")} className={`${top.level === "danger" ? btn.danger : btn.secondary} v-press h-8 shrink-0 px-3 text-caption`}>
@@ -1400,27 +1444,46 @@ function Board() {
             </defs>
             <SheetFrame w={760} h={390} cols={8} rows={4} no="VOL-001" name="손전등" />
 
-            <path key={loadFlowing ? "on" : "off"} d={loop} fill="none" stroke={wireColor} strokeWidth={loadFlowing ? 4 : 3} strokeLinejoin="round" strokeLinecap="round" className={loadFlowing ? "v-power" : ""} />
+            {(Object.keys(segs) as (keyof typeof segs)[]).map((k) => {
+              const d = segs[k];
+              const fault = top.level === "danger" && hl.has(k);
+              const caution = top.level === "warn" && hl.has(k);
+              const base = { fill: "none", strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+              return (
+                <g key={k + (loadFlowing ? "on" : "off")} opacity={op(k)} style={{ transition: "opacity 0.25s" }} className={loadFlowing ? "v-power" : ""}>
+                  {caution && <path d={d} {...base} stroke={v("warn")} strokeWidth={12} className="v-caution" />}
+                  {wireMode === "state" ? (
+                    <path d={d} {...base} stroke={wireColor} strokeWidth={loadFlowing ? 4 : 3} />
+                  ) : fault ? (
+                    <path d={d} {...base} stroke={FAULT} strokeWidth={5} className="v-fault" />
+                  ) : (
+                    wireLayersForPath(d, roles[k], "thin", 1.6).map((l, i) => (
+                      <path key={i} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeDasharray={l.strokeDasharray} strokeLinecap={l.strokeLinecap} strokeLinejoin={l.strokeLinejoin} />
+                    ))
+                  )}
+                </g>
+              );
+            })}
             {loadFlowing && <Bolts key={`${flow.dur.toFixed(2)}-${flow.count}`} d={flowPath} dur={flow.dur} count={flow.count} />}
 
             {/* 합선 전선 */}
             {s.short && (
               <>
                 <circle cx={180} cy={290} r={70} fill="url(#heat-glow)" className="v-heat" />
-                <path d="M204 296 C 222 214, 138 214, 156 296" fill="none" stroke={v("danger")} strokeWidth={4.5} strokeLinecap="round" />
+                <path d="M204 296 C 222 214, 138 214, 156 296" fill="none" stroke={wireMode === "kec" ? FAULT : v("danger")} strokeWidth={4.5} strokeLinecap="round" className={wireMode === "kec" ? "v-fault" : ""} />
                 <Bolts key={`s${shortFlow.dur.toFixed(2)}`} d="M204 296 C 222 214, 138 214, 156 296" dur={shortFlow.dur * 0.6} count={6} />
               </>
             )}
 
             {/* 건전지 */}
-            <g key={`b${s.short ? pulse : 0}`} className={s.short ? "v-nudge" : ""}>
+            <g key={`b${s.short ? pulse : 0}`} className={s.short ? "v-nudge" : ""} opacity={op("battery")}>
               <PartImg id="battery_9v" cx={180} cy={290} size={100} />
             </g>
             <text x={212} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">+</text>
             <text x={140} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">−</text>
 
             {/* 스위치: 그림을 눌러 켜고 끄기 */}
-            <g role="button" aria-label={`스위치 ${s.switchOn ? "끄기" : "켜기"}`} className="cursor-pointer" onClick={() => update({ switchOn: !s.switchOn }, "click")}>
+            <g role="button" aria-label={`스위치 ${s.switchOn ? "끄기" : "켜기"}`} className="cursor-pointer" opacity={op("switch")} onClick={() => update({ switchOn: !s.switchOn }, "click")}>
               <rect x={298} y={62} width={78} height={98} rx={6} fill="transparent" className="hover:fill-primary-soft/60" stroke="transparent" />
               <PartImg id="slideSwitch" cx={337} cy={100} size={72} />
               <g transform="translate(317 134)">
@@ -1430,28 +1493,20 @@ function Board() {
             </g>
 
             {/* 저항: 눌러서 값 바꾸기 */}
-            <g role="button" aria-label="저항 값 바꾸기" className="cursor-pointer" onClick={() => update({ resistor: OHM_OPTIONS[(OHM_OPTIONS.indexOf(s.resistor) + 1) % OHM_OPTIONS.length] }, "click")}>
-              <rect x={440} y={64} width={100} height={84} rx={6} fill="transparent" className="hover:fill-primary-soft/60" />
+            <g opacity={op("resistor")}>
               {resHot && <circle cx={490} cy={100} r={r.pResistor > 0.5 ? 44 : 32} fill="url(#heat-glow)" className="v-heat" />}
               {s.resistor ? (
                 <PartImg id="resistor-side" cx={490} cy={100} size={100} />
               ) : (
                 <>
-                  <path d="M446 100 H534" stroke={wireColor} strokeWidth={loadFlowing ? 4 : 3} strokeLinecap="round" />
                   <rect x={462} y={88} width={56} height={24} rx={12} fill="none" stroke={v("warn")} strokeWidth={1.5} strokeDasharray="4 3" />
                 </>
               )}
             </g>
 
-            {/* 부하: LED(눌러서 방향 바꾸기) 또는 꼬마전구 */}
-            {loadFlowing && <circle cx={lamp ? 581 : 581} cy={lamp ? 196 : 172} r={22 + 34 * Math.min(1.3, r.brightness)} fill="url(#led-glow)" opacity={Math.min(1, 0.35 + r.brightness * 0.65)} />}
-            <g
-              role="button"
-              aria-label={lamp ? "꼬마전구" : "LED 방향 바꾸기"}
-              className={lamp ? "" : "cursor-pointer"}
-              onClick={() => !lamp && update({ reversed: !s.reversed }, "click")}
-            >
-              <rect x={528} y={140} width={106} height={110} rx={6} fill="transparent" className={lamp ? "" : "hover:fill-primary-soft/60"} />
+            {/* 부하: LED 또는 꼬마전구 (그림은 보기 전용, 바꾸기는 아래 실험 조건에서) */}
+            {loadFlowing && <circle cx={581} cy={lamp ? 196 : 172} r={22 + 34 * Math.min(1.3, r.brightness)} fill="url(#led-glow)" opacity={Math.min(1, 0.35 + r.brightness * 0.65) * op("load")} />}
+            <g opacity={op("load")}>
               <g
                 key={`l${top.target === "load" ? pulse : 0}`}
                 className={top.target === "load" && (top.level === "danger" || top.level === "warn") ? "v-nudge" : ""}
@@ -1494,16 +1549,18 @@ function Board() {
                 {t}
               </text>
             ))}
+            <g opacity={focusOn ? 0.25 : 1}>
             <Step x={270} y={200} n={1} />
             <Step x={337} y={50} n={2} />
             <Step x={490} y={50} n={3} />
             <Step x={lamp ? 648 : 624} y={lamp ? 176 : 160} n={4} />
             <Step x={380} y={340} n={5} />
+            </g>
 
             {showTag && <ProblemTag x={tagAt[top.target][0]} y={tagAt[top.target][1]} tone={top.level as "warn" | "danger"} text={TAG_TEXT[top.code]} pulse={pulse} />}
           </svg>
           <p className="pointer-events-none absolute bottom-[7%] left-[4%] hidden rounded-sm bg-surface/90 px-2 py-1 text-caption text-ink-3 md:block">
-            스위치 · 저항 · LED 그림을 눌러 바꿔 보세요
+            스위치 손잡이를 눌러 켜고 꺼 보세요
           </p>
         </div>
 
@@ -1514,6 +1571,7 @@ function Board() {
           <Seg label="빛 내는 부품" value={s.load} options={["led", "lamp"] as const} onChange={(x) => update({ load: x, burned: false, reversed: false }, "click")} render={(x) => (x === "led" ? "LED" : "꼬마전구")} />
           {!lamp && <Seg label="LED 방향" value={s.reversed ? "rev" : "fwd"} options={["fwd", "rev"] as const} onChange={(x) => update({ reversed: x === "rev" }, "click")} render={(x) => (x === "fwd" ? "바르게" : "거꾸로")} />}
           <Seg label="합선 전선" value={s.short ? "on" : "off"} options={["off", "on"] as const} onChange={(x) => update({ short: x === "on" }, "click")} render={(x) => (x === "off" ? "없음" : "있음")} />
+          <Seg label="전선 색" value={wireMode} options={["kec", "state"] as const} onChange={(x) => { sfx.click(); setWireMode(x); }} render={(x) => (x === "kec" ? "KEC 규격" : "이전 방식")} />
           {s.burned && (
             <button onClick={() => update({ burned: false }, "press")} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
               새 {lamp ? "꼬마전구" : "LED"}로 바꾸기
@@ -1592,6 +1650,117 @@ function SheetFrame({ w, h, cols, rows, no, name }: { w: number; h: number; cols
         <text x={118} y={30} fontSize="8" fill={v("ink-2")}>NTS</text>
       </g>
     </g>
+  );
+}
+
+/* ── 01·2 전선 색 (KEC 121.2) ── */
+
+const KEC_ROWS: { type: WireType; name: string; color: string; gauge: "thick" | "thin" }[] = [
+  { type: "AC_L1", name: "교류 L1", color: "갈색", gauge: "thick" },
+  { type: "AC_L2", name: "교류 L2", color: "흑색", gauge: "thick" },
+  { type: "AC_L3", name: "교류 L3", color: "회색", gauge: "thick" },
+  { type: "AC_N", name: "중성선 N", color: "청색", gauge: "thick" },
+  { type: "PE", name: "보호 접지 PE", color: "녹색 + 황색 줄무늬", gauge: "thin" },
+  { type: "DC_PLUS", name: "직류 +", color: "적색", gauge: "thin" },
+  { type: "DC_MINUS", name: "직류 −", color: "흑색", gauge: "thin" },
+  { type: "CONTROL", name: "제어·스위치·릴레이 신호", color: "황색", gauge: "thin" },
+  { type: "SIGNAL_GREEN", name: "보조 신호", color: "녹색", gauge: "thin" },
+  { type: "FE", name: "기능 접지 FE", color: "분홍", gauge: "thin" },
+];
+
+function WireGuide() {
+  const c = VOLTAIC_WIRE_ENGINE_V4.colors;
+  const hexOf: Record<WireType, string> = {
+    AC_L1: c.AC_L1, AC_L2: c.AC_L2, AC_L3: c.AC_L3, AC_N: c.AC_N, DC_PLUS: c.DC_PLUS, DC_MINUS: c.DC_MINUS,
+    PE: `${c.PE_GREEN} + ${c.PE_YELLOW}`, FE: c.FE_PINK, CONTROL: c.CONTROL_YELLOW, SIGNAL_GREEN: c.SIGNAL_GREEN,
+  };
+  const scale = 1.6;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+        {KEC_ROWS.map((r) => (
+          <li key={r.type} className="flex items-center gap-4 px-4 py-2.5">
+            <svg viewBox="0 0 120 16" className="h-4 w-28 shrink-0" aria-hidden>
+              {wireLayersForPath("M6 8 H114", r.type, r.gauge, scale).map((l, i) => (
+                <path key={i} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeDasharray={l.strokeDasharray} strokeLinecap={l.strokeLinecap} />
+              ))}
+            </svg>
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-semibold">{r.name}</span>
+              <span className="block text-caption text-ink-3">
+                {r.color} · {r.gauge === "thick" ? "굵게" : "가늘게"} {VOLTAIC_WIRE_ENGINE_V4.thickness[r.type === "PE" ? "ground" : r.gauge]}px
+              </span>
+            </span>
+            <span className="num shrink-0 text-right text-[11px] leading-4 text-ink-3">
+              {r.type}
+              <br />
+              {hexOf[r.type]}
+            </span>
+          </li>
+        ))}
+        <li className="flex items-center gap-4 bg-surface-sunken px-4 py-3">
+          <svg viewBox="0 0 120 16" className="h-4 w-28 shrink-0 overflow-visible" aria-hidden>
+            <path d="M6 8 H114" fill="none" stroke={c.FAULT} strokeWidth={5} strokeLinecap="round" className="v-fault" />
+          </svg>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-bold">오류 전선</span>
+            <span className="block text-caption text-ink-3">형광핑크 · 빛 번짐 · 빠르게 깜빡 · 원래 굵기보다 조금 굵게</span>
+          </span>
+          <span className="num shrink-0 text-right text-[11px] leading-4 text-ink-3">
+            FAULT
+            <br />
+            {c.FAULT}
+          </span>
+        </li>
+      </ul>
+
+      <div className="flex flex-col gap-4">
+        <Panel title="전선 위에 겹치는 상태">
+          <svg viewBox="0 0 320 168" className="h-auto w-full">
+            {[
+              { y: 24, label: "기본", extra: null as React.ReactNode },
+              { y: 64, label: "전류 흐름", extra: <Bolts d="M20 64 H300" dur={2.4} count={4} /> },
+              { y: 104, label: "경고 (주황빛 천천히)", extra: <path d="M20 104 H300" stroke={v("warn")} strokeWidth={12} strokeLinecap="round" className="v-caution" /> },
+            ].map((row) => (
+              <g key={row.label}>
+                {row.label.startsWith("경고") && row.extra}
+                {wireLayersForPath(`M20 ${row.y} H300`, "DC_PLUS", "thin", scale).map((l, i) => (
+                  <path key={i} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeLinecap="round" />
+                ))}
+                {!row.label.startsWith("경고") && row.extra}
+                <text x={20} y={row.y - 9} fontSize="11" fontWeight={600} fill={v("ink-2")}>
+                  {row.label}
+                </text>
+              </g>
+            ))}
+            <path d="M20 144 H300" stroke={c.FAULT} strokeWidth={5} strokeLinecap="round" className="v-fault" />
+            <text x={20} y={135} fontSize="11" fontWeight={600} fill={v("ink-2")}>
+              오류 (형광핑크)
+            </text>
+          </svg>
+        </Panel>
+        <Panel title="늘어진 전선 곡선 (물리 곡선 엔진)">
+          <svg viewBox="0 0 320 150" className="h-auto w-full">
+            {[
+              { p1: { x: 30, y: 30, dir: "down" as const }, p2: { x: 150, y: 30, dir: "down" as const }, type: "AC_L1", gauge: "thick" as const, lane: 0 },
+              { p1: { x: 30, y: 30, dir: "down" as const }, p2: { x: 150, y: 30, dir: "down" as const }, type: "AC_N", gauge: "thick" as const, lane: 2 },
+              { p1: { x: 180, y: 24, dir: "right" as const }, p2: { x: 296, y: 110, dir: "left" as const }, type: "CONTROL", gauge: "thin" as const, lane: 0 },
+              { p1: { x: 180, y: 40, dir: "right" as const }, p2: { x: 296, y: 126, dir: "left" as const }, type: "PE", gauge: "thin" as const, lane: 1 },
+            ].map((w, i) => {
+              const d = buildVoltaicWirePathV4({ ...w.p1, terminalWireCount: 2 }, { ...w.p2, terminalWireCount: 2 }, { gauge: w.gauge, laneIndex: w.lane });
+              return wireLayersForPath(d, w.type, w.gauge, 1.3).map((l, k) => (
+                <path key={`${i}-${k}`} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeDasharray={l.strokeDasharray} strokeLinecap={l.strokeLinecap} />
+              ));
+            })}
+            {[[30, 30], [150, 30], [180, 24], [296, 110], [180, 40], [296, 126]].map(([x, y]) => (
+              <circle key={`${x}${y}`} cx={x} cy={y} r={4} fill="#fff" stroke={v("ink-2")} strokeWidth={1.5} />
+            ))}
+          </svg>
+          <p className="mt-1 text-caption text-ink-3">굵은 전선은 짧으면 U자로, 가는 전선은 무게만큼 아래로 처집니다. 실습 배선판 그림에 씁니다.</p>
+        </Panel>
+        <p className="text-caption text-ink-3">회로 작업판의 &lsquo;전선 색&rsquo; 버튼으로 이전 방식(네이비 → 완성 시 초록)과 바꿔 볼 수 있습니다.</p>
+      </div>
+    </div>
   );
 }
 
