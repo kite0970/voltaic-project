@@ -2,7 +2,7 @@
   "totalModels": 12,
   "passed": 12,
   "failed": 0,
-  "totalMB": 8.7,
+  "totalMB": 9.09,
   "totalTris": 35410,
   "models": [
     {
@@ -193,7 +193,7 @@
     },
     {
       "file": "vr_smart_door_lifesize.glb",
-      "kb": 2427.7,
+      "kb": 2826.9,
       "tris": 14884,
       "materials": 15,
       "ormCount": 15,
