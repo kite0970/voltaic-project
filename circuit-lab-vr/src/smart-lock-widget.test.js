@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {lockModules,createSmartLock} from './smart-lock-config.js';
+import {lockWidgetBanks,nextLockWidgetLocation} from './smart-lock-widget.js';
+import {shelfBanks,widgetPageSize} from './shelves.js';
+test('all eleven required modules are unique cards in existing widget categories',()=>{const ids=lockWidgetBanks.flatMap(b=>b.items.map(a=>a.moduleId));assert.equal(ids.length,11);assert.equal(new Set(ids).size,11);for(const m of lockModules)assert.ok(ids.includes(m.id));for(const bank of lockWidgetBanks)assert.ok(shelfBanks.some(b=>b.id===bank.id));});
+test('manual collection advances category and highlight without auto-spawning',()=>{const d=createSmartLock();for(const m of lockModules){const before=structuredClone(d),location=nextLockWidgetLocation(d);assert.equal(location.moduleId,m.id);assert.deepEqual(d,before);const bank=lockWidgetBanks.find(b=>b.id===location.bankId);assert.ok(bank.items.slice(location.page*widgetPageSize,(location.page+1)*widgetPageSize).some(a=>a.id===location.assetId));d.modules.push({id:m.id,pos:[...m.pos]});}assert.equal(nextLockWidgetLocation(d),null);d.modules=d.modules.filter(m=>m.id!=='rfid');assert.equal(nextLockWidgetLocation(d).moduleId,'rfid');});
