@@ -1,3 +1,5 @@
+import {TrashBin} from './trash-bin';
+import {workspaceDropZone} from './workspace-config.js';
 import{useThree}from'@react-three/fiber';
 import{BasicPartSettings}from'./basic-collection-ui';
 import{shelfBanks,shelfSlot,widgetPageSize}from'./shelves';
@@ -12,13 +14,13 @@ import{breadboardHoles,nearestBreadboardHole}from'./breadboard';
 const Box=({size,pos=[0,0,0],color='#c5cdd0',...props})=><mesh position={pos} {...props}><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={.85}/></mesh>;
 export const supplyPart=()=>({id:'bench-supply',type:'supply',value:3,currentLimit:.1,internalResistance:.2,enabled:true,pos:[0,.12,-1.8],rotation:0});
 export const equipmentDefaults={tablet:[-2.8,1.6,-1.65],meter:[2.35,.12,-1.5],redProbe:[1.85,.12,.7],blackProbe:[2.4,.12,.7]};
-export function dropZone(p){if(p.pos[0]>=-4.4&&p.pos[0]<=-3.1&&p.pos[2]>=.8&&p.pos[2]<=2.05)return'trash';if(p.pos[0]<-4.7&&p.pos[2]>=-3&&p.pos[2]<=.5)return'return';return null;}
+export const dropZone=workspaceDropZone;
 export function LabRoom({height=.82,onNavigate}){const chairs=useRef();return <group>
 <Box size={[8,.08,8]} pos={[0,-.06,-1.5]} color="#c6cdd0"/><Grid args={[8,8]} position={[0,-.015,-1.5]} cellSize={.6} sectionSize={1.2} cellColor="#b4bec5" sectionColor="#a6b3bd" infiniteGrid={false} fadeDistance={12}/>
 <hemisphereLight args={['#f0f7ff','#b5aaa0',1.1]}/><directionalLight position={[-3,4,2]} intensity={1.2} color="#fff6e7"/>
 {/* The worktop itself is the circuit world's surface; these are its physical legs. */}
-{[-.86,.86].flatMap(x=>[-1.85,-.65].map(z=><Box key={x+','+z} size={[.055,height-.04,.055]} pos={[x,(height-.04)/2,z]} color="#697c86"/>))}<Box size={[1.8,.055,.06]} pos={[0,.20,-1.8]} color="#6d7e87"/>
-<group position={[1.8,0,-1.25]}><Box size={[1.1,.07,1.5]} pos={[0,height-.04,0]} color="#dce0d8"/>{[-.45,.45].flatMap(x=>[-.58,.58].map(z=><Box key={x+','+z} size={[.05,height-.08,.05]} pos={[x,(height-.08)/2,z]} color="#7f8d93"/>))}<Text position={[0,height+.06,.58]} rotation={[-Math.PI/2,0,0]} fontSize={.07} color="#4f7187">제품 작동 테스트</Text></group>
+{[-1.33,1.33].flatMap(x=>[-1.85,-.65].map(z=><Box key={x+','+z} size={[.055,height-.04,.055]} pos={[x,(height-.04)/2,z]} color="#697c86"/>))}<Box size={[2.75,.055,.06]} pos={[0,.20,-1.8]} color="#6d7e87"/>
+<group position={[2.2,0,-1.25]}><Box size={[1.1,.07,1.5]} pos={[0,height-.04,0]} color="#dce0d8"/>{[-.45,.45].flatMap(x=>[-.58,.58].map(z=><Box key={x+','+z} size={[.05,height-.08,.05]} pos={[x,(height-.08)/2,z]} color="#7f8d93"/>))}<Text position={[0,height+.06,.58]} rotation={[-Math.PI/2,0,0]} fontSize={.07} color="#4f7187">제품 작동 테스트</Text></group>
 <group position={[0,0,.38]}><mesh position={[0,.48,0]}><cylinderGeometry args={[.29,.30,.08,24]}/><meshStandardMaterial color="#4e687a"/></mesh><Box size={[.55,.48,.06]} pos={[0,.78,.24]} color="#4e687a"/><mesh position={[0,.25,0]}><cylinderGeometry args={[.035,.05,.42,12]}/><meshStandardMaterial color="#8d9ca5"/></mesh>{[0,1,2,3,4].map(i=><group key={i} rotation={[0,i*Math.PI*2/5,0]}><Box size={[.05,.035,.34]} pos={[0,.07,.13]} color="#6e808d"/><mesh position={[0,.05,.31]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.035,.035,.04,10]}/><meshStandardMaterial color="#344550"/></mesh></group>)}</group>
 {[['작업대',0,.95],['부품 위젯',1.6,.95],['테스트존',1.55,.15]].map(([label,x,z])=><group key={label} position={[x,.006,z]} userData={{xrAction:{kind:'teleport',point:[x,0,z]}}} onClick={e=>{e.stopPropagation();onNavigate([x,0,z])}}><mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.19,32]}/><meshStandardMaterial color="#89a9be" transparent opacity={.65}/></mesh><Text position={[0,.004,0]} rotation={[-Math.PI/2,0,0]} fontSize={.045} color="#35566c">{label}</Text></group>)}
 </group>}
@@ -37,7 +39,7 @@ function Dial({kind,position,api}){const drag=useRef(null);return <group positio
 export function LabStations({centerPanelVisible=true,api,world,height,equipment,result,on,learning,history,notice,meterMode,reading,probeText,probes,libraryOpen,library,basicContent,schematic,showSchematic}){const[page,Page]=useState(0);useEffect(()=>{if(learning.open)Page(0)},[learning.active,learning.open]);const supply=api.current.data.parts.find(p=>p.type==='supply')||supplyPart(),s=result.supplyModes?.[supply.id],mode=s?.mode||'OFF';const steps=[['전원 차단 후 시작',!!learning.active],['필요한 부품 준비',!!learning.active&&!learning.analysis?.missing.length],['고스트 위치에 배치',!!learning.active&&!learning.analysis?.unplaced.length],['회로 연결',!!learning.analysis?.correct],['전원 공급',on],['측정기 사용',probes.length===2||!!api.current.data.currentMeasurement],['실험 목표 달성',learning.success]];return <group>
 {/* Category widget reuses every original and downloaded model. */}
 {!api.current.data.smartLock&&<PartsWidget height={height} api={api}/>}
-<group position={[-3.75,.02,1.4]} userData={{xrAction:{kind:'command',run:()=>api.current.removeSelected()}}} onClick={e=>{e.stopPropagation();api.current.removeSelected()}}><RoundedBox args={[1.15,.12,1.0]} radius={.07}><meshStandardMaterial color="#a78682"/></RoundedBox><Text position={[0,.08,0]} rotation={[-Math.PI/2,0,0]} fontSize={.14} color="#fff8ef">제거 트레이</Text><Text position={[0,.07,.72]} rotation={[-Math.PI/2,0,0]} fontSize={.095} color="#657c8c">선택 후 누르기 / 부품 놓기</Text></group>
+<TrashBin height={height} api={api}/>
 {/* Actual DC output source: the connectors are the circuit's source terminals. */}
 <group visible={!api.current.data.smartLock} position={supply.pos}><RoundedBox args={[2.0,1.1,1.0]} position={[0,.46,0]} radius={.06}><meshStandardMaterial color="#d6dcd9"/></RoundedBox><Box size={[1.02,.38,.025]} pos={[-.34,.72,.515]} color="#263b47"/><Text position={[-.34,.79,.54]} fontSize={.16} color="#b2e2d4">{(s?.voltage||0).toFixed(2)} V</Text><Text position={[-.34,.59,.54]} fontSize={.13} color="#acd4e8">{((s?.current||0)*1000).toFixed(1)} mA</Text><Text position={[.65,.86,.54]} fontSize={.12} color={mode==='CC'?'#dd864a':'#56798a'}>{mode}</Text><Text position={[0,1.1,0]} fontSize={.13} color="#456277">DC 전원 공급 장치 · 0–12V</Text>
 <Dial kind="voltage" position={[-.30,.40,.56]} api={api}/><Dial kind="current" position={[.25,.40,.56]} api={api}/><LabButton label={on&&supply.enabled!==false?'출력 OFF':'출력 ON'} position={[.66,.44,.55]} width={.47} color={on&&supply.enabled!==false?'#4c8d78':'#566b78'} onClick={()=>api.current.toggleSupply()}/>

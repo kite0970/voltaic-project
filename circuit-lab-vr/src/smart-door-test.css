@@ -1,0 +1,6 @@
+/* Only the opt-in full-size smart-door experience uses these rules. */
+.door-experience .intro,.door-experience .view-access,.door-experience .workspace-modes,.door-experience .workshop-top,.door-experience .connection-coach,.door-experience .dashboard,.door-experience .xr-check,.door-experience footer{display:none!important}
+.door-experience .scene{height:74vh;min-height:520px}
+.smart-door-test-toolbar button{padding:8px 12px;border:1px solid #b2c8d5;border-radius:6px;color:#315972;background:#f7fafb}
+.smart-door-test-toolbar button[aria-pressed=true]{background:#315972;color:white}
+.smart-door-test-toolbar p{font-size:13px;margin:8px 0}
