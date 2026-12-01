@@ -112,6 +112,69 @@ def make_wood_pbr(base_rgb=(176, 138, 94), delta_rgb=(36, 26, 18), w=512, h=512,
     return base, orm, nrm
 
 
+def make_steel_door_pbr(
+    base_rgb=(66, 71, 78),
+    metallic=0.78,
+    rough_base=0.38,
+    w=512,
+    h=512,
+    seed=11,
+):
+    """Sleek flat architectural dark-gray hairline/powder-coated steel door PBR (BaseColor + ORM + Normal)."""
+    b_px = bytearray(w * h * 3)
+    h_px = bytearray(w * h)
+    r_px = bytearray(w * h)
+    m_px = bytearray(w * h)
+
+    # Fine 1-pixel deterministic hairline streak value per row (no low-frequency ripples!)
+    row_hair = []
+    for y in range(h):
+        hv = ((y * 2654435761 + seed * 1597334677) & 0xFFFFFFFF)
+        hv = ((hv ^ (hv >> 13)) * 1274126177) & 0xFFFFFFFF
+        row_hair.append(((hv ^ (hv >> 16)) & 0xFF) / 255.0)
+
+    for y in range(h):
+        rh = row_hair[y]
+        for x in range(w):
+            # Fine powder-coat / rolled steel micro-grain
+            hv = ((x * 374761393 + y * 668265263 + seed * 1442695041) & 0xFFFFFFFF)
+            hv = ((hv ^ (hv >> 13)) * 1274126177) & 0xFFFFFFFF
+            noise = ((hv ^ (hv >> 16)) & 0xFF) / 255.0
+
+            # Smooth long-span hairline fade along X (very subtle)
+            hx = ((x // 32) * 1664525 + y * 1013904223 + seed * 73856093) & 0xFFFFFFFF
+            hx_next = (((x // 32 + 1) % (w // 32)) * 1664525 + y * 1013904223 + seed * 73856093) & 0xFFFFFFFF
+            t = (x % 32) / 32.0
+            span_a = ((hx ^ (hx >> 16)) & 0xFF) / 255.0
+            span_b = ((hx_next ^ (hx_next >> 16)) & 0xFF) / 255.0
+            streak = span_a * (1.0 - t) + span_b * t
+
+            grain = rh * 0.45 + streak * 0.30 + noise * 0.25
+
+            idx = y * w + x
+            o = idx * 3
+            delta = (grain - 0.5) * 9.0
+            b_px[o] = int(clamp(base_rgb[0] + delta, 24, 215))
+            b_px[o + 1] = int(clamp(base_rgb[1] + delta, 26, 220))
+            b_px[o + 2] = int(clamp(base_rgb[2] + delta * 1.04, 28, 228))
+
+            # Subtle height relief for crisp flat brushed steel (zero wavy distortion)
+            h_px[idx] = int(clamp(118 + (grain - 0.5) * 24.0, 96, 148))
+            r_val = clamp(rough_base + (0.5 - grain) * 0.06 + (noise - 0.5) * 0.03, 0.26, 0.54)
+            r_px[idx] = int(clamp(r_val * 255.0, 62, 145))
+            m_val = clamp(metallic + (grain - 0.5) * 0.04, 0.68, 0.92)
+            m_px[idx] = int(clamp(m_val * 255.0, 172, 238))
+
+    base = Image.frombytes("RGB", (w, h), bytes(b_px))
+    h_l = Image.frombytes("L", (w, h), bytes(h_px))
+    r_l = Image.frombytes("L", (w, h), bytes(r_px))
+    m_l = Image.frombytes("L", (w, h), bytes(m_px))
+    ao_l = h_l.point(lambda p: int(clamp(236 + ((p - 118) / 24.0) * 18.0, 224, 255)))
+    nrm = height_to_normal_img(h_l, strength=0.42)
+    orm = Image.merge("RGB", (ao_l, r_l, m_l))
+    return base, orm, nrm
+
+
 def make_fabric_pbr(base_rgb=(66, 94, 114), size=256):
     """Woven ESD upholstery fabric BaseColor + ORM + Normal."""
     b_px = bytearray(size * size * 3)
@@ -429,9 +492,10 @@ def build_vr_smart_door_lifesize():
 
     # Door_Leaf inside Door_Pivot (pivot at [-0.45, 0.0, 0.0], leaf spans x = 0..0.90, y = 0.028..2.108)
     dl = Tier1Builder("Door_Leaf", uv_scale=0.55)
-    # Main architectural walnut/oak solid door leaf (0.896 x 2.080 x 0.045 m)
+    # Main architectural dark-gray brushed steel security door leaf (0.896 x 2.080 x 0.045 m)
+    # Note: Material name "Door_Leaf_Wood" is preserved for VR X-Ray animationHooks compatibility.
     dl.add_beveled_box("Door_Leaf_Wood", 0.448, 1.068, 0.0, 0.896, 2.080, 0.045, bevel=0.004)
-    # Recessed decorative architectural stile & rail molding strips on front (+Z) and back (-Z)
+    # Stamped architectural steel inset panels on front (+Z) and back (-Z)
     for zs in (+0.0235, -0.0235):
         dl.add_beveled_box("Door_Leaf_Trim", 0.448, 1.56, zs, 0.66, 0.82, 0.004, bevel=0.0015)
         dl.add_beveled_box("Door_Leaf_Trim", 0.448, 0.56, zs, 0.66, 0.82, 0.004, bevel=0.0015)
@@ -445,9 +509,9 @@ def build_vr_smart_door_lifesize():
     db.add_beveled_box("Steel_Hardware", 0.916, 1.06, 0.0, 0.050, 0.036, 0.015, bevel=0.002)
     db.add_beveled_box("Steel_Hardware", 0.908, 1.01, 0.0, 0.036, 0.020, 0.013, bevel=0.002)
 
-    # Wood & Plaster PBR textures
-    wood_b, wood_orm, wood_nrm = make_wood_pbr((132, 92, 62), (38, 28, 20), w=512, h=512, freq=22.0, seed=3)
-    trim_b, trim_orm, trim_nrm = make_wood_pbr((112, 76, 50), (30, 22, 16), w=256, h=256, freq=28.0, seed=7)
+    # Dark-gray brushed steel door PBR textures (BaseColor + ORM + Normal)
+    steel_b, steel_orm, steel_nrm = make_steel_door_pbr((68, 73, 80), metallic=0.80, rough_base=0.39, w=512, h=512, seed=11)
+    trim_b, trim_orm, trim_nrm = make_steel_door_pbr((52, 57, 64), metallic=0.84, rough_base=0.35, w=256, h=256, seed=23)
 
     mat_defs = {
         "Floor_Threshold": {"rgba": [0.76, 0.79, 0.81, 1.0], "style": "ceramic", "metallic": 0.04, "roughness": 0.72},
@@ -459,8 +523,8 @@ def build_vr_smart_door_lifesize():
         "RFID_Reader_Body": {"rgba": [0.14, 0.18, 0.22, 1.0], "style": "satin_plastic", "metallic": 0.12, "roughness": 0.42},
         "RFID_Reader_Face": {"rgba": [0.06, 0.09, 0.12, 1.0], "style": "clear_glass", "metallic": 0.08, "roughness": 0.12},
         "RFID_Status_LED": {"rgba": [0.20, 0.78, 0.96, 1.0], "style": "clear_glass", "metallic": 0.0, "roughness": 0.15, "emissiveFactor": [0.18, 0.72, 0.92]},
-        "Door_Leaf_Wood": {"rgba": [1, 1, 1, 1], "base_png": img_to_png_bytes(wood_b), "orm_png": img_to_png_bytes(wood_orm), "nrm_png": img_to_png_bytes(wood_nrm)},
-        "Door_Leaf_Trim": {"rgba": [1, 1, 1, 1], "base_png": img_to_png_bytes(trim_b), "orm_png": img_to_png_bytes(trim_orm), "nrm_png": img_to_png_bytes(trim_nrm)},
+        "Door_Leaf_Wood": {"rgba": [1, 1, 1, 1], "base_png": img_to_png_bytes(steel_b), "orm_png": img_to_png_bytes(steel_orm), "nrm_png": img_to_png_bytes(steel_nrm), "normal_scale": 0.45},
+        "Door_Leaf_Trim": {"rgba": [1, 1, 1, 1], "base_png": img_to_png_bytes(trim_b), "orm_png": img_to_png_bytes(trim_orm), "nrm_png": img_to_png_bytes(trim_nrm), "normal_scale": 0.40},
     }
     mat_defs.update(l_mat_defs)
 

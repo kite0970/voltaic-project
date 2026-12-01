@@ -1,9 +1,10 @@
 "use client";
 
-import { Html, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { SafeHtml } from "./SafeHtml";
 import type { SmartLockReadiness } from "@/lib/smartDoorLock";
 
 const STAND_URL = "/models/samsungDoorLockStand.glb";
@@ -200,7 +201,7 @@ export function SmartDoorLockStageProp({ readiness, showLabels, onTriggerState }
 
       {/* 상단 상태 HUD 및 원클릭 시험 제어 */}
       {showLabels && (
-        <Html position={[0, 294, 10]} center distanceFactor={360} zIndexRange={[15, 0]}>
+        <SafeHtml position={[0, 294, 10]} center distanceFactor={360} zIndexRange={[15, 0]}>
           <div className="w-52 rounded-xl border border-slate-700/80 bg-slate-950/90 p-2 text-center shadow-2xl backdrop-blur">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-[10px] font-black tracking-tight text-slate-300">🚪 삼성 도어락 시연대</span>
@@ -280,7 +281,7 @@ export function SmartDoorLockStageProp({ readiness, showLabels, onTriggerState }
               </div>
             )}
           </div>
-        </Html>
+        </SafeHtml>
       )}
     </group>
   );

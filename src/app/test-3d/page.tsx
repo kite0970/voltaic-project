@@ -1,10 +1,11 @@
 "use client";
 
-import { Html, OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { getResistorBandTexture } from "@/components/editor/CircuitCanvas3D";
+import { SafeHtml } from "@/components/editor/SafeHtml";
 import type { BomRow } from "@/lib/bom";
 import { BATTERY_VOLTAGES, CATALOG } from "@/lib/circuit/catalog";
 import {
@@ -754,11 +755,11 @@ function SingleModelPreview({
             <sphereGeometry args={[1.6, 16, 16]} />
             <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={0.8} />
           </mesh>
-          <Html position={[0, 3.2, 0]} center>
+          <SafeHtml position={[0, 3.2, 0]} center>
             <span className="rounded bg-amber-300 px-1.5 py-0.5 font-mono text-[10px] font-black text-slate-950 shadow">
               {term}
             </span>
-          </Html>
+          </SafeHtml>
         </group>
       ))}
     </group>

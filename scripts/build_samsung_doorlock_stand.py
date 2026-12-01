@@ -22,6 +22,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_tier1_vr_props import make_steel_door_pbr
 from tier1_pbr_core import (
     Tier1Builder,
     clamp,
@@ -33,50 +34,6 @@ from tier1_pbr_core import (
 MODELS_DIR = "/Users/kimsuyeon/Downloads/3d/voltaic-project/public/models"
 LOCK_GLB = os.path.join(MODELS_DIR, "samsungDoorLock.glb")
 OUT_STAND_GLB = os.path.join(MODELS_DIR, "samsungDoorLockStand.glb")
-
-
-def make_walnut_wood_pbr(w=512, h=1024):
-    """Procedural dark architectural walnut wood-grain BaseColor + ORM + Normal maps (POT)."""
-    base = Image.new("RGB", (w, h), (58, 38, 26))
-    h_img = Image.new("L", (w, h), 128)
-    r_img = Image.new("L", (w, h), 122)
-    m_img = Image.new("L", (w, h), 8)
-
-    b_px = bytearray(w * h * 3)
-    h_px = bytearray(w * h)
-    r_px = bytearray(w * h)
-
-    for y in range(h):
-        vy = y / h
-        for x in range(w):
-            vx = x / w
-            # Organic vertical walnut wood grain with subtle cathedral rings
-            ring = math.sin(vx * 34.0 + math.sin(vy * 9.0 + vx * 4.5) * 1.8) * 0.5 + 0.5
-            fine = math.sin(vx * 140.0 + math.sin(vy * 28.0) * 0.6) * 0.5 + 0.5
-            grain = ring * 0.72 + fine * 0.28
-            # Subtle vertical architectural groove shadows at x ~ 0.22 and x ~ 0.78
-            idx = y * w + x
-            o = idx * 3
-            r_col = int(clamp(44 + grain * 36, 28, 92))
-            g_col = int(clamp(28 + grain * 24, 18, 64))
-            b_col = int(clamp(19 + grain * 15, 12, 42))
-            b_px[o] = r_col
-            b_px[o + 1] = g_col
-            b_px[o + 2] = b_col
-            h_px[idx] = int(clamp(96 + grain * 68, 40, 220))
-            r_px[idx] = int(clamp(138 - grain * 32, 82, 175))
-
-    base = Image.frombytes("RGB", (w, h), bytes(b_px))
-    h_l = Image.frombytes("L", (w, h), bytes(h_px)).filter(ImageFilter.GaussianBlur(radius=0.7))
-    r_l = Image.frombytes("L", (w, h), bytes(r_px))
-    ao_l = h_l.point(lambda p: int(clamp(220 + (p / 255.0) * 35, 205, 255)))
-    nrm = height_to_normal_img(h_l.resize((256, 512), Image.Resampling.BILINEAR), strength=1.6)
-    orm = Image.merge("RGB", (
-        ao_l.resize((256, 512), Image.Resampling.BILINEAR),
-        r_l.resize((256, 512), Image.Resampling.BILINEAR),
-        m_img.resize((256, 512), Image.Resampling.BILINEAR),
-    ))
-    return img_to_png_bytes(base), img_to_png_bytes(orm), img_to_png_bytes(nrm)
 
 
 def load_glb_raw(path):
@@ -166,13 +123,13 @@ def build_door_leaf():
       - Y in [0.5 .. 255.0] (254.5mm tall)
       - Z in [-12.5 .. +12.5] (EXACT 25.0mm door thickness matching 0.50x scaled Samsung lock gap!)
     """
-    b = Tier1Builder("Door_Leaf", uv_scale=0.0036)
-    # Main beveled dark-walnut wood door slab
+    b = Tier1Builder("Door_Leaf", uv_scale=0.0040)
+    # Main beveled dark-gray steel door slab (exact same PBR as vr_smart_door_lifesize.glb)
     b.add_beveled_box("Door_Wood_Walnut", 69.0, 127.75, 0.0, 137.0, 254.5, 25.0, bevel=1.0)
-    # Subtle recessed architectural vertical accent inlays on front & back faces
-    for sz in (-12.55, 12.55):
-        b.add_beveled_box("Stand_Plinth_Slate", 34.0, 127.75, sz, 2.2, 232.0, 0.6, bevel=0.15)
-        b.add_beveled_box("Stand_Plinth_Slate", 44.0, 127.75, sz, 1.4, 232.0, 0.6, bevel=0.15)
+    # Matching upper & lower stamped gunmetal steel inset panels on front (+Z) and back (-Z)
+    for sz in (-12.6, 12.6):
+        b.add_beveled_box("Door_Steel_Trim", 69.0, 188.0, sz, 102.0, 98.0, 0.9, bevel=0.25)
+        b.add_beveled_box("Door_Steel_Trim", 69.0, 67.0, sz, 102.0, 98.0, 0.9, bevel=0.25)
     # Brushed steel mortise faceplate embedded on right door edge (X = 137.5, Y = 88 .. 170)
     b.add_beveled_box("Stand_Hardware_Steel", 137.4, 129.5, 0.0, 1.4, 84.0, 16.0, bevel=0.25)
     # 2 top/bottom faceplate mounting screws on door edge
@@ -251,11 +208,14 @@ def main():
         scale=0.50, offset=(106.0, 34.0, 0.0)
     )
 
-    # Custom PBR materials for Stand_Frame, Door_Leaf, Deadbolt_Latch
-    wood_base, wood_orm, wood_nrm = make_walnut_wood_pbr(512, 1024)
+    # Exact same dark-gray brushed steel PBR textures as vr_smart_door_lifesize.glb
+    steel_b, steel_orm, steel_nrm = make_steel_door_pbr((68, 73, 80), metallic=0.80, rough_base=0.39, w=512, h=512, seed=11)
+    trim_b, trim_orm, trim_nrm = make_steel_door_pbr((52, 57, 64), metallic=0.84, rough_base=0.35, w=256, h=256, seed=23)
+    door_base, door_orm, door_nrm = img_to_png_bytes(steel_b), img_to_png_bytes(steel_orm), img_to_png_bytes(steel_nrm)
+    trim_base_b, trim_orm_b, trim_nrm_b = img_to_png_bytes(trim_b), img_to_png_bytes(trim_orm), img_to_png_bytes(trim_nrm)
     slate_orm, slate_nrm = make_tiling_pbr("matte_plastic", 0.08, 0.52, size=128)
     alum_orm, alum_nrm = make_tiling_pbr("brushed_metal", 0.82, 0.30, size=128)
-    steel_orm, steel_nrm = make_tiling_pbr("brushed_metal", 0.92, 0.20, size=128)
+    steel_hw_orm, steel_hw_nrm = make_tiling_pbr("brushed_metal", 0.92, 0.20, size=128)
 
     stand_mat_specs = {
         "Stand_Plinth_Slate": {
@@ -275,16 +235,25 @@ def main():
         "Stand_Hardware_Steel": {
             "name": "Stand_Hardware_Steel",
             "baseColorFactor": [0.84, 0.86, 0.90, 1.0],
-            "orm_png": steel_orm,
-            "nrm_png": steel_nrm,
+            "orm_png": steel_hw_orm,
+            "nrm_png": steel_hw_nrm,
             "normal_scale": 0.80,
         },
         "Door_Wood_Walnut": {
             "name": "Door_Wood_Walnut",
-            "base_png": wood_base,
-            "orm_png": wood_orm,
-            "nrm_png": wood_nrm,
-            "normal_scale": 0.90,
+            "base_png": door_base,
+            "orm_png": door_orm,
+            "nrm_png": door_nrm,
+            "normal_scale": 0.45,
+            "ao_strength": 0.85,
+        },
+        "Door_Steel_Trim": {
+            "name": "Door_Steel_Trim",
+            "base_png": trim_base_b,
+            "orm_png": trim_orm_b,
+            "nrm_png": trim_nrm_b,
+            "normal_scale": 0.40,
+            "ao_strength": 0.85,
         },
     }
     for s in lock_mat_defs:
@@ -337,7 +306,7 @@ def main():
         mdef = {
             "name": mname,
             "pbrMetallicRoughness": pbr,
-            "occlusionTexture": {"index": t_orm, "strength": 0.6},
+            "occlusionTexture": {"index": t_orm, "strength": sp.get("ao_strength", 0.6)},
             "normalTexture": {"index": t_nrm, "scale": sp.get("normal_scale", 0.85)},
             "doubleSided": True,
         }

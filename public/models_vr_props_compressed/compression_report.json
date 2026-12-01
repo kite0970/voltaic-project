@@ -1,9 +1,9 @@
 {
   "compression": "Draco (level=6, pos=14b, nrm=10b, uv=12b, col=8b) + WebP (q=90)",
   "totalFiles": 12,
-  "totalSrcMB": 8.7,
+  "totalSrcMB": 9.09,
   "totalDstMB": 1.29,
-  "totalSavedPct": 85.2,
+  "totalSavedPct": 85.9,
   "files": [
     {
       "file": "vr_bench_power_supply.glb",
@@ -33,7 +33,7 @@
       "file": "vr_multimeter.glb",
       "srcKB": 507.0,
       "dstKB": 91.0,
-      "savedPct": 82.0
+      "savedPct": 82.1
     },
     {
       "file": "vr_power_supply_5v.glb",
@@ -55,9 +55,9 @@
     },
     {
       "file": "vr_smart_door_lifesize.glb",
-      "srcKB": 2427.7,
-      "dstKB": 359.7,
-      "savedPct": 85.2
+      "srcKB": 2826.9,
+      "dstKB": 357.2,
+      "savedPct": 87.4
     },
     {
       "file": "vr_trash_bin.glb",

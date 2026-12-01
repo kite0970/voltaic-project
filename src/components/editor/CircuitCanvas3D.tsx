@@ -1,10 +1,11 @@
 "use client";
 
-import { Html, OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { SafeHtml } from "./SafeHtml";
 import { CATALOG } from "@/lib/circuit/catalog";
 import {
   MODELS_3D,
@@ -756,7 +757,7 @@ function Component3DNode({
 
       {/* 부품 이름 및 상태 배지 */}
       {showLabels && (
-        <Html position={[0, h + 8, 0]} center distanceFactor={280} zIndexRange={[10, 0]}>
+        <SafeHtml position={[0, h + 8, 0]} center distanceFactor={280} zIndexRange={[10, 0]}>
           <div className="pointer-events-none whitespace-nowrap rounded-md bg-slate-900/85 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-100 shadow backdrop-blur">
             {component.id}
             {component.type === "battery" && ` (${component.properties.voltage}V)`}
@@ -769,7 +770,7 @@ function Component3DNode({
             {component.type === "arduinoUno" &&
               ` [${component.properties.lockState === "unlocked" ? "열림" : component.properties.lockState === "denied" ? "거부" : "잠김"}]`}
           </div>
-        </Html>
+        </SafeHtml>
       )}
 
       {/* 각 단자(Terminal) 인터랙티브 3D 커넥터 핀 */}
@@ -872,7 +873,7 @@ function TerminalPin3D({
       </mesh>
 
       {(showLabel || hovered || isPending || isRecommended) && (
-        <Html position={[0, 4.2, 0]} center distanceFactor={240} zIndexRange={[20, 0]}>
+        <SafeHtml position={[0, 4.2, 0]} center distanceFactor={240} zIndexRange={[20, 0]}>
           <button
             type="button"
             onClick={(e) => {
@@ -892,7 +893,7 @@ function TerminalPin3D({
           >
             {terminal}
           </button>
-        </Html>
+        </SafeHtml>
       )}
     </group>
   );

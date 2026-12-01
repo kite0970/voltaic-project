@@ -2,9 +2,9 @@
   "compression": "Draco (level=6, pos=14b, nrm=10b, uv=12b, col=8b) + WebP (q=82)",
   "vrSyncedCount": 38,
   "totalFiles": 60,
-  "totalSrcMB": 22.81,
-  "totalDstMB": 4.13,
-  "totalSavedPct": 81.9,
+  "totalSrcMB": 23.21,
+  "totalDstMB": 4.12,
+  "totalSavedPct": 82.2,
   "files": [
     {
       "file": "acMotor3p.glb",
@@ -16,7 +16,7 @@
       "file": "alarm.glb",
       "srcKB": 341.2,
       "dstKB": 54.1,
-      "savedPct": 84.2
+      "savedPct": 84.1
     },
     {
       "file": "ammeter.glb",
@@ -34,7 +34,7 @@
       "file": "battery.glb",
       "srcKB": 122.4,
       "dstKB": 34.7,
-      "savedPct": 71.6
+      "savedPct": 71.7
     },
     {
       "file": "battery_12v.glb",
@@ -70,7 +70,7 @@
       "file": "battery_9v.glb",
       "srcKB": 122.4,
       "dstKB": 34.7,
-      "savedPct": 71.6
+      "savedPct": 71.7
     },
     {
       "file": "breadboard.glb",
@@ -106,7 +106,7 @@
       "file": "cds.glb",
       "srcKB": 147.0,
       "dstKB": 33.0,
-      "savedPct": 77.5
+      "savedPct": 77.6
     },
     {
       "file": "contactor.glb",
@@ -118,7 +118,7 @@
       "file": "dcMotor.glb",
       "srcKB": 138.6,
       "dstKB": 23.6,
-      "savedPct": 82.9
+      "savedPct": 83.0
     },
     {
       "file": "diode.glb",
@@ -172,7 +172,7 @@
       "file": "keypad4x4.glb",
       "srcKB": 232.2,
       "dstKB": 73.5,
-      "savedPct": 68.4
+      "savedPct": 68.3
     },
     {
       "file": "lamp.glb",
@@ -244,7 +244,7 @@
       "file": "pushButton_tactile.glb",
       "srcKB": 165.7,
       "dstKB": 20.8,
-      "savedPct": 87.5
+      "savedPct": 87.4
     },
     {
       "file": "relay.glb",
@@ -278,9 +278,9 @@
     },
     {
       "file": "samsungDoorLockStand.glb",
-      "srcKB": 1679.8,
-      "dstKB": 272.6,
-      "savedPct": 83.8
+      "srcKB": 2084.1,
+      "dstKB": 268.6,
+      "savedPct": 87.1
     },
     {
       "file": "selectorSwitch.glb",
@@ -292,7 +292,7 @@
       "file": "selectorSwitch_pcb.glb",
       "srcKB": 97.2,
       "dstKB": 11.6,
-      "savedPct": 88.0
+      "savedPct": 88.1
     },
     {
       "file": "servo.glb",
@@ -328,7 +328,7 @@
       "file": "terminalBlock.glb",
       "srcKB": 121.9,
       "dstKB": 17.2,
-      "savedPct": 85.8
+      "savedPct": 85.9
     },
     {
       "file": "terminalBlock_3p.glb",
@@ -364,7 +364,7 @@
       "file": "voltmeter.glb",
       "srcKB": 347.2,
       "dstKB": 51.6,
-      "savedPct": 85.2
+      "savedPct": 85.1
     }
   ]
 }
