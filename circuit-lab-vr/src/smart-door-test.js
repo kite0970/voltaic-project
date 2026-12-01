@@ -1,4 +1,4 @@
-export const doorDimensions=Object.freeze({width:.9,height:2.1,depth:.045,eyeHeight:1.6,centerX:1.65,wallZ:-2.7});
+export const doorDimensions=Object.freeze({width:.9,height:2.1,depth:.045,eyeHeight:1.6,centerX:-2.15,wallZ:-2.7});
 export function doorTestReadiness(report,on){
  const s=report?.smartLock;
  if(!s)return{ok:false,reason:'먼저 스마트 도어락 실습을 시작하세요.',part:'제어기'};
@@ -10,7 +10,7 @@ export function doorTestReadiness(report,on){
  return{ok:true,reason:'회로 정상 · 등록 RFID를 가진 사용자가 센서 범위에 접근하면 인증합니다.',part:'정상'};
 }
 export function constrainDoorWalk(previous,next,angle){
- const p=[Math.max(.25,Math.min(3,next[0])),1.6,Math.max(-4.2,Math.min(.3,next[2]))];
+ const p=[Math.max(-3.6,Math.min(-.5,next[0])),1.6,Math.max(-4.2,Math.min(.3,next[2]))];
  const atWall=Math.abs(p[2]-doorDimensions.wallZ)<.17||(previous[2]-doorDimensions.wallZ)*(p[2]-doorDimensions.wallZ)<0;
  const opening=Math.abs(p[0]-doorDimensions.centerX)<.32&&angle>65;
  if(atWall&&!opening)p[2]=previous[2]>=doorDimensions.wallZ?doorDimensions.wallZ+.18:doorDimensions.wallZ-.18;
