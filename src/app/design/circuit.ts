@@ -268,7 +268,7 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     });
   }
   if (!out.length) {
-    if (!s.power) out.push({ level: "info", code: "stopped", title: "정지했어요.", why: "PB1을 누르면 다시 전기가 흘러요.", todo: "PB1 누르기", target: "power" });
+    if (!s.power) out.push({ level: "info", code: "stopped", title: "전원이 꺼져 있어요.", why: "부품을 바꾸면 안전하게 먼저 꺼져요. PB1을 누르면 회로에 전기가 흘러요.", todo: "PB1 누르기", target: "power" });
     else if (!s.switchOn) out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있어요.", why: "스위치가 길을 막고 있어서 전기가 못 지나가요.", todo: "스위치 켜기", target: "switch" });
     else if (s.load === "led" && r.iLoad < 0.0005)
       out.push({

@@ -22,6 +22,8 @@ import {
   type Setup,
 } from "./circuit";
 import { sfx, soundStore } from "./sound";
+import { FDEF, GRID, LEAD, SAMPLE, cleanLayout, runFree, termKey, termPos, unconnected, wirePaths, wirePoints, type FCircuit, type FPart, type FType, type Term } from "./freeCircuit";
+import { DEVICES, MISTAKES, Q01, SOCKET_ROWS, validateExam, withMistakes, type Device, type PinRole } from "./exam/exam";
 import { VOLTAIC_WIRE_ENGINE_V4, buildVoltaicWirePathV4, wireLayersForPath, type WireType } from "./wire";
 
 // 3D 뷰어는 브라우저에서만 그린다
@@ -380,8 +382,16 @@ export default function DesignPage() {
           <Components />
         </Section>
 
-        <Section no="08" title="회로 작업판" note="왼쪽 부품 목록에서 골라 작업판에 놓고 잇습니다. 실행과 정지는 전기기능사 제어반처럼 PB1·PB2 버튼으로, 지금 상태는 RL·GL 램프로 보여 줍니다. 전기가 지나가는 순서는 ①②③ 번호로 따라갈 수 있습니다.">
+        <Section no="08" title="회로 작업판" note="정해진 손전등 회로로 실험하는 작업판입니다. 아래 실험 조건을 바꾸면 전원이 먼저 꺼지고, 제어반 PB1을 눌러야 회로도에 전기가 흐릅니다. 지금 상태는 RL·GL 램프로, 전기가 지나가는 순서는 ①②③ 번호로 보여 줍니다.">
           <Board />
+        </Section>
+
+        <Section
+          no="08·2"
+          title="자유 회로도"
+          note="부품을 직접 놓고 단자끼리 이어 보는 편집기입니다. 잇는 동안에는 지나간 길이 화살표 점선으로 따라오고, 단자에 놓으면 90° 직각 전선이 됩니다. 급하게 놓아 흐트러져도 '깔끔하게 정리' 한 번이면 격자에 맞춰 정돈됩니다. 부품을 바꾸면 전원이 먼저 꺼지고, PB1을 눌러야 전기가 흐릅니다."
+        >
+          <FreeBoard />
         </Section>
 
         <Section no="09" title="수업 · 연습" note="수업은 늘 같은 다섯 걸음으로 진행합니다. 퀴즈는 고르는 즉시 맞았는지 보여 주고, 틀려도 다시 고를 수 있습니다.">
@@ -407,6 +417,14 @@ export default function DesignPage() {
 
         <Section no="14" title="VR 입장 준비" note="공부·연습·위험 테스트를 마치면 VR 실험실 문이 열립니다. 남은 것이 무엇인지 한눈에 보이게 합니다.">
           <VrReady />
+        </Section>
+
+        <Section
+          no="15"
+          title="전기기능사 회로도 부품"
+          note="전기기능사 화면(/exam)에 쓰는 부품입니다. 소켓은 윗면에 찍힌 핀 순서 그대로 그리고 역할별로 색을 나눕니다. 배선 검증은 채점 기준 6가지를 실제로 검사하고, 일부러 틀리게 해 보며 이유를 확인할 수 있습니다."
+        >
+          <ExamParts />
         </Section>
       </main>
     </div>
@@ -1166,9 +1184,9 @@ function PanelButton({ code, label, color, onClick, pressed }: { code: string; l
 }
 
 /** 전기기능사 제어반의 표시등 (RL 운전 · GL 정지) */
-function PilotLamp({ code, label, color, on }: { code: string; label: string; color: "red" | "green"; on: boolean }) {
-  const lit = color === "red" ? "#ff4d4d" : "#2ecc71";
-  const dim = color === "red" ? "#7a3434" : "#2f6b48";
+function PilotLamp({ code, label, color, on }: { code: string; label: string; color: "red" | "green" | "yellow"; on: boolean }) {
+  const lit = color === "red" ? "#ff4d4d" : color === "yellow" ? "#ffd23f" : "#2ecc71";
+  const dim = color === "red" ? "#7a3434" : color === "yellow" ? "#7a6a2a" : "#2f6b48";
   return (
     <div className="flex flex-col items-center gap-1">
       <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#c9d1dc] bg-[#2b3a55]">
@@ -1348,6 +1366,8 @@ function Board() {
   const tagAt: Record<string, [number, number]> = { battery: [232, 236], short: [214, 214], switch: [376, 72], resistor: [540, 66], load: [lamp ? 640 : 634, 112] };
   const showTag = (top.level === "danger" || top.level === "warn") && TAG_TEXT[top.code] && tagAt[top.target];
   const fixLabel = top.todo;
+  /** 부품·조건을 바꾸면 실제처럼 전원부터 꺼진다. PB1을 눌러야 다시 흐른다. */
+  const change = (patch: Partial<Setup>) => update({ ...patch, power: false }, s.power ? "off" : "click");
 
   return (
     <div ref={rootRef} className="grid scroll-mt-6 gap-4 lg:grid-cols-[260px_1fr]">
@@ -1566,14 +1586,14 @@ function Board() {
 
         {/* 실험 조건 */}
         <div className="flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-line bg-surface-sunken px-4 py-3">
-          <Seg label="건전지" value={s.volts} options={VOLT_OPTIONS.map((o) => o.v)} onChange={(x) => update({ volts: x }, "click")} render={(x) => `${x}V`} />
-          <Seg label="저항" value={s.resistor} options={OHM_OPTIONS} onChange={(x) => update({ resistor: x }, "click")} render={ohmLabel} />
-          <Seg label="빛 내는 부품" value={s.load} options={["led", "lamp"] as const} onChange={(x) => update({ load: x, burned: false, reversed: false }, "click")} render={(x) => (x === "led" ? "LED" : "꼬마전구")} />
-          {!lamp && <Seg label="LED 방향" value={s.reversed ? "rev" : "fwd"} options={["fwd", "rev"] as const} onChange={(x) => update({ reversed: x === "rev" }, "click")} render={(x) => (x === "fwd" ? "바르게" : "거꾸로")} />}
-          <Seg label="합선 전선" value={s.short ? "on" : "off"} options={["off", "on"] as const} onChange={(x) => update({ short: x === "on" }, "click")} render={(x) => (x === "off" ? "없음" : "있음")} />
+          <Seg label="건전지" value={s.volts} options={VOLT_OPTIONS.map((o) => o.v)} onChange={(x) => change({ volts: x })} render={(x) => `${x}V`} />
+          <Seg label="저항" value={s.resistor} options={OHM_OPTIONS} onChange={(x) => change({ resistor: x })} render={ohmLabel} />
+          <Seg label="빛 내는 부품" value={s.load} options={["led", "lamp"] as const} onChange={(x) => change({ load: x, burned: false, reversed: false })} render={(x) => (x === "led" ? "LED" : "꼬마전구")} />
+          {!lamp && <Seg label="LED 방향" value={s.reversed ? "rev" : "fwd"} options={["fwd", "rev"] as const} onChange={(x) => change({ reversed: x === "rev" })} render={(x) => (x === "fwd" ? "바르게" : "거꾸로")} />}
+          <Seg label="합선 전선" value={s.short ? "on" : "off"} options={["off", "on"] as const} onChange={(x) => change({ short: x === "on" })} render={(x) => (x === "off" ? "없음" : "있음")} />
           <Seg label="전선 색" value={wireMode} options={["kec", "state"] as const} onChange={(x) => { sfx.click(); setWireMode(x); }} render={(x) => (x === "kec" ? "KEC 규격" : "이전 방식")} />
           {s.burned && (
-            <button onClick={() => update({ burned: false }, "press")} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+            <button onClick={() => change({ burned: false })} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
               새 {lamp ? "꼬마전구" : "LED"}로 바꾸기
             </button>
           )}
@@ -1593,6 +1613,610 @@ function Board() {
           />
           <Readout name="밝기" unitName="빛" value={String(Math.round(r.brightness * 100))} unit="%" tip="알맞게 켜졌을 때가 100%" tone={r.brightness > 1.2 ? "warn" : undefined} />
           <Readout name="저항 열" unitName="전력" value={r.pResistor.toFixed(2)} unit="W" tip="저항이 견디는 건 0.25W까지" tone={r.pResistor > 0.5 ? "danger" : r.pResistor > 0.25 ? "warn" : undefined} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── 08·2 자유 회로도: 직접 놓고 잇는 편집기 ── */
+
+const FREE_PALETTE: { type: FType; img: string; desc: string }[] = [
+  { type: "battery", img: "battery_9v", desc: "9V · 왼쪽이 −, 오른쪽이 +" },
+  { type: "switch", img: "slideSwitch", desc: "손잡이를 눌러 켜고 꺼요" },
+  { type: "resistor", img: "resistor", desc: "전기가 덜 흐르게 막아요" },
+  { type: "led", img: "led", desc: "왼쪽이 +(긴 다리)" },
+  { type: "lamp", img: "lamp", desc: "3V 0.3A" },
+];
+
+const imgOf = (p: FPart, lit: boolean) =>
+  p.type === "battery" ? "battery_9v" : p.type === "switch" ? "slideSwitch" : p.type === "resistor" ? "resistor-side" : p.type === "led" ? (lit ? "led-on" : "led") : lit ? "lamp-on" : "lamp";
+
+type Drag =
+  | { kind: "part"; id: string; dx: number; dy: number; moved: boolean }
+  | { kind: "wire"; from: { p: string; t: Term }; trail: { x: number; y: number }[]; snap: { p: string; t: Term; ok: boolean } | null }
+  | null;
+
+function FreeBoard() {
+  const [lab, setLab] = useState(() => ({ ...runFree(SAMPLE, true), power: true, pulse: 0 }));
+  const [sel, setSel] = useState<string | null>(null);
+  const [drag, setDrag] = useState<Drag>(null);
+  const [focus, setFocus] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const seq = useRef(10);
+  const c = lab.circuit;
+
+  /** 회로나 전원이 바뀔 때마다 다시 계산. 부품을 바꾸면 전원은 먼저 꺼진다. */
+  const commit = (next: FCircuit, power: boolean, cue?: keyof typeof sfx) => {
+    const res = runFree(next, power);
+    const before = lab.issues[0];
+    const top = res.issues[0];
+    if (cue) sfx[cue]();
+    const changed = before.code !== top.code;
+    if (changed) setTimeout(() => sfx[SOUND_OF[top.level]](), cue ? 110 : 0);
+    setLab({ ...res, power, pulse: changed && (top.level === "danger" || top.level === "warn") ? lab.pulse + 1 : lab.pulse });
+  };
+  const edit = (next: FCircuit) => commit(next, false, lab.power ? "off" : "click");
+
+  const toSvg = (e: React.PointerEvent) => {
+    const svg = svgRef.current!;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    const p = m ? pt.matrixTransform(m.inverse()) : pt;
+    return { x: p.x, y: p.y };
+  };
+
+  const nearestTerm = (x: number, y: number, from: { p: string; t: Term }) => {
+    let best: { p: string; t: Term; d: number } | null = null;
+    for (const p of c.parts)
+      for (const t of ["a", "b"] as Term[]) {
+        const tp = termPos(p, t);
+        const d = Math.hypot(tp.x - x, tp.y - y);
+        if (d < 22 && (!best || d < best.d)) best = { p: p.id, t, d };
+      }
+    if (!best) return null;
+    const same = best.p === from.p && best.t === from.t;
+    const dup = c.wires.some((w) => (w.a.p === from.p && w.a.t === from.t && w.b.p === best!.p && w.b.t === best!.t) || (w.b.p === from.p && w.b.t === from.t && w.a.p === best!.p && w.a.t === best!.t));
+    return { p: best.p, t: best.t, ok: !same && !dup };
+  };
+
+  const onMove = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const pt = toSvg(e);
+    if (drag.kind === "part") {
+      setLab((l) => ({ ...l, circuit: { ...l.circuit, parts: l.circuit.parts.map((p) => (p.id === drag.id ? { ...p, x: Math.round((pt.x - drag.dx) / GRID) * GRID, y: Math.round((pt.y - drag.dy) / GRID) * GRID } : p)) } }));
+      if (!drag.moved) setDrag({ ...drag, moved: true });
+    } else {
+      const last = drag.trail[drag.trail.length - 1];
+      const trail = Math.hypot(last.x - pt.x, last.y - pt.y) > 6 ? [...drag.trail, pt].slice(-60) : drag.trail;
+      setDrag({ ...drag, trail, snap: nearestTerm(pt.x, pt.y, drag.from) });
+    }
+  };
+
+  const onUp = () => {
+    if (!drag) return;
+    if (drag.kind === "part" && drag.moved) edit(lab.circuit);
+    if (drag.kind === "wire" && drag.snap?.ok) {
+      const id = `w${seq.current++}`;
+      edit({ ...c, wires: [...c.wires, { id, a: drag.from, b: { p: drag.snap.p, t: drag.snap.t }, routed: true }] });
+    } else if (drag.kind === "wire" && drag.snap && !drag.snap.ok) sfx.warn();
+    setDrag(null);
+  };
+
+  const addPart = (type: FType) => {
+    const id = `${type[0].toUpperCase()}${seq.current++}`;
+    const spots = [[380, 300], [520, 300], [240, 320], [380, 200], [660, 340]];
+    const free = spots.find(([x, y]) => !c.parts.some((p) => Math.abs(p.x - x) < 60 && Math.abs(p.y - y) < 60)) ?? [380, 300];
+    edit({ ...c, parts: [...c.parts, { id, type, x: free[0], y: free[1], rot: 0, ohms: type === "resistor" ? 470 : undefined, on: type === "switch" ? true : undefined }] });
+    setSel(id);
+  };
+  const remove = () => {
+    if (!sel) return;
+    edit({ parts: c.parts.filter((p) => p.id !== sel), wires: c.wires.filter((w) => w.id !== sel && w.a.p !== sel && w.b.p !== sel) });
+    setSel(null);
+  };
+  const rotate = () => sel && edit({ ...c, parts: c.parts.map((p) => (p.id === sel ? { ...p, rot: (p.rot + 90) % 360 } : p)) });
+  const setOhms = (ohms: Ohms) => sel && edit({ ...c, parts: c.parts.map((p) => (p.id === sel ? { ...p, ohms: ohms || 22 } : p)) });
+  const renew = () => sel && edit({ ...c, parts: c.parts.map((p) => (p.id === sel ? { ...p, burned: false } : p)) });
+  const tidy = () => {
+    sfx.click();
+    commit(cleanLayout(c), lab.power);
+  };
+  const toggleSwitch = (id: string) => commit({ ...c, parts: c.parts.map((p) => (p.id === id ? { ...p, on: !p.on } : p)) }, lab.power, "click");
+
+  const r = lab.result;
+  const issues = lab.issues;
+  const top = issues[0];
+  const problem = top.level === "danger" || top.level === "warn";
+  const hl = new Set(top.ids);
+  const focusOn = focus && problem && hl.size > 0;
+  const op = (id: string) => (focusOn && !hl.has(id) ? 0.18 : 1);
+  const paths = wirePaths(c);
+  const open = unconnected(c);
+  const selPart = c.parts.find((p) => p.id === sel);
+  const termWireCount = (pid: string, t: Term) => c.wires.filter((w) => (w.a.p === pid && w.a.t === t) || (w.b.p === pid && w.b.t === t)).length;
+  const FAULT = VOLTAIC_WIRE_ENGINE_V4.colors.FAULT;
+  // 전선 역할: 건전지 + 에서 시작해 부하 앞까지는 직류 +(적색), 나머지는 직류 −(흑색)
+  const plusSide = (() => {
+    const set = new Set<string>();
+    const batt = c.parts.find((p) => p.type === "battery");
+    if (!batt) return set;
+    const frontier = [termKey(batt.id, "b")];
+    const seen = new Set(frontier);
+    while (frontier.length) {
+      const k = frontier.pop()!;
+      for (const w of c.wires) {
+        const ka = termKey(w.a.p, w.a.t);
+        const kb = termKey(w.b.p, w.b.t);
+        if (ka !== k && kb !== k) continue;
+        set.add(w.id);
+        const other = ka === k ? kb : ka;
+        const [pid] = other.split(".");
+        const part = c.parts.find((p) => p.id === pid)!;
+        if (part.type === "battery") continue; // 건전지 단자에서 멈춤 (− 쪽까지 + 로 칠하지 않게)
+        const pass = part.type === "switch" || part.type === "resistor";
+        const nexts = [other, ...(pass ? [termKey(pid, other.endsWith(".a") ? "b" : "a")] : [])];
+        for (const n of nexts) {
+          if (seen.has(n)) continue;
+          seen.add(n);
+          frontier.push(n);
+        }
+      }
+    }
+    return set;
+  })();
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
+      <aside className="flex flex-col rounded-md border border-line bg-surface">
+        <div className="border-b border-line px-4 py-3">
+          <span className="text-body font-bold">부품 놓기</span>
+          <p className="text-caption text-ink-3">눌러서 놓고, 끌어서 옮겨요</p>
+        </div>
+        <ul className="flex flex-col gap-1 p-2">
+          {FREE_PALETTE.map((f) => (
+            <li key={f.type}>
+              <button onClick={() => addPart(f.type)} className="v-press flex w-full items-center gap-2.5 rounded-sm border border-transparent px-1.5 py-1.5 text-left hover:border-primary-hover hover:bg-primary-soft">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-sunken">
+                  <PartIcon id={f.img} size={36} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-body font-semibold">{FDEF[f.type].name}</span>
+                  <span className="block truncate text-caption text-ink-3">{f.desc}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto border-t border-line p-3 text-caption text-ink-3">
+          <p className="font-semibold text-ink-2">잇는 법</p>
+          <p className="mt-1">단자 동그라미에서 끌어 다른 단자에 놓으면 이어져요. 가까우면 착 붙고, 이을 수 있으면 초록 고리, 안 되면 빨강 고리예요.</p>
+        </div>
+      </aside>
+
+      <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="text-body font-bold">자유 회로도</span>
+            <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${lab.power ? "bg-ok-soft text-ok-ink" : "bg-surface-sunken text-ink-3"}`}>{lab.power ? "운전 중" : "정지"}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-end gap-3 rounded-md border border-line bg-surface-sunken px-3 py-2">
+              <PanelButton code="PB1" label="실행" color="green" pressed={lab.power} onClick={() => commit(c, true, lab.power ? "press" : "on")} />
+              <PanelButton code="PB2" label="정지" color="red" pressed={!lab.power} onClick={() => commit(c, false, lab.power ? "off" : "press")} />
+              <span className="mx-1 h-12 w-px bg-line-strong" />
+              <PilotLamp code="RL" label="운전" color="red" on={lab.power} />
+              <PilotLamp code="GL" label="정지" color="green" on={!lab.power} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <button onClick={tidy} className={`${btn.primary} v-press h-9`}>
+                깔끔하게 정리
+              </button>
+              <button onClick={() => (setSel(null), commit(SAMPLE, true, "press"))} className={`${btn.ghost} h-8 text-caption`}>
+                샘플 회로로
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <StatusStrip
+          tone={top.level}
+          title={top.title}
+          hint={top.why}
+          pulse={lab.pulse}
+          onCause={problem && hl.size ? () => setFocus((f) => !f) : undefined}
+          causeOn={focusOn}
+        />
+
+        <div className="blueprint relative touch-none">
+          <svg
+            ref={svgRef}
+            viewBox="0 0 760 420"
+            className="h-auto w-full select-none"
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerLeave={onUp}
+            onPointerDown={(e) => e.target === svgRef.current && setSel(null)}
+          >
+            <defs>
+              <marker id="trail-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill={v("primary")} />
+              </marker>
+              <radialGradient id="free-glow">
+                <stop offset="0" stopColor="#ff5a4a" stopOpacity="0.55" />
+                <stop offset="1" stopColor="#ff5a4a" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <SheetFrame w={760} h={420} cols={8} rows={4} no="VOL-002" name="자유 회로" />
+
+            {/* 전선: 늘 90° 직각. 오류는 형광핑크 */}
+            {c.wires.map((w) => {
+              const d = paths[w.id];
+              const I = r.wireI[w.id] ?? 0;
+              const fault = top.level === "danger" && hl.has(w.id);
+              const caution = top.level === "warn" && hl.has(w.id);
+              const layers = wireLayersForPath(d, plusSide.has(w.id) ? "DC_PLUS" : "DC_MINUS", "thin", 1.6);
+              const pts = wirePoints(c, w);
+              const flowD = (I >= 0 ? pts : [...pts].reverse()).map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ");
+              const f = flowSpeed(Math.abs(I));
+              return (
+                <g key={w.id} opacity={op(w.id)} style={{ transition: "opacity 0.25s" }} onPointerDown={(e) => (e.stopPropagation(), setSel(w.id))} className="cursor-pointer">
+                  <path d={d} fill="none" stroke="transparent" strokeWidth={14} />
+                  {caution && <path d={d} fill="none" stroke={v("warn")} strokeWidth={12} strokeLinejoin="round" strokeLinecap="round" className="v-caution" />}
+                  {sel === w.id && <path d={d} fill="none" stroke={v("primary")} strokeWidth={9} strokeOpacity={0.35} strokeLinejoin="round" strokeLinecap="round" />}
+                  {fault ? (
+                    <path d={d} fill="none" stroke={FAULT} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" className="v-fault" />
+                  ) : (
+                    layers.map((l, i) => <path key={i} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeLinejoin="round" strokeLinecap="round" />)
+                  )}
+                  {lab.power && Math.abs(I) > 1e-4 && <Bolts key={`${f.dur.toFixed(2)}${I >= 0}`} d={flowD} dur={f.dur * 0.6} count={Math.max(2, Math.round(f.count / 3))} />}
+                </g>
+              );
+            })}
+
+            {/* 부품 */}
+            {c.parts.map((p) => {
+              const lit = lab.power && (r.brightness[p.id] ?? 0) > 0.05;
+              const vertical = p.rot % 180 !== 0;
+              const bad = problem && hl.has(p.id);
+              return (
+                <g key={p.id} opacity={op(p.id)} style={{ transition: "opacity 0.25s" }}>
+                  {lit && <circle cx={p.x} cy={p.y - 6} r={20 + 26 * Math.min(1.3, r.brightness[p.id])} fill="url(#free-glow)" />}
+                  <g
+                    className="cursor-grab"
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId);
+                      const pt = toSvg(e);
+                      setSel(p.id);
+                      setDrag({ kind: "part", id: p.id, dx: pt.x - p.x, dy: pt.y - p.y, moved: false });
+                    }}
+                  >
+                    <path d={vertical ? `M${p.x} ${p.y - LEAD} V${p.y + LEAD}` : `M${p.x - LEAD} ${p.y} H${p.x + LEAD}`} stroke={v("ink-3")} strokeWidth={2} />
+                    <rect x={p.x - 34} y={p.y - 34} width={68} height={68} rx={6} fill={sel === p.id ? v("primary-soft") : "transparent"} stroke={sel === p.id ? v("primary") : "transparent"} strokeWidth={1.5} />
+                    <g key={bad ? lab.pulse : 0} className={bad ? "v-nudge" : ""} style={{ filter: p.burned ? "grayscale(1) brightness(0.45)" : undefined }}>
+                      <g transform={`rotate(${p.type === "led" || p.type === "lamp" ? 0 : p.rot} ${p.x} ${p.y})`}>
+                        <PartImg id={imgOf(p, lit)} cx={p.x} cy={p.y} size={p.type === "battery" ? 64 : 60} />
+                      </g>
+                    </g>
+                  </g>
+                  {p.type === "switch" && (
+                    <g transform={`translate(${p.x - 20} ${p.y + (vertical ? 0 : 30)}) ${vertical ? `translate(30 -9)` : ""}`} className="cursor-pointer" onPointerDown={(e) => (e.stopPropagation(), toggleSwitch(p.id))}>
+                      <rect width={40} height={18} rx={9} fill={p.on ? v("primary") : v("line-strong")} className="v-knob" />
+                      <circle cx={9} cy={9} r={6.5} fill="#fff" className="v-knob" style={{ transform: `translateX(${p.on ? 22 : 0}px)` }} />
+                    </g>
+                  )}
+                  <text x={p.x} y={p.y + (vertical ? 0 : 0) - 40} textAnchor="middle" fontSize="11" fontWeight={700} fill={v("ink-2")} transform={vertical ? `translate(${48} ${40})` : undefined}>
+                    {p.id} <tspan fontWeight={500} fill={v("ink-3")}>{p.type === "resistor" ? `${p.ohms}Ω` : p.burned ? "탐" : ""}</tspan>
+                  </text>
+                  {/* 단자 */}
+                  {(["a", "b"] as Term[]).map((t) => {
+                    const tp = termPos(p, t);
+                    const isOpen = open.some((o) => o.p === p.id && o.t === t);
+                    const snapHere = drag?.kind === "wire" && drag.snap?.p === p.id && drag.snap.t === t;
+                    const label = FDEF[p.type][t];
+                    return (
+                      <g key={t}>
+                        {isOpen && <circle cx={tp.x} cy={tp.y} r={10} fill="none" stroke={v("ink-3")} strokeWidth={1.5} strokeDasharray="3 3" />}
+                        {snapHere && <circle cx={tp.x} cy={tp.y} r={12} fill="none" stroke={drag.snap!.ok ? v("ok") : v("danger")} strokeWidth={3} />}
+                        <circle
+                          cx={tp.x}
+                          cy={tp.y}
+                          r={termWireCount(p.id, t) >= 2 ? 5.5 : 6}
+                          fill={termWireCount(p.id, t) >= 2 ? v("ink") : "#fff"}
+                          stroke={v("ink-2")}
+                          strokeWidth={2}
+                          className="cursor-crosshair"
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId);
+                            setDrag({ kind: "wire", from: { p: p.id, t }, trail: [{ x: tp.x, y: tp.y }], snap: null });
+                          }}
+                        />
+                        {label && (
+                          <text x={tp.x + (tp.dx || 0) * 2 + (tp.dy ? 12 : 0)} y={tp.y - 10} textAnchor="middle" fontSize="12" fontWeight={700} fill={v("ink-2")} className="num">
+                            {label}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+
+            {/* 잇는 중: 지나간 길을 화살표 점선으로 */}
+            {drag?.kind === "wire" && drag.trail.length > 1 && (
+              <polyline points={drag.trail.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={v("primary")} strokeWidth={2} strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" markerEnd="url(#trail-arrow)" />
+            )}
+          </svg>
+        </div>
+
+        {/* 고른 것 */}
+        <div className="flex min-h-[56px] flex-wrap items-center gap-3 border-t border-line bg-surface-sunken px-4 py-2.5">
+          {!sel && <span className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있어요. 바꾸면 전원이 먼저 꺼져요.</span>}
+          {selPart && (
+            <>
+              <span className="flex items-center gap-2 text-body font-semibold">
+                <PartIcon id={imgOf(selPart, false)} size={28} /> {selPart.id} · {FDEF[selPart.type].name}
+              </span>
+              {selPart.type === "resistor" && <Seg label="" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
+              <button onClick={rotate} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+                90° 돌리기
+              </button>
+              {selPart.burned && (
+                <button onClick={renew} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+                  새 부품으로 바꾸기
+                </button>
+              )}
+              <button onClick={remove} className={`${btn.danger} v-press h-8 px-3 text-caption`}>
+                지우기
+              </button>
+            </>
+          )}
+          {sel && !selPart && (
+            <>
+              <span className="text-body font-semibold">전선 {sel}</span>
+              <button onClick={remove} className={`${btn.danger} v-press h-8 px-3 text-caption`}>
+                전선 지우기
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-px border-t border-line bg-line">
+          <Readout name="미는 힘" unitName="전압" value={(r.ran ? r.batteryV : 0).toFixed(2)} unit="V" tip="건전지 단자 전압" />
+          <Readout
+            name="흐르는 양"
+            unitName="전류"
+            value={Math.abs(r.batteryI) >= 1 ? Math.abs(r.batteryI).toFixed(2) : (Math.abs(r.batteryI) * 1000).toFixed(1)}
+            unit={Math.abs(r.batteryI) >= 1 ? "A" : "mA"}
+            tip="건전지에서 나오는 양"
+            active
+            tone={Math.abs(r.batteryI) > 1.5 ? "danger" : undefined}
+          />
+          <Readout name="밝기" unitName="빛" value={String(Math.round(Math.max(0, ...Object.values(r.brightness)) * 100))} unit="%" tip="가장 밝은 부품 기준" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── 15 전기기능사 회로도 부품: 소켓 핀 번호 · 배선 검증 · 도면 ── */
+
+const ROLE_STYLE: Record<PinRole, { fill: string; stroke: string; name: string; text?: string }> = {
+  L1: { fill: "var(--color-kec-l1)", stroke: "var(--color-kec-l1)", name: "주회로 L1 (갈색)", text: "#fff" },
+  L2: { fill: "var(--color-kec-l2)", stroke: "var(--color-kec-l2)", name: "주회로 L2 (흑색)", text: "#fff" },
+  L3: { fill: "var(--color-kec-l3)", stroke: "var(--color-kec-l3)", name: "주회로 L3 (회색)", text: "#0f1b2d" },
+  coil: { fill: "var(--color-primary)", stroke: "var(--color-primary)", name: "코일·전원", text: "#fff" },
+  com: { fill: "#fff", stroke: "var(--color-ink-2)", name: "공통(COM)" },
+  no: { fill: "var(--color-ok-soft)", stroke: "var(--color-ok)", name: "a접점 (평소 열림)" },
+  nc: { fill: "var(--color-warn-soft)", stroke: "var(--color-warn)", name: "b접점 (평소 닫힘)" },
+  electrode: { fill: "#e0f2fe", stroke: "var(--color-kec-n)", name: "전극봉" },
+  spare: { fill: "var(--color-surface-sunken)", stroke: "var(--color-line-strong)", name: "쓰지 않음" },
+};
+
+function SocketPins({ device, hover, onHover }: { device: Device; hover: number | null; onHover(n: number | null): void }) {
+  const rows = SOCKET_ROWS[device.socket];
+  const cols = rows[0].length;
+  const gap = 56;
+  const w = cols * gap + 48;
+  const pinOf = (n: number) => device.pins.find((p) => p.n === n);
+  return (
+    <svg viewBox={`0 0 ${w} 190`} className="h-auto w-full max-w-[420px]">
+      <rect x={8} y={8} width={w - 16} height={174} rx={8} fill="#2b3240" />
+      <rect x={18} y={18} width={w - 36} height={154} rx={6} fill="#353d4d" />
+      <text x={w / 2} y={98} textAnchor="middle" fontSize="11" fontWeight={700} fill="#9aa6b8" className="num">
+        {device.socket}P · {device.code}
+      </text>
+      {rows.map((row, ri) =>
+        row.map((n, ci) => {
+          const p = pinOf(n);
+          const st = ROLE_STYLE[p?.role ?? "spare"];
+          const cx = 24 + gap / 2 + ci * gap;
+          const cy = ri === 0 ? 52 : 140;
+          const on = hover === n;
+          return (
+            <g key={n} onMouseEnter={() => onHover(n)} onMouseLeave={() => onHover(null)} className="cursor-pointer">
+              {on && <circle cx={cx} cy={cy} r={24} fill="none" stroke="#fff" strokeWidth={2} />}
+              <circle cx={cx} cy={cy} r={18} fill={st.fill} stroke={st.stroke} strokeWidth={3} />
+              <text x={cx} y={cy + 5} textAnchor="middle" fontSize="15" fontWeight={700} fill={st.text ?? "#0f1b2d"} className="num">
+                {n}
+              </text>
+            </g>
+          );
+        }),
+      )}
+    </svg>
+  );
+}
+
+function ExamParts() {
+  const [devId, setDevId] = useState("EOCR");
+  const [hover, setHover] = useState<number | null>(null);
+  const [drops, setDrops] = useState<string[]>([]);
+  const [sheet, setSheet] = useState<"seq" | "wiring">("seq");
+  const [zoom, setZoom] = useState(1);
+  const [trip, setTrip] = useState(false);
+  const device = DEVICES.find((d) => d.id === devId)!;
+  const result = validateExam(withMistakes(Q01, drops));
+  const toggle = (drop: string) => {
+    sfx.click();
+    const next = drops.includes(drop) ? drops.filter((d) => d !== drop) : [...drops, drop];
+    const ok = validateExam(withMistakes(Q01, next)).isValid;
+    setTimeout(() => (ok ? sfx.ok() : sfx.warn()), 100);
+    setDrops(next);
+  };
+  const usedRoles = [...new Set(device.pins.map((p) => p.role))];
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+        {/* 소켓 핀 번호 */}
+        <div className="flex flex-col rounded-md border border-line bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+            <span className="text-body font-bold">소켓 핀 번호</span>
+            <span className="num text-caption text-ink-3">Q-Net 9p 기준</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2.5">
+            {DEVICES.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => (sfx.click(), setDevId(d.id))}
+                className={`v-press h-8 rounded-sm border px-2.5 text-caption font-semibold ${d.id === devId ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink-2 hover:border-primary-hover"}`}
+              >
+                <span className="num">{d.code}</span> <span className={d.id === devId ? "text-white/80" : "text-ink-3"}>{d.name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-col items-center gap-3 p-4">
+            <SocketPins device={device} hover={hover} onHover={setHover} />
+            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+              {usedRoles.map((r) => (
+                <span key={r} className="flex items-center gap-1.5 text-caption text-ink-2">
+                  <span className="h-3 w-3 rounded-full border-2" style={{ background: ROLE_STYLE[r].fill, borderColor: ROLE_STYLE[r].stroke }} />
+                  {ROLE_STYLE[r].name}
+                </span>
+              ))}
+            </div>
+          </div>
+          <ul className="grid grid-cols-2 gap-px border-t border-line bg-line">
+            {[...device.pins]
+              .sort((a, b) => a.n - b.n)
+              .map((p) => (
+                <li key={p.n} onMouseEnter={() => setHover(p.n)} onMouseLeave={() => setHover(null)} className={`flex items-center gap-2 px-3 py-1.5 text-caption ${hover === p.n ? "bg-primary-soft" : "bg-surface"}`}>
+                  <span className="num w-6 text-right font-bold text-ink">{p.n}</span>
+                  <span className="text-ink-2">{p.label}</span>
+                </li>
+              ))}
+          </ul>
+          <p className="border-t border-line px-4 py-2.5 text-caption text-ink-2">{device.rule}</p>
+        </div>
+
+        {/* 배선 검증 */}
+        <div className="flex flex-col rounded-md border border-line bg-surface">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+            <span className="text-body font-bold">배선 검증 · 공개문제 01번</span>
+            <span className={`num text-title font-bold tabular-nums ${result.isValid ? "text-ok-ink" : "text-danger-ink"}`}>
+              {result.passed}
+              <span className="text-body font-medium text-ink-3"> / 6</span>
+            </span>
+          </div>
+          <StatusStrip
+            tone={result.isValid ? "ok" : "danger"}
+            title={result.isValid ? "모든 규칙을 통과했어요." : `규칙 ${6 - result.passed}개가 틀렸어요.`}
+            hint={result.isValid ? "채점 기준 6가지가 모두 맞아요." : "빨간 줄을 눌러 고쳐 보세요."}
+            pulse={drops.length}
+          />
+          <ul className="flex flex-col divide-y divide-line">
+            {result.rules.map((r) => {
+              const m = MISTAKES.find((x) => x.rule === r.id)!;
+              return (
+                <li key={r.id} className={`flex items-start gap-3 px-4 py-2.5 ${r.pass ? "" : "bg-danger-soft/60"}`}>
+                  <span className={r.pass ? "" : "v-nudge"} key={`${r.id}${r.pass}`}>
+                    <ToneIcon tone={r.pass ? "ok" : "danger"} size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <b className="text-body">{r.title}</b>
+                      <span className="num text-[11px] text-ink-3">{r.target}</span>
+                    </span>
+                    <span className={`block text-caption ${r.pass ? "text-ink-2" : "text-danger-ink"}`}>{r.msg}</span>
+                  </span>
+                  <button
+                    onClick={() => toggle(m.drop)}
+                    className={`v-press h-7 shrink-0 rounded-sm border px-2 text-[11px] font-semibold ${r.pass ? "border-line-strong text-ink-3 hover:border-danger hover:text-danger-ink" : "border-danger bg-surface text-danger-ink"}`}
+                    title={m.label}
+                  >
+                    {r.pass ? "틀리게 해 보기" : "고치기"}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-auto flex items-start gap-2 border-t border-line bg-warn-soft/60 px-4 py-2.5 text-caption text-warn-ink">
+            <ToneIcon tone="warn" size={16} />
+            <span>EOCR 10번에서 4번(b접점)을 거치지 않고 바로 이으면 과전류 보호가 안 돼서 시험에서 바로 실격이에요.</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 도면 + 시험판 램프 */}
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
+            <Seg label="" value={sheet} options={["seq", "wiring"] as const} onChange={(x) => (sfx.click(), setSheet(x), setZoom(1))} render={(x) => (x === "seq" ? "시퀀스 회로도 7p" : "기구 내부 결선도 9p")} />
+            <div className="flex items-center gap-1">
+              {[1, 1.5, 2].map((z) => (
+                <button key={z} onClick={() => setZoom(z)} className={`num v-press h-8 w-12 rounded-sm border text-caption font-semibold ${zoom === z ? "border-primary bg-primary text-white" : "border-line-strong text-ink-2"}`}>
+                  {Math.round(z * 100)}%
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="h-[460px] overflow-auto bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={sheet === "seq" ? "/exam/sequence_01.png" : "/exam/internal_wiring.png"} alt={sheet === "seq" ? "공개문제 01번 시퀀스 회로도" : "기구 내부 결선도"} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} className="block" />
+          </div>
+          <div className="flex items-center justify-between border-t border-line px-4 py-2 text-caption text-ink-3">
+            <span>한국산업인력공단 2025-2026 전기기능사 실기 공개문제 01번</span>
+            <span className="num">3상 3선식 AC 220V 60Hz</span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <Panel title="시험판 표시등 · 부저">
+            <div className="flex items-end justify-around rounded-md border border-line bg-surface-sunken px-3 py-3">
+              <PilotLamp code="RL" label="운전" color="red" on={!trip} />
+              <PilotLamp code="GL" label="정지" color="green" on={false} />
+              <PilotLamp code="YL" label="경보" color="yellow" on={trip} />
+              <div className="flex flex-col items-center gap-1">
+                <span className={`flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#c9d1dc] bg-[#2b3a55] ${trip ? "v-nudge" : ""}`} key={String(trip)}>
+                  <PartIcon id="buzzer" size={30} />
+                </span>
+                <span className="num text-[11px] font-bold leading-none text-ink">BZ</span>
+                <span className="text-[11px] leading-none text-ink-3">부저</span>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button onClick={() => (setTrip(true), sfx.danger())} className={`${btn.danger} v-press flex-1`}>
+                EOCR 트립
+              </button>
+              <button onClick={() => (setTrip(false), sfx.click())} className={`${btn.secondary} v-press flex-1`}>
+                리셋
+              </button>
+            </div>
+            <p className="mt-2 text-caption text-ink-3">시험판 램프는 실제 시험과 같게 RL 빨강 = 운전, GL 초록 = 정지, YL 노랑 = 경보입니다.</p>
+          </Panel>
+          <Panel title="전기기능사 화면 규칙">
+            <ul className="flex flex-col gap-1.5 text-caption text-ink-2">
+              <li>· 주회로 전선은 KEC 색 L1 갈색 · L2 흑색 · L3 회색 · N 청색 · PE 녹황</li>
+              <li>· 핀 번호는 고정폭 숫자, 소켓 윗면에 찍힌 순서 그대로</li>
+              <li>· 코일 네이비, a접점 초록 테두리, b접점 주황 테두리, 공통 흰색</li>
+              <li>· 배선 검증은 점수(6/6)와 규칙별 성공·위험 아이콘, 틀리면 이유와 고치기</li>
+              <li>· 공개문제 01~18번 모두 같은 화면 구조로 만듭니다</li>
+            </ul>
+          </Panel>
         </div>
       </div>
     </div>
@@ -1739,7 +2363,7 @@ function WireGuide() {
             </text>
           </svg>
         </Panel>
-        <Panel title="늘어진 전선 곡선 (물리 곡선 엔진)">
+        <Panel title="늘어진 전선 곡선 · 3D 받침판 실물 배선 전용">
           <svg viewBox="0 0 320 150" className="h-auto w-full">
             {[
               { p1: { x: 30, y: 30, dir: "down" as const }, p2: { x: 150, y: 30, dir: "down" as const }, type: "AC_L1", gauge: "thick" as const, lane: 0 },
@@ -1756,7 +2380,7 @@ function WireGuide() {
               <circle key={`${x}${y}`} cx={x} cy={y} r={4} fill="#fff" stroke={v("ink-2")} strokeWidth={1.5} />
             ))}
           </svg>
-          <p className="mt-1 text-caption text-ink-3">굵은 전선은 짧으면 U자로, 가는 전선은 무게만큼 아래로 처집니다. 실습 배선판 그림에 씁니다.</p>
+          <p className="mt-1 text-caption text-ink-3">PLA 받침판에 실제 전선을 이을 때만 씁니다. 굵은 전선은 짧으면 U자로, 가는 전선은 무게만큼 처집니다. 회로도의 전선은 늘 90° 직각선이고, 잇는 동안만 화살표 점선입니다.</p>
         </Panel>
         <p className="text-caption text-ink-3">회로 작업판의 &lsquo;전선 색&rsquo; 버튼으로 이전 방식(네이비 → 완성 시 초록)과 바꿔 볼 수 있습니다.</p>
       </div>

@@ -54,10 +54,43 @@ export function PartModel({ url, lit = false, glow = "#ff3b30" }: { url: string;
         return mat;
       }) as unknown as THREE.Material;
       if (mats.length === 1) mesh.material = (mesh.material as unknown as THREE.Material[])[0];
+      if (url.includes("battery_9v")) fixNineVolt(mesh);
     });
     return copy;
-  }, [scene, lit, glow]);
+  }, [scene, lit, glow, url]);
   return <primitive object={object} />;
+}
+
+/**
+ * 9V 건전지 원본 모델은 구리색·검정 경계가 면을 대각선으로 갈라 얼룩져 보인다.
+ * 모델은 그대로 두고, 단자 쪽 30%는 구리색 띠, 나머지는 검정 몸통으로 위치에 따라 다시 칠한다.
+ */
+function fixNineVolt(mesh: THREE.Mesh) {
+  const geo = mesh.geometry;
+  geo.computeBoundingBox();
+  const box = geo.boundingBox!;
+  const cut = box.max.z - (box.max.z - box.min.z) * 0.3;
+  const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
+  const recolored = mats.map((m) => {
+    if (!/Copper|Plastic_Black/.test(m.name)) return m;
+    const mat = new THREE.MeshStandardMaterial({ name: "Battery_Body", roughness: 0.4, metalness: 0.2 });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCut = { value: cut };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying float vZ;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvZ = position.z;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vZ;\nuniform float uCut;")
+        .replace(
+          "vec4 diffuseColor = vec4( diffuse, opacity );",
+          "float cap = step(uCut, vZ);\nvec4 diffuseColor = vec4( mix(vec3(0.045, 0.05, 0.06), vec3(0.78, 0.45, 0.2), cap), opacity );",
+        )
+        .replace("float metalnessFactor = metalness;", "float metalnessFactor = mix(0.08, 0.85, cap);")
+        .replace("float roughnessFactor = roughness;", "float roughnessFactor = mix(0.42, 0.3, cap);");
+    };
+    return mat;
+  });
+  mesh.material = recolored.length === 1 ? recolored[0] : recolored;
 }
 
 /* ── 실제 치수(mm)로 만든 부품 ──────────────────────────────
