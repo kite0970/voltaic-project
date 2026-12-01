@@ -36,15 +36,6 @@
       stepKinds: ['wire', 'wire', 'wire', 'wire', 'wire', 'compare']
     },
     {
-      id: 'b5', title: '끊어진 전선 찾기', subtitle: '전류계로 끊긴 구간을 찾아 복구해요', time: '10분',
-      principle: '직렬 회로가 끊기면 전류계는 0을 가리켜요. 이번 회로에서는 전류계와 퓨즈 사이 연결을 열어 보고, 강조된 단자를 확인해 복구해요.',
-      parts: [{ id: 'R1', name: '저항', spec: '330Ω 1/4W', type: 'resistor' }, { id: 'LED1', name: 'LED', spec: '5mm 초록 LED', type: 'led' }, { id: 'AM1', name: '전류계', spec: 'DC 0–10A', type: 'ammeter' }, { id: 'F1', name: '퓨즈', spec: '회로 보호용 · 직렬 연결', type: 'fuse' }, { id: 'SW1', name: '스위치', spec: '열고 닫는 접점', type: 'switch' }],
-      edges: [['BAT+', 'R1_L'], ['R1_R', 'LED1_A'], ['LED1_K', 'AM1_L'], ['AM1_R', 'F1_L'], ['F1_R', 'SW1_L'], ['SW1_R', 'BAT-']],
-      steps: ['배터리 양극(+), 저항, LED, 전류계, 퓨즈, 스위치, 배터리 음극(−)을 순서대로 연결해요.', 'PB1을 눌러 LED가 켜지고 전류계가 움직이는지 확인해요.', '전류계와 퓨즈 사이 전선을 눌러 제거해요.', 'PB1을 눌러 열린 회로와 0mA 표시를 확인하고 강조된 두 단자를 찾아요.', '전류계 출력과 퓨즈 입력을 다시 연결해요.', 'PB1을 눌러 LED와 전류계가 돌아왔는지 확인해요.'],
-      resistor: 330, leds: 1, controls: 'switch', diagnoseOpenCircuit: true,
-      stepKinds: ['build', 'initial-run', 'break', 'diagnose', 'repair', 'final-run']
-    },
-    {
       id: 'b6', title: '미니 램프 켜기', subtitle: '3V 전원과 슬라이드 스위치로 램프를 제어해요', time: '10분',
       principle: '미니 램프는 LED와 달리 극성이 없는 부하예요. 정격 범위의 3V 전원으로 연결하고 스위치를 열고 닫으며 빛이 바뀌는지 확인해요.',
       parts: [{ id: 'SW1', name: '슬라이드 스위치', spec: 'SPDT · 회로 ON/OFF', type: 'switch' }, { id: 'L1', name: '미니어처 램프', spec: 'E10 · 2.5–6V', type: 'lamp' }],
@@ -159,12 +150,8 @@
   function componentMarkup(part, x) {
     const y = 170;
     let markup = legacyComponentMarkup(part, x);
-    const icon = catalogIllustration(part, x, y);
-    const name = `<text class="catalog-part-name" x="${x}" y="${y + 60}">${escapeText(part.name)}</text>`;
-    const state = ['button', 'switch'].includes(part.type)
-      ? `<text class="catalog-contact-state" x="${x}" y="${y + 74}">${(part.type === 'button' ? buttonPressed : switchClosed) ? '접점 닫힘' : '접점 열림'}</text>`
-      : '';
-    const additions = `<rect class="catalog-icon-backplate" x="${x - 38}" y="${y - 38}" width="76" height="76" rx="7"/><line class="catalog-terminal-lead" x1="${x - 58}" y1="${y}" x2="${x - 38}" y2="${y}"/><line class="catalog-terminal-lead" x1="${x + 38}" y1="${y}" x2="${x + 58}" y2="${y}"/>${icon}${name}${state}`;
+    const icon = catalogIllustration(part, x, y, 64);
+    const additions = `<line class="catalog-terminal-lead" x1="${x - 58}" y1="${y}" x2="${x - 32}" y2="${y}"/><line class="catalog-terminal-lead" x1="${x + 32}" y1="${y}" x2="${x + 58}" y2="${y}"/>${icon}`;
     return markup.replace(/<\/g>$/, `${additions}</g>`);
   }
 
@@ -229,14 +216,8 @@
       const stepIndex = Number(item.dataset.stepIndex), kind = item.dataset.stepKind;
       const edge = mission.edges[stepIndex];
       const done = kind === 'wire' ? Boolean(edge && hasEdge(edge))
-        : kind === 'build' ? allConnected()
-          : kind === 'initial-run' ? Boolean(lessonProgress.initialRun)
-            : kind === 'break' ? Boolean(lessonProgress.wireBroken)
-              : kind === 'diagnose' ? Boolean(lessonProgress.faultObserved)
-                : kind === 'repair' ? Boolean(lessonProgress.repaired)
-                  : kind === 'final-run' ? Boolean(lessonProgress.finalRun)
-                    : kind === 'run' ? Boolean(lessonProgress.run)
-                      : kind === 'compare' ? Boolean(lessonProgress.comparisonComplete) : false;
+        : kind === 'run' ? Boolean(lessonProgress.run)
+          : kind === 'compare' ? Boolean(lessonProgress.comparisonComplete) : false;
       item.dataset.state = done ? 'done' : 'pending';
       item.querySelector('.step-num').textContent = done ? '✓' : String(stepIndex + 1).padStart(2, '0');
     });
@@ -307,36 +288,21 @@
       return;
     }
     connections.add(key);
-    if (missions[activeIndex].id === 'b5' && lessonProgress.faultObserved && allConnected()) {
-      lessonProgress.repaired = true;
-      causeFocus = false;
-      boardFrame.classList.remove('focus-cause');
-    }
     powered = false;
     selectedTerminal = null;
     renderBoard();
     $('#wireHint').textContent = '전선을 연결했어요. 이어서 다음 연결을 완성해요.';
-    if (allConnected() && missions[activeIndex].id === 'b5' && lessonProgress.repaired) setStatus('success', '끊긴 전선을 복구했어요.', 'PB1을 눌러 전류계와 LED가 다시 작동하는지 확인해요.');
-    else if (allConnected()) setStatus('success', '배선이 모두 연결됐어요.', 'PB1을 눌러 회로를 실행하고 스위치 동작을 확인해요.');
+    if (allConnected()) setStatus('success', '배선이 모두 연결됐어요.', 'PB1을 눌러 회로를 실행하고 스위치 동작을 확인해요.');
     else setStatus('info', '전선이 연결됐어요.', '남은 단자 연결을 완성한 뒤 PB1을 눌러 실행해요.');
   }
 
   function removeWire(key) {
     if (!connections.has(key)) return;
-    if (missions[activeIndex].diagnoseOpenCircuit && !lessonProgress.initialRun) {
-      setStatus('warning', '먼저 회로를 완성해요.', '모든 전선을 연결하고 PB1으로 정상 상태를 확인한 뒤, 지정된 전선을 제거해요.');
-      return;
-    }
-    if (missions[activeIndex].diagnoseOpenCircuit && key !== edgeKey('AM1_R', 'F1_L')) {
-      setStatus('warning', '지정된 전선을 선택해요.', '이번 미션에서는 전류계 AM1과 퓨즈 F1 사이 전선을 끊어 원인을 찾아요.');
-      return;
-    }
     connections.delete(key);
-    if (missions[activeIndex].diagnoseOpenCircuit) lessonProgress.wireBroken = true;
     powered = false;
     selectedTerminal = null;
     renderBoard();
-    setStatus('info', '전선을 제거했어요.', missions[activeIndex].diagnoseOpenCircuit ? 'PB1을 눌러 전류계가 0을 가리키는지 확인하고 끊긴 위치를 찾아요.' : '전원은 꺼졌어요. 다시 연결한 뒤 PB1을 눌러 주세요.');
+    setStatus('info', '전선을 제거했어요.', '전원은 꺼졌어요. 다시 연결한 뒤 PB1을 눌러 주세요.');
   }
 
   function toggleContact(id) {
@@ -403,32 +369,17 @@
   $('#runButton').addEventListener('click', () => {
     if (!allConnected()) {
       const missing = missions[activeIndex].edges.length - connections.size;
-      const mission = missions[activeIndex];
-      if (mission.diagnoseOpenCircuit && lessonProgress.initialRun && lessonProgress.wireBroken) {
-        const edge = mission.edges.find((candidate) => !hasEdge(candidate));
-        lessonProgress.faultObserved = true;
-        causeFocus = true;
-        boardFrame.classList.add('focus-cause');
-        updateConnectionMarks();
-        setStatus('warning', '열린 회로를 찾았어요.', `${points[edge[0]].label}과 ${points[edge[1]].label} 사이가 끊겨 전류가 0mA예요. 두 단자를 다시 연결해요.`, '단자 2개 강조');
-        return;
-      }
       setStatus('warning', '아직 회로가 열려 있어요.', `전선 ${missing}개를 더 연결해야 전류가 흘러요.`, `${missing}개 연결 남음`);
       return;
     }
     powered = true;
     const mission = missions[activeIndex], closedPath = mission.controls === 'button' ? buttonPressed : switchClosed;
-    if (mission.diagnoseOpenCircuit) {
-      if (!lessonProgress.initialRun) lessonProgress.initialRun = true;
-      else if (lessonProgress.repaired) lessonProgress.finalRun = true;
-    }
     lessonProgress.run = true;
     if (mission.compareResistance && resistance !== mission.resistor) lessonProgress.comparisonComplete = true;
     updateConnectionMarks();
     updateCurrentVisuals();
     if (!closedPath) setStatus('warning', mission.controls === 'button' ? '버튼 접점이 열려 있어요.' : '스위치가 열려 있어요.', mission.controls === 'button' ? 'PB1을 눌러 접점을 닫아 보세요.' : 'SW1을 닫으면 전류가 흐르기 시작해요.');
     else if (mission.leds && (voltage - mission.leds * 2.2 - (mission.diodeDrop || 0)) / resistance * 1000 < 5) setStatus('warning', 'LED에 흐르는 전류가 적어요.', '전압과 저항 조건을 바꾸고 PB1으로 다시 실행해 보세요.');
-    else if (mission.diagnoseOpenCircuit && lessonProgress.finalRun) setStatus('success', '전선을 복구해 전류가 돌아왔어요.', `전류계가 ${($('#readCurrent').textContent)}mA를 표시해요.`);
     else if (mission.compareResistance && lessonProgress.comparisonComplete) setStatus('success', '저항값 비교가 끝났어요.', `저항 ${resistance}Ω에서 전류는 ${$('#readCurrent').textContent}mA예요.`);
     else if (mission.loadKind === 'lamp') setStatus('success', '미니 램프가 켜졌어요.', `전류 ${$('#readCurrent').textContent}mA가 흐르고 있어요. 스위치를 열어 꺼지는지 확인해요.`);
     else if (mission.loadKind === 'motor') setStatus('success', 'DC 모터가 회전하고 있어요.', `전류 ${$('#readCurrent').textContent}mA가 흐르고 있어요. 스위치를 열어 멈춰요.`);
