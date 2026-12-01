@@ -1,5 +1,5 @@
 import {TrashBin} from './trash-bin';
-import {workspaceDropZone} from './workspace-config.js';
+import {worktop,workspaceDropZone} from './workspace-config.js';
 import{useThree}from'@react-three/fiber';
 import{BasicPartSettings}from'./basic-collection-ui';
 import{shelfBanks,shelfSlot,widgetPageSize}from'./shelves';
@@ -25,11 +25,11 @@ export function LabRoom({height=.82,onNavigate}){const chairs=useRef();return <g
 {[['작업대',0,.95],['부품 위젯',1.6,.95],['테스트존',1.55,.15]].map(([label,x,z])=><group key={label} position={[x,.006,z]} userData={{xrAction:{kind:'teleport',point:[x,0,z]}}} onClick={e=>{e.stopPropagation();onNavigate([x,0,z])}}><mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.19,32]}/><meshStandardMaterial color="#89a9be" transparent opacity={.65}/></mesh><Text position={[0,.004,0]} rotation={[-Math.PI/2,0,0]} fontSize={.045} color="#35566c">{label}</Text></group>)}
 </group>}
 export function Breadboard({enabled,pending,hovered,onTerminal}){const ref=useRef();useLayoutEffect(()=>{if(!enabled||!ref.current)return;const dummy=new THREE.Object3D();breadboardHoles.forEach((h,i)=>{dummy.position.set(h.x,h.y,h.z);dummy.updateMatrix();ref.current.setMatrixAt(i,dummy.matrix)});ref.current.instanceMatrix.needsUpdate=true;ref.current.computeBoundingSphere()},[enabled]);if(!enabled)return null;const highlight=breadboardHoles.find(h=>h.id===(hovered||pending));return <group>
-<RoundedBox args={[4.85,.08,3.25]} position={[0,.015,.35]} radius={.025}><meshStandardMaterial color="#eeeee5" roughness={.9}/></RoundedBox><Box size={[4.55,.015,.12]} pos={[0,.06,.35]} color="#aab4b4"/>
+<RoundedBox args={[worktop.width-.65,.08,3.25]} position={[0,.015,.35]} radius={.025}><meshStandardMaterial color="#eeeee5" roughness={.9}/></RoundedBox><Box size={[worktop.width-.95,.015,.12]} pos={[0,.06,.35]} color="#aab4b4"/>
 <instancedMesh ref={ref} args={[null,null,breadboardHoles.length]} raycast={()=>null}><cylinderGeometry args={[.023,.023,.012,8]}/><meshStandardMaterial color="#89969c" roughness={.9}/></instancedMesh>
-{[-1.18,-1.02,1.72,1.88].map((z,i)=><Line key={i} points={[[-2.22,.066,z],[2.22,.066,z]]} color={i%2?'#345f98':'#d85d57'} lineWidth={1.3}/>)}
+{[-1.18,-1.02,1.72,1.88].map((z,i)=><Line key={i} points={[[-(worktop.width-.95)/2,.066,z],[(worktop.width-.95)/2,.066,z]]} color={i%2?'#345f98':'#d85d57'} lineWidth={1.3}/>)}
 {Array.from({length:30},(_,i)=><Text key={i} raycast={()=>null} position={[(i-14.5)*.15,.07,-.65]} rotation={[-Math.PI/2,0,0]} fontSize={.055} color="#657984">{i+1}</Text>)}{'abcdefghij'.split('').map((l,i)=><Text key={l} raycast={()=>null} position={[-2.35,.07,[-.85,-.7,-.55,-.4,-.25,.25,.4,.55,.7,.85][i]+.35]} rotation={[-Math.PI/2,0,0]} fontSize={.07} color="#657984">{l}</Text>)}
-<mesh position={[0,.073,.35]} rotation={[-Math.PI/2,0,0]} userData={{xrAction:{kind:'breadboard'}}} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();const local=e.object.parent.worldToLocal(e.point.clone()),h=nearestBreadboardHole(local);if(h)onTerminal(h.id)}}><planeGeometry args={[4.65,3.2]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/></mesh>
+<mesh position={[0,.073,.35]} rotation={[-Math.PI/2,0,0]} userData={{xrAction:{kind:'breadboard'}}} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();const local=e.object.parent.worldToLocal(e.point.clone()),h=nearestBreadboardHole(local);if(h)onTerminal(h.id)}}><planeGeometry args={[worktop.width-.85,3.2]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/></mesh>
 {highlight&&<mesh position={[highlight.x,.079,highlight.z]} rotation={[-Math.PI/2,0,0]} raycast={()=>null}><ringGeometry args={[.04,.07,16]}/><meshBasicMaterial color="#46c3df"/></mesh>}
 </group>}
 function LabButton(props){return <SpatialButton {...props} fontSize={.065}/> }
