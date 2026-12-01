@@ -395,6 +395,14 @@ export default function DesignPage() {
           <FreeBoard />
         </Section>
 
+        <Section
+          no="08·3"
+          title="병목 보기 (미리보기)"
+          note="회로에서 전압을 가장 많이 쓰는 곳을 남색 띠로 조용히 감싸 주는 보기 모드입니다. 설명 없이도 '여기가 핵심 부하구나'를 짚게 합니다. 저항값을 바꿔 보면 주인공이 바뀌는 걸 볼 수 있어요."
+        >
+          <Bottleneck />
+        </Section>
+
         <Section no="09" title="수업 · 연습" note="수업은 늘 같은 다섯 걸음으로 진행합니다. 퀴즈는 고르는 즉시 맞았는지 보여 주고, 틀려도 다시 고를 수 있습니다.">
           <Learning />
         </Section>
@@ -2001,6 +2009,143 @@ function FreeBoard() {
           <Readout name="밝기" unitName="빛" value={String(Math.round(Math.max(0, ...Object.values(r.brightness)) * 100))} unit="%" tip="가장 밝은 부품 기준" />
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ── 08·3 병목 보기 (미리보기): 전압을 가장 많이 쓰는 곳을 조용히 강조 ── */
+
+function Bottleneck() {
+  const [on, setOn] = useState(true);
+  const [ohms, setOhms] = useState<Ohms>(470);
+  const r = simulate({ ...DEFAULT_SETUP, resistor: ohms });
+  const vR = r.current * ohms;
+  const vL = r.vLoad;
+  const total = Math.max(0.001, vR + vL);
+  const parts = [
+    { id: "R1", name: "저항", v: vR, x: 430, y: 90, w: 136, h: 40 },
+    { id: "LED1", name: "LED", v: vL, x: 620, y: 200, w: 70, h: 110 },
+  ].sort((a, b) => b.v - a.v);
+  const main = parts[0];
+  const share = (x: number) => Math.round((x / total) * 100);
+  const bandOf = (p: (typeof parts)[number], rank: number) => (
+    <g key={p.id} className="v-strip-in">
+      <rect
+        x={p.x - p.w / 2}
+        y={p.y - p.h / 2}
+        width={p.w}
+        height={p.h}
+        rx={8}
+        fill={v("primary")}
+        fillOpacity={rank === 0 ? 0.12 : 0.05}
+        stroke={v("primary")}
+        strokeOpacity={rank === 0 ? 0.8 : 0.35}
+        strokeWidth={rank === 0 ? 2 : 1.2}
+        strokeDasharray={rank === 0 ? undefined : "4 4"}
+      />
+    </g>
+  );
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <span className="text-body font-bold">손전등 회로</span>
+          <div className="flex items-end gap-3">
+            <Seg label="저항" value={ohms} options={[100, 220, 470, 1000] as Ohms[]} onChange={setOhms} render={ohmLabel} />
+            <button onClick={() => (sfx.click(), setOn((o) => !o))} aria-pressed={on} className={`${on ? btn.primary : btn.secondary} v-press h-8 px-3 text-caption`}>
+              병목 보기 {on ? "켜짐" : "꺼짐"}
+            </button>
+          </div>
+        </div>
+        <div className="blueprint">
+          <svg viewBox="0 0 760 360" className="h-auto w-full">
+            <SheetFrame w={760} h={360} cols={8} rows={4} no="VOL-003" name="병목 보기" />
+            {on && parts.map((p, i) => bandOf(p, i))}
+            {/* 전선 */}
+            {wireLayersForPath("M150 238 V90 H260", "DC_PLUS", "thin", 1.6).map((l, i) => <path key={`a${i}`} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeLinejoin="round" />)}
+            {wireLayersForPath("M340 90 H370 M490 90 H620 V160", "DC_PLUS", "thin", 1.6).map((l, i) => <path key={`b${i}`} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeLinejoin="round" />)}
+            {wireLayersForPath("M620 240 V300 H150 V262", "DC_MINUS", "thin", 1.6).map((l, i) => <path key={`c${i}`} d={l.d} fill="none" stroke={l.stroke} strokeWidth={l.strokeWidth} strokeLinejoin="round" />)}
+            <Bolts d="M150 238 V90 H620 V300 H150 V262" dur={4} count={6} />
+            {/* 건전지 */}
+            <g>
+              <path d="M130 238 H170 M138 250 H162 M130 262 H170" stroke={v("ink")} strokeWidth={2.4} />
+              <text x={110} y={256} textAnchor="end" fontSize="12" fontWeight={700} fill={v("ink-2")} className="num">
+                BT1 9V
+              </text>
+            </g>
+            {/* 스위치 */}
+            <g>
+              <circle cx={262} cy={90} r={4} fill={v("ink")} />
+              <circle cx={338} cy={90} r={4} fill={v("ink")} />
+              <path d="M262 90 L336 88" stroke={v("ink")} strokeWidth={2.4} />
+              <text x={300} y={70} textAnchor="middle" fontSize="12" fontWeight={700} fill={v("ink-2")} className="num">
+                SW1
+              </text>
+            </g>
+            {/* 저항 */}
+            <g>
+              <rect x={370} y={78} width={120} height={24} rx={3} fill="#fff" stroke={v("ink")} strokeWidth={2.4} />
+              <text x={430} y={56} textAnchor="middle" fontSize="12" fontWeight={700} fill={v("ink-2")} className="num">
+                R1 {ohmLabel(ohms)}
+              </text>
+            </g>
+            {/* LED */}
+            <g>
+              <path d="M604 160 H636 L620 186 Z" fill="#fff" stroke={v("ink")} strokeWidth={2.4} />
+              <path d="M604 188 H636 M620 186 V240" stroke={v("ink")} strokeWidth={2.4} />
+              <circle cx={620} cy={174} r={22 + 20 * Math.min(1.2, r.brightness)} fill="#ff5a4a" opacity={0.12 * Math.min(1, r.brightness + 0.2)} />
+              <text x={650} y={180} fontSize="12" fontWeight={700} fill={v("ink-2")} className="num">
+                LED1
+              </text>
+            </g>
+            {/* 병목 표시: 주인공 하나에만 말풍선 */}
+            {on && (
+              <g className="v-strip-in">
+                <rect x={main.x - 92} y={main.y + main.h / 2 + 10} width={184} height={28} rx={4} fill={v("primary")} />
+                <text x={main.x} y={main.y + main.h / 2 + 29} textAnchor="middle" fontSize="12" fontWeight={700} fill="#fff">
+                  여기서 <tspan className="num">{main.v.toFixed(1)}V</tspan>를 써요 · {share(main.v)}%
+                </text>
+              </g>
+            )}
+          </svg>
+        </div>
+        {/* 건전지 전압을 어디서 쓰는지 한 줄 막대 */}
+        <div className="border-t border-line px-4 py-3">
+          <div className="mb-1.5 flex items-center justify-between text-caption">
+            <span className="font-semibold text-ink-2">건전지 전압을 어디서 쓰나요</span>
+            <span className="num text-ink-3">합계 {total.toFixed(2)} V</span>
+          </div>
+          <div className="flex h-6 overflow-hidden rounded-sm border border-line">
+            {[...parts].sort((a, b) => (a.id < b.id ? 1 : -1)).map((p) => (
+              <div
+                key={p.id}
+                className="num flex items-center justify-center text-caption font-semibold transition-all duration-300"
+                style={{ width: `${share(p.v)}%`, background: on && p.id === main.id ? v("primary") : v("primary-soft"), color: on && p.id === main.id ? "#fff" : v("primary") }}
+              >
+                {p.id} {p.v.toFixed(1)}V
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <aside className="flex flex-col gap-3 text-body">
+        <Panel title="어떻게 보이나요">
+          <ul className="flex flex-col gap-2 text-caption text-ink-2">
+            <li><b className="text-ink">진한 남색 띠</b> — 전압을 가장 많이 쓰는 부품 한 곳</li>
+            <li><b className="text-ink">점선 띠</b> — 두 번째로 많이 쓰는 곳</li>
+            <li><b className="text-ink">말풍선 하나</b> — 주인공에만, 숫자는 V와 %로</li>
+            <li><b className="text-ink">아래 막대</b> — 건전지 전압이 어디로 나뉘는지</li>
+          </ul>
+        </Panel>
+        <Panel title="쓰는 규칙">
+          <ul className="flex flex-col gap-2 text-caption text-ink-2">
+            <li>버튼으로 켜고 끄는 보기 모드예요. 기본은 꺼짐.</li>
+            <li>색은 네이비만 씁니다. 주황·빨강은 경고·위험 전용이라 쓰지 않아요.</li>
+            <li>저항값을 바꾸면 띠와 막대가 바로 따라 움직여요.</li>
+            <li>문제가 있을 때(경고·위험)는 병목보다 원인 표시가 먼저예요.</li>
+          </ul>
+        </Panel>
+      </aside>
     </div>
   );
 }
