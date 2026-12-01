@@ -1,5 +1,4 @@
 export const doorDimensions=Object.freeze({width:.9,height:2.1,depth:.045,eyeHeight:1.6,centerX:1.65,wallZ:-2.7});
-export const isLifeSizeDoor=()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('smartDoor')==='lifesize';
 export function doorTestReadiness(report,on){
  const s=report?.smartLock;
  if(!s)return{ok:false,reason:'먼저 스마트 도어락 실습을 시작하세요.',part:'제어기'};
