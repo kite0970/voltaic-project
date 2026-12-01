@@ -28,3 +28,88 @@
 .lock-wire-tools{position:absolute;left:14px;bottom:84px;z-index:15;display:flex;gap:8px;padding:8px;border-radius:10px;background:#173748e8}.lock-wire-tools button{font-size:14px;padding:9px 12px;border:1px solid #96bbc6;border-radius:7px;background:#edf6f8;color:#244957}.lock-wire-tools button:disabled{opacity:.45}@media(max-width:600px){.lock-wire-tools{left:6px;bottom:90px;gap:4px}.lock-wire-tools button{font-size:12px;padding:8px}}
 
 .lock-operation{position:absolute;left:14px;bottom:86px;z-index:12;width:260px;padding:14px;border:1px solid #96b7c7;border-radius:12px;background:#f4fafbf5;color:#264c60;box-shadow:0 5px 20px #102d3c25;font-size:14px}.lock-operation strong{font-size:16px}.lock-operation-progress{margin:6px 0;font-weight:700}.lock-operation ol{padding-left:23px;margin:9px 0;line-height:1.65}.lock-operation li{opacity:.55}.lock-operation li.current{opacity:1;color:#087051;font-weight:800}.lock-operation li.done{opacity:.9;color:#52746b}.lock-operation p[role=status]{margin:8px 0;line-height:1.5}.lock-operation button{display:block;width:100%;margin-top:7px;border-radius:7px;border:1px solid #91b4c6;padding:10px;background:#e5f0f5;color:#244d63;font-size:14px}.lock-operation button.lock-power-ready{background:#147d59;color:white;font-size:18px;font-weight:800}.lock-operation button.lock-power-on{background:#a33d40;color:white;font-size:18px;font-weight:800}.lock-operation button:disabled{background:#cbd9db;color:#63767c;border-color:#b9cbcf;cursor:not-allowed}.lock-operation small{display:block;line-height:1.4;margin-top:6px;font-size:12px}@media(max-width:650px){.lock-operation{left:8px;bottom:86px;width:215px;padding:10px;font-size:12px}.lock-operation strong{font-size:14px}.lock-operation ol{line-height:1.4}.lock-operation button{padding:8px}}
+
+/* VOLTAIC design-system-guide v1.0 tokens (non-breaking harmonization) */
+:root {
+  --voltaic-paper: #edf2f9;
+  --voltaic-paper-grid: #d9e3f0;
+  --voltaic-surface: #ffffff;
+  --voltaic-surface-sunken: #f5f8fc;
+  --voltaic-line: #d2dcea;
+  --voltaic-line-strong: #a7b8d0;
+  --voltaic-ink: #0f1b2d;
+  --voltaic-ink-2: #3d4b62;
+  --voltaic-ink-3: #66758c;
+  --voltaic-primary: #1e3a8a;
+  --voltaic-primary-hover: #4a67c7;
+  --voltaic-primary-soft: #e2e8f6;
+  --voltaic-ok: #12a150;
+  --voltaic-ok-soft: #e2f5e9;
+  --voltaic-ok-ink: #0b6b35;
+  --voltaic-warn: #ee7a12;
+  --voltaic-warn-soft: #ffeedd;
+  --voltaic-warn-ink: #8a3b00;
+  --voltaic-danger: #d93636;
+  --voltaic-danger-soft: #fde8e8;
+  --voltaic-danger-ink: #a11f1f;
+  --voltaic-wire-fault: #ff2bd6;
+  --voltaic-flow: #f5b800;
+}
+.lab-appearance {
+  background: var(--voltaic-paper);
+  color: var(--voltaic-ink);
+}
+.lab-appearance header {
+  background: var(--voltaic-surface);
+  border-color: var(--voltaic-line);
+}
+.lab-appearance .intro h1,
+.lab-appearance .brand {
+  color: var(--voltaic-ink);
+}
+.lab-appearance .intro p,
+.lab-appearance .eyebrow {
+  color: var(--voltaic-ink-3);
+}
+.lab-appearance .view-access,
+.lab-appearance .workshop {
+  background: var(--voltaic-surface-sunken);
+  border-color: var(--voltaic-line);
+}
+.lab-appearance .view-access button {
+  color: var(--voltaic-ink-2);
+  background: var(--voltaic-surface);
+  border-color: var(--voltaic-line-strong);
+}
+.lab-appearance .view-access button.selected,
+.lab-appearance .scene-tools button.selected {
+  background: var(--voltaic-primary);
+  border-color: var(--voltaic-primary);
+  color: #ffffff;
+}
+.smart-lock-panel {
+  background: var(--voltaic-surface-sunken);
+  border-color: var(--voltaic-line);
+  color: var(--voltaic-ink);
+}
+.smart-lock-panel h2,
+.smart-lock-panel h3 {
+  color: var(--voltaic-ink);
+}
+.lock-error {
+  color: var(--voltaic-danger-ink);
+}
+.lock-operation {
+  background: #fffffff2;
+  border-color: var(--voltaic-line-strong);
+  color: var(--voltaic-ink);
+}
+.lock-operation li.current {
+  color: var(--voltaic-ok-ink);
+}
+.lock-operation button.lock-power-ready {
+  background: var(--voltaic-ok);
+}
+.lock-operation button.lock-power-on {
+  background: var(--voltaic-danger);
+}
