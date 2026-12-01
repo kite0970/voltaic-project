@@ -26,11 +26,8 @@ function initStepLearn() {
     renderStepLearnMissions(currentStepLearnLevel);
   }));
   document.getElementById('labStartLevelBtn')?.addEventListener('click', () => renderStepLearnMissions(currentStepLearnLevel));
-  document.getElementById('labMissionList')?.addEventListener('click', event => {
-    const card = event.target.closest('[data-step-mission]');
-    if (card) openStepLearnMission(card.dataset.stepMission);
-  });
   document.querySelector('[data-mission-close]')?.addEventListener('click', closeStepLearnMission);
+  document.getElementById('labMissionBackToList')?.addEventListener('click', closeStepLearnMission);
   document.querySelectorAll('[data-learning-step]').forEach(button => button.addEventListener('click', () => {
     const requested = Number(button.dataset.learningStep);
     if (requested > currentMissionUnlockedStep) return;
@@ -107,6 +104,9 @@ function renderStepLearnMissions(levelId) {
       <span class="lab-mission-card-link">${complete ? '다시 학습하기' : '회로 만들기'} →</span>
     </button>`;
   }).join('');
+  list.querySelectorAll('[data-step-mission]').forEach(card => {
+    card.addEventListener('click', () => openStepLearnMission(card.dataset.stepMission));
+  });
   document.getElementById('labMissionList').hidden = false;
   document.getElementById('labMissionArea').hidden = false;
   document.getElementById('labMissionDetail').hidden = true;
@@ -135,9 +135,16 @@ function openStepLearnMission(missionId) {
   document.getElementById('labCurrentMissionTitle').textContent = mission.title;
   document.getElementById('freeCreateView').hidden = false;
   document.getElementById('freeCreateView').classList.add('lab-step-workspace');
+  document.getElementById('labMissionBackToList').hidden = false;
+  document.getElementById('labWorkspaceModeTitle').textContent = `STEP LEARN / ${mission.title}`;
   document.body.classList.add('lab-step-active');
   renderStepLearnMission();
-  requestAnimationFrame(() => { renderPlacedComponents(); renderCircuitWires(); renderStepLearnMission(); });
+  requestAnimationFrame(() => {
+    renderPlacedComponents();
+    renderCircuitWires();
+    renderStepLearnMission();
+    document.getElementById('freeCreateView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 function closeStepLearnMission() {
@@ -145,6 +152,8 @@ function closeStepLearnMission() {
   document.getElementById('labMissionArea').hidden = false;
   document.getElementById('freeCreateView').hidden = true;
   document.getElementById('freeCreateView').classList.remove('lab-step-workspace');
+  document.getElementById('labMissionBackToList').hidden = true;
+  document.getElementById('labWorkspaceModeTitle').textContent = 'FREE CREATE / 자유 회로 제작';
   document.body.classList.remove('lab-step-active');
   renderStepLearnMissions(currentStepLearnLevel);
 }

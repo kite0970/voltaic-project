@@ -574,7 +574,8 @@
 
       <div class="lab-subnav">
         <button type="button" data-lab-home>← 모드 선택</button>
-        <span>FREE CREATE / 자유 회로 제작</span>
+        <button type="button" id="labMissionBackToList" hidden>← 미션 목록</button>
+        <span id="labWorkspaceModeTitle">FREE CREATE / 자유 회로 제작</span>
       </div>
 
       <div class="lab-section-heading">
@@ -593,7 +594,7 @@
               <span class="lab-eyebrow">COMPONENT LIBRARY</span>
               <h3>전자 부품</h3>
             </div>
-            <span>11 PARTS</span>
+            <span>55 PARTS</span>
           </div>
 
           <div class="lab-component-category">
@@ -640,15 +641,30 @@
             <div class="lab-toolbar-actions">
               <button type="button" id="labRunBtn" class="lab-run-btn">실행</button>
               <button type="button" id="labStopBtn">정지</button>
+              <button type="button" id="labUndoBtn">실행 취소</button>
               <button type="button" id="labResetBtn">초기화</button>
               <button type="button" id="labSaveBtn">저장</button>
+              <button type="button" id="labFullscreenBtn" aria-pressed="false">전체화면</button>
               <button type="button" id="labRotateBtn">회전</button>
               <button type="button" id="labDeleteBtn">삭제</button>
-              <button type="button" id="labUndoBtn">실행 취소</button>
-            
+            </div>
+          </div>
+
+          <div class="lab-board-controls" aria-label="작업판 크기 설정">
+            <label>크기
+              <select id="labBoardPreset" aria-label="작업판 크기 프리셋">
+                <option value="small">작게</option>
+                <option value="medium" selected>보통</option>
+                <option value="large">크게</option>
+                <option value="custom">직접 설정</option>
+              </select>
+            </label>
+            <label>가로 <input type="number" id="labBoardWidth" min="660" max="2400" step="50" value="970" aria-label="브레드보드 가로 크기"> px</label>
+            <label>세로 <input type="number" id="labBoardHeight" min="300" max="1600" step="50" value="350" aria-label="브레드보드 세로 크기"> px</label>
           </div>
 
           <div id="labCircuitBoard" class="lab-circuit-board">
+            <div id="labBoardSurface" class="lab-board-surface" style="width:1014px;height:420px">
 
             <div class="lab-board-label">
               <span>+</span>
@@ -681,6 +697,7 @@
               <p>왼쪽 라이브러리에서 부품을 선택하세요.</p>
             </div>
 
+            </div>
           </div>
 
           <div class="lab-bottom-toolbar">
@@ -707,28 +724,29 @@
         <span>전류 <b id="labMetricCurrent">—</b></span>
       </div>
 
+          <!-- SELECTED COMPONENT INFO -->
+          <div id="labSelectedInfo" class="lab-selected-info" hidden>
+            <span class="lab-eyebrow">SELECTED COMPONENT</span>
+            <h3 id="labSelectedName"></h3>
+            <p id="labSelectedDescription"></p>
+            <div id="labSimulationSupport" class="lab-simulation-support" role="status"></div>
+            <div class="lab-component-controls">
+              <label id="labResistorControl" hidden>저항값
+                <select id="labResistorValue" aria-label="저항값 선택">
+                  <option value="">값 미지정</option>
+                  <option value="220">220 Ω</option>
+                  <option value="330">330 Ω</option>
+                  <option value="1000">1 kΩ</option>
+                  <option value="10000">10 kΩ</option>
+                </select>
+              </label>
+              <button type="button" id="labSwitchToggle" hidden>스위치 켜기</button>
+              <button type="button" id="labDeleteSelectedBtn">선택 부품/전선 삭제</button>
+            </div>
+          </div>
+
         </div>
 
-      </div>
-
-      <!-- SELECTED COMPONENT INFO -->
-      <div id="labSelectedInfo" class="lab-selected-info" hidden>
-        <span class="lab-eyebrow">SELECTED COMPONENT</span>
-        <h3 id="labSelectedName"></h3>
-        <p id="labSelectedDescription"></p>
-        <div id="labSimulationSupport" class="lab-simulation-support" role="status"></div>
-        <div class="lab-component-controls">
-          <label id="labResistorControl" hidden>저항값
-            <select id="labResistorValue" aria-label="저항값 선택">
-              <option value="">값 미지정</option>
-              <option value="220">220 Ω</option>
-              <option value="330">330 Ω</option>
-              <option value="1000">1 kΩ</option>
-              <option value="10000">10 kΩ</option>
-            </select>
-          </label>
-          <button type="button" id="labSwitchToggle" hidden>스위치 켜기</button>
-        </div>
       </div>
 
     </div>

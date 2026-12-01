@@ -501,14 +501,19 @@ document.addEventListener('DOMContentLoaded', () => {
   resistorSelect?.addEventListener('change', () => {
     const item = labPlacedComponents.find(part => part.instanceId === labActivePlacedId);
     if (!item || item.componentId !== 'resistor') return;
-    item.resistanceOhms = Number(resistorSelect.value) || null;
+    const nextValue = Number(resistorSelect.value) || null;
+    if (item.resistanceOhms !== nextValue) recordLabHistory();
+    item.resistanceOhms = nextValue;
+    saveLabWorkspace();
     recheckLabCircuitIfRunning();
   });
   document.getElementById('labSwitchToggle')?.addEventListener('click', () => {
     const item = labPlacedComponents.find(part => part.instanceId === labActivePlacedId);
     if (!item || !isLabSwitchComponent(item.componentId)) return;
     const hadAnalysis = !!labSimulationResult;
+    recordLabHistory();
     item.switchOn = !getLabSwitchState(item);
+    saveLabWorkspace();
     const component = VOLTAIC_DATA.components.find(part => part.id === item.componentId);
     if (component) updateLabComponentControls(item, component);
     renderPlacedComponents();

@@ -57,10 +57,15 @@ function openCircuitLab() {
 }
 
 function showCircuitLabModes() {
+  if (document.getElementById('freeCreateView')?.classList.contains('lab-fullscreen')) toggleLabFullscreen(true);
   document.getElementById('labModeSelect')?.removeAttribute('hidden');
   document.getElementById('stepLearnView')?.setAttribute('hidden', '');
   document.getElementById('freeCreateView')?.setAttribute('hidden', '');
   document.getElementById('freeCreateView')?.classList.remove('lab-step-workspace');
+  const missionBack = document.getElementById('labMissionBackToList');
+  if (missionBack) missionBack.hidden = true;
+  const workspaceTitle = document.getElementById('labWorkspaceModeTitle');
+  if (workspaceTitle) workspaceTitle.textContent = 'FREE CREATE / 자유 회로 제작';
   document.body.classList.remove('lab-step-active');
 }
 
@@ -84,6 +89,7 @@ function enterCircuitLabMode(mode) {
 function closeCircuitLab() {
   const labView = document.getElementById('voltaicLabView');
   if (!labView) return;
+  if (document.getElementById('freeCreateView')?.classList.contains('lab-fullscreen')) toggleLabFullscreen(true);
   labView.hidden = true;
   stopLabCircuitSimulation();
   document.body.classList.remove('lab-open');
@@ -102,12 +108,127 @@ let labDragging = null;
 let labLibraryDrag = null;
 let labDragGhost = null;
 let labSuppressClick = false;
+let labSuppressClickTimer = null;
 let labSimulationRunning = false;
 let labSimulationResult = null;
 let labPoweredComponentIds = new Set();
 let labErrorComponentIds = new Set();
 let labFlowWireIds = new Set();
 let labWireFlowDirections = new Map();
+let labBoardDimensions = { width: 970, height: 350 };
+
+function suppressImmediateLabClick() {
+  labSuppressClick = true;
+  clearTimeout(labSuppressClickTimer);
+  labSuppressClickTimer = setTimeout(() => {
+    labSuppressClick = false;
+    labSuppressClickTimer = null;
+  }, 0);
+}
+
+function cloneLabWorkspace() {
+  return {
+    components: JSON.parse(JSON.stringify(labPlacedComponents)),
+    wires: JSON.parse(JSON.stringify(labWires))
+  };
+}
+
+function recordLabHistory() {
+  labHistory.push({ type: 'snapshot', ...cloneLabWorkspace() });
+  if (labHistory.length > 100) labHistory.shift();
+}
+
+function saveLabWorkspace() {
+  localStorage.setItem('voltaic_lab_draft', JSON.stringify(labPlacedComponents));
+  localStorage.setItem('voltaic_lab_wires', JSON.stringify(labWires));
+}
+
+function undoLabAction() {
+  const last = labHistory.pop();
+  if (!last) return;
+  if (last.type === 'snapshot') {
+    labPlacedComponents = last.components;
+    labWires = last.wires;
+  } else if (last.type === 'wire') {
+    labWires = labWires.filter(wire => wire.id !== last.id);
+  } else {
+    labPlacedComponents = labPlacedComponents.filter(item => item.instanceId !== last.id);
+    labWires = labWires.filter(wire => wire.from.instanceId !== last.id && wire.to.instanceId !== last.id);
+  }
+  labActivePlacedId = null;
+  labSelectedWireId = null;
+  document.getElementById('labSelectedInfo').hidden = true;
+  renderPlacedComponents();
+  renderCircuitWires();
+  updateLabCounts();
+  saveLabWorkspace();
+  recheckLabCircuitIfRunning();
+  setLabMessage('실행을 취소했습니다. 직전 작업 상태로 복구했습니다.');
+}
+
+function deleteSelectedLabItem() {
+  if (labSelectedWireId) {
+    const wire = labWires.find(item => item.id === labSelectedWireId);
+    if (!wire) { labSelectedWireId = null; return; }
+    recordLabHistory();
+    labWires = labWires.filter(item => item.id !== labSelectedWireId);
+    labSelectedWireId = null;
+    renderCircuitWires();
+    updateLabCounts();
+    saveLabWorkspace();
+    setLabMessage('선택한 전선을 삭제했습니다. Ctrl+Z 또는 Cmd+Z로 복구할 수 있습니다.');
+    recheckLabCircuitIfRunning();
+    return;
+  }
+  if (!labActivePlacedId) return;
+  const removedPartId = labActivePlacedId;
+  const removedWireIds = new Set(labWires.filter(wire => wire.from.instanceId === removedPartId || wire.to.instanceId === removedPartId).map(wire => wire.id));
+  recordLabHistory();
+  labWires = labWires.filter(wire => !removedWireIds.has(wire.id));
+  labPlacedComponents = labPlacedComponents.filter(item => item.instanceId !== removedPartId);
+  labActivePlacedId = null;
+  document.getElementById('labSelectedInfo').hidden = true;
+  renderPlacedComponents();
+  renderCircuitWires();
+  updateLabCounts();
+  saveLabWorkspace();
+  setLabMessage('선택한 부품과 연결 전선을 삭제했습니다. Ctrl+Z 또는 Cmd+Z로 복구할 수 있습니다.');
+  recheckLabCircuitIfRunning();
+}
+
+function updateLabFullscreenButton() {
+  const root = document.getElementById('freeCreateView');
+  const button = document.getElementById('labFullscreenBtn');
+  if (!root || !button) return;
+  const active = root.classList.contains('lab-fullscreen');
+  button.textContent = active ? '전체화면 종료' : '전체화면';
+  button.setAttribute('aria-pressed', String(active));
+}
+
+async function toggleLabFullscreen(forceExit = false) {
+  const root = document.getElementById('freeCreateView');
+  if (!root) return;
+  const active = root.classList.contains('lab-fullscreen');
+  if (forceExit || active) {
+    root.classList.remove('lab-fullscreen');
+    root.dataset.browserFullscreen = '';
+    if (document.fullscreenElement === root && document.exitFullscreen) {
+      try { await document.exitFullscreen(); } catch (_) { /* CSS layout remains available */ }
+    }
+  } else {
+    root.classList.add('lab-fullscreen');
+    if (root.requestFullscreen) {
+      try {
+        await root.requestFullscreen();
+        root.dataset.browserFullscreen = 'true';
+      } catch (_) {
+        root.dataset.browserFullscreen = '';
+      }
+    }
+  }
+  updateLabFullscreenButton();
+  requestAnimationFrame(() => { renderPlacedComponents(); renderCircuitWires(); });
+}
 
 const LAB_TERMINAL_LABELS = {
   battery: ['+', '−'], 'battery-1v5': ['+', '−'], 'battery-3v': ['+', '−'], 'battery-6v': ['+', '−'],
@@ -178,8 +299,9 @@ function getLabPinLayout(component) {
 function initCircuitWorkbench() {
   const library = document.getElementById('labPowerComponents');
   const board = document.getElementById('labCircuitBoard');
+  const boardSurface = document.getElementById('labBoardSurface');
   const breadboard = document.getElementById('labBreadboard');
-  if (!library || !board || !breadboard || typeof VOLTAIC_DATA === 'undefined' || !VOLTAIC_DATA.components) return;
+  if (!library || !board || !boardSurface || !breadboard || typeof VOLTAIC_DATA === 'undefined' || !VOLTAIC_DATA.components) return;
 
   const panel = library.closest('.lab-component-panel');
   const categorySections = panel?.querySelectorAll('.lab-component-category');
@@ -218,7 +340,11 @@ function initCircuitWorkbench() {
     library.querySelectorAll('[data-lab-part]').forEach(button => button.addEventListener('click', () => {
       if (labSuppressClick) { labSuppressClick = false; return; }
       labSelectedComponent = VOLTAIC_DATA.components.find(part => part.id === button.dataset.labPart);
+      labActivePlacedId = null;
+      labSelectedWireId = null;
       renderLibrary();
+      renderPlacedComponents();
+      renderCircuitWires();
       document.getElementById('labSelectedInfo').hidden = false;
       document.getElementById('labSelectedName').textContent = labSelectedComponent.nameKo;
       document.getElementById('labSelectedDescription').textContent = `${labSelectedComponent.nameEn} · ${labSelectedComponent.category} · ${labSelectedComponent.summary}`;
@@ -295,9 +421,9 @@ function initCircuitWorkbench() {
       return;
     }
     if (!labSelectedComponent || !event.target.closest('#labBreadboard') || event.target.closest('.lab-component-token')) return;
-    const rect = board.getBoundingClientRect();
     const layerRect = document.getElementById('labComponentsLayer').getBoundingClientRect();
     const layout = getLabPinLayout(labSelectedComponent);
+    const rect = boardSurface.getBoundingClientRect();
     const x = Math.max(4, Math.min(rect.width - layout.width, event.clientX - layerRect.left - layout.width / 2));
     const y = Math.max(4, Math.min(rect.height - layout.height, event.clientY - layerRect.top - layout.height / 2));
     placeSelectedComponent(x, y);
@@ -309,8 +435,8 @@ function initCircuitWorkbench() {
       const deltaX = event.clientX - labDragging.startX;
       const deltaY = event.clientY - labDragging.startY;
       if (!labDragging.moved && Math.hypot(deltaX, deltaY) < 5) return;
+      if (!labDragging.moved) recordLabHistory();
       labDragging.moved = true;
-      labSuppressClick = true;
       const item = labPlacedComponents.find(part => part.instanceId === labDragging.instanceId);
       if (!item) return;
       const layer = document.getElementById('labComponentsLayer');
@@ -326,7 +452,6 @@ function initCircuitWorkbench() {
       const deltaY = event.clientY - labLibraryDrag.startY;
       if (!labLibraryDrag.moved && Math.hypot(deltaX, deltaY) < 5) return;
       labLibraryDrag.moved = true;
-      labSuppressClick = true;
       const component = VOLTAIC_DATA.components.find(part => part.id === labLibraryDrag.componentId);
       if (!component) return;
       if (!labDragGhost) {
@@ -340,7 +465,7 @@ function initCircuitWorkbench() {
       return;
     }
     if (labWireStart) {
-      const rect = board.getBoundingClientRect();
+      const rect = boardSurface.getBoundingClientRect();
       renderCircuitWires({ x: event.clientX - rect.left, y: event.clientY - rect.top });
     }
   });
@@ -350,10 +475,11 @@ function initCircuitWorkbench() {
       const completedDrag = labDragging;
       labDragging = null;
       if (completedDrag.moved) {
-        labSuppressClick = true;
+        suppressImmediateLabClick();
         // Rebuild the component and terminal hit targets once the drag ends.
         renderPlacedComponents();
         renderCircuitWires();
+        saveLabWorkspace();
         recheckLabCircuitIfRunning();
       }
     }
@@ -363,7 +489,7 @@ function initCircuitWorkbench() {
     labDragGhost?.remove();
     labDragGhost = null;
     if (!drag.moved) return;
-    labSuppressClick = true;
+    suppressImmediateLabClick();
     const dropTarget = document.elementFromPoint(event.clientX, event.clientY)?.closest('#labCircuitBoard');
     if (!dropTarget) {
       setLabMessage('부품은 회로 작업판 위에 놓아 배치할 수 있습니다.');
@@ -387,70 +513,57 @@ function initCircuitWorkbench() {
     event.preventDefault();
     event.stopPropagation();
     labSuppressClick = false;
+    clearTimeout(labSuppressClickTimer);
+    labSuppressClickTimer = null;
   }, true);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && labWireStart) cancelWireConnection();
+    const editorVisible = !document.getElementById('freeCreateView')?.hidden;
+    const isTyping = event.target?.closest?.('input, textarea, select, [contenteditable="true"]');
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z' && !event.shiftKey && editorVisible && !isTyping) {
+      event.preventDefault();
+      undoLabAction();
+      return;
+    }
+    if ((event.key === 'Delete' || event.key === 'Backspace') && editorVisible && !isTyping) {
+      if (labActivePlacedId || labSelectedWireId) {
+        event.preventDefault();
+        deleteSelectedLabItem();
+        return;
+      }
+    }
+    if (event.key === 'Escape') {
+      const root = document.getElementById('freeCreateView');
+      if (root?.classList.contains('lab-fullscreen') && document.fullscreenElement !== root) {
+        toggleLabFullscreen(true);
+        return;
+      }
+      if (labWireStart) cancelWireConnection();
+    }
   });
 
   document.getElementById('labResetBtn')?.addEventListener('click', () => {
+    if (labPlacedComponents.length || labWires.length) recordLabHistory();
     stopLabCircuitSimulation({ resetStatus: true });
     labPlacedComponents = [];
     labWires = [];
     labSelectedComponent = null;
     labActivePlacedId = null;
     labSelectedWireId = null;
-    labHistory = [];
     cancelWireConnection();
-    localStorage.removeItem('voltaic_lab_draft');
-    localStorage.removeItem('voltaic_lab_wires');
     document.getElementById('labSelectedInfo').hidden = true;
     renderPlacedComponents();
     renderLibrary();
     updateLabCounts();
+    saveLabWorkspace();
     setLabMessage('작업판을 초기화했습니다.');
   });
-  document.getElementById('labDeleteBtn')?.addEventListener('click', () => {
-    if (labSelectedWireId) {
-      labWires = labWires.filter(wire => wire.id !== labSelectedWireId);
-      labHistory = labHistory.filter(entry => !(entry.type === 'wire' && entry.id === labSelectedWireId));
-      labSelectedWireId = null;
-      renderCircuitWires();
-      updateLabCounts();
-      setLabMessage('선택한 전선을 삭제했습니다.');
-      recheckLabCircuitIfRunning();
-      return;
-    }
-    if (!labActivePlacedId) return;
-    const removedWireIds = new Set(labWires.filter(wire => wire.from.instanceId === labActivePlacedId || wire.to.instanceId === labActivePlacedId).map(wire => wire.id));
-    labWires = labWires.filter(wire => !removedWireIds.has(wire.id));
-    labHistory = labHistory.filter(entry => entry.id !== labActivePlacedId && !removedWireIds.has(entry.id));
-    labPlacedComponents = labPlacedComponents.filter(item => item.instanceId !== labActivePlacedId);
-    labActivePlacedId = null;
-    document.getElementById('labSelectedInfo').hidden = true;
-    renderPlacedComponents();
-    renderCircuitWires();
-    updateLabCounts();
-    recheckLabCircuitIfRunning();
-  });
+  document.getElementById('labDeleteBtn')?.addEventListener('click', deleteSelectedLabItem);
+  document.getElementById('labDeleteSelectedBtn')?.addEventListener('click', deleteSelectedLabItem);
   document.getElementById('labRotateBtn')?.addEventListener('click', () => {
     const part = labPlacedComponents.find(item => item.instanceId === labActivePlacedId);
-    if (part) { part.rotation = (part.rotation + 90) % 360; renderPlacedComponents(); renderCircuitWires(); recheckLabCircuitIfRunning(); }
+    if (part) { recordLabHistory(); part.rotation = (part.rotation + 90) % 360; renderPlacedComponents(); renderCircuitWires(); saveLabWorkspace(); recheckLabCircuitIfRunning(); }
   });
-  document.getElementById('labUndoBtn')?.addEventListener('click', () => {
-    const last = labHistory.pop();
-    if (!last) return;
-    if (last.type === 'wire') labWires = labWires.filter(wire => wire.id !== last.id);
-    else {
-      labPlacedComponents = labPlacedComponents.filter(item => item.instanceId !== last.id);
-      labWires = labWires.filter(wire => wire.from.instanceId !== last.id && wire.to.instanceId !== last.id);
-    }
-    labActivePlacedId = null;
-    labSelectedWireId = null;
-    renderPlacedComponents();
-    renderCircuitWires();
-    updateLabCounts();
-    recheckLabCircuitIfRunning();
-  });
+  document.getElementById('labUndoBtn')?.addEventListener('click', undoLabAction);
   document.getElementById('labRunBtn')?.addEventListener('click', () => {
     runLabCircuitSimulation();
   });
@@ -458,10 +571,29 @@ function initCircuitWorkbench() {
     stopLabCircuitSimulation();
   });
   document.getElementById('labSaveBtn')?.addEventListener('click', () => {
-    localStorage.setItem('voltaic_lab_draft', JSON.stringify(labPlacedComponents));
-    localStorage.setItem('voltaic_lab_wires', JSON.stringify(labWires));
+    saveLabWorkspace();
     setLabMessage('현재 작업을 이 브라우저에 저장했습니다.');
   });
+  document.getElementById('labGuideToggle')?.addEventListener('click', () => {
+    const guide = document.getElementById('labGuideContent');
+    guide.hidden = !guide.hidden;
+    document.getElementById('labGuideToggle').textContent = guide.hidden ? 'ⓘ 사용 방법 보기' : 'ⓘ 사용 방법 닫기';
+  });
+  document.getElementById('labFullscreenBtn')?.addEventListener('click', () => toggleLabFullscreen());
+  document.addEventListener('fullscreenchange', () => {
+    const root = document.getElementById('freeCreateView');
+    if (!root) return;
+    if (document.fullscreenElement === root) {
+      root.classList.add('lab-fullscreen');
+      root.dataset.browserFullscreen = 'true';
+    } else if (root.dataset.browserFullscreen === 'true') {
+      root.classList.remove('lab-fullscreen');
+      root.dataset.browserFullscreen = '';
+    }
+    updateLabFullscreenButton();
+    requestAnimationFrame(() => { renderPlacedComponents(); renderCircuitWires(); });
+  });
+  initLabBoardSizeControls();
   updateLabCounts();
 }
 
@@ -469,6 +601,7 @@ function placeSelectedComponent(x, y) {
   if (!labSelectedComponent) return;
   const layout = getLabPinLayout(labSelectedComponent);
   const layer = document.getElementById('labComponentsLayer');
+  recordLabHistory();
   labPlacedComponents.push({
     instanceId: `${labSelectedComponent.id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     componentId: labSelectedComponent.id,
@@ -477,15 +610,56 @@ function placeSelectedComponent(x, y) {
     terminalWidth: layout.width
   });
   labActivePlacedId = labPlacedComponents.at(-1).instanceId;
-  labHistory.push({ type: 'component', id: labActivePlacedId });
   labSelectedComponent = null;
   document.getElementById('labSelectedInfo').hidden = true;
   renderPlacedComponents();
   renderCircuitWires();
   updateLabCounts();
+  saveLabWorkspace();
   recheckLabCircuitIfRunning();
   document.querySelectorAll('.lab-library-item.selected').forEach(item => item.classList.remove('selected'));
   setLabMessage('부품을 배치했습니다. 단자를 클릭해 전선을 연결하세요.');
+}
+
+function initLabBoardSizeControls() {
+  const preset = document.getElementById('labBoardPreset');
+  const widthInput = document.getElementById('labBoardWidth');
+  const heightInput = document.getElementById('labBoardHeight');
+  const setSize = (requestedWidth, requestedHeight, selectedPreset = 'custom') => {
+    const surface = document.getElementById('labBoardSurface');
+    const breadboard = document.getElementById('labBreadboard');
+    if (!surface || !breadboard) return;
+    const presetSize = {
+      small: { width: 760, height: 320 },
+      medium: { width: 970, height: 350 },
+      large: { width: 1400, height: 650 }
+    }[selectedPreset];
+    const width = Math.max(660, Math.min(2400, Number(requestedWidth) || 970));
+    const height = Math.max(300, Math.min(1600, Number(requestedHeight) || 350));
+    const requiredWidth = Math.max(0, ...labPlacedComponents.map(item => item.x + (item.terminalWidth || 80) + 44), ...labWires.flatMap(wire => (wire.points || []).map(point => point.x + 8)));
+    const requiredHeight = Math.max(0, ...labPlacedComponents.map(item => item.y + 80 + 70), ...labWires.flatMap(wire => (wire.points || []).map(point => point.y + 8)));
+    const finalWidth = Math.ceil(Math.max(width, requiredWidth));
+    const finalHeight = Math.ceil(Math.max(height, requiredHeight));
+    labBoardDimensions = { width: finalWidth, height: finalHeight };
+    breadboard.style.width = `${finalWidth}px`;
+    breadboard.style.height = `${finalHeight}px`;
+    surface.style.width = `${finalWidth + 44}px`;
+    surface.style.height = `${finalHeight + 70}px`;
+    if (widthInput) widthInput.value = String(finalWidth);
+    if (heightInput) heightInput.value = String(finalHeight);
+    if (preset) preset.value = presetSize && presetSize.width === finalWidth && presetSize.height === finalHeight ? selectedPreset : 'custom';
+    localStorage.setItem('voltaic_lab_board_size', JSON.stringify(labBoardDimensions));
+    requestAnimationFrame(() => { renderPlacedComponents(); renderCircuitWires(); });
+  };
+  const savedSize = JSON.parse(localStorage.getItem('voltaic_lab_board_size') || 'null');
+  setSize(savedSize?.width || 970, savedSize?.height || 350, savedSize ? 'custom' : 'medium');
+  preset?.addEventListener('change', () => {
+    const dimensions = { small: [760, 320], medium: [970, 350], large: [1400, 650] }[preset.value];
+    if (dimensions) setSize(...dimensions, preset.value);
+  });
+  const updateCustomSize = () => setSize(widthInput.value, heightInput.value, 'custom');
+  widthInput?.addEventListener('change', updateCustomSize);
+  heightInput?.addEventListener('change', updateCustomSize);
 }
 
 function getPinSourcePolarity(componentId, label) {
@@ -496,7 +670,7 @@ function getPinSourcePolarity(componentId, label) {
 
 function renderPlacedComponents() {
   const layer = document.getElementById('labComponentsLayer');
-  const board = document.getElementById('labCircuitBoard');
+  const board = document.getElementById('labBoardSurface');
   if (!layer || !board) return;
   const tokenMarkup = [];
   const pinMarkup = [];
@@ -619,7 +793,7 @@ function getWireEndpoint(element) {
 
 function resolveWireEndpoint(endpoint) {
   if (!endpoint) return null;
-  const board = document.getElementById('labCircuitBoard');
+  const board = document.getElementById('labBoardSurface');
   const boardRect = board.getBoundingClientRect();
   let element = null;
   if (endpoint.kind === 'pin') {
@@ -663,12 +837,13 @@ function handleWireEndpointClick(element) {
   if (!from || !to) { cancelWireConnection(); return; }
   const invalid = isInvalidWireCandidate(from, to);
   const wire = { id: `wire-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, from: labWireStart, to: endpoint, invalid };
+  recordLabHistory();
   labWires.push(wire);
-  labHistory.push({ type: 'wire', id: wire.id });
   labSelectedWireId = wire.id;
   cancelWireConnection(false);
   renderCircuitWires();
   updateLabCounts();
+  saveLabWorkspace();
   setLabMessage(invalid
     ? '잘못된 연결입니다. 같은 단자 그룹을 다시 연결했거나 전원 양극과 음극을 직접 단락했습니다. 전선이 보라색으로 표시됩니다.'
     : '전선을 연결했습니다. 전선을 클릭해 선택하고 삭제 버튼으로 제거할 수 있습니다.');
@@ -725,7 +900,7 @@ function cancelWireConnection(redraw = true) {
 
 function renderCircuitWires(cursor = null) {
   const svg = document.getElementById('labWireLayer');
-  const board = document.getElementById('labCircuitBoard');
+  const board = document.getElementById('labBoardSurface');
   if (!svg || !board) return;
   if (!svg.dataset.wireDragEventsReady) {
     svg.dataset.wireDragEventsReady = 'true';
@@ -734,6 +909,7 @@ function renderCircuitWires(cursor = null) {
       const deltaX = event.clientX - labWireDragging.startX;
       const deltaY = event.clientY - labWireDragging.startY;
       if (!labWireDragging.moved && Math.hypot(deltaX, deltaY) < 4) return;
+      if (!labWireDragging.moved) recordLabHistory();
       labWireDragging.moved = true;
       const wire = labWires.find(item => item.id === labWireDragging.wireId);
       if (!wire) return;
@@ -755,7 +931,7 @@ function renderCircuitWires(cursor = null) {
       const completedWireDrag = labWireDragging;
       labWireDragging = null;
       if (!completedWireDrag.moved) return;
-      labSuppressClick = true;
+      suppressImmediateLabClick();
       localStorage.setItem('voltaic_lab_wires', JSON.stringify(labWires));
       renderCircuitWires();
       setLabMessage('전선 경로를 옮겼습니다. 양쪽 단자의 연결은 그대로 유지됩니다.');
