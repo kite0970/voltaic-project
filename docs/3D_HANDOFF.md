@@ -1,149 +1,105 @@
-# Handoff: VOLTAIC 3D 에셋 파이프라인 · 회로 시뮬레이터 · 신규 부품(Phase 1~4) 인수인계 가이드
+# Handoff: VOLTAIC 3D Tier-1 에셋 파이프라인 · VR 동기화 · 스마트 도어락 시연 스탠드 인수인계 가이드
 
-> **최종 갱신일**: 2026-11-24
-> **작업 루트**: `/Users/kimsuyeon/Downloads/3d` (앱 저장소: `voltaic-project/`)
+> **최종 갱신일**: 2026-12-01  
+> **작업 루트**: `/Users/kimsuyeon/Downloads/3d` (앱 저장소: `voltaic-project/`)  
 > **연결 원격 저장소**: `https://github.com/kite0970/voltaic-project.git`
 
 ---
 
-## 1. 현재 Git 브랜치 및 워킹 트리 상태
+## 1. 현재 Git 브랜치 및 검증 상태
 
 | 로컬 브랜치 | 원격 추적 브랜치 | 최신 커밋 | 비고 |
 |---|---|---|---|
-| `main` *(현재 체크아웃)* | `origin/main` | `12e49d0` Soften connection feedback and circuit buzzer audio | `origin/main` 최신 커밋(`circuit-lab-vr/`, `README.md`) 반영 완료. 아래 로컬 3D/도면/신규 GLB 작업은 **미커밋(Uncommitted)** 상태로 보존 중 |
-| `circuit-diagram` | `origin/circuit-diagram` | `d386726` feat: 전기기능사 실기 시퀀스 회로도 및 PLC 래더 산업 제어 시뮬레이터 신규 탭 추가 | 최신 커밋 추적 생성 완료. 로컬 3D 에디터와는 **아직 병합하지 않음** (요청 전까지 분리 유지) |
-| `3d-only` | `origin/3d-only` | `3e8a637` Add 3D circuit builder, 36 GLB models, and external embed bridge (standalone) | 초기 36종 GLB 기준 독립 스냅샷 (최신 단자대·저항 UV·신규 20종 GLB는 아직 미푸시) |
+| `main` *(현재 체크아웃)* | `origin/main` | `12e49d0` Soften connection feedback and circuit buzzer audio | 로컬 워킹 트리에 **60종 Tier-1 GLB 업그레이드 + `circuit-lab-vr` 38종 동기화 + Draco/WebP 압축 미러 + 문서/스크립트**가 반영되어 있음 (미커밋 상태) |
+| `3d-only` | `origin/3d-only` | `466749b` feat: Phase 1~4 3D GLB 58종(VR 검증 완료) 및 Smart Door Lock 5단계 실습 회로·2D↔3D 연동 업로드 | 이전 1차 업로드본 (이번 Tier-1 60종 업그레이드 반영 전) |
+| `circuit-diagram` | `origin/circuit-diagram` | `d386726` feat: 전기기능사 실기 시퀀스 회로도 및 PLC 래더 산업 제어 시뮬레이터 신규 탭 추가 | 로컬 3D 에디터와는 아직 미병합 (분리 유지) |
 
-### 주의사항 (테스트/설정)
-- `origin/main` 업데이트로 독립 VR 프로젝트 `voltaic-project/circuit-lab-vr/`가 추가되었습니다.
-- `circuit-lab-vr/src/*.test.js`(15개)는 `node:test` 기반 파일이므로 루트에서 `npm test` 실행 시 Vitest가 함께 탐지합니다.
-  - 기존 루트 `src/` **13개 스위트 · 168개 테스트는 모두 통과**합니다.
-  - 추후 로컬 설정 정리 시 `vitest.config.ts`에 `test: { exclude: ["circuit-lab-vr/**", "node_modules/**"] }`를 추가하면 깔끔하게 분리됩니다.
+### 보존 대상 (미수정)
+- `peri-main/`: 요청에 따라 **일절 건드리지 않음** (기존 Tier-1 완료 상태 유지)
+- `electronics_components/`: 원본 raw GLTF / `.skp` 백업으로 **미수정 보존**
+- `voltaic-project/src/lib/circuit/catalog.ts`, `models3d.ts`: **삼성 도어락 미등록 유지** (기존 32종 카탈로그·44개 메타데이터 그대로 유지)
 
----
-
-## 2. 현재까지 완료된 작업 요약 (Done)
-
-### A. 3D 회로 빌더 · 외부 임베드 · 기본 28종 카탈로그 (웹 연동 완료)
-1. **기본 27종 + 외부 연결 단자대(`terminalBlock`) = 총 28종 `ComponentType` 2D/3D 등록 완료**
-   - [models3d.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.ts), [models3d.test.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/models3d.test.ts): 28종 대표 모델 + 전압별 배터리 6종 + 보조 변형 4종 = **38개 `.glb` 메타데이터 및 단자 좌표 등록·검증 완료**.
-2. **외부 기기 연결용 다목적 DC 컨트롤러 (E-303) 2D 도면 및 실사용 검수 완료**
-   - 2D 회로도([controller-schematic-2d.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/controller-schematic-2d.svg)) 및 3D 치수 반영 배치도([controller-layout-2d.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/controller-layout-2d.svg)) 생성 완료.
-   - 7가지 실사용 전기 시나리오 + 3D 바운딩 박스 간섭 자동 검수([controller.test.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/controller.test.ts)) 통과.
-3. **단일 저항 3D 모델(`resistor.glb`) IEC 60062 색띠 UV 텍스처 실시간 교체 시스템 완료**
-   - [upgrade_resistor_uv.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_resistor_uv.py): 세라믹 몸통 전체에 원통형 `TEXCOORD_0` 부여.
-   - [resistorColorCode.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/circuit/resistorColorCode.ts): 4색띠/5색띠 인코더·디코더 및 동적 `CanvasTexture` 생성기.
-   - [Inspector.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/Inspector.tsx), [CircuitCanvas3D.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/CircuitCanvas3D.tsx), [/test-3d/page.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/app/test-3d/page.tsx): 단일 저항 모델에서 4/5색띠, 허용오차, 개별 색띠 클릭 조작 시 지오메트리 변경 없이 텍스처만 실시간 교체.
-4. **3D 독립 빌더 및 외부 임베드 브릿지 완료**
-   - `/3d` ([Standalone3DBuilder.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/Standalone3DBuilder.tsx)), `/test-3d`, [bridge.ts](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/lib/embed/bridge.ts), [EmbedModal.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/src/components/editor/EmbedModal.tsx), [external-host-demo.html](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/external-host-demo.html).
-
-### B. 신규 회로 부품 분석 및 Phase 1~4 20종 GLB 제작·패키징 완료 (웹 코드 미등록 상태)
-- 분석 대상: `Smart-Door-Lock-System-main/`(아두이노 RFID+키패드 도어락) 및 `origin/circuit-diagram`(Q-Net 2025-2026 전기기능사 실기 + PLC 래더)
-- 상세 부품 대조표: [3D_PARTS_ROADMAP.md](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/docs/3D_PARTS_ROADMAP.md)
-- **`public/models/` 전체 `.glb` 에셋 수**: 기존 38종 + 신규 20종 = **총 58개 `.glb` 완비**
-  - 모든 파일 glTF 2.0 표준 준수, 외부 URI 0건, `extensionsRequired` 없음, `1 unit = 1 mm`, Y-up 수평 정렬, `accessors[0].min[1] == 0.0`, X/Z 원점 정렬.
-  - **VR 웹(`circuit-lab-vr` Three.js `GLTFLoader` + `glb-model.jsx` + `audit-glb.py`) 전수 호환성 감사 통과**: **58/58 PASSED · 0 FAILED · 0 WARNINGS** (전 텍스처 POT 2의 거듭제곱 규격화, `arduinoUno.glb` VRAM 17.33MB→8.33MB 절감, `relay_8p.glb` `Cover_Clear` 분리 적용).
+### 테스트 · 감사 · 빌드 검증 상태 (2026-12-01 기준)
+- **Tier-1 GLB 전수 품질 감사 (`audit_tier1_glbs.py`)**: **60/60 PASSED · 0 FAILED** (`22.81 MB`, `158,013 tris`, **ORM 60/60**, **Normal 60/60**, **Vertex AO `COLOR_0` 60/60**, **POT 텍스처 100%**, `Y_min == 0.0`, 외부 URI 0건)
+- **Draco+WebP 압축 미러 (`public/models_compressed/`)**: **60/60 압축 완료** (`22.81 MB → 4.13 MB`, **-81.9%** 절감)
+- **루트 테스트 (`npm --prefix voltaic-project test`)**: **14/14 파일 · 194/194 테스트 통과** (`models3d.test.ts`, `smartDoorLock.test.ts` 도어락 배선 판정 6종 포함, `controller.test.ts` 등)
+- **프로덕션 빌드 (`npm --prefix voltaic-project run build`)**: Next.js 15.5.4 타입 체크 · 린트 · 정적 페이지(7/7) 빌드 성공
+- **VR 앱 (`circuit-lab-vr`)**: 38/38 Tier-1 GLB 동기화 완료, Three.js `GLTFLoader` **38/38 파싱 성공** (`validate-glb.mjs`), `model-registry.json` SHA-256/폴리곤 갱신, **`npm test` 126/126 테스트 전원 통과**
 
 ---
 
-## 3. 신규 제작·패키징 완료된 20종 GLB 사양표 (`public/models/`)
+## 2. 완료된 작업 요약 (Done)
 
-> 아래 20종은 `.glb` 파일 생성·검수까지 완료되었으며, 사용자 요청에 따라 **`models3d.ts` / `catalog.ts` / 웹 3D 에디터 코드에는 아직 등록하지 않은 상태**입니다.
+### A. 전수 58종 기존 3D 부품 Tier-1 고퀄리티 업그레이드 (`voltaic-project` + `circuit-lab-vr`)
+`peri-main`을 제외한 기존 58개 GLB 전체를 **Tier-1 스튜디오 PBR 표준**으로 업그레이드하고, `circuit-lab-vr/public/models/`의 대응 38종에 자동 동기화했습니다.
 
-### Phase 1: 기존 원본 GLTF/GLB 변환·정규화 패키징 (3종)
+- **업그레이드 전 상태**: 58종 전부 `ORM=0, Normal=0`, 그중 40종은 텍스처가 전혀 없는 단색 로우폴리.
+- **업그레이드 후 (58/58 완료)**:
+  - **공용 엔진 ([tier1_pbr_core.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/tier1_pbr_core.py))**: 베벨/챔퍼 박스, 라쓰 회전체, 3D 널링, 헬리컬 스프링/필라멘트, 튜브 리드, 콤보 나사, 고속 PIL Sobel 3맵 PBR(BaseColor+ORM+Normal), Cavity Vertex AO(`COLOR_0`), glTF 2.0 `accessors[0]` 글로벌 바운딩 규격.
+  - **Wave 1 (18종)**: 기본 전자부품·전원·계측기 (`resistor` 원통형 색띠 UV `[0,1]` 보존, `capacitor` 100uF 슬리브, `led` 내부 다이/컵, `lamp` 헬리컬 필라멘트·E10 나사산, AA 홀더 코일 스프링, `battery_9v`·`battery_24v` 허니콤 SMPS, `ammeter`·`voltmeter`).
+  - **Wave 2 (14종)**: 스위치·릴레이·단자·브레드보드 (`potentiometer`·`pushButton`·`selectorSwitch`·`toggleSwitch`의 `circuit-lab-vr/src/glb-model.jsx` 회전/눌림 정점 분할 좌표 100% 보존, 400홀 `breadboard` 1024×1024 실크스크린+깊이 노멀맵 전면 재제작).
+  - **Wave 3 (4종)**: Smart Door Lock 모듈 (`mfrc522` 양각 13.56MHz 구리 안테나·QFN-32·SMD, `rfidCard`, `keypad4x4` 16개 3D 돔 키+은잉크 FPC 리본, `lcd1602_i2c` 독립 `[0,1]` UV `LCD_Screen` 보존).
+  - **Wave 4A/4B (19종)**: 산업제어·전기기능사·PLC (`breaker`, `contactor`, `thermalRelay`, `timer` `y>=50.6` 노브 보존, `pilotLamp`·`alarm` 프레넬 렌즈, `mccb_3p`, `eocr_12p`, `relay_8p` 투명 `Cover_Clear`+내부 구리 보빈 코일, `flickerRelay_8p`, `floatlessSwitch_8p`, `socket_12p/8p`, `acMotor3p` 방사형 냉각핀, `terminalBlock_din`, `pushButton_22mm`, `fuse_2p`, `tempController` 독립 `[0,1]` `TC_Display`, `plcUnit` 개별 LED 10개).
+  - **Wave 5 (3종 CC-BY 히어로)**: `arduinoUno`, `dcMotor`, `servo` — 원본 형상·치수·재질 슬롯명·CC-BY-4.0 크레딧 100% 유지 + 크리즈 가중 법선 + 3종 PBR(ORM/Normal) + Cavity Vertex AO 강화.
+- **Blender 5.0 EEVEE 6-시트 전수 시각 검수 완료**: 2차 폴리싱(원통 텍스트 좌우 보정, 공용 재질 측면 스와치 분리, 매트 블랙 명도 보정 등)까지 마무리.
 
-| 파일명 | 크기 | 치수 (`W × H × D` mm) | 주요 재질 슬롯 | 비고 / 라이선스 |
-|---|---:|---|---|---|
-| `arduinoUno.glb` | 530.9 KB | `75.49 × 11.92 × 53.34` | `Arduino_PCB`, `Arduino_USB_Port`, `Arduino_ATmega328P`, `Arduino_Header_*` 등 12종 | CC-BY-4.0 (`kakaeka`), 원본 4.4MB→531KB, VR VRAM 8.33MB 최적화, 수평(+Y)·1mm 정규화 |
-| `breadboard.glb` | 153.9 KB | `83.00 × 8.50 × 55.78` | `Breadboard_Body` | CC-BY-4.0 (`syukurmanhia3`), 400홀 하프 보드, `KHR_materials_pbrSpecularGlossiness`→표준 PBR 변환 완료 |
-| `breadboard_link.glb` | 261.7 KB | `9.69 × 10.68 × 4.87` | `Metal_Silver`, `Plastic_Red` | 브레드보드 점퍼 링크 클립 |
+### B. `Samsung+Electronic+Door+Lock.skp` VR 변환 & 가동형 시연 도어 스탠드 제작 (신규 2종, 총 60종)
+- 원본 [Samsung+Electronic+Door+Lock.skp](file:///Users/kimsuyeon/Downloads/3d/electronics_components/Samsung+Electronic+Door+Lock.skp)를 macOS `SketchUpAPI.framework`로 무손실 추출하여 치명적 결함(본체에서 39.5 m 떨어진 쓰레기 평면 66 tris로 인한 `10.8×4.3×39.5m` 바운딩 박스 왜곡, 비-POT `185×352` 저해상도 JPEG, ORM/Normal/AO 부재)을 완전히 해소했습니다.
+- **산출물 (정식 카탈로그 미등록 — 도어락 실험 전용 시연 프롭)**:
+  1. [public/models/samsungDoorLock.glb](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/models/samsungDoorLock.glb): 도어락 본체 단독 (`1,227.9 KB` / Draco+WebP `216.0 KB`, `12,428 tris`, `88.0 × 384.55 × 175.64 mm`, 브러시드 티타늄 + `512×1024` POT 피아노블랙 강화유리 + 아이스블루 발광 LED Emissive + Cavity AO).
+  2. [public/models/samsungDoorLockStand.glb](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/models/samsungDoorLockStand.glb): **웹페이지 연동용 일체형 가동 도어 스탠드** (`1,679.8 KB` / Draco+WebP `272.7 KB`, `14,864 tris`, `184.0 × 276.0 × 134.0 mm`).
+     - 받침대 + 다크 알루미늄 문틀(우측 데드볼트 스트라이크 포켓) + 다크 월넛 문짝 + 가동 데드볼트 + 0.5× 삼성 푸시풀 도어락 일체형.
+     - **내장 애니메이션 훅 (`asset.extras.animationHooks`)**:
+       - `Door_Pivot` (`[-69.0, 8.5, 0.0]`): `rotation.y` `0` (닫힘) ↔ `-0.84 rad` (`-48°` 바깥쪽 열림)
+       - `Deadbolt_Latch`: `position.x` `0` (잠금 돌출) ↔ `-13.5 mm` (후퇴)
+       - `Lock_TouchPanel_Glass`: 오프라인(`0`) / 잠금(`#93c5fd`) / 열림(`#34d399`) / 거부(`#ef4444`) Emissive 제어
+- **웹페이지 연동 구현 완료 (`src/` 반영)**: [docs/DOORLOCK_DEMO_WEB_PLAN.md](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/docs/DOORLOCK_DEMO_WEB_PLAN.md)
+  - `src/lib/smartDoorLock.ts`: `evaluateSmartDoorLockReadiness(doc, result)` 순수 배선·전원·과전압 판정 함수 추가.
+  - `src/components/editor/SmartDoorLockStageProp.tsx`: 작업 보드 **왼쪽 옆**(`[-375, 0, -10]`, `rotY = +0.32`) 독립 배치, **물리적 전선 미연결**, **카탈로그 미등록** 원칙으로 `Deadbolt_Latch` → `Door_Pivot` 2단계 개폐·`Lock_TouchPanel_Glass` LED 발광·거부 진동·RFID 카드 슬라이드 연출·상단 상태 HUD/원클릭 시험 제어 구현.
+  - `src/components/editor/CircuitCanvas3D.tsx`: 스마트 도어락 실험(`arduinoUno` 포함) 시 자동 마운트, 상단 배선 상태 칩·`"🚪 왼쪽 도어락 표시"` 토글, 자동 카메라 프레이밍 및 보드 부품(`U1/SV1/LCD1/RFID1/KP1`) 양방향 상태 동기화 적용 (`/` 및 `/3d` 모두 반영).
 
-### Phase 2: `Smart-Door-Lock-System-main` 신규 제작 (4종)
-
-| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / 특징 |
-|---|---:|---|---|
-| `mfrc522.glb` | 124.5 KB | `60.00 × 6.50 × 40.00` | `LED_Power`(발광), 8P 2.54mm SPI 헤더(`SDA~3.3V`), 13.56MHz 안테나 실크스크린 |
-| `rfidCard.glb` | 36.1 KB | `85.60 × 0.85 × 54.00` | ISO/IEC 14443A 표준 R3.18 라운드 PVC 카드, `RFID_Card_Front` |
-| `keypad4x4.glb` | 70.3 KB | `69.00 × 3.20 × 91.08` | 16개 양각 돔 키(`1~9, 0, A~D, *, #`) + 하단 8선 플랫 리본 + 8P 2.54mm 커넥터(`R1~R4, C1~C4`) |
-| `lcd1602_i2c.glb` | 118.3 KB | `80.00 × 19.00 × 36.00` | **독립 `[0,1]` UV `LCD_Screen`**(실시간 `CanvasTexture` 16×2 문자 교체 지원) + 후면 PCF8574 I2C 백팩/4P 헤더(`GND, VCC, SDA, SCL`) |
-
-### Phase 3: 전기기능사 공개문제 01번 핵심 부품 (9종)
-
-| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / Q-Net 9p 공인 핀맵 |
-|---|---:|---|---|
-| `mccb_3p.glb` | 89.4 KB | `75.00 × 68.00 × 130.00` | `MCCB_Lever`(차단기 레버), 3P 6단자(`1,3,5 → 2,4,6`) |
-| `eocr_12p.glb` | 77.0 KB | `54.00 × 68.20 × 70.00` | `LED_Power`, `LED_Trip`, 3개 설정 노브(`D-TIME/O-TIME/LOAD`), 12P(`1~6 / 7~12`) |
-| `relay_8p.glb` | 128.0 KB | `35.00 × 56.05 × 35.00` | `Cover_Clear` 투명 커버(VR `Glass` 발광 필터 분리) 내부 구리 코일·접점 + `LED_Coil` + 8P 옥탈 플러그 |
-| `flickerRelay_8p.glb` | 84.9 KB | `40.00 × 62.23 × 48.00` | `LED_Power`, `LED_Flicker`, 0~10초 다이얼(`2-7 COIL / 8-5 NC / 8-6 NO`) |
-| `floatlessSwitch_8p.glb` | 77.9 KB | `40.00 × 62.00 × 48.00` | `LED_Power`, `LED_Water`, `E1(7)/E2(8)/E3(1)` 수위 다이어그램 명판 |
-| `socket_12p.glb` | 170.9 KB | `48.00 × 26.35 × 68.00` | Q-Net 9p 표준 12P 소켓 (`1~6 / 7~12` 각인) + 12스크류 + DIN 클립 |
-| `socket_8p.glb` | 126.9 KB | `40.00 × 24.35 × 56.00` | Q-Net 9p 표준 8P 소켓 (**`6,5,4,3 / 7,8,1,2`** 각인) + 8스크류 + DIN 클립 |
-| `acMotor3p.glb` | 112.7 KB | `96.00 × 92.05 × 116.40` | `Motor_Shaft`(회전 슬롯), 냉각핀 주철 프레임 + 상단 단자함 명판(`U/V/W/PE`) |
-| `terminalBlock_din.glb` | 85.6 KB | `52.00 × 22.00 × 30.00` | DIN 4P 바리어 단자대(`TB1~TB4`) + 8스크류 + `L1/L2/L3/PE` 마커 스트립 |
-
-### Phase 4: 산업제어 확장 (4종)
-
-| 파일명 | 크기 | 치수 (`W × H × D` mm) | 동적 연동 슬롯 / 특징 |
-|---|---:|---|---|
-| `pushButton_22mm.glb` | 90.5 KB | `30.00 × 54.00 × 29.60` | `Button_Cap`(동적 적/녹 색상 & 눌림), Φ22mm 크롬 베젤 + 1a1b 4단자 |
-| `fuse_2p.glb` | 70.3 KB | `36.00 × 58.00 × 78.00` | `Fuse_Carrier`, `LED_Blown`, DIN 2P 10×38mm (`F1 L1` 갈색 / `F2 L3` 회색) |
-| `tempController.glb` | 105.5 KB | `48.40 × 66.70 × 48.00` | **독립 `[0,1]` UV `TC_Display`**(실시간 PV/SV 7-세그먼트 교체 지원) + `LED_Out` |
-| `plcUnit.glb` | 238.8 KB | `90.00 × 62.00 × 100.00` | **개별 동적 LED 10개**(`LED_Run`, `LED_Err`, `LED_I0~I3`, `LED_Q0~Q3`) + 상/하 16스크류 단자 |
+### C. 기존 3D 회로 빌더 · Smart Door Lock 5단계 커리큘럼 (유지 완료)
+- 기본 28종 + Smart Door Lock 4종(`arduinoUno`, `mfrc522`, `keypad4x4`, `lcd1602`) = 32종 `ComponentType` 2D/3D 연동, `resistor.glb` IEC 60062 실시간 색띠 UV, `SL-101~SL-105` 5단계 실습 회로, `/3d` 독립 빌더 및 `postMessage` 임베드 브릿지 모두 정상 작동 확인(`188/188` 통과).
 
 ---
 
-## 4. 자동화 스크립트 인덱스 (`voltaic-project/scripts/`)
+## 3. 자동화 스크립트 및 리포트 인덱스 (`voltaic-project/`)
 
-| 스크립트 | 용도 | 실행 명령 |
+| 파일 | 용도 | 실행 명령 |
 |---|---|---|
-| [optimize_all.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/optimize_all.py) | `electronics_components/` Blender 5.0 폴리곤 최적화 | `Blender --background --python scripts/optimize_all.py` |
-| [fix_section4.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/fix_section4.py) | PBR 재질 분할·mm 스케일·원점 정규화·모터/서보 추출 | `python3 scripts/fix_section4.py` |
-| [generate_missing_parts.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_missing_parts.py) | 기본 카탈로그 누락 부품 18종 생성 | `python3 scripts/generate_missing_parts.py` |
-| [package_glb_models.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/package_glb_models.py) | 기본 38종 `.glb` 패키징 (`terminalBlock` 포함) | `python3 scripts/package_glb_models.py` |
-| [upgrade_resistor_uv.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_resistor_uv.py) | `resistor.glb` 원통형 UV(`TEXCOORD_0`) 업그레이드 | `python3 scripts/upgrade_resistor_uv.py` |
-| [export_controller_2d_svg.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/export_controller_2d_svg.tsx) | E-303 컨트롤러 2D 회로도/배치도 SVG 출력 모듈 | `controller.test.ts`에서 호출 |
-| [package_extra_models.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/package_extra_models.py) | **Phase 1**: `arduinoUno.glb`, `breadboard.glb`, `breadboard_link.glb` 패키징 | `python3 scripts/package_extra_models.py` |
-| [generate_phase2_smartlock.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase2_smartlock.py) | **Phase 2**: Smart Lock 4종 신규 GLB 생성 | `python3 scripts/generate_phase2_smartlock.py` |
-| [generate_phase3_industrial.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase3_industrial.py) | **Phase 3**: 전기기능사 핵심 9종 신규 GLB 생성 | `python3 scripts/generate_phase3_industrial.py` |
-| [generate_phase4_controls.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/generate_phase4_controls.py) | **Phase 4**: 산업제어 확장 4종 신규 GLB 생성 | `python3 scripts/generate_phase4_controls.py` |
-| [export_smartlock_2d_svgs.tsx](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/export_smartlock_2d_svgs.tsx) | **Smart Door Lock 5단계 2D 회로도/3D 연동 SVG 출력** (`SL-101`~`SL-105`) | `smartDoorLock.test.ts`에서 호출 |
+| [scripts/tier1_pbr_core.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/tier1_pbr_core.py) | 공용 Tier-1 지오메트리·Sobel 3맵 PBR·Vertex AO·GLB 2.0 코어 엔진 | 모듈 임포트 |
+| [scripts/upgrade_tier1_wave1_basic.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave1_basic.py) | Wave 1: 기본 전자·전원·계측 18종 Tier-1 생성 | `python3 scripts/upgrade_tier1_wave1_basic.py` |
+| [scripts/upgrade_tier1_wave2_switches.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave2_switches.py) | Wave 2: 스위치·릴레이·단자·브레드보드 14종 Tier-1 생성 | `python3 scripts/upgrade_tier1_wave2_switches.py` |
+| [scripts/upgrade_tier1_wave3_smartlock.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave3_smartlock.py) | Wave 3: Smart Door Lock 4종 Tier-1 생성 | `python3 scripts/upgrade_tier1_wave3_smartlock.py` |
+| [scripts/upgrade_tier1_wave4a_industrial.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave4a_industrial.py) | Wave 4A: 산업제어·차단기·릴레이 10종 Tier-1 생성 | `python3 scripts/upgrade_tier1_wave4a_industrial.py` |
+| [scripts/upgrade_tier1_wave4b_plc_exam.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave4b_plc_exam.py) | Wave 4B: 전기기능사·모터·온도조절기·PLC 9종 Tier-1 생성 | `python3 scripts/upgrade_tier1_wave4b_plc_exam.py` |
+| [scripts/upgrade_tier1_wave5_ccby_blender.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/upgrade_tier1_wave5_ccby_blender.py) | Wave 5: CC-BY 3종(`arduinoUno`, `dcMotor`, `servo`) PBR+AO 강화 | `python3 scripts/upgrade_tier1_wave5_ccby_blender.py` |
+| [scripts/convert_samsung_doorlock.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/convert_samsung_doorlock.py) | `Samsung+Electronic+Door+Lock.skp` → Tier-1 `samsungDoorLock.glb` 변환 | `DYLD_LIBRARY_PATH="/Applications/SketchUp 2024/SketchUp.app/Contents/Frameworks" python3 scripts/convert_samsung_doorlock.py` |
+| [scripts/build_samsung_doorlock_stand.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/build_samsung_doorlock_stand.py) | 가동형 시연 도어 스탠드 `samsungDoorLockStand.glb` 생성 | `python3 scripts/build_samsung_doorlock_stand.py` |
+| [scripts/audit_tier1_glbs.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/audit_tier1_glbs.py) | 60종 전수 PBR(ORM/Normal)·POT·Vertex AO·바운딩 감사 | `python3 scripts/audit_tier1_glbs.py` |
+| [scripts/sync_and_compress_tier1.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/sync_and_compress_tier1.py) | `circuit-lab-vr` 38종 동기화 + 60종 Draco/WebP 압축 미러 생성 | `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/sync_and_compress_tier1.py` |
+| [scripts/render_tier1_showcase.py](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/scripts/render_tier1_showcase.py) | Blender 5.0 EEVEE 6-시트 전수 클로즈업 시각 검수 렌더링 | `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/render_tier1_showcase.py` |
+| [public/models/tier1_upgrade_report.json](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/models/tier1_upgrade_report.json) | 60종 전수 감사 결과 JSON (`60/60 PASSED`) | 자동 생성 |
+| [public/models_compressed/compression_report.json](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/models_compressed/compression_report.json) | 60종 Draco+WebP 압축 리포트 (`22.81 MB → 4.13 MB, -81.9%`) | 자동 생성 |
 
 ---
 
-## 5. Smart Door Lock 5단계 실습 회로 & 2D↔3D 연동 (완료)
+## 4. 다음 작업자 / 세션 권장 작업 (Next Steps)
 
-`Smart-Door-Lock-System-main`의 핀맵(`Codes/Diagram.json` · `Codes/Sketch.ino`)을 그대로 따르면서, 실물 LED 보호용 `220Ω` 저항(`R1`, `R2`)을 추가한 5단계 누적 실습 커리큘럼을 웹 에디터·도면·메이커 프로젝트·템플릿·`/test-3d`에 완전 통합했습니다.
-
-| 도면 번호 | 단계 | 추가 부품 | 2D 회로도 SVG | 핵심 핀 연결 |
-|---|---|---|---|---|
-| `SL-101` | 1단계: 전원·상태 LED·부저 | `U1`(Arduino Uno), `R1`/`R2`(220Ω), `LED1`(초록), `LED2`(빨강), `BZ1` | [smartlock-step1.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step1.svg) | `D7→R1→LED1`, `D8→R2→LED2`, `A0→BZ1` |
-| `SL-102` | 2단계: SG90 서보 잠금장치 | `SV1`(SG90 Servo) | [smartlock-step2.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step2.svg) | `5V→V+`, `GND→GND`, `D6→SIG` (`0°↔90°`) |
-| `SL-103` | 3단계: 16×2 I2C LCD | `LCD1`(1602 I2C LCD) | [smartlock-step3.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step3.svg) | `5V→VCC`, `GND→GND`, `A4→SDA`, `A5→SCL` |
-| `SL-104` | 4단계: MFRC522 RFID 리더 | `RFID1`(MFRC522 3.3V SPI) | [smartlock-step4.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step4.svg) | **`3.3V→3.3V`**, `D10→SDA`, `D13→SCK`, `D11→MOSI`, `D12→MISO`, `D9→RST` |
-| `SL-105` | 5단계(완성): 4×4 키패드 | `KP1`(4×4 멤브레인 키패드) | [smartlock-step5.svg](file:///Users/kimsuyeon/Downloads/3d/voltaic-project/public/smartlock-step5.svg) | `R1~R3→A1~A3`, `R4→D0`, `C1~C4→D2~D5` |
-
-- **2D ↔ 3D 매끄러운 연동 구현**:
-  - `models3d.ts`: `arduinoUno`, `mfrc522`, `keypad4x4`, `lcd1602`의 실측 mm 핀 좌표(상·하 헤더 핀 22개 포함) 등록 및 전 단계 3D 바운딩 박스 간섭 **0건** + 2D 직교 배선 fallback **0건** 자동 테스트 검증.
-  - `CircuitCanvas3D.tsx`: `LCD_Screen` 실시간 5×7 도트매트릭스 `CanvasTexture` 렌더링, `mfrc522` `LED_Power` 발광, `SG90` 3D 래치 암 `0°↔90°` 실시간 회전 애니메이션, 3D 상에서 `U1` 더블클릭 즉시 잠금/해제 토글.
-  - `simulate.ts` & `Inspector.tsx`: Arduino Uno 자체 5V/3.3V 전원·CMOS GPIO MNA 해석, **MFRC522를 5V에 잘못 연결 시 `rfid-overvoltage` 과전압 경고** 검출, Inspector에서 RFID 카드 태그(등록/미등록) 및 4×4 키패드 `1234#` 직접 입력 시뮬레이션.
-- **검증 결과**: `npm test` **14/14 파일 · 188/188 테스트 통과**, `npm run build` **Next.js 프로덕션 빌드 및 정적 페이지 7/7 성공**.
+1. **브라우저 실기 육안 검수 (`/3d` 및 `/` 3D 뷰)**
+   - `SL-105` 로드 시 왼쪽 삼성 도어락 스탠드 배치, 카드/비밀번호 열림·거부 진동·전선 1가닥 제거 시 즉시 오프라인 전환 확인.
+2. **전기기능사 01번 / PLC 제어함 3D 데모 확장**
+   - Tier-1 업그레이드 완료된 Phase 3~4 GLB(`mccb_3p`, `fuse_2p`, `eocr_12p`, `relay_8p`, `flickerRelay_8p`, `floatlessSwitch_8p`, `socket_12p`, `socket_8p`, `acMotor3p`, `terminalBlock_din`, `pushButton_22mm`, `tempController`, `plcUnit`)를 필요 시 `catalog.ts`/`models3d.ts`에 등록해 제어함 실습 회로 확장.
+3. **Git 커밋 및 원격 푸시**
+   - `voltaic-project` 워킹 트리의 변경 사항(Tier-1 GLB 60종 + `models_compressed/` + `circuit-lab-vr/` 38종 동기화 + `docs/` + `scripts/`)을 검토 후 브랜치 커밋/푸시 (`public/models/Arduino/` 원본 Sketchfab 덤프는 기존과 동일하게 제외 권장).
 
 ---
 
-## 6. 다음 세션 권장 작업 (Next Steps)
-
-1. **전기기능사 01번 / PLC 제어함 3D 데모 확장**
-   - Phase 3~4 GLB(`mccb_3p`, `fuse_2p`, `eocr_12p`, `contactor`, `relay_8p`, `timer`, `flickerRelay_8p`, `floatlessSwitch_8p`, `acMotor3p`, `tempController`, `plcUnit`)를 `catalog.ts`/`models3d.ts`에 등록하고 제어함 실습 회로 구성.
-2. **브랜치 통합 및 Git 푸시**
-   - 필요 시 `circuit-diagram` 브랜치(`ExamSequenceViewer`, `PlcLadderViewer`)의 2개 탭 통합 후 원격 브랜치 커밋 및 푸시.
-
----
-
-## 7. 라이선스 크레딧 요약 (CC-BY-4.0 필수 표기 대상)
+## 5. 라이선스 크레딧 요약 (CC-BY-4.0 필수 표기 대상)
 
 | 모델 | 출처 / 작성자 | 라이선스 |
 |---|---|---|
 | `dcMotor.glb`, `servo.glb` | "Electronics Components" by `Aficionado` (Sketchfab) | CC-BY-4.0 |
 | `arduinoUno.glb` | "Arduino Uno" by `kakaeka` (Sketchfab) | CC-BY-4.0 |
-| `breadboard.glb` | "Breadboard Arduino" by `syukurmanhia3` (Sketchfab) | CC-BY-4.0 |
-| 그 외 절차적/CAD 생성 모델 54종 | VOLTAIC 자체 파이프라인 생성 | 프로젝트 라이선스 |
+| `samsungDoorLock.glb`, `samsungDoorLockStand.glb` | `electronics_components/Samsung+Electronic+Door+Lock.skp` 원본 변환 + VOLTAIC Tier-1 스탠드/PBR 업그레이드 | 원본 출처 준수 |
+| 그 외 자체 Tier-1 절차적/CAD 생성 모델 55종 (`breadboard.glb` 전면 재제작 포함) | VOLTAIC Tier-1 파이프라인 자체 생성 | 프로젝트 라이선스 |

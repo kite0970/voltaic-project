@@ -1,0 +1,912 @@
+{
+  "tier": "Tier 1 Upgraded (3-Map PBR BaseColor+ORM+Normal, Cavity Vertex AO, Chamfered CAD)",
+  "totalFiles": 60,
+  "passed": 60,
+  "failed": 0,
+  "totalMB": 22.81,
+  "totalTris": 158013,
+  "ormCoverage": "60/60",
+  "normalCoverage": "60/60",
+  "parts": [
+    {
+      "file": "acMotor3p.glb",
+      "kb": 556.1,
+      "tris": 3830,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        96.0,
+        92.05,
+        116.4
+      ],
+      "errors": []
+    },
+    {
+      "file": "alarm.glb",
+      "kb": 341.2,
+      "tris": 2152,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 7,
+      "dimsMm": [
+        52.0,
+        54.0,
+        52.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "ammeter.glb",
+      "kb": 355.5,
+      "tris": 2186,
+      "mats": 7,
+      "ormMats": 7,
+      "normalMats": 7,
+      "images": 12,
+      "dimsMm": [
+        48.0,
+        23.05,
+        72.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "arduinoUno.glb",
+      "kb": 979.7,
+      "tris": 8136,
+      "mats": 12,
+      "ormMats": 12,
+      "normalMats": 12,
+      "images": 27,
+      "dimsMm": [
+        75.49,
+        11.92,
+        53.34
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery.glb",
+      "kb": 122.4,
+      "tris": 538,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 6,
+      "dimsMm": [
+        26.02,
+        17.13,
+        47.87
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_12v.glb",
+      "kb": 1413.0,
+      "tris": 10008,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        125.6,
+        16.0,
+        62.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_1_5v.glb",
+      "kb": 305.8,
+      "tris": 1636,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        19.2,
+        16.0,
+        62.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_24v.glb",
+      "kb": 500.4,
+      "tris": 3222,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 12,
+      "dimsMm": [
+        78.0,
+        32.25,
+        110.1
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_3v.glb",
+      "kb": 464.5,
+      "tris": 2832,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        34.4,
+        16.0,
+        62.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_6v.glb",
+      "kb": 780.1,
+      "tris": 5224,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        64.8,
+        16.0,
+        62.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "battery_9v.glb",
+      "kb": 122.4,
+      "tris": 538,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 6,
+      "dimsMm": [
+        26.02,
+        17.13,
+        47.87
+      ],
+      "errors": []
+    },
+    {
+      "file": "breadboard.glb",
+      "kb": 66.2,
+      "tris": 312,
+      "mats": 1,
+      "ormMats": 1,
+      "normalMats": 1,
+      "images": 3,
+      "dimsMm": [
+        83.0,
+        8.5,
+        55.78
+      ],
+      "errors": []
+    },
+    {
+      "file": "breadboard_link.glb",
+      "kb": 92.5,
+      "tris": 432,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        9.69,
+        10.68,
+        4.87
+      ],
+      "errors": []
+    },
+    {
+      "file": "breaker.glb",
+      "kb": 235.6,
+      "tris": 1138,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 10,
+      "dimsMm": [
+        18.0,
+        72.0,
+        59.8
+      ],
+      "errors": []
+    },
+    {
+      "file": "buzzer.glb",
+      "kb": 224.3,
+      "tris": 1016,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        12.0,
+        14.65,
+        12.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "capacitor.glb",
+      "kb": 155.2,
+      "tris": 624,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 8,
+      "dimsMm": [
+        4.0,
+        4.0,
+        8.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "cds.glb",
+      "kb": 147.0,
+      "tris": 656,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 9,
+      "dimsMm": [
+        5.1,
+        13.95,
+        5.1
+      ],
+      "errors": []
+    },
+    {
+      "file": "contactor.glb",
+      "kb": 582.5,
+      "tris": 4142,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 11,
+      "dimsMm": [
+        45.0,
+        77.5,
+        64.2
+      ],
+      "errors": []
+    },
+    {
+      "file": "dcMotor.glb",
+      "kb": 138.6,
+      "tris": 946,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 9,
+      "dimsMm": [
+        20.0,
+        15.0,
+        38.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "diode.glb",
+      "kb": 151.8,
+      "tris": 576,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 7,
+      "dimsMm": [
+        6.58,
+        2.37,
+        9.91
+      ],
+      "errors": []
+    },
+    {
+      "file": "emergencyStop.glb",
+      "kb": 397.3,
+      "tris": 2408,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 10,
+      "dimsMm": [
+        40.43,
+        40.44,
+        70.39
+      ],
+      "errors": []
+    },
+    {
+      "file": "eocr_12p.glb",
+      "kb": 325.6,
+      "tris": 1534,
+      "mats": 9,
+      "ormMats": 9,
+      "normalMats": 9,
+      "images": 14,
+      "dimsMm": [
+        54.0,
+        68.2,
+        70.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "flickerRelay_8p.glb",
+      "kb": 296.5,
+      "tris": 1238,
+      "mats": 8,
+      "ormMats": 8,
+      "normalMats": 8,
+      "images": 13,
+      "dimsMm": [
+        40.0,
+        62.23,
+        48.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "floatlessSwitch_8p.glb",
+      "kb": 299.2,
+      "tris": 1442,
+      "mats": 7,
+      "ormMats": 7,
+      "normalMats": 7,
+      "images": 12,
+      "dimsMm": [
+        40.0,
+        62.0,
+        48.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "fuse.glb",
+      "kb": 159.9,
+      "tris": 896,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 7,
+      "dimsMm": [
+        20.0,
+        5.1,
+        5.1
+      ],
+      "errors": []
+    },
+    {
+      "file": "fuse_2p.glb",
+      "kb": 393.0,
+      "tris": 2174,
+      "mats": 8,
+      "ormMats": 8,
+      "normalMats": 8,
+      "images": 14,
+      "dimsMm": [
+        36.0,
+        58.0,
+        78.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "fuse_holder.glb",
+      "kb": 140.5,
+      "tris": 784,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        21.6,
+        5.8,
+        11.75
+      ],
+      "errors": []
+    },
+    {
+      "file": "keypad4x4.glb",
+      "kb": 232.2,
+      "tris": 1090,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 11,
+      "dimsMm": [
+        69.0,
+        3.2,
+        91.08
+      ],
+      "errors": []
+    },
+    {
+      "file": "lamp.glb",
+      "kb": 561.0,
+      "tris": 3984,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 10,
+      "dimsMm": [
+        26.0,
+        24.2,
+        19.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "lcd1602_i2c.glb",
+      "kb": 534.8,
+      "tris": 3190,
+      "mats": 11,
+      "ormMats": 11,
+      "normalMats": 11,
+      "images": 20,
+      "dimsMm": [
+        80.0,
+        19.0,
+        36.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "led.glb",
+      "kb": 163.9,
+      "tris": 1116,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        5.37,
+        5.63,
+        24.29
+      ],
+      "errors": []
+    },
+    {
+      "file": "limitSwitch.glb",
+      "kb": 360.9,
+      "tris": 2382,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 8,
+      "dimsMm": [
+        33.7,
+        71.0,
+        18.1
+      ],
+      "errors": []
+    },
+    {
+      "file": "mccb_3p.glb",
+      "kb": 488.2,
+      "tris": 3034,
+      "mats": 7,
+      "ormMats": 7,
+      "normalMats": 7,
+      "images": 11,
+      "dimsMm": [
+        75.0,
+        68.0,
+        130.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "mfrc522.glb",
+      "kb": 658.4,
+      "tris": 4524,
+      "mats": 9,
+      "ormMats": 9,
+      "normalMats": 9,
+      "images": 18,
+      "dimsMm": [
+        60.0,
+        6.5,
+        40.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "pilotLamp.glb",
+      "kb": 360.7,
+      "tris": 2444,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 9,
+      "dimsMm": [
+        29.0,
+        46.5,
+        29.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "plcUnit.glb",
+      "kb": 1067.2,
+      "tris": 8102,
+      "mats": 16,
+      "ormMats": 16,
+      "normalMats": 16,
+      "images": 13,
+      "dimsMm": [
+        90.0,
+        62.0,
+        100.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "potentiometer.glb",
+      "kb": 188.0,
+      "tris": 1448,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 6,
+      "dimsMm": [
+        24.5,
+        18.3,
+        16.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "pushButton.glb",
+      "kb": 181.0,
+      "tris": 856,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 6,
+      "dimsMm": [
+        6.2,
+        8.3,
+        6.2
+      ],
+      "errors": []
+    },
+    {
+      "file": "pushButton_22mm.glb",
+      "kb": 369.2,
+      "tris": 2296,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 11,
+      "dimsMm": [
+        30.0,
+        54.0,
+        29.6
+      ],
+      "errors": []
+    },
+    {
+      "file": "pushButton_tactile.glb",
+      "kb": 165.7,
+      "tris": 704,
+      "mats": 3,
+      "ormMats": 3,
+      "normalMats": 3,
+      "images": 6,
+      "dimsMm": [
+        12.0,
+        10.63,
+        13.54
+      ],
+      "errors": []
+    },
+    {
+      "file": "relay.glb",
+      "kb": 70.4,
+      "tris": 266,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 5,
+      "dimsMm": [
+        22.61,
+        36.58,
+        15.27
+      ],
+      "errors": []
+    },
+    {
+      "file": "relay_8p.glb",
+      "kb": 345.1,
+      "tris": 1554,
+      "mats": 8,
+      "ormMats": 8,
+      "normalMats": 8,
+      "images": 15,
+      "dimsMm": [
+        35.0,
+        56.05,
+        35.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "resistor.glb",
+      "kb": 238.2,
+      "tris": 1328,
+      "mats": 5,
+      "ormMats": 5,
+      "normalMats": 5,
+      "images": 6,
+      "dimsMm": [
+        10.8,
+        2.4,
+        7.2
+      ],
+      "errors": []
+    },
+    {
+      "file": "rfidCard.glb",
+      "kb": 101.0,
+      "tris": 216,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 5,
+      "dimsMm": [
+        85.6,
+        0.85,
+        54.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "samsungDoorLock.glb",
+      "kb": 1227.9,
+      "tris": 12428,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 9,
+      "dimsMm": [
+        88.0,
+        384.55,
+        175.64
+      ],
+      "errors": []
+    },
+    {
+      "file": "samsungDoorLockStand.glb",
+      "kb": 1679.8,
+      "tris": 14864,
+      "mats": 8,
+      "ormMats": 8,
+      "normalMats": 8,
+      "images": 15,
+      "dimsMm": [
+        184.0,
+        276.0,
+        134.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "selectorSwitch.glb",
+      "kb": 420.6,
+      "tris": 2920,
+      "mats": 4,
+      "ormMats": 4,
+      "normalMats": 4,
+      "images": 9,
+      "dimsMm": [
+        30.0,
+        58.85,
+        29.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "selectorSwitch_pcb.glb",
+      "kb": 97.2,
+      "tris": 444,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        12.7,
+        10.26,
+        8.1
+      ],
+      "errors": []
+    },
+    {
+      "file": "servo.glb",
+      "kb": 139.2,
+      "tris": 1707,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 3,
+      "dimsMm": [
+        12.2,
+        29.0,
+        23.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "slideSwitch.glb",
+      "kb": 85.2,
+      "tris": 324,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        8.59,
+        3.71,
+        9.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "socket_12p.glb",
+      "kb": 792.4,
+      "tris": 6026,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 11,
+      "dimsMm": [
+        48.0,
+        26.35,
+        68.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "socket_8p.glb",
+      "kb": 611.6,
+      "tris": 4394,
+      "mats": 7,
+      "ormMats": 7,
+      "normalMats": 7,
+      "images": 12,
+      "dimsMm": [
+        40.0,
+        24.35,
+        56.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "tempController.glb",
+      "kb": 533.8,
+      "tris": 3586,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 11,
+      "dimsMm": [
+        48.4,
+        66.7,
+        48.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "terminalBlock.glb",
+      "kb": 121.9,
+      "tris": 696,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        9.8,
+        13.0,
+        7.3
+      ],
+      "errors": []
+    },
+    {
+      "file": "terminalBlock_3p.glb",
+      "kb": 156.7,
+      "tris": 1000,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        10.5,
+        13.75,
+        7.6
+      ],
+      "errors": []
+    },
+    {
+      "file": "terminalBlock_din.glb",
+      "kb": 468.9,
+      "tris": 3314,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 10,
+      "dimsMm": [
+        52.0,
+        22.0,
+        30.0
+      ],
+      "errors": []
+    },
+    {
+      "file": "thermalRelay.glb",
+      "kb": 451.4,
+      "tris": 2776,
+      "mats": 8,
+      "ormMats": 8,
+      "normalMats": 8,
+      "images": 12,
+      "dimsMm": [
+        45.0,
+        64.0,
+        57.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "timer.glb",
+      "kb": 230.3,
+      "tris": 1038,
+      "mats": 7,
+      "ormMats": 7,
+      "normalMats": 7,
+      "images": 12,
+      "dimsMm": [
+        21.5,
+        55.8,
+        27.5
+      ],
+      "errors": []
+    },
+    {
+      "file": "toggleSwitch.glb",
+      "kb": 161.9,
+      "tris": 1156,
+      "mats": 2,
+      "ormMats": 2,
+      "normalMats": 2,
+      "images": 4,
+      "dimsMm": [
+        13.2,
+        12.0,
+        33.54
+      ],
+      "errors": []
+    },
+    {
+      "file": "voltmeter.glb",
+      "kb": 347.2,
+      "tris": 2186,
+      "mats": 6,
+      "ormMats": 6,
+      "normalMats": 6,
+      "images": 11,
+      "dimsMm": [
+        48.0,
+        23.05,
+        72.0
+      ],
+      "errors": []
+    }
+  ]
+}

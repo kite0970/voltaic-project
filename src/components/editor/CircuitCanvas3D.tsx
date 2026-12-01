@@ -1,9 +1,10 @@
 "use client";
 
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
+import { type RefObject, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { CATALOG } from "@/lib/circuit/catalog";
 import {
   MODELS_3D,
@@ -14,7 +15,8 @@ import {
   terminalWorldPosition3d,
 } from "@/lib/circuit/models3d";
 import { encodeResistorBands, paintResistorTextureCanvas } from "@/lib/circuit/resistorColorCode";
-import { paintLcd1602Canvas } from "@/lib/smartDoorLock";
+import { evaluateSmartDoorLockReadiness, paintLcd1602Canvas } from "@/lib/smartDoorLock";
+import { SmartDoorLockStageProp } from "./SmartDoorLockStageProp";
 import type { SimulationResult } from "@/lib/circuit/simulate";
 import type { AnyComponent, LedColor, ResistorBandCount, ResistorTolerance, TerminalRef, Vec3 } from "@/lib/circuit/types";
 import { postToHost } from "@/lib/embed/bridge";
@@ -132,12 +134,58 @@ export function CircuitCanvas3D({
   const [cursor3d, setCursor3d] = useState<Vec3 | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
+  const [showDoorStand, setShowDoorStand] = useState(true);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
   const selectedComp =
     selection?.kind === "component" ? doc.components.find((c) => c.id === selection.id) : undefined;
 
   const hasAttributedPart = doc.components.some((c) => c.type === "dcMotor" || c.type === "servo");
   const hasArduinoPart = doc.components.some((c) => c.type === "arduinoUno");
+  const doorLockReadiness = useMemo(() => evaluateSmartDoorLockReadiness(doc, result), [doc, result]);
+  const doorStandActive = doorLockReadiness.isDoorLockExperiment && showDoorStand;
+
+  const handleTriggerDoorLock = useCallback(
+    (next: "locked" | "unlocked" | "denied", source: "rfid" | "keypad") => {
+      const { setProps, doc: currentDoc } = useEditor.getState();
+      const line1 =
+        next === "locked"
+          ? "Scan Card..."
+          : next === "unlocked"
+            ? source === "rfid"
+              ? "RFID Accepted"
+              : "Correct"
+            : source === "rfid"
+              ? "Access Denied"
+              : "Wrong Password";
+      const line2 =
+        next === "locked"
+          ? "SMART DOOR LOCK"
+          : next === "unlocked"
+            ? "Door Open"
+            : source === "rfid"
+              ? "Invalid UID"
+              : "Access Denied";
+
+      for (const c of currentDoc.components) {
+        if (c.type === "arduinoUno") {
+          setProps(c.id, { lockState: next, authSource: next === "locked" ? "idle" : source });
+        } else if (c.type === "servo") {
+          setProps(c.id, { angle: next === "unlocked" ? 90 : 0 });
+        } else if (c.type === "lcd1602") {
+          setProps(c.id, { line1, line2 });
+        } else if (c.type === "mfrc522") {
+          setProps(c.id, {
+            cardPresent: source === "rfid" && next !== "locked",
+            validCard: next !== "denied",
+          });
+        } else if (c.type === "keypad4x4" && source === "keypad") {
+          setProps(c.id, { entered: "", lastKey: next === "locked" ? "*" : "#" });
+        }
+      }
+    },
+    [],
+  );
 
   const handleBoardMove = useCallback(
     (pt: THREE.Vector3) => {
@@ -200,6 +248,37 @@ export function CircuitCanvas3D({
               </button>
             </div>
           )}
+          {doorLockReadiness.isDoorLockExperiment && (
+            <>
+              <span
+                title={doorLockReadiness.summary}
+                className={`rounded-2xl border px-3 py-2 text-xs font-extrabold shadow-xl backdrop-blur ${
+                  doorLockReadiness.ready
+                    ? "border-emerald-500/60 bg-emerald-950/85 text-emerald-200"
+                    : "border-amber-500/50 bg-amber-950/75 text-amber-200"
+                }`}
+              >
+                {doorLockReadiness.ready
+                  ? doorLockReadiness.doorMode === "unlocked"
+                    ? "🔓 도어락 열림"
+                    : doorLockReadiness.doorMode === "denied"
+                      ? "🚨 접근 거부"
+                      : "🔒 도어락 연동 완료"
+                  : `⏳ 도어락 배선 ${doorLockReadiness.progressPct}%`}
+              </span>
+              <button
+                onClick={() => setShowDoorStand((v) => !v)}
+                className={`rounded-2xl border px-3 py-2 text-xs font-bold shadow-xl backdrop-blur transition ${
+                  showDoorStand
+                    ? "border-emerald-500/50 bg-slate-900/90 text-emerald-200 hover:bg-slate-800"
+                    : "border-slate-700/80 bg-slate-900/90 text-slate-400 hover:bg-slate-800"
+                }`}
+                title="작업 보드 왼쪽 시연용 삼성 도어락 스탠드 표시 전환"
+              >
+                {showDoorStand ? "🚪 왼쪽 도어락 표시" : "🚪 도어락 숨김"}
+              </button>
+            </>
+          )}
           <button
             onClick={() => setShowLabels((v) => !v)}
             className={`rounded-2xl border px-3 py-2 text-xs font-bold shadow-xl backdrop-blur transition ${
@@ -232,13 +311,16 @@ export function CircuitCanvas3D({
         <directionalLight position={[-180, 200, -140]} intensity={0.55} />
 
         <OrbitControls
+          ref={controlsRef}
           makeDefault
           enabled={!draggingId}
           minDistance={60}
-          maxDistance={900}
+          maxDistance={1100}
           maxPolarAngle={Math.PI / 2 - 0.04}
           target={[0, 10, 0]}
         />
+
+        <DoorLockCameraFraming active={doorStandActive} controlsRef={controlsRef} />
 
         {/* 3D 작업 보드 (480mm × 270mm) */}
         <WorkboardPlane
@@ -286,6 +368,17 @@ export function CircuitCanvas3D({
             />
           ))}
         </Suspense>
+
+        {/* 스마트 도어락 실험 전용 왼쪽 시연 스탠드 (정식 카탈로그 미등록 · 물리 전선 미연결) */}
+        {doorStandActive && (
+          <Suspense fallback={null}>
+            <SmartDoorLockStageProp
+              readiness={doorLockReadiness}
+              showLabels={showLabels}
+              onTriggerState={readonly ? undefined : handleTriggerDoorLock}
+            />
+          </Suspense>
+        )}
 
         {/* 연결된 3D 전선 및 전류 흐름 애니메이션 */}
         {routed.map((rw) => (
@@ -339,6 +432,38 @@ export function CircuitCanvas3D({
       </div>
     </div>
   );
+}
+
+function DoorLockCameraFraming({
+  active,
+  controlsRef,
+}: {
+  active: boolean;
+  controlsRef: RefObject<OrbitControlsImpl | null>;
+}) {
+  const { camera } = useThree();
+  const prevActiveRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    if (prevActiveRef.current === active) return;
+    prevActiveRef.current = active;
+
+    if (active) {
+      camera.position.set(-70, 285, 450);
+      if (controlsRef.current) {
+        controlsRef.current.target.set(-75, 45, 0);
+        controlsRef.current.update();
+      }
+    } else {
+      camera.position.set(0, 260, 290);
+      if (controlsRef.current) {
+        controlsRef.current.target.set(0, 10, 0);
+        controlsRef.current.update();
+      }
+    }
+  }, [active, camera, controlsRef]);
+
+  return null;
 }
 
 function WorkboardPlane({

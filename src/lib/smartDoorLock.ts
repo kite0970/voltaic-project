@@ -1,4 +1,6 @@
 import { CATALOG } from "./circuit/catalog";
+import { computeNets, terminalKey } from "./circuit/nets";
+import type { SimulationResult } from "./circuit/simulate";
 import type { AnyComponent, CircuitDoc, ComponentType, PartProperties, Wire } from "./circuit/types";
 
 function part<T extends ComponentType>(
@@ -191,6 +193,304 @@ export const SMART_LOCK_STEPS: SmartLockStage[] = [
 ];
 
 export const smartLockStepByNo = (no: string) => SMART_LOCK_STEPS.find((s) => s.drawingNo === no);
+
+export type SmartLockModuleId = "power" | "indicators" | "servo" | "lcd" | "rfid" | "keypad";
+
+export interface SmartLockModuleCheck {
+  id: SmartLockModuleId;
+  label: string;
+  present: boolean;
+  wired: boolean;
+  healthy: boolean;
+  missingPins: string[];
+}
+
+export interface SmartLockReadiness {
+  /** 현재 보드에 arduinoUno가 있어 스마트 도어락 실험 화면인지 */
+  isDoorLockExperiment: boolean;
+  /** 배선 완료 + 전원 ON + 치명 오류(short / rfid-overvoltage) 0건 여부 */
+  ready: boolean;
+  /** 도어락 시연 표시 모드 (ready=false이면 무조건 "offline") */
+  doorMode: "offline" | "locked" | "unlocked" | "denied";
+  authSource: "idle" | "rfid" | "keypad";
+  modules: SmartLockModuleCheck[];
+  progressPct: number;
+  summary: string;
+}
+
+function sameNet(nets: Map<string, string>, a: string, b: string): boolean {
+  const na = nets.get(a);
+  const nb = nets.get(b);
+  return na !== undefined && na === nb;
+}
+
+/** 두 단자가 직접 또는 보호 저항(1-hop)을 경유해 전기적으로 연결되어 있는지 확인한다 */
+function connectedViaOptionalResistor(
+  components: AnyComponent[],
+  nets: Map<string, string>,
+  termA: string,
+  termB: string,
+): boolean {
+  if (sameNet(nets, termA, termB)) return true;
+  for (const c of components) {
+    if (c.type !== "resistor") continue;
+    const r1 = terminalKey(c.id, "1");
+    const r2 = terminalKey(c.id, "2");
+    if ((sameNet(nets, termA, r1) && sameNet(nets, r2, termB)) || (sameNet(nets, termA, r2) && sameNet(nets, r1, termB))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 현재 2D/3D 보드의 배선(`computeNets`)과 전기 시뮬레이션 결과(`SimulationResult`)를 검사해
+ * 작업 보드 왼쪽 시연용 삼성 도어락 스탠드의 실시간 연동 가동 여부를 판정하는 순수 함수.
+ */
+export function evaluateSmartDoorLockReadiness(doc: CircuitDoc, result: SimulationResult): SmartLockReadiness {
+  const uno = doc.components.find((c): c is Extract<AnyComponent, { type: "arduinoUno" }> => c.type === "arduinoUno");
+  if (!uno) {
+    return {
+      isDoorLockExperiment: false,
+      ready: false,
+      doorMode: "offline",
+      authSource: "idle",
+      modules: [],
+      progressPct: 0,
+      summary: "스마트 도어락 실험이 아닙니다.",
+    };
+  }
+
+  const nets = computeNets(doc.wires);
+  const hasShort = result.diagnostics.some((d) => d.code === "short-circuit");
+  const hasRfidOvervoltage = result.diagnostics.some((d) => d.code === "rfid-overvoltage");
+  const powerOn = uno.properties.powerOn;
+  const powerHealthy = powerOn && result.status === "ok" && !hasShort && !hasRfidOvervoltage;
+
+  const powerMissing: string[] = [];
+  if (!powerOn) powerMissing.push(`${uno.id} 전원 OFF`);
+  if (hasShort) powerMissing.push("전원 단락(Short)");
+  if (hasRfidOvervoltage) powerMissing.push("RFID 5V 과전압 오배선");
+
+  const powerCheck: SmartLockModuleCheck = {
+    id: "power",
+    label: "전원·제어기 (Arduino)",
+    present: true,
+    wired: powerOn,
+    healthy: powerHealthy,
+    missingPins: powerMissing,
+  };
+
+  let totalChecks = 1;
+  let passedChecks = powerHealthy ? 1 : 0;
+
+  const checkPair = (
+    unoPin: string,
+    compId: string,
+    compPin: string,
+    missing: string[],
+  ): boolean => {
+    totalChecks += 1;
+    const ok = sameNet(nets, terminalKey(uno.id, unoPin), terminalKey(compId, compPin));
+    if (ok) passedChecks += 1;
+    else missing.push(`${uno.id}:${unoPin}↔${compId}:${compPin}`);
+    return ok;
+  };
+
+  // 1. 구동부: SG90 서보모터 (문 개폐 연동 필수)
+  const servo = doc.components.find((c): c is Extract<AnyComponent, { type: "servo" }> => c.type === "servo");
+  const servoMissing: string[] = [];
+  let servoWired = false;
+  let servoHealthy = false;
+  if (servo) {
+    const vOk = checkPair("5V", servo.id, "V+", servoMissing);
+    const gOk = checkPair("GND", servo.id, "GND", servoMissing);
+    const sOk = checkPair("D6", servo.id, "SIG", servoMissing);
+    servoWired = vOk && gOk && sOk;
+    const svRes = result.components[servo.id];
+    const svPowered = !!svRes?.powered || Math.abs(svRes?.voltage ?? 0) >= 4.0;
+    servoHealthy = servoWired && powerHealthy && svPowered;
+    if (servoWired && powerHealthy && !svPowered) servoMissing.push(`${servo.id} 5V 전원 부족`);
+  } else {
+    totalChecks += 3;
+    servoMissing.push("서보모터(SV) 미배치");
+  }
+  const servoCheck: SmartLockModuleCheck = {
+    id: "servo",
+    label: "서보 잠금 구동부",
+    present: !!servo,
+    wired: servoWired,
+    healthy: servoHealthy,
+    missingPins: servoMissing,
+  };
+
+  // 2. 상태 출력: 녹색/적색 LED 및 피에조 부저 (배치된 부품만 검증)
+  const greenLed = doc.components.find(
+    (c): c is Extract<AnyComponent, { type: "led" }> => c.type === "led" && c.properties.color === "green",
+  );
+  const redLed = doc.components.find(
+    (c): c is Extract<AnyComponent, { type: "led" }> => c.type === "led" && c.properties.color === "red",
+  );
+  const buzzer = doc.components.find((c): c is Extract<AnyComponent, { type: "buzzer" }> => c.type === "buzzer");
+  const indPresent = !!(greenLed || redLed || buzzer);
+  const indMissing: string[] = [];
+  let indWired = !indPresent;
+  if (indPresent) {
+    let ok = true;
+    if (greenLed) {
+      totalChecks += 2;
+      const aOk = connectedViaOptionalResistor(doc.components, nets, terminalKey(uno.id, "D7"), terminalKey(greenLed.id, "A"));
+      const kOk = sameNet(nets, terminalKey(greenLed.id, "K"), terminalKey(uno.id, "GND"));
+      if (aOk) passedChecks += 1;
+      else indMissing.push(`${uno.id}:D7→${greenLed.id}:A`);
+      if (kOk) passedChecks += 1;
+      else indMissing.push(`${greenLed.id}:K↔${uno.id}:GND`);
+      ok = ok && aOk && kOk;
+    }
+    if (redLed) {
+      totalChecks += 2;
+      const aOk = connectedViaOptionalResistor(doc.components, nets, terminalKey(uno.id, "D8"), terminalKey(redLed.id, "A"));
+      const kOk = sameNet(nets, terminalKey(redLed.id, "K"), terminalKey(uno.id, "GND"));
+      if (aOk) passedChecks += 1;
+      else indMissing.push(`${uno.id}:D8→${redLed.id}:A`);
+      if (kOk) passedChecks += 1;
+      else indMissing.push(`${redLed.id}:K↔${uno.id}:GND`);
+      ok = ok && aOk && kOk;
+    }
+    if (buzzer) {
+      const pOk = checkPair("A0", buzzer.id, "+", indMissing);
+      const nOk = checkPair("GND", buzzer.id, "-", indMissing);
+      ok = ok && pOk && nOk;
+    }
+    indWired = ok;
+  }
+  const indicatorsCheck: SmartLockModuleCheck = {
+    id: "indicators",
+    label: "LED·부저 상태 출력",
+    present: indPresent,
+    wired: indWired,
+    healthy: indPresent ? indWired && powerHealthy : true,
+    missingPins: indMissing,
+  };
+
+  // 3. 16×2 I2C LCD (배치 시 검증)
+  const lcd = doc.components.find((c): c is Extract<AnyComponent, { type: "lcd1602" }> => c.type === "lcd1602");
+  const lcdMissing: string[] = [];
+  let lcdWired = !lcd;
+  let lcdHealthy = !lcd;
+  if (lcd) {
+    const vOk = checkPair("5V", lcd.id, "VCC", lcdMissing);
+    const gOk = checkPair("GND", lcd.id, "GND", lcdMissing);
+    const dOk = checkPair("A4", lcd.id, "SDA", lcdMissing);
+    const cOk = checkPair("A5", lcd.id, "SCL", lcdMissing);
+    lcdWired = vOk && gOk && dOk && cOk;
+    const powered = !!result.components[lcd.id]?.powered;
+    lcdHealthy = lcdWired && powerHealthy && powered;
+    if (lcdWired && powerHealthy && !powered) lcdMissing.push(`${lcd.id} 5V 전원 확인`);
+  }
+  const lcdCheck: SmartLockModuleCheck = {
+    id: "lcd",
+    label: "16×2 I2C LCD",
+    present: !!lcd,
+    wired: lcdWired,
+    healthy: lcdHealthy,
+    missingPins: lcdMissing,
+  };
+
+  // 4. MFRC522 RFID 리더기 (3.3V 필수, 5V 과전압 시 차단)
+  const rfid = doc.components.find((c): c is Extract<AnyComponent, { type: "mfrc522" }> => c.type === "mfrc522");
+  const rfidMissing: string[] = [];
+  let rfidWired = !rfid;
+  let rfidHealthy = !rfid;
+  if (rfid) {
+    const vOk = checkPair("3.3V", rfid.id, "3.3V", rfidMissing);
+    const gOk = checkPair("GND", rfid.id, "GND", rfidMissing);
+    const sdaOk = checkPair("D10", rfid.id, "SDA", rfidMissing);
+    const sckOk = checkPair("D13", rfid.id, "SCK", rfidMissing);
+    const mosiOk = checkPair("D11", rfid.id, "MOSI", rfidMissing);
+    const misoOk = checkPair("D12", rfid.id, "MISO", rfidMissing);
+    const rstOk = checkPair("D9", rfid.id, "RST", rfidMissing);
+    rfidWired = vOk && gOk && sdaOk && sckOk && mosiOk && misoOk && rstOk;
+    const powered = !!result.components[rfid.id]?.powered;
+    rfidHealthy = rfidWired && !hasRfidOvervoltage && powerHealthy && powered;
+    if (hasRfidOvervoltage) rfidMissing.unshift("3.3V 전용(5V 오배선 경고)");
+  }
+  const rfidCheck: SmartLockModuleCheck = {
+    id: "rfid",
+    label: "MFRC522 RFID (3.3V)",
+    present: !!rfid,
+    wired: rfidWired,
+    healthy: rfidHealthy,
+    missingPins: rfidMissing,
+  };
+
+  // 5. 4×4 키패드 (배치 시 8핀 검증)
+  const keypad = doc.components.find((c): c is Extract<AnyComponent, { type: "keypad4x4" }> => c.type === "keypad4x4");
+  const kpMissing: string[] = [];
+  let kpWired = !keypad;
+  if (keypad) {
+    const pairs: [string, string][] = [
+      ["A1", "R1"],
+      ["A2", "R2"],
+      ["A3", "R3"],
+      ["D0", "R4"],
+      ["D2", "C1"],
+      ["D3", "C2"],
+      ["D4", "C3"],
+      ["D5", "C4"],
+    ];
+    kpWired = pairs.every(([uPin, kPin]) => checkPair(uPin, keypad.id, kPin, kpMissing));
+  }
+  const keypadCheck: SmartLockModuleCheck = {
+    id: "keypad",
+    label: "4×4 멤브레인 키패드",
+    present: !!keypad,
+    wired: kpWired,
+    healthy: keypad ? kpWired && powerHealthy : true,
+    missingPins: kpMissing,
+  };
+
+  const modules: SmartLockModuleCheck[] = [powerCheck, servoCheck, indicatorsCheck, lcdCheck, rfidCheck, keypadCheck];
+  const allPresentHealthy = modules.every((m) => !m.present || (m.wired && m.healthy));
+  const ready = powerCheck.healthy && servoCheck.present && servoCheck.wired && servoCheck.healthy && allPresentHealthy;
+
+  const progressPct = totalChecks > 0 ? Math.round((passedChecks / totalChecks) * 100) : 0;
+  const doorMode: SmartLockReadiness["doorMode"] = ready ? uno.properties.lockState : "offline";
+  const authSource: SmartLockReadiness["authSource"] = ready ? (uno.properties.authSource ?? "idle") : "idle";
+
+  let summary = "";
+  if (ready) {
+    summary =
+      doorMode === "unlocked"
+        ? "회로 연동 완료 · 도어락 열림"
+        : doorMode === "denied"
+          ? "회로 연동 완료 · 접근 거부 경보"
+          : "회로 연동 완료 · 잠금 대기";
+  } else if (hasRfidOvervoltage) {
+    summary = "RFID 5V 과전압 오배선 감지 (3.3V로 수정 필요)";
+  } else if (hasShort) {
+    summary = "회로 단락(Short) 감지 · 배선 점검 필요";
+  } else if (!powerOn) {
+    summary = "아두이노 전원 OFF · 전원을 켜면 도어락이 작동합니다";
+  } else if (!servo) {
+    summary = "서보모터(SV)를 배치·연결하면 왼쪽 도어락이 작동합니다";
+  } else {
+    const firstMissing = modules.find((m) => m.present && m.missingPins.length > 0);
+    summary = firstMissing
+      ? `${firstMissing.label} 배선 미완료 (${firstMissing.missingPins[0]})`
+      : `회로 배선 진행 중 (${progressPct}%)`;
+  }
+
+  return {
+    isDoorLockExperiment: true,
+    ready,
+    doorMode,
+    authSource,
+    modules,
+    progressPct: ready ? 100 : Math.min(99, progressPct),
+    summary,
+  };
+}
 
 /** LCD 16x2 5×7 도트매트릭스 폰트 (3D CanvasTexture 실시간 렌더링용) */
 const FONT_5X7: Record<string, readonly number[]> = {

@@ -1,0 +1,370 @@
+{
+  "compression": "Draco (level=6, pos=14b, nrm=10b, uv=12b, col=8b) + WebP (q=82)",
+  "vrSyncedCount": 38,
+  "totalFiles": 60,
+  "totalSrcMB": 22.81,
+  "totalDstMB": 4.13,
+  "totalSavedPct": 81.9,
+  "files": [
+    {
+      "file": "acMotor3p.glb",
+      "srcKB": 556.1,
+      "dstKB": 92.5,
+      "savedPct": 83.4
+    },
+    {
+      "file": "alarm.glb",
+      "srcKB": 341.2,
+      "dstKB": 54.1,
+      "savedPct": 84.2
+    },
+    {
+      "file": "ammeter.glb",
+      "srcKB": 355.5,
+      "dstKB": 52.8,
+      "savedPct": 85.1
+    },
+    {
+      "file": "arduinoUno.glb",
+      "srcKB": 979.7,
+      "dstKB": 193.1,
+      "savedPct": 80.3
+    },
+    {
+      "file": "battery.glb",
+      "srcKB": 122.4,
+      "dstKB": 34.7,
+      "savedPct": 71.6
+    },
+    {
+      "file": "battery_12v.glb",
+      "srcKB": 1413.0,
+      "dstKB": 238.0,
+      "savedPct": 83.2
+    },
+    {
+      "file": "battery_1_5v.glb",
+      "srcKB": 305.8,
+      "dstKB": 57.8,
+      "savedPct": 81.1
+    },
+    {
+      "file": "battery_24v.glb",
+      "srcKB": 500.4,
+      "dstKB": 157.8,
+      "savedPct": 68.5
+    },
+    {
+      "file": "battery_3v.glb",
+      "srcKB": 464.5,
+      "dstKB": 85.9,
+      "savedPct": 81.5
+    },
+    {
+      "file": "battery_6v.glb",
+      "srcKB": 780.1,
+      "dstKB": 137.8,
+      "savedPct": 82.3
+    },
+    {
+      "file": "battery_9v.glb",
+      "srcKB": 122.4,
+      "dstKB": 34.7,
+      "savedPct": 71.6
+    },
+    {
+      "file": "breadboard.glb",
+      "srcKB": 66.2,
+      "dstKB": 99.7,
+      "savedPct": -50.6
+    },
+    {
+      "file": "breadboard_link.glb",
+      "srcKB": 92.5,
+      "dstKB": 11.0,
+      "savedPct": 88.1
+    },
+    {
+      "file": "breaker.glb",
+      "srcKB": 235.6,
+      "dstKB": 42.2,
+      "savedPct": 82.1
+    },
+    {
+      "file": "buzzer.glb",
+      "srcKB": 224.3,
+      "dstKB": 43.1,
+      "savedPct": 80.8
+    },
+    {
+      "file": "capacitor.glb",
+      "srcKB": 155.2,
+      "dstKB": 43.0,
+      "savedPct": 72.3
+    },
+    {
+      "file": "cds.glb",
+      "srcKB": 147.0,
+      "dstKB": 33.0,
+      "savedPct": 77.5
+    },
+    {
+      "file": "contactor.glb",
+      "srcKB": 582.5,
+      "dstKB": 94.3,
+      "savedPct": 83.8
+    },
+    {
+      "file": "dcMotor.glb",
+      "srcKB": 138.6,
+      "dstKB": 23.6,
+      "savedPct": 82.9
+    },
+    {
+      "file": "diode.glb",
+      "srcKB": 151.8,
+      "dstKB": 29.6,
+      "savedPct": 80.5
+    },
+    {
+      "file": "emergencyStop.glb",
+      "srcKB": 397.3,
+      "dstKB": 76.5,
+      "savedPct": 80.7
+    },
+    {
+      "file": "eocr_12p.glb",
+      "srcKB": 325.6,
+      "dstKB": 64.6,
+      "savedPct": 80.2
+    },
+    {
+      "file": "flickerRelay_8p.glb",
+      "srcKB": 296.5,
+      "dstKB": 61.1,
+      "savedPct": 79.4
+    },
+    {
+      "file": "floatlessSwitch_8p.glb",
+      "srcKB": 299.2,
+      "dstKB": 54.2,
+      "savedPct": 81.9
+    },
+    {
+      "file": "fuse.glb",
+      "srcKB": 159.9,
+      "dstKB": 29.2,
+      "savedPct": 81.7
+    },
+    {
+      "file": "fuse_2p.glb",
+      "srcKB": 393.0,
+      "dstKB": 64.5,
+      "savedPct": 83.6
+    },
+    {
+      "file": "fuse_holder.glb",
+      "srcKB": 140.5,
+      "dstKB": 19.0,
+      "savedPct": 86.5
+    },
+    {
+      "file": "keypad4x4.glb",
+      "srcKB": 232.2,
+      "dstKB": 73.5,
+      "savedPct": 68.4
+    },
+    {
+      "file": "lamp.glb",
+      "srcKB": 561.0,
+      "dstKB": 93.6,
+      "savedPct": 83.3
+    },
+    {
+      "file": "lcd1602_i2c.glb",
+      "srcKB": 534.8,
+      "dstKB": 98.4,
+      "savedPct": 81.6
+    },
+    {
+      "file": "led.glb",
+      "srcKB": 163.9,
+      "dstKB": 27.2,
+      "savedPct": 83.4
+    },
+    {
+      "file": "limitSwitch.glb",
+      "srcKB": 360.9,
+      "dstKB": 63.5,
+      "savedPct": 82.4
+    },
+    {
+      "file": "mccb_3p.glb",
+      "srcKB": 488.2,
+      "dstKB": 92.7,
+      "savedPct": 81.0
+    },
+    {
+      "file": "mfrc522.glb",
+      "srcKB": 658.4,
+      "dstKB": 113.8,
+      "savedPct": 82.7
+    },
+    {
+      "file": "pilotLamp.glb",
+      "srcKB": 360.7,
+      "dstKB": 63.8,
+      "savedPct": 82.3
+    },
+    {
+      "file": "plcUnit.glb",
+      "srcKB": 1067.2,
+      "dstKB": 175.9,
+      "savedPct": 83.5
+    },
+    {
+      "file": "potentiometer.glb",
+      "srcKB": 188.0,
+      "dstKB": 39.1,
+      "savedPct": 79.2
+    },
+    {
+      "file": "pushButton.glb",
+      "srcKB": 181.0,
+      "dstKB": 23.7,
+      "savedPct": 86.9
+    },
+    {
+      "file": "pushButton_22mm.glb",
+      "srcKB": 369.2,
+      "dstKB": 58.5,
+      "savedPct": 84.2
+    },
+    {
+      "file": "pushButton_tactile.glb",
+      "srcKB": 165.7,
+      "dstKB": 20.8,
+      "savedPct": 87.5
+    },
+    {
+      "file": "relay.glb",
+      "srcKB": 70.4,
+      "dstKB": 25.9,
+      "savedPct": 63.2
+    },
+    {
+      "file": "relay_8p.glb",
+      "srcKB": 345.1,
+      "dstKB": 66.1,
+      "savedPct": 80.8
+    },
+    {
+      "file": "resistor.glb",
+      "srcKB": 238.2,
+      "dstKB": 37.2,
+      "savedPct": 84.4
+    },
+    {
+      "file": "rfidCard.glb",
+      "srcKB": 101.0,
+      "dstKB": 36.3,
+      "savedPct": 64.1
+    },
+    {
+      "file": "samsungDoorLock.glb",
+      "srcKB": 1227.9,
+      "dstKB": 216.0,
+      "savedPct": 82.4
+    },
+    {
+      "file": "samsungDoorLockStand.glb",
+      "srcKB": 1679.8,
+      "dstKB": 272.6,
+      "savedPct": 83.8
+    },
+    {
+      "file": "selectorSwitch.glb",
+      "srcKB": 420.6,
+      "dstKB": 67.8,
+      "savedPct": 83.9
+    },
+    {
+      "file": "selectorSwitch_pcb.glb",
+      "srcKB": 97.2,
+      "dstKB": 11.6,
+      "savedPct": 88.0
+    },
+    {
+      "file": "servo.glb",
+      "srcKB": 139.2,
+      "dstKB": 27.5,
+      "savedPct": 80.2
+    },
+    {
+      "file": "slideSwitch.glb",
+      "srcKB": 85.2,
+      "dstKB": 10.8,
+      "savedPct": 87.3
+    },
+    {
+      "file": "socket_12p.glb",
+      "srcKB": 792.4,
+      "dstKB": 106.2,
+      "savedPct": 86.6
+    },
+    {
+      "file": "socket_8p.glb",
+      "srcKB": 611.6,
+      "dstKB": 88.0,
+      "savedPct": 85.6
+    },
+    {
+      "file": "tempController.glb",
+      "srcKB": 533.8,
+      "dstKB": 82.6,
+      "savedPct": 84.5
+    },
+    {
+      "file": "terminalBlock.glb",
+      "srcKB": 121.9,
+      "dstKB": 17.2,
+      "savedPct": 85.8
+    },
+    {
+      "file": "terminalBlock_3p.glb",
+      "srcKB": 156.7,
+      "dstKB": 21.7,
+      "savedPct": 86.2
+    },
+    {
+      "file": "terminalBlock_din.glb",
+      "srcKB": 468.9,
+      "dstKB": 68.9,
+      "savedPct": 85.3
+    },
+    {
+      "file": "thermalRelay.glb",
+      "srcKB": 451.4,
+      "dstKB": 74.4,
+      "savedPct": 83.5
+    },
+    {
+      "file": "timer.glb",
+      "srcKB": 230.3,
+      "dstKB": 47.2,
+      "savedPct": 79.5
+    },
+    {
+      "file": "toggleSwitch.glb",
+      "srcKB": 161.9,
+      "dstKB": 25.9,
+      "savedPct": 84.0
+    },
+    {
+      "file": "voltmeter.glb",
+      "srcKB": 347.2,
+      "dstKB": 51.6,
+      "savedPct": 85.2
+    }
+  ]
+}

@@ -5,7 +5,8 @@ import { canPlace } from "../editor/geometry";
 import { routeWires } from "../editor/wiring";
 import { DRAWINGS } from "../drawings";
 import { PROJECTS } from "../projects";
-import { SMART_LOCK_STEPS } from "../smartDoorLock";
+import { SMART_LOCK_STEPS, evaluateSmartDoorLockReadiness } from "../smartDoorLock";
+import { TEMPLATES } from "../templates";
 import { componentWorldPosition3d, getModel3dSpec, size3dOf, terminalWorldPosition3d } from "./models3d";
 import { simulate } from "./simulate";
 import type { AnyComponent } from "./types";
@@ -123,5 +124,75 @@ describe("Smart-Door-Lock-System-main 5단계 실습 회로도 및 2D↔3D 연�
       expect(svg).toContain(`SL-10${i + 1}`);
       expect(svg).toContain("ARDUINO UNO");
     }
+  });
+});
+
+describe("왼쪽 삼성 도어락 시연대 배선 완료 판정 (evaluateSmartDoorLockReadiness)", () => {
+  it("일반 회로(arduinoUno 없음)는 도어락 실험으로 판정하지 않는다", () => {
+    const basicDoc = TEMPLATES.find((t) => !t.id.startsWith("smart-lock"))!.build();
+    const readiness = evaluateSmartDoorLockReadiness(basicDoc, simulate(basicDoc));
+    expect(readiness.isDoorLockExperiment).toBe(false);
+    expect(readiness.ready).toBe(false);
+    expect(readiness.doorMode).toBe("offline");
+  });
+
+  it("SL-101(서보 미배치)은 도어락 실험이지만 시연대 오프라인 대기 상태다", () => {
+    const step1 = SMART_LOCK_STEPS[0].build("locked");
+    const readiness = evaluateSmartDoorLockReadiness(step1, simulate(step1));
+    expect(readiness.isDoorLockExperiment).toBe(true);
+    expect(readiness.ready).toBe(false);
+    expect(readiness.doorMode).toBe("offline");
+    expect(readiness.progressPct).toBeLessThan(100);
+    expect(readiness.modules.find((m) => m.id === "servo")?.present).toBe(false);
+  });
+
+  it("SL-102 ~ SL-105 정상 배선 시 ready=true, progressPct=100이며 locked/unlocked/denied 상태를 동기화한다", () => {
+    for (const stage of SMART_LOCK_STEPS.slice(1)) {
+      for (const state of ["locked", "unlocked", "denied"] as const) {
+        const d = stage.build(state);
+        const readiness = evaluateSmartDoorLockReadiness(d, simulate(d));
+        expect(readiness.isDoorLockExperiment, `${stage.drawingNo} ${state}`).toBe(true);
+        expect(readiness.ready, `${stage.drawingNo} ${state}`).toBe(true);
+        expect(readiness.progressPct, `${stage.drawingNo} ${state}`).toBe(100);
+        expect(readiness.doorMode, `${stage.drawingNo} ${state}`).toBe(state);
+      }
+    }
+  });
+
+  it("SL-105에서 배선 1개(서보 SIG 또는 RFID SDA)를 끊으면 즉시 오프라인 전환 및 누락 핀을 보고한다", () => {
+    const cutServoSig = SMART_LOCK_STEPS[4].build("unlocked");
+    cutServoSig.wires = cutServoSig.wires.filter((w) => !(w.from.terminal === "D6" || w.to.terminal === "SIG"));
+    const rServo = evaluateSmartDoorLockReadiness(cutServoSig, simulate(cutServoSig));
+    expect(rServo.ready).toBe(false);
+    expect(rServo.doorMode).toBe("offline");
+    expect(rServo.modules.find((m) => m.id === "servo")?.missingPins).toContain("U1:D6↔SV1:SIG");
+
+    const cutRfidSda = SMART_LOCK_STEPS[4].build("unlocked");
+    cutRfidSda.wires = cutRfidSda.wires.filter((w) => !(w.from.terminal === "D10" || w.to.terminal === "SDA" && w.to.component === "RFID1"));
+    const rRfid = evaluateSmartDoorLockReadiness(cutRfidSda, simulate(cutRfidSda));
+    expect(rRfid.ready).toBe(false);
+    expect(rRfid.doorMode).toBe("offline");
+    expect(rRfid.modules.find((m) => m.id === "rfid")?.missingPins).toContain("U1:D10↔RFID1:SDA");
+  });
+
+  it("SL-104에서 MFRC522 3.3V를 5V로 오배선하면 과전압으로 도어락 가동을 차단한다", () => {
+    const miswired = SMART_LOCK_STEPS[3].build("unlocked");
+    miswired.wires = miswired.wires.map((w) =>
+      w.from.terminal === "3.3V" ? { ...w, from: { ...w.from, terminal: "5V" } } : w,
+    );
+    const readiness = evaluateSmartDoorLockReadiness(miswired, simulate(miswired));
+    expect(readiness.ready).toBe(false);
+    expect(readiness.doorMode).toBe("offline");
+    expect(readiness.modules.find((m) => m.id === "rfid")?.healthy).toBe(false);
+  });
+
+  it("아두이노 전원이 OFF이면 배선이 완결돼 있어도 도어락은 오프라인 대기 상태다", () => {
+    const poweredOff = SMART_LOCK_STEPS[4].build("unlocked");
+    const uno = poweredOff.components.find((c): c is Extract<AnyComponent, { type: "arduinoUno" }> => c.type === "arduinoUno")!;
+    uno.properties.powerOn = false;
+    const readiness = evaluateSmartDoorLockReadiness(poweredOff, simulate(poweredOff));
+    expect(readiness.isDoorLockExperiment).toBe(true);
+    expect(readiness.ready).toBe(false);
+    expect(readiness.doorMode).toBe("offline");
   });
 });
