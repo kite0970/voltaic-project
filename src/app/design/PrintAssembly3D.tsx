@@ -135,11 +135,44 @@ const WIRE_SW_RES: [number, number, number][] = [[8.3, T + 2, 20], [12, T + 1.6,
 const WIRE_RES_LED: [number, number, number][] = [[32.9, T + 1.4, 20], [38, T + 1.4, 20], [44.73, T + 1.6, 9], [44.73, T + 2, 4.3]];
 const WIRE_MINUS: [number, number, number][] = [[47.27, T + 2, -4.3], [47.27, T + 1.4, -16], [40, T + 1.2, -24], [0, T + 1.2, -24], [-8, T + 4, -14], [-12.1, T + 8.5, -6.4]];
 
-function Scene({ step, exploded, trayRef }: { step: number; exploded: boolean; trayRef: React.RefObject<THREE.Group | null> }) {
+export type Faults = { reversed: boolean; noResistor: boolean; short: boolean; burned: boolean; brightness: number; hotResistor: boolean; hotBattery: boolean };
+const NO_FAULTS: Faults = { reversed: false, noResistor: false, short: false, burned: false, brightness: 1, hotResistor: false, hotBattery: false };
+
+/** 3D 위에 붙는 경고 꼬리표 */
+function Warn({ at, text, tone }: { at: [number, number, number]; text: string; tone: "warn" | "danger" }) {
+  return (
+    <Html position={at} center zIndexRange={[20, 10]}>
+      <span
+        className={`v-nudge inline-block whitespace-nowrap rounded-sm border-2 bg-surface px-2 py-0.5 text-caption font-bold shadow-sm ${
+          tone === "danger" ? "border-danger text-danger-ink" : "border-warn text-warn-ink"
+        }`}
+      >
+        {text}
+      </span>
+    </Html>
+  );
+}
+
+/** 뜨거워진 곳: 주황빛이 깜빡임 */
+function Heat({ position, size }: { position: [number, number, number]; size: number }) {
+  const ref = useRef<THREE.PointLight>(null);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.intensity = 900 + Math.sin(clock.elapsedTime * 7) * 400;
+  });
+  return <pointLight ref={ref} position={position} color="#ff6a00" distance={size} decay={2} />;
+}
+
+const WIRE_JUMPER: [number, number, number][] = [[15.1, T + 1.4, 20], [24, T + 2.2, 20], [32.9, T + 1.4, 20]];
+const WIRE_SHORT: [number, number, number][] = [[-12.1, T + 8.5, 6.4], [-6, T + 14, 0], [-12.1, T + 8.5, -6.4]];
+
+function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; exploded: boolean; trayRef: React.RefObject<THREE.Group | null>; faults?: Faults }) {
   const layers = useLayerTexture();
   const lift = exploded ? 22 : 0;
   const done = step >= 6;
-  const wireColor = (polarity: "+" | "−") => (done ? "#12a150" : polarity === "+" ? "#d93636" : "#2b3a55");
+  const f = done ? faults : NO_FAULTS;
+  const flowing = done && f.brightness > 0.02 && !f.burned;
+  const bad = f.short || f.burned || f.hotResistor;
+  const wireColor = (polarity: "+" | "−") => (done ? (bad ? "#d93636" : flowing ? "#12a150" : "#2b3a55") : polarity === "+" ? "#d93636" : "#2b3a55");
   return (
     <>
       <group ref={trayRef}>
@@ -168,12 +201,23 @@ function Scene({ step, exploded, trayRef }: { step: number; exploded: boolean; t
       <Drop show={step >= 2} lift={lift} position={[SW.x, T, SW.z]}>
         <PartModel url="/models/slideSwitch.glb" />
       </Drop>
-      <Drop show={step >= 3} lift={lift} position={[RES.x, T + 0.1, RES.z]}>
+      <Drop show={step >= 3 && !f.noResistor} lift={lift} position={[RES.x, T + 0.1, RES.z]}>
         <Resistor3D />
       </Drop>
-      <Drop show={step >= 4} lift={lift} position={[LED.x, T + BOSS_H - 9, LED.z]}>
-        <Led3D lit={done} legs={[9, 8]} />
+      <Drop show={step >= 4} lift={lift} position={[LED.x, T + BOSS_H - 9, LED.z]} rotation={[0, f.reversed ? Math.PI : 0, 0]}>
+        <Led3D lit={flowing} level={f.brightness} burned={f.burned} legs={[9, 8]} />
       </Drop>
+
+      {/* 검사에서 걸린 실수 */}
+      {!exploded && f.noResistor && <Wire points={WIRE_JUMPER} color="#8a93a3" show />}
+      {!exploded && f.short && <Wire points={WIRE_SHORT} color="#d93636" show />}
+      {f.hotBattery && <Heat position={[BAT.x + 10, T + 22, BAT.z]} size={90} />}
+      {f.hotResistor && <Heat position={[RES.x, T + 8, RES.z]} size={40} />}
+      {done && f.short && <Warn at={[BAT.x, T + 30 + lift, BAT.z]} text="합선! 건전지가 뜨거워요" tone="danger" />}
+      {done && f.burned && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="LED가 탔어요" tone="danger" />}
+      {done && !f.burned && f.reversed && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="거꾸로예요" tone="warn" />}
+      {done && f.noResistor && !f.burned && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 없어요" tone="warn" />}
+      {done && f.hotResistor && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 뜨거워요" tone="danger" />}
 
       {!exploded && (
         <>
@@ -192,7 +236,7 @@ function Scene({ step, exploded, trayRef }: { step: number; exploded: boolean; t
   );
 }
 
-export default function PrintAssembly3D({ step, exploded }: { step: number; exploded: boolean }) {
+export default function PrintAssembly3D({ step, exploded, faults }: { step: number; exploded: boolean; faults?: Faults }) {
   const trayRef = useRef<THREE.Group>(null);
   const downloadStl = () => {
     if (!trayRef.current) return;
@@ -227,7 +271,7 @@ export default function PrintAssembly3D({ step, exploded }: { step: number; expl
         </mesh>
         <gridHelper args={[400, 40, "#c2d2e7", "#d9e3f0"]} position={[0, -0.01, 0]} />
         <Suspense fallback={null}>
-          <Scene step={step} exploded={exploded} trayRef={trayRef} />
+          <Scene step={step} exploded={exploded} trayRef={trayRef} faults={faults} />
         </Suspense>
         <OrbitControls makeDefault target={[-6, 4, 2]} enablePan={false} minDistance={70} maxDistance={320} maxPolarAngle={Math.PI / 2.15} />
       </Canvas>

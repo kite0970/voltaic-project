@@ -104,7 +104,8 @@ export function Resistor3D({ bands = ["yellow", "violet", "brown", "gold"] }: { 
   );
 }
 
-export function Led3D({ color = "#e0241b", lit = false, legs = [14, 12] }: { color?: string; lit?: boolean; legs?: [number, number] }) {
+export function Led3D({ color: baseColor = "#e0241b", lit = false, legs = [14, 12], level = 1, burned = false }: { color?: string; lit?: boolean; legs?: [number, number]; level?: number; burned?: boolean }) {
+  const color = burned ? "#3b2624" : baseColor;
   const [anode, cathode] = legs;
   const base = Math.max(anode, cathode);
   const lens = useMemo(
@@ -115,10 +116,10 @@ export function Led3D({ color = "#e0241b", lit = false, legs = [14, 12] }: { col
         clearcoat: 1,
         clearcoatRoughness: 0.05,
         emissive: lit ? new THREE.Color(color) : new THREE.Color("#000"),
-        emissiveIntensity: lit ? 2.6 : 0,
+        emissiveIntensity: lit ? 0.6 + 2 * Math.min(1.5, level) : 0,
         toneMapped: !lit,
       }),
-    [color, lit],
+    [color, lit, level],
   );
   const flange = useMemo(() => {
     // 캐소드(−) 쪽이 평평하게 깎인 테두리
@@ -149,8 +150,8 @@ export function Led3D({ color = "#e0241b", lit = false, legs = [14, 12] }: { col
         </mesh>
         {lit && (
           <>
-            <pointLight position={[0, 5, 0]} color={color} intensity={60} distance={50} decay={2} />
-            <GlowSprite color={color} y={4.6} size={22} />
+            <pointLight position={[0, 5, 0]} color={color} intensity={60 * Math.min(1.5, level)} distance={50} decay={2} />
+            <GlowSprite color={color} y={4.6} size={10 + 14 * Math.min(1.5, level)} />
           </>
         )}
       </group>

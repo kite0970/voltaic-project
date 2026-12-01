@@ -1,7 +1,27 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  DEFAULT_SETUP,
+  OHM_OPTIONS,
+  SCENARIOS,
+  VOLT_OPTIONS,
+  flowSpeed,
+  fmtA,
+  fmtV,
+  fmtW,
+  fmtmA,
+  ohmLabel,
+  simulate,
+  step,
+  type Issue,
+  type Level,
+  type Ohms,
+  type Result,
+  type Setup,
+} from "./circuit";
+import { sfx, soundStore } from "./sound";
 
 // 3D 뷰어는 브라우저에서만 그린다
 const PartViewer3D = dynamic(() => import("./PartViewer3D"), {
@@ -98,15 +118,47 @@ const PART_ICONS = [
   ["breadboard_link", "점퍼 전선"],
 ] as const;
 
-/** 상태·동작에만 쓰는 이모지 */
-const STATUS_EMOJI = [
-  ["✅", "성공"],
-  ["⚠️", "경고"],
-  ["⛔", "위험"],
-  ["⏸️", "멈춤"],
-  ["📒", "배운 것"],
-  ["🔒", "아직 잠김"],
-] as const;
+/** 상태 표시: 색과 모양이 둘 다 달라 흑백에서도 구분된다 */
+const TONES: { tone: Level; name: string; shape: string }[] = [
+  { tone: "ok", name: "성공", shape: "초록 동그라미 · 체크" },
+  { tone: "warn", name: "경고", shape: "주황 세모 · 느낌표" },
+  { tone: "danger", name: "위험", shape: "빨강 팔각형 · 엑스" },
+  { tone: "info", name: "알림", shape: "네이비 동그라미 · i" },
+];
+
+/** 직접 그린 상태 아이콘. 경고는 노랑(전류)과 헷갈리지 않게 주황 세모. */
+function ToneIcon({ tone, size = 20 }: { tone: Level; size?: number }) {
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden className="shrink-0">
+      {tone === "ok" && (
+        <>
+          <circle cx="10" cy="10" r="9" fill={v("ok")} />
+          <path d="M5.8 10.3 L8.6 13 L14.2 7.2" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      )}
+      {tone === "warn" && (
+        <>
+          <path d="M10 1.8 L18.6 17 a1 1 0 0 1 -0.9 1.5 H2.3 a1 1 0 0 1 -0.9 -1.5 Z" fill={v("warn")} strokeLinejoin="round" />
+          <path d="M10 7.2 V11.6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="10" cy="14.9" r="1.3" fill="#fff" />
+        </>
+      )}
+      {tone === "danger" && (
+        <>
+          <path d="M6.3 1 H13.7 L19 6.3 V13.7 L13.7 19 H6.3 L1 13.7 V6.3 Z" fill={v("danger")} />
+          <path d="M6.8 6.8 L13.2 13.2 M13.2 6.8 L6.8 13.2" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+      {tone === "info" && (
+        <>
+          <circle cx="10" cy="10" r="9" fill={v("primary")} />
+          <circle cx="10" cy="6" r="1.3" fill="#fff" />
+          <path d="M10 9 V14.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 /** 실물 부품 그림 */
 function PartIcon({ id, size = 40, lit = false, className = "" }: { id: string; size?: number; lit?: boolean; className?: string }) {
@@ -177,12 +229,40 @@ export default function DesignPage() {
                 </span>
               </li>
             ))}
+            <li className="flex flex-col gap-3 px-4 py-4 md:flex-row md:gap-6">
+              <span className="w-32 shrink-0 text-caption text-ink-3">수치 표기 규칙</span>
+              <div className="grid flex-1 gap-4 md:grid-cols-[auto_1fr]">
+                <div className="flex gap-px overflow-hidden rounded-sm border border-line bg-line">
+                  {[
+                    ["미는 힘", "8.97", "V"],
+                    ["흐르는 양", "14.8", "mA"],
+                    ["저항 열", "0.10", "W"],
+                  ].map(([k, n, u]) => (
+                    <div key={k} className="w-28 bg-surface px-3 py-2">
+                      <p className="text-caption font-semibold text-ink-2">{k}</p>
+                      <p className="num mt-1 text-[22px] font-semibold leading-none tabular-nums">
+                        {n}
+                        <span className="ml-1 text-body font-medium text-ink-3">{u}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <ul className="flex flex-col gap-1 text-caption text-ink-2">
+                  <li>· 숫자는 고정폭(JetBrains Mono), 자리가 흔들리지 않게</li>
+                  <li>· 단위는 숫자보다 한 단계 작고 옅게, 한 칸 띄움</li>
+                  <li>· 전압 소수 둘째 자리, 전류는 mA 소수 한 자리, 전력 소수 둘째 자리</li>
+                  <li>· 라벨은 숫자 위 12px, 이름 먼저 · 단위 이름은 옅게</li>
+                  <li>· 숫자 칸끼리는 1px 선으로 붙이고 안쪽 여백 12px</li>
+                  <li>· 경고·위험일 때는 숫자 색만 바꾸고 크기는 그대로</li>
+                </ul>
+              </div>
+            </li>
             <li className="flex flex-col gap-1 px-4 py-4 md:flex-row md:items-baseline md:gap-6">
               <span className="w-32 shrink-0 text-caption text-ink-3">숫자</span>
               <span className="text-title">
-                미는 힘 <span className="num font-semibold">9 V</span>
+                미는 힘 <span className="num font-semibold">9.00</span> <span className="text-body text-ink-3">V</span>
                 <span className="mx-3 text-line-strong">|</span>
-                흐르는 양 <span className="num font-semibold">0.02 A</span>
+                흐르는 양 <span className="num font-semibold">14.8</span> <span className="text-body text-ink-3">mA</span>
               </span>
             </li>
           </ul>
@@ -221,7 +301,7 @@ export default function DesignPage() {
         <Section
           no="04"
           title="아이콘"
-          note="부품은 실물 그대로 보여 줍니다. VR과 같은 3D 모델을 같은 조명, 같은 각도로 찍은 그림이라 화면에서 본 부품을 VR과 실제 부품 상자에서 바로 알아봅니다. 이모지는 상태와 동작에만 씁니다."
+          note="부품은 실물 그대로 보여 줍니다. VR과 같은 3D 모델을 같은 조명, 같은 각도로 찍은 그림이라 화면에서 본 부품을 VR과 실제 부품 상자에서 바로 알아봅니다. 상태는 직접 그린 네 가지 모양으로만 표시하고, 경고는 노랑(전류)과 헷갈리지 않게 주황 세모입니다."
         >
           <Label>부품 · 실물 3D 그림</Label>
           <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-6 lg:grid-cols-8">
@@ -234,12 +314,15 @@ export default function DesignPage() {
           </div>
           <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr]">
             <div>
-              <Label>상태 · 동작 · 이모지</Label>
-              <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line">
-                {STATUS_EMOJI.map(([e, name]) => (
-                  <div key={name} className="flex items-center gap-2 bg-surface px-3 py-2.5">
-                    <span className="text-[18px] leading-none">{e}</span>
-                    <span className="text-caption text-ink-2">{name}</span>
+              <Label>상태 표시 · 직접 그린 모양 4가지</Label>
+              <div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
+                {TONES.map((t) => (
+                  <div key={t.tone} className="flex items-center gap-2.5 bg-surface px-3 py-2.5">
+                    <ToneIcon tone={t.tone} />
+                    <span className="min-w-0">
+                      <span className="block text-body font-semibold">{t.name}</span>
+                      <span className="block text-caption text-ink-3">{t.shape}</span>
+                    </span>
                   </div>
                 ))}
               </div>
@@ -309,7 +392,7 @@ export default function DesignPage() {
           <PrintBuild />
         </Section>
 
-        <Section no="13" title="위험 시뮬레이션" note="실제로 하면 다치거나 부품이 망가지는 실수를 여기서 먼저 해 봅니다. 위험한 정도를 게이지로 보여 주고, '실제였다면 어떻게 될까'와 '안전하게 고치는 법'을 같이 알려 줍니다.">
+        <Section no="13" title="위험 시뮬레이션" note="일어날 수 있는 위험한 실수를 모두 여기서 먼저 해 봅니다. 숫자는 계산 엔진이 실제로 계산한 값이고, 한계와 견준 정도를 게이지로 보여 줍니다. 작업판에서 해 보기를 누르면 그 실수가 회로 작업판에 그대로 걸립니다.">
           <Danger />
         </Section>
 
@@ -337,12 +420,14 @@ function TitleBlock() {
             전기를 처음 배우는 사람을 위한 회로 시뮬레이터. 2D 사이트와 VR 실험실이 같은 규칙으로 보이도록 정한 색·글자·상태 기준입니다.
           </p>
         </div>
+        <div className="flex flex-col items-start gap-3 md:items-end">
+        <SoundToggle />
         <table className="w-full border-collapse text-caption md:w-auto">
           <tbody>
             {[
               ["문서", "스타일 가이드 01"],
-              ["판", "0.2 초안"],
-              ["날짜", "2026-11-30"],
+              ["판", "0.3 초안"],
+              ["날짜", "2026-12-01"],
               ["작성", "정나연"],
             ].map(([k, v]) => (
               <tr key={k}>
@@ -352,8 +437,26 @@ function TitleBlock() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </header>
+  );
+}
+
+function SoundToggle() {
+  const muted = useSyncExternalStore(soundStore.subscribe, soundStore.get, soundStore.getServer);
+  return (
+    <button
+      onClick={soundStore.toggle}
+      className={`v-press inline-flex h-8 items-center gap-2 rounded-sm border px-3 text-caption font-semibold ${muted ? "border-line text-ink-3" : "border-primary bg-primary-soft text-primary"}`}
+      aria-pressed={!muted}
+    >
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+        <path d="M2 6 H5 L9 2.5 V13.5 L5 10 H2 Z" fill="currentColor" />
+        {muted ? <path d="M11 6 L15 10 M15 6 L11 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M11.2 5.2 a4 4 0 0 1 0 5.6 M13 3.5 a6.5 6.5 0 0 1 0 9" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />}
+      </svg>
+      효과음 {muted ? "꺼짐" : "켜짐"}
+    </button>
   );
 }
 
@@ -713,15 +816,19 @@ function PartSample({ state }: { state: State }) {
 
 /* ── 바로 보이는 피드백 ── */
 
-function StatusStrip({ tone, emoji, title, hint }: { tone: "ok" | "warn" | "danger"; emoji: string; title: string; hint: string }) {
-  const toneCls = { ok: "border-ok bg-ok-soft", warn: "border-warn bg-warn-soft", danger: "border-danger bg-danger-soft" }[tone];
-  const ink = { ok: "text-ok-ink", warn: "text-warn-ink", danger: "text-danger-ink" }[tone];
+const TONE_STRIP: Record<Level, string> = { ok: "border-ok bg-ok-soft", warn: "border-warn bg-warn-soft", danger: "border-danger bg-danger-soft", info: "border-primary bg-primary-soft" };
+const TONE_INK: Record<Level, string> = { ok: "text-ok-ink", warn: "text-warn-ink", danger: "text-danger-ink", info: "text-primary" };
+
+function StatusStrip({ tone, title, hint, action, pulse }: { tone: Level; title: string; hint: string; action?: React.ReactNode; pulse?: number }) {
   return (
-    <div className={`flex items-center gap-3 border-l-4 px-4 py-2.5 ${toneCls}`}>
-      <span className="text-[20px] leading-none">{emoji}</span>
-      <p className={`text-body font-semibold ${ink}`}>
+    <div key={pulse} className={`flex items-center gap-3 border-l-4 px-4 py-2.5 ${TONE_STRIP[tone]} ${pulse ? "v-strip-in" : ""}`}>
+      <span className={tone === "danger" || tone === "warn" ? "v-nudge" : ""}>
+        <ToneIcon tone={tone} />
+      </span>
+      <p className={`min-w-0 flex-1 text-body font-semibold ${TONE_INK[tone]}`}>
         {title} <span className="font-normal text-ink-2">{hint}</span>
       </p>
+      {action}
     </div>
   );
 }
@@ -731,14 +838,15 @@ function Feedback() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-2">
         <Label>회로판 위쪽 상태 줄 (늘 한 줄, 누르지 않아도 됨)</Label>
-        <StatusStrip tone="ok" emoji="✅" title="완성! 불이 켜졌어요." hint="전기가 한 바퀴를 돌고 있어요." />
-        <StatusStrip tone="warn" emoji="⚠️" title="길이 한 군데 끊겼어요." hint="주황 점선이 비어 있는 곳이에요." />
-        <StatusStrip tone="danger" emoji="⛔" title="합선이에요! 건전지가 뜨거워져요." hint="빨간 전선을 빼 주세요." />
+        <StatusStrip tone="ok" title="완성! 불이 켜졌어요." hint="전기가 한 바퀴를 돌고 있어요." />
+        <StatusStrip tone="warn" title="길이 한 군데 끊겼어요." hint="주황 점선이 비어 있는 곳이에요." />
+        <StatusStrip tone="danger" title="합선이에요! 건전지가 뜨거워져요." hint="빨간 전선을 빼 주세요." />
+        <StatusStrip tone="info" title="스위치가 꺼져 있어요." hint="켜면 전기가 지나가요." />
       </div>
       <div>
         <Label>문제 난 곳 옆 꼬리표 (고치면 저절로 사라짐)</Label>
         <div className="blueprint relative mt-2 overflow-hidden rounded-md border border-line-strong">
-          <div className="border-b border-warn bg-warn-soft/90 px-3 py-1.5 text-caption font-semibold text-warn-ink">⚠️ 길이 한 군데 끊겼어요.</div>
+          <div className="flex items-center gap-1.5 border-b border-warn bg-warn-soft/90 px-3 py-1.5 text-caption font-semibold text-warn-ink"><ToneIcon tone="warn" size={14} /> 길이 한 군데 끊겼어요.</div>
           <svg viewBox="0 0 520 200" className="h-auto w-full">
             <path d="M120 150 V60 H220" fill="none" stroke={v("wire")} strokeWidth={3} strokeLinejoin="round" />
             <path d="M300 60 H380 V96" fill="none" stroke={v("warn")} strokeWidth={3} strokeDasharray="6 5" strokeLinecap="round" />
@@ -800,10 +908,10 @@ function Components() {
 
       <Panel title="숫자 칸 (뜻을 같이 보여 줌)">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line">
-          <Readout emoji="💪" name="미는 힘" unitName="전압" value="3" unit="V" tip="건전지가 전기를 얼마나 세게 미는지" />
-          <Readout emoji="🌊" name="흐르는 양" unitName="전류" value="0.3" unit="A" tip="1초에 전기가 얼마나 많이 지나가는지" active />
-          <Readout emoji="🚧" name="막는 정도" unitName="저항" value="10" unit="Ω" tip="전기가 지나가기 힘든 정도 (옴)" />
-          <Readout emoji="🔥" name="쓰는 힘" unitName="전력" value="0.9" unit="W" tip="부품이 전기를 얼마나 쓰는지 (와트)" />
+          <Readout name="미는 힘" unitName="전압" value="3.0" unit="V" tip="건전지가 전기를 얼마나 세게 미는지" />
+          <Readout name="흐르는 양" unitName="전류" value="300" unit="mA" tip="1초에 전기가 얼마나 많이 지나가는지" active />
+          <Readout name="막는 정도" unitName="저항" value="10" unit="Ω" tip="전기가 지나가기 힘든 정도" />
+          <Readout name="쓰는 힘" unitName="전력" value="0.90" unit="W" tip="부품이 전기를 얼마나 쓰는지" />
         </div>
       </Panel>
 
@@ -820,21 +928,18 @@ function Components() {
           <div className="grid gap-4 md:grid-cols-3">
             <Diagnostic
               tone="danger"
-              emoji="⛔"
               what="합선이에요"
               why="건전지의 + 와 − 가 부품 없이 전선으로 바로 이어졌어요. 전기가 한꺼번에 몰려서 건전지가 뜨거워져요."
               todo="빨간 전선 빼기"
             />
             <Diagnostic
               tone="warn"
-              emoji="⚠️"
               what="길이 한 군데 끊겼어요"
               why="전기는 + 에서 나와 한 바퀴 돌아 − 로 돌아와야 흘러요. 스위치와 꼬마전구 사이가 비어 있어요."
               todo="빈 곳 이어 보기"
             />
             <Diagnostic
               tone="ok"
-              emoji="✅"
               what="완성! 불이 켜졌어요"
               why="건전지 3V가 꼬마전구를 밀어서 0.3A가 흘러요. 꼬마전구에 딱 맞는 세기예요."
               todo="다음 수업으로"
@@ -855,18 +960,25 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Readout({ emoji, name, unitName, value, unit, tip, active }: { emoji: string; name: string; unitName: string; value: string; unit: string; tip: string; active?: boolean }) {
+function Readout({ name, unitName, value, unit, tip, active, tone }: { name: string; unitName: string; value: string; unit: string; tip: string; active?: boolean; tone?: Level }) {
+  const valueInk = tone === "danger" ? "text-danger-ink" : tone === "warn" ? "text-warn-ink" : "text-ink";
   return (
     <div className={`relative bg-surface px-3 py-3 ${active ? "bg-primary-soft/50" : ""}`}>
       {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
-      <p className="text-caption font-semibold text-ink-2">
-        {emoji} {name} <span className="font-normal text-ink-3">({unitName})</span>
+      <p className="flex items-baseline gap-1 text-caption">
+        <span className="font-semibold text-ink-2">{name}</span>
+        <span className="text-ink-3">{unitName}</span>
+        {tone && tone !== "ok" && tone !== "info" && (
+          <span className="ml-auto">
+            <ToneIcon tone={tone} size={14} />
+          </span>
+        )}
       </p>
-      <p className="num mt-1 text-display font-semibold leading-none">
+      <p className={`num mt-1.5 text-[26px] font-semibold leading-none tracking-tight tabular-nums ${valueInk}`}>
         {value}
-        <span className="ml-1 text-lead font-normal text-ink-3">{unit}</span>
+        <span className="ml-1 text-body font-medium text-ink-3">{unit}</span>
       </p>
-      <p className="mt-1.5 text-caption text-ink-3">{tip}</p>
+      <p className="mt-1.5 text-caption leading-4 text-ink-3">{tip}</p>
     </div>
   );
 }
@@ -936,13 +1048,13 @@ function ViewPicker() {
   );
 }
 
-function Diagnostic({ tone, emoji, what, why, todo }: { tone: "danger" | "warn" | "ok"; emoji: string; what: string; why: string; todo: string }) {
-  const border = { danger: "border-danger", warn: "border-warn", ok: "border-ok" }[tone];
-  const head = { danger: "bg-danger-soft text-danger-ink", warn: "bg-warn-soft text-warn-ink", ok: "bg-ok-soft text-ok-ink" }[tone];
+function Diagnostic({ tone, what, why, todo, onTodo }: { tone: Level; what: string; why: string; todo: string; onTodo?: () => void }) {
+  const border = { danger: "border-danger", warn: "border-warn", ok: "border-ok", info: "border-primary" }[tone];
+  const head = { danger: "bg-danger-soft text-danger-ink", warn: "bg-warn-soft text-warn-ink", ok: "bg-ok-soft text-ok-ink", info: "bg-primary-soft text-primary" }[tone];
   return (
     <div className={`flex flex-col overflow-hidden rounded-md border-2 bg-surface ${border}`}>
       <div className={`flex items-center gap-2 px-4 py-3 ${head}`}>
-        <span className="text-[18px] leading-none">{emoji}</span>
+        <ToneIcon tone={tone} />
         <p className="text-lead font-bold">{what}</p>
       </div>
       <div className="flex-1 px-4 py-3">
@@ -951,7 +1063,9 @@ function Diagnostic({ tone, emoji, what, why, todo }: { tone: "danger" | "warn" 
       </div>
       <div className="border-t border-line px-4 py-3">
         <p className="mb-2 text-caption font-semibold text-ink-3">이렇게 해 보세요</p>
-        <button className={`${btn.primary} w-full`}>{todo}</button>
+        <button onClick={onTodo} className={`${btn.primary} v-press w-full`}>
+          {todo}
+        </button>
       </div>
     </div>
   );
@@ -1020,7 +1134,7 @@ const LIBRARY_COUNT = LIBRARY.reduce((n, g) => n + g.items.length, 0);
 function PanelButton({ code, label, color, onClick, pressed }: { code: string; label: string; color: "green" | "red"; onClick(): void; pressed: boolean }) {
   const face = color === "green" ? "#1f9d55" : "#d93636";
   return (
-    <button onClick={onClick} className="group flex flex-col items-center gap-1" aria-label={`${code} ${label}`}>
+    <button onClick={onClick} className="v-press group flex flex-col items-center gap-1" aria-label={`${code} ${label}`}>
       <span className="relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#c9d1dc] bg-[#e9edf2] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
         <span
           className={`h-7 w-7 rounded-full transition ${pressed ? "translate-y-px scale-95" : "group-hover:brightness-110"}`}
@@ -1051,13 +1165,150 @@ function PilotLamp({ code, label, color, on }: { code: string; label: string; co
   );
 }
 
-function Board() {
-  const [running, setRunning] = useState(true);
-  const [query, setQuery] = useState("");
-  const loop = "M204 296 H270 V100 H318 M356 100 H446 M534 100 H576 V236 M586 232 V340 H110 V296 H156";
-  const flow = "M204 296 H270 V100 H576 V236 H586 V340 H110 V296 H156";
+/* ── 실험 상태: 계산 + 소리 + 반응 ── */
+
+const SOUND_OF: Record<Level, keyof typeof sfx> = { danger: "danger", warn: "warn", ok: "ok", info: "off" };
+
+function useCircuitLab(initial: Setup) {
+  const [lab, setLab] = useState(() => ({ ...step(initial), pulse: 0 }));
+  const update = (patch: Partial<Setup>, cue?: keyof typeof sfx) => {
+    const next = step({ ...lab.setup, ...patch });
+    const before = lab.issues[0];
+    const top = next.issues[0];
+    if (cue) sfx[cue]();
+    const changed = before.code !== top.code;
+    if (changed) setTimeout(() => sfx[SOUND_OF[top.level]](), cue ? 110 : 0);
+    setLab({ ...next, pulse: changed && (top.level === "danger" || top.level === "warn") ? lab.pulse + 1 : lab.pulse });
+  };
+  const replace = (setup: Setup) => {
+    const next = step(setup);
+    sfx[SOUND_OF[next.issues[0].level]]();
+    setLab({ ...next, pulse: lab.pulse + 1 });
+  };
+  return { ...lab, update, replace };
+}
+
+const biggerOhm = (r: Ohms, steps = 1): Ohms => {
+  const i = OHM_OPTIONS.indexOf(r);
+  return OHM_OPTIONS[Math.min(OHM_OPTIONS.length - 1, Math.max(i, 0) + steps)];
+};
+
+/** 진단의 '이렇게 해 보세요'를 바로 실행 */
+function fixFor(issue: Issue, s: Setup): Partial<Setup> | null {
+  switch (issue.code) {
+    case "short":
+      return { short: false };
+    case "burned":
+      return { burned: false };
+    case "led-reverse":
+    case "led-reverse-high":
+      return { reversed: false };
+    case "led-bright":
+      return { resistor: biggerOhm(s.resistor) };
+    case "lamp-bright":
+    case "lamp-burn":
+      return { volts: 3 };
+    case "res-burn":
+    case "res-hot":
+      return { resistor: biggerOhm(s.resistor, 2) };
+    case "too-weak":
+      return { volts: 9 };
+    case "stopped":
+      return { power: true };
+    case "switch-off":
+      return { switchOn: true };
+    case "dim":
+      return { resistor: OHM_OPTIONS[Math.max(1, OHM_OPTIONS.indexOf(s.resistor) - 1)] };
+    default:
+      return null;
+  }
+}
+
+const TAG_TEXT: Record<string, string> = {
+  short: "합선!",
+  burned: "탔어요",
+  "led-reverse": "거꾸로예요",
+  "led-reverse-high": "거꾸로 · 위험",
+  "led-bright": "너무 밝아요",
+  "lamp-bright": "너무 밝아요",
+  "res-burn": "타려고 해요",
+  "res-hot": "뜨거워요",
+  "too-weak": "힘이 모자라요",
+};
+
+/** 회로판 위 꼬리표: 문제 난 부품 바로 옆 */
+function ProblemTag({ x, y, tone, text, pulse }: { x: number; y: number; tone: "warn" | "danger"; text: string; pulse: number }) {
+  const w = 18 + text.length * 12.5;
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+    <g transform={`translate(${x} ${y})`}>
+      <g key={pulse} className="v-nudge">
+        <path d="M0 12 L10 5 V19 Z" fill={v(tone)} />
+        <rect x={10} y={-2} width={w} height={28} rx={4} fill="#fff" stroke={v(tone)} strokeWidth={2} />
+        <text x={10 + w / 2} y={17} textAnchor="middle" fontSize="13" fontWeight={700} fill={v(`${tone}-ink`)}>
+          {text}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function Seg<T extends string | number>({ label, value, options, onChange, render }: { label: string; value: T; options: readonly T[]; onChange(v: T): void; render?: (v: T) => React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-caption font-semibold text-ink-3">{label}</span>
+      <div className="inline-flex overflow-hidden rounded-sm border border-line-strong bg-surface">
+        {options.map((o) => (
+          <button
+            key={String(o)}
+            onClick={() => onChange(o)}
+            className={`v-press h-8 border-l border-line px-2.5 text-caption font-semibold first:border-l-0 ${o === value ? "bg-primary text-white" : "text-ink-2 hover:bg-primary-soft"}`}
+          >
+            {render ? render(o) : String(o)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const PRESET_EVENT = "voltaic:preset";
+
+function Board() {
+  const lab = useCircuitLab(DEFAULT_SETUP);
+  const { setup: s, result: r, issues, pulse, update } = lab;
+  const [query, setQuery] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const replaceRef = useRef(lab.replace);
+  replaceRef.current = lab.replace;
+  useEffect(() => {
+    const onPreset = (e: Event) => {
+      replaceRef.current((e as CustomEvent<Setup>).detail);
+      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.addEventListener(PRESET_EVENT, onPreset);
+    return () => window.removeEventListener(PRESET_EVENT, onPreset);
+  }, []);
+
+  const top = issues[0];
+  const fix = fixFor(top, s);
+  const lamp = s.load === "lamp";
+  const loadFlowing = r.iLoad > 1e-4;
+  const danger = top.level === "danger";
+  const flow = flowSpeed(r.iLoad);
+  const shortFlow = flowSpeed(r.iShort);
+  const resHot = r.pResistor > 0.25;
+  // 부하 단자 자리 (LED는 아래 두 다리, 꼬마전구는 바닥 양옆)
+  const [la, lc] = lamp ? [[548, 242], [614, 242]] : [[576, 236], [586, 232]];
+  const resPart = s.resistor ? "M356 100 H446 M534 100" : "M356 100";
+  const loop = `M204 296 H270 V100 H318 ${resPart} H${la[0]} V${la[1]} M${lc[0]} ${lc[1]} V340 H110 V296 H156`;
+  const flowPath = `M204 296 H270 V100 H${la[0]} V${la[1]} H${lc[0]} V340 H110 V296 H156`;
+  const wireColor = loadFlowing ? (danger ? v("danger") : v("wire-done")) : v("wire");
+  const tagAt: Record<string, [number, number]> = { battery: [232, 236], short: [214, 214], switch: [376, 72], resistor: [540, 66], load: [lamp ? 640 : 634, 112] };
+  const showTag = (top.level === "danger" || top.level === "warn") && TAG_TEXT[top.code] && tagAt[top.target];
+  const fixLabel = top.todo;
+
+  return (
+    <div ref={rootRef} className="grid scroll-mt-6 gap-4 lg:grid-cols-[260px_1fr]">
       {/* 부품 목록 */}
       <aside className="flex flex-col rounded-md border border-line bg-surface">
         <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
@@ -1072,7 +1323,7 @@ function Board() {
             className="h-9 w-full rounded-sm border border-line-strong bg-surface-sunken px-3 text-body outline-none placeholder:text-ink-disabled focus:border-primary"
           />
         </div>
-        <div className="flex max-h-[560px] flex-col gap-3 overflow-y-auto px-3 pb-3">
+        <div className="flex max-h-[640px] flex-col gap-3 overflow-y-auto px-3 pb-3">
           {LIBRARY.map((g) => {
             const items = g.items.filter(([, n]) => n.includes(query.trim()));
             if (!items.length) return null;
@@ -1105,95 +1356,185 @@ function Board() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="text-body font-bold">회로 작업판</span>
-            <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${running ? "bg-ok-soft text-ok-ink" : "bg-surface-sunken text-ink-3"}`}>
-              {running ? "운전 중" : "정지"}
-            </span>
+            <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${s.power ? "bg-ok-soft text-ok-ink" : "bg-surface-sunken text-ink-3"}`}>{s.power ? "운전 중" : "정지"}</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-end gap-3 rounded-md border border-line bg-surface-sunken px-3 py-2">
-              <PanelButton code="PB1" label="실행" color="green" pressed={running} onClick={() => setRunning(true)} />
-              <PanelButton code="PB2" label="정지" color="red" pressed={!running} onClick={() => setRunning(false)} />
+              <PanelButton code="PB1" label="실행" color="green" pressed={s.power} onClick={() => update({ power: true }, s.power ? "press" : "on")} />
+              <PanelButton code="PB2" label="정지" color="red" pressed={!s.power} onClick={() => update({ power: false }, s.power ? "off" : "press")} />
               <span className="mx-1 h-12 w-px bg-line-strong" />
-              <PilotLamp code="RL" label="운전" color="red" on={running} />
-              <PilotLamp code="GL" label="정지" color="green" on={!running} />
+              <PilotLamp code="RL" label="운전" color="red" on={s.power} />
+              <PilotLamp code="GL" label="정지" color="green" on={!s.power} />
             </div>
-            <div className="hidden flex-col gap-1 sm:flex">
-              <button className={btn.secondary}>되돌리기</button>
-              <button className={btn.ghost}>지우기</button>
-            </div>
+            <button className={`${btn.secondary} v-press hidden sm:inline-flex`} onClick={() => lab.replace(DEFAULT_SETUP)}>
+              처음 상태로
+            </button>
           </div>
         </div>
-        {running ? (
-          <StatusStrip tone="ok" emoji="✅" title="완성! 불이 켜졌어요." hint="번호를 따라가면 전기가 지나가는 순서예요." />
-        ) : (
-          <div className="flex items-center gap-3 border-l-4 border-line-strong bg-surface-sunken px-4 py-2.5">
-            <span className="text-[20px] leading-none">⏸️</span>
-            <p className="text-body font-semibold text-ink-2">
-              정지했어요. <span className="font-normal">PB1을 누르면 다시 전기가 흘러요.</span>
-            </p>
-          </div>
-        )}
+
+        <StatusStrip
+          tone={top.level}
+          title={top.title}
+          hint={top.why}
+          pulse={pulse}
+          action={
+            fix && top.level !== "ok" ? (
+              <button onClick={() => update(fix, "click")} className={`${top.level === "danger" ? btn.danger : btn.secondary} v-press h-8 shrink-0 px-3 text-caption`}>
+                {fixLabel}
+              </button>
+            ) : null
+          }
+        />
+
         <div className="blueprint relative">
-          <svg viewBox="0 0 760 390" className="h-auto w-full">
+          <svg viewBox="0 0 760 390" className="h-auto w-full select-none">
             <defs>
               <radialGradient id="led-glow">
-                <stop offset="0" stopColor="#ff5a4a" stopOpacity="0.55" />
-                <stop offset="1" stopColor="#ff5a4a" stopOpacity="0" />
+                <stop offset="0" stopColor={lamp ? "#ffd36b" : "#ff5a4a"} stopOpacity="0.6" />
+                <stop offset="1" stopColor={lamp ? "#ffd36b" : "#ff5a4a"} stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="heat-glow">
+                <stop offset="0" stopColor="#ff7a1a" stopOpacity="0.75" />
+                <stop offset="1" stopColor="#ff7a1a" stopOpacity="0" />
               </radialGradient>
             </defs>
             <SheetFrame w={760} h={390} cols={8} rows={4} no="VOL-001" name="손전등" />
-            <path d={loop} fill="none" stroke={running ? v("wire-done") : v("wire")} strokeWidth={running ? 4 : 3} strokeLinejoin="round" strokeLinecap="round" />
-            {running && <Bolts d={flow} dur={5} count={9} />}
-            {running && <circle cx={581} cy={172} r={46} fill="url(#led-glow)" />}
-            <PartImg id="battery_9v" cx={180} cy={290} size={100} />
-            <PartImg id="slideSwitch" cx={337} cy={100} size={72} />
-            <PartImg id="resistor-side" cx={490} cy={100} size={100} />
-            <PartImg id={running ? "led-on" : "led"} cx={580} cy={201} size={110} />
-            <text x={212} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">+</text>
-            <text x={140} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">−</text>
-            <text x={337} y={142} textAnchor="middle" fontSize="11" fontWeight={700} fill={running ? v("primary") : v("ink-3")}>
-              {running ? "켜짐" : "꺼짐"}
-            </text>
-            {running && (
+
+            <path key={loadFlowing ? "on" : "off"} d={loop} fill="none" stroke={wireColor} strokeWidth={loadFlowing ? 4 : 3} strokeLinejoin="round" strokeLinecap="round" className={loadFlowing ? "v-power" : ""} />
+            {loadFlowing && <Bolts key={`${flow.dur.toFixed(2)}-${flow.count}`} d={flowPath} dur={flow.dur} count={flow.count} />}
+
+            {/* 합선 전선 */}
+            {s.short && (
               <>
-                <BoltMark x={204} y={296} size={0.9} />
-                <BoltMark x={576} y={236} size={0.9} />
+                <circle cx={180} cy={290} r={70} fill="url(#heat-glow)" className="v-heat" />
+                <path d="M204 296 C 222 214, 138 214, 156 296" fill="none" stroke={v("danger")} strokeWidth={4.5} strokeLinecap="round" />
+                <Bolts key={`s${shortFlow.dur.toFixed(2)}`} d="M204 296 C 222 214, 138 214, 156 296" dur={shortFlow.dur * 0.6} count={6} />
               </>
             )}
+
+            {/* 건전지 */}
+            <g key={`b${s.short ? pulse : 0}`} className={s.short ? "v-nudge" : ""}>
+              <PartImg id="battery_9v" cx={180} cy={290} size={100} />
+            </g>
+            <text x={212} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">+</text>
+            <text x={140} y={286} fontSize="15" fontWeight={700} fill={v("ink-2")} className="num">−</text>
+
+            {/* 스위치: 그림을 눌러 켜고 끄기 */}
+            <g role="button" aria-label={`스위치 ${s.switchOn ? "끄기" : "켜기"}`} className="cursor-pointer" onClick={() => update({ switchOn: !s.switchOn }, "click")}>
+              <rect x={298} y={62} width={78} height={98} rx={6} fill="transparent" className="hover:fill-primary-soft/60" stroke="transparent" />
+              <PartImg id="slideSwitch" cx={337} cy={100} size={72} />
+              <g transform="translate(317 134)">
+                <rect width={40} height={18} rx={9} fill={s.switchOn ? v("primary") : v("line-strong")} className="v-knob" />
+                <circle cx={9} cy={9} r={6.5} fill="#fff" className="v-knob" style={{ transform: `translateX(${s.switchOn ? 22 : 0}px)` }} />
+              </g>
+            </g>
+
+            {/* 저항: 눌러서 값 바꾸기 */}
+            <g role="button" aria-label="저항 값 바꾸기" className="cursor-pointer" onClick={() => update({ resistor: OHM_OPTIONS[(OHM_OPTIONS.indexOf(s.resistor) + 1) % OHM_OPTIONS.length] }, "click")}>
+              <rect x={440} y={64} width={100} height={84} rx={6} fill="transparent" className="hover:fill-primary-soft/60" />
+              {resHot && <circle cx={490} cy={100} r={r.pResistor > 0.5 ? 44 : 32} fill="url(#heat-glow)" className="v-heat" />}
+              {s.resistor ? (
+                <PartImg id="resistor-side" cx={490} cy={100} size={100} />
+              ) : (
+                <>
+                  <path d="M446 100 H534" stroke={wireColor} strokeWidth={loadFlowing ? 4 : 3} strokeLinecap="round" />
+                  <rect x={462} y={88} width={56} height={24} rx={12} fill="none" stroke={v("warn")} strokeWidth={1.5} strokeDasharray="4 3" />
+                </>
+              )}
+            </g>
+
+            {/* 부하: LED(눌러서 방향 바꾸기) 또는 꼬마전구 */}
+            {loadFlowing && <circle cx={lamp ? 581 : 581} cy={lamp ? 196 : 172} r={22 + 34 * Math.min(1.3, r.brightness)} fill="url(#led-glow)" opacity={Math.min(1, 0.35 + r.brightness * 0.65)} />}
+            <g
+              role="button"
+              aria-label={lamp ? "꼬마전구" : "LED 방향 바꾸기"}
+              className={lamp ? "" : "cursor-pointer"}
+              onClick={() => !lamp && update({ reversed: !s.reversed }, "click")}
+            >
+              <rect x={528} y={140} width={106} height={110} rx={6} fill="transparent" className={lamp ? "" : "hover:fill-primary-soft/60"} />
+              <g
+                key={`l${top.target === "load" ? pulse : 0}`}
+                className={top.target === "load" && (top.level === "danger" || top.level === "warn") ? "v-nudge" : ""}
+                style={{ filter: s.burned ? "grayscale(1) brightness(0.45)" : undefined }}
+              >
+                {lamp ? (
+                  <PartImg id={loadFlowing && r.brightness > 0.05 ? "lamp-on" : "lamp"} cx={581} cy={214} size={96} />
+                ) : (
+                  <g transform={s.reversed ? "translate(1161 0) scale(-1 1)" : undefined}>
+                    <PartImg id={loadFlowing && r.brightness > 0.05 ? "led-on" : "led"} cx={580} cy={201} size={110} />
+                  </g>
+                )}
+              </g>
+              {s.burned &&
+                [0, 0.7, 1.4].map((d) => (
+                  <circle key={d} cx={578 + d * 4} cy={lamp ? 176 : 160} r={7} fill="#7d8796" className="v-smoke" style={{ animationDelay: `${d}s` }} />
+                ))}
+            </g>
+            {!lamp && (
+              <>
+                <text x={s.reversed ? 588 : 566} y={262} fontSize="12" fontWeight={700} fill={v("ink-3")} className="num" textAnchor="middle">+</text>
+                <text x={s.reversed ? 566 : 594} y={262} fontSize="12" fontWeight={700} fill={v("ink-3")} className="num" textAnchor="middle">−</text>
+              </>
+            )}
+
+            {loadFlowing && (
+              <>
+                <BoltMark x={204} y={296} size={0.9} />
+                <BoltMark x={la[0]} y={la[1]} size={0.9} />
+              </>
+            )}
+
             {[
-              [180, 356, "건전지 9V", "middle"],
-              [337, 160, "스위치", "middle"],
-              [490, 140, "저항 470Ω", "middle"],
-              [612, 228, "LED", "start"],
+              [180, 356, `건전지 ${s.volts}V`, "middle"],
+              [337, 178, "스위치", "middle"],
+              [490, 152, s.resistor ? `저항 ${ohmLabel(s.resistor)}` : "저항 없음", "middle"],
+              [lamp ? 632 : 612, 228, lamp ? "꼬마전구" : s.reversed ? "LED · 거꾸로" : "LED", "start"],
             ].map(([x, y, t, a]) => (
-              <text key={String(t)} x={Number(x)} y={Number(y)} textAnchor={a as "start" | "middle"} fontSize="14" fontWeight={600} fill={v("ink")}>
+              <text key={String(a) + String(x)} x={Number(x)} y={Number(y)} textAnchor={a as "start" | "middle"} fontSize="14" fontWeight={600} fill={v("ink")}>
                 {t}
               </text>
             ))}
             <Step x={270} y={200} n={1} />
-            <Step x={337} y={58} n={2} />
-            <Step x={490} y={58} n={3} />
-            <Step x={624} y={160} n={4} />
+            <Step x={337} y={50} n={2} />
+            <Step x={490} y={50} n={3} />
+            <Step x={lamp ? 648 : 624} y={lamp ? 176 : 160} n={4} />
             <Step x={380} y={340} n={5} />
+
+            {showTag && <ProblemTag x={tagAt[top.target][0]} y={tagAt[top.target][1]} tone={top.level as "warn" | "danger"} text={TAG_TEXT[top.code]} pulse={pulse} />}
           </svg>
-          <div className="absolute left-[4.5%] top-[9%] hidden w-52 rounded-md border border-line-strong bg-surface/95 p-3 shadow-panel md:block">
-            <p className="text-caption text-ink-3">회로 이름</p>
-            <p className="text-body font-bold">손전등</p>
-            <ol className="mt-2 flex flex-col gap-1 text-caption text-ink-2">
-              {["건전지 + 에서 출발", "스위치를 지나", "저항이 세기를 줄이고", "LED가 빛나고", "− 로 돌아와요"].map((t, i) => (
-                <li key={t} className="flex items-center gap-2">
-                  <span className="num flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">{i + 1}</span>
-                  {t}
-                </li>
-              ))}
-            </ol>
-          </div>
+          <p className="pointer-events-none absolute bottom-[7%] left-[4%] hidden rounded-sm bg-surface/90 px-2 py-1 text-caption text-ink-3 md:block">
+            스위치 · 저항 · LED 그림을 눌러 바꿔 보세요
+          </p>
         </div>
-        <div className="flex items-center justify-between border-t border-line px-4 py-2 text-caption text-ink-3">
-          <span>
-            부품 <span className="num">4</span>개 · 전선 <span className="num">5</span>개
-          </span>
-          <span>바퀴를 굴려 확대 · 끌어서 이동</span>
+
+        {/* 실험 조건 */}
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-line bg-surface-sunken px-4 py-3">
+          <Seg label="건전지" value={s.volts} options={VOLT_OPTIONS.map((o) => o.v)} onChange={(x) => update({ volts: x }, "click")} render={(x) => `${x}V`} />
+          <Seg label="저항" value={s.resistor} options={OHM_OPTIONS} onChange={(x) => update({ resistor: x }, "click")} render={ohmLabel} />
+          <Seg label="빛 내는 부품" value={s.load} options={["led", "lamp"] as const} onChange={(x) => update({ load: x, burned: false, reversed: false }, "click")} render={(x) => (x === "led" ? "LED" : "꼬마전구")} />
+          {!lamp && <Seg label="LED 방향" value={s.reversed ? "rev" : "fwd"} options={["fwd", "rev"] as const} onChange={(x) => update({ reversed: x === "rev" }, "click")} render={(x) => (x === "fwd" ? "바르게" : "거꾸로")} />}
+          <Seg label="합선 전선" value={s.short ? "on" : "off"} options={["off", "on"] as const} onChange={(x) => update({ short: x === "on" }, "click")} render={(x) => (x === "off" ? "없음" : "있음")} />
+          {s.burned && (
+            <button onClick={() => update({ burned: false }, "press")} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+              새 {lamp ? "꼬마전구" : "LED"}로 바꾸기
+            </button>
+          )}
+        </div>
+
+        {/* 측정값: 자리와 단위를 맞춘 숫자 칸 */}
+        <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4">
+          <Readout name="미는 힘" unitName="전압" value={r.vTerminal.toFixed(2)} unit="V" tip="건전지가 지금 미는 세기" />
+          <Readout
+            name="흐르는 양"
+            unitName="전류"
+            value={(s.short ? r.current : r.iLoad) >= 1 ? (s.short ? r.current : r.iLoad).toFixed(2) : ((s.short ? r.current : r.iLoad) * 1000).toFixed(1)}
+            unit={(s.short ? r.current : r.iLoad) >= 1 ? "A" : "mA"}
+            tip={s.short ? "합선 때문에 건전지에서 쏟아지는 양" : `${lamp ? "꼬마전구" : "LED"}에 흐르는 양 · 알맞은 양 ${lamp ? "300" : "20"}mA`}
+            active
+            tone={s.short || r.iLoad > 0.05 ? "danger" : r.iLoad > (lamp ? 0.33 : 0.03) ? "warn" : undefined}
+          />
+          <Readout name="밝기" unitName="빛" value={String(Math.round(r.brightness * 100))} unit="%" tip="알맞게 켜졌을 때가 100%" tone={r.brightness > 1.2 ? "warn" : undefined} />
+          <Readout name="저항 열" unitName="전력" value={r.pResistor.toFixed(2)} unit="W" tip="저항이 견디는 건 0.25W까지" tone={r.pResistor > 0.5 ? "danger" : r.pResistor > 0.25 ? "warn" : undefined} />
         </div>
       </div>
     </div>
@@ -1585,10 +1926,12 @@ const PRINT_STEPS = [
   { title: "저항 올리기", hint: "받침 두 개 위에 걸쳐 올려요. 방향은 상관없어요." },
   { title: "LED 꽂기", hint: "긴 다리(+)가 저항 쪽을 보게 꽂아요." },
   { title: "전선 잇기", hint: "+ 에서 출발해 한 바퀴 돌아 − 로 와요." },
-  { title: "켜 보기", hint: "스위치를 켜면 LED가 빛나요." },
+  { title: "켜서 검사", hint: "실수를 넣어 보고 위험한지 확인해요. 통과하면 VR로 가요." },
 ];
 
 function PrintBuild() {
+  const lab = useCircuitLab(DEFAULT_SETUP);
+  const { setup: cs, result: cr, issues: ci, update: setCheck } = lab;
   const [step, setStep] = useState(0);
   const [exploded, setExploded] = useState(false);
   const [auto, setAuto] = useState(false);
@@ -1620,7 +1963,19 @@ function PrintBuild() {
           <span className="text-ink-2">{cur.hint}</span>
         </div>
         <div className="h-[420px]">
-          <PrintAssembly3D step={step} exploded={exploded} />
+          <PrintAssembly3D
+            step={step}
+            exploded={exploded}
+            faults={{
+              reversed: cs.reversed,
+              noResistor: cs.resistor === 0,
+              short: cs.short,
+              burned: cs.burned,
+              brightness: cr.brightness,
+              hotResistor: cr.pResistor > 0.25,
+              hotBattery: cs.short,
+            }}
+          />
         </div>
       </div>
       <div className="flex flex-col rounded-md border border-line bg-surface">
@@ -1630,6 +1985,52 @@ function PrintBuild() {
             {step + 1} / {PRINT_STEPS.length}
           </span>
         </div>
+        {step === last ? (
+          <div className="flex flex-1 flex-col gap-3 p-3">
+            <p className="text-body font-bold">켜서 검사하기</p>
+            <p className="-mt-2 text-caption text-ink-3">실수를 일부러 넣어 보고, 받침판에서 무슨 일이 생기는지 확인해요. 통과하면 VR 시연이 열려요.</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <Seg label="건전지" value={cs.volts} options={[3, 9, 12] as const} onChange={(x) => setCheck({ volts: x }, "click")} render={(x) => `${x}V`} />
+              <Seg label="저항" value={cs.resistor ? "on" : "off"} options={["on", "off"] as const} onChange={(x) => setCheck({ resistor: x === "on" ? 470 : 0 }, "click")} render={(x) => (x === "on" ? "470Ω" : "빼기")} />
+              <Seg label="LED" value={cs.reversed ? "rev" : "fwd"} options={["fwd", "rev"] as const} onChange={(x) => setCheck({ reversed: x === "rev" }, "click")} render={(x) => (x === "fwd" ? "바르게" : "거꾸로")} />
+              <Seg label="합선 전선" value={cs.short ? "on" : "off"} options={["off", "on"] as const} onChange={(x) => setCheck({ short: x === "on" }, "click")} render={(x) => (x === "off" ? "없음" : "있음")} />
+            </div>
+            <ul key={lab.pulse} className="flex flex-col gap-1.5">
+              {ci.map((i) => (
+                <li key={i.code} className={`flex gap-2 rounded-sm border-l-4 px-2.5 py-2 ${TONE_STRIP[i.level]} ${i.level === "danger" || i.level === "warn" ? "v-strip-in" : ""}`}>
+                  <ToneIcon tone={i.level} size={18} />
+                  <span className="min-w-0 text-caption">
+                    <b className={`block text-body ${TONE_INK[i.level]}`}>{i.title}</b>
+                    <span className="text-ink-2">{i.why}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="num grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-line bg-line text-center">
+              {[
+                ["미는 힘", cr.vTerminal.toFixed(2), "V"],
+                ["흐르는 양", cs.short ? cr.current.toFixed(2) : (cr.iLoad * 1000).toFixed(1), cs.short ? "A" : "mA"],
+                ["밝기", String(Math.round(cr.brightness * 100)), "%"],
+              ].map(([k, n, u]) => (
+                <div key={k} className="bg-surface px-2 py-1.5">
+                  <p className="font-sans text-caption text-ink-3">{k}</p>
+                  <p className="text-lead font-semibold tabular-nums">
+                    {n}
+                    <span className="ml-0.5 text-caption text-ink-3">{u}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+            {cs.burned && (
+              <button onClick={() => setCheck({ burned: false }, "press")} className={`${btn.secondary} v-press`}>
+                새 LED로 바꾸기
+              </button>
+            )}
+            <button className={`${ci[0].level === "ok" ? btn.primary : btn.disabled} v-press mt-auto`} disabled={ci[0].level !== "ok"}>
+              {ci[0].level === "ok" ? "통과! VR에서 시연하기" : "문제를 고치면 VR 시연이 열려요"}
+            </button>
+          </div>
+        ) : (
         <ol className="flex flex-1 flex-col gap-0.5 p-2">
           {PRINT_STEPS.map((st, i) => {
             const state = i < step ? "done" : i === step ? "now" : "todo";
@@ -1652,6 +2053,7 @@ function PrintBuild() {
             );
           })}
         </ol>
+        )}
         <div className="flex flex-col gap-2 border-t border-line p-3">
           <div className="grid grid-cols-2 gap-2">
             <button onClick={() => go(step - 1)} disabled={step === 0} className={step === 0 ? btn.disabled : btn.secondary}>
@@ -1704,46 +2106,84 @@ function Gauge({ level }: { level: number }) {
   );
 }
 
-const DANGERS = [
-  { id: "battery_9v", t: "합선", how: "건전지 + 와 − 를 전선으로 바로 잇기", real: "건전지가 뜨거워지고 부풀거나 터질 수 있어요.", fix: "전선 사이에 꼭 부품(전구, 저항)을 넣어요.", level: 92 },
-  { id: "lamp", t: "과전압", how: "3V 꼬마전구에 9V 건전지 잇기", real: "필라멘트가 번쩍하고 끊어져요. 다시 켜지지 않아요.", fix: "알맞은 전압을 고르거나 저항을 함께 달아요.", level: 70 },
-  { id: "resistor", t: "과열", how: "작은 저항으로 큰 전류 흘리기", real: "저항이 뜨거워져 손을 데거나 연기가 나요.", fix: "더 큰 저항이나 와트가 높은 저항을 써요.", level: 58 },
-  { id: "breaker", t: "감전 220V", how: "벽 콘센트 전기를 맨손으로 만지기", real: "사람이 크게 다칠 수 있어요. 실제로는 절대 하면 안 돼요.", fix: "콘센트 전기는 VR과 시뮬레이션으로만 배워요.", level: 100 },
-];
+/** 위험 테스트마다 실제로 계산한 값을 한계와 견준다 */
+function measure(id: string, r: Result): { value: string; limit: string; ratio: number } {
+  switch (id) {
+    case "short":
+      return { value: `${fmtA(r.iShort)} 흐름`, limit: "보통은 0.02A", ratio: r.iShort / 1 };
+    case "no-resistor":
+      return { value: `${fmtA(r.iLoad)} 흐름`, limit: "LED 알맞은 양 20mA", ratio: r.iLoad / 0.02 };
+    case "led-reverse":
+      return { value: `거꾸로 ${fmtV(r.vLoad)}`, limit: "견디는 건 5V까지", ratio: r.vLoad / 5 };
+    case "lamp-over":
+      return { value: `${fmtV(r.vLoad)} 걸림`, limit: "꼬마전구는 3V", ratio: r.vLoad / 3 };
+    case "res-hot":
+      return { value: `${fmtW(r.pResistor)} 열`, limit: "견디는 건 0.25W", ratio: r.pResistor / 0.25 };
+    case "led-bright":
+      return { value: `${fmtmA(r.iLoad)} 흐름`, limit: "LED 알맞은 양 20mA", ratio: r.iLoad / 0.02 };
+    default:
+      return { value: "220V", limit: "몸에 위험한 건 30V부터", ratio: 220 / 30 };
+  }
+}
+
+const levelOf = (ratio: number) => Math.max(8, Math.min(100, Math.round(50 + 25 * Math.log2(Math.max(ratio, 0.1)))));
 
 function Danger() {
+  const tryIt = (setup: Setup) => {
+    sfx.press();
+    window.dispatchEvent(new CustomEvent(PRESET_EVENT, { detail: setup }));
+  };
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {DANGERS.map((d) => (
-        <div key={d.t} className="flex flex-col rounded-md border border-line bg-surface">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-            <p className="flex items-center gap-2.5 text-lead font-bold">
-              <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-surface-sunken">
-                <PartIcon id={d.id} size={36} />
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {SCENARIOS.map((d) => {
+        const m = measure(d.id, simulate(d.setup ?? DEFAULT_SETUP));
+        // 진단이 '위험'이면 아주 위험, '경고'면 주의. 게이지는 한계와 견준 정도.
+        const severe = d.setup ? step(d.setup).issues[0].level === "danger" : true;
+        const level = Math.max(levelOf(m.ratio), severe ? 86 : 0);
+        return (
+          <div key={d.id} className="flex flex-col rounded-md border border-line bg-surface">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+              <p className="flex items-center gap-2.5 text-lead font-bold">
+                <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-surface-sunken">
+                  <PartIcon id={d.part} size={36} />
+                </span>
+                {d.title}
+              </p>
+              <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-caption font-bold ${severe ? "bg-danger-soft text-danger-ink" : "bg-warn-soft text-warn-ink"}`}>
+                <ToneIcon tone={severe ? "danger" : "warn"} size={12} />
+                {severe ? "아주 위험" : "주의"}
               </span>
-              {d.t}
-            </p>
-            <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${d.level >= 85 ? "bg-danger-soft text-danger-ink" : "bg-warn-soft text-warn-ink"}`}>
-              {d.level >= 85 ? "아주 위험" : "주의"}
-            </span>
+            </div>
+            <div className="flex flex-1 flex-col gap-3 px-4 py-3">
+              <p className="text-body text-ink-2">
+                <b className="text-ink">해 볼 실수</b> · {d.how}
+              </p>
+              <div className="flex items-baseline justify-between gap-2 rounded-sm bg-surface-sunken px-3 py-2">
+                <span className={`num text-lead font-semibold tabular-nums ${severe ? "text-danger-ink" : "text-warn-ink"}`}>{m.value}</span>
+                <span className="text-caption text-ink-3">{m.limit}</span>
+              </div>
+              <Gauge level={level} />
+              <p className="text-body text-ink-2">
+                <b className="text-ink">실제였다면</b> · {d.real}
+              </p>
+              <p className="text-body text-ok-ink">
+                <b>안전하게</b> · {d.fix}
+              </p>
+            </div>
+            <div className="border-t border-line px-4 py-3">
+              {d.setup ? (
+                <button onClick={() => tryIt(d.setup!)} className={`${btn.secondary} v-press w-full`}>
+                  작업판에서 해 보기
+                </button>
+              ) : (
+                <button className={`${btn.disabled} w-full`} disabled>
+                  VR에서만 해 볼 수 있어요
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-1 flex-col gap-3 px-4 py-3">
-            <p className="text-body text-ink-2">
-              <b className="text-ink">해 볼 실수</b> · {d.how}
-            </p>
-            <Gauge level={d.level} />
-            <p className="text-body text-ink-2">
-              <b className="text-ink">실제였다면</b> · {d.real}
-            </p>
-            <p className="text-body text-ok-ink">
-              <b>안전하게</b> · {d.fix}
-            </p>
-          </div>
-          <div className="border-t border-line px-4 py-3">
-            <button className={`${btn.secondary} w-full`}>시뮬레이션으로 해 보기</button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

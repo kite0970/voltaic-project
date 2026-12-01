@@ -329,3 +329,38 @@ body {
 .profile-bump {
   animation: profile-bump 0.6s ease-out 1.35s;
 }
+
+/* ── 디자인 시스템: 작은 반응 ── */
+@keyframes v-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+.v-nudge { animation: v-nudge 0.38s ease-in-out; transform-box: fill-box; transform-origin: center; }
+
+@keyframes v-power { 0% { stroke-opacity: 0.25; } 40% { stroke-opacity: 1; filter: brightness(1.35); } 100% { stroke-opacity: 1; } }
+.v-power { animation: v-power 0.6s ease-out; }
+
+@keyframes v-heat { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+.v-heat { animation: v-heat 0.9s ease-in-out infinite; }
+
+@keyframes v-smoke {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  25% { opacity: 0.55; }
+  100% { transform: translateY(-46px) scale(1.7); opacity: 0; }
+}
+.v-smoke { animation: v-smoke 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes v-strip-in { from { transform: translateY(-4px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.v-strip-in { animation: v-strip-in 0.25s ease-out; }
+
+.v-knob { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.2s; }
+.v-press { transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
+.v-press:active { transform: translateY(2px) scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-nudge, .v-power, .v-heat, .v-smoke, .v-strip-in { animation: none; }
+  .v-knob { transition: none; }
+}
