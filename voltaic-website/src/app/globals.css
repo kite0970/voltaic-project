@@ -1,0 +1,437 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+/*
+ * VOLTAIC 디자인 토큰 (도면 톤)
+ * 이름은 쓰임새로 짓는다. 화면 코드에는 hex 대신 이 토큰만 쓴다. 전체 목록은 /design 에서 본다.
+ * static: 클래스에 안 쓰여도 SVG 등에서 var(--color-…)로 쓸 수 있게 늘 내보낸다.
+ */
+@theme static {
+  /* 바탕: 청사진 도면 용지 */
+  --color-paper: #edf2f9;
+  --color-paper-grid: #d9e3f0;
+  --color-paper-grid-major: #c2d2e7;
+  /* 면: 패널·카드 */
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f5f8fc;
+  /* 선 */
+  --color-line: #d2dcea;
+  --color-line-strong: #a7b8d0;
+  /* 글자 3단계 + 비활성 */
+  --color-ink: #0f1b2d;
+  --color-ink-2: #3d4b62;
+  --color-ink-3: #66758c;
+  --color-ink-disabled: #a3aebd;
+  /* 포인트: 딥 네이비 = 버튼·선택 */
+  --color-primary: #1e3a8a;
+  --color-primary-strong: #142a66;
+  --color-primary-hover: #4a67c7;
+  --color-primary-soft: #e2e8f6;
+  --color-primary-ink: #ffffff;
+  /* 상태: 성공 · 경고 · 위험 */
+  --color-ok: #12a150;
+  --color-ok-soft: #e2f5e9;
+  --color-ok-ink: #0b6b35;
+  --color-warn: #ee7a12;
+  --color-warn-soft: #ffeedd;
+  --color-warn-ink: #8a3b00;
+  --color-danger: #d93636;
+  --color-danger-soft: #fde8e8;
+  --color-danger-ink: #a11f1f;
+  /* 전선: 기본 · 완성 · 전류 흐름(노란 번개) */
+  --color-wire: #2b3a55;
+  --color-wire-done: #12a150;
+  --color-wire-fault: #ff2bd6;
+  /* KEC 121.2 전선 식별 색 (2D) */
+  --color-kec-l1: #8b4513;
+  --color-kec-l2: #1e293b;
+  --color-kec-l3: #94a3b8;
+  --color-kec-n: #2563eb;
+  --color-kec-dc-plus: #ef4444;
+  --color-kec-dc-minus: #1e293b;
+  --color-kec-pe: #16a34a;
+  --color-kec-pe-stripe: #facc15;
+  --color-kec-fe: #ec4899;
+  --color-kec-control: #eab308;
+  --color-kec-signal: #10b981;
+  --color-flow: #f5b800;
+  --color-flow-ink: #5c4300;
+
+  /* 글자 5단계: 12 · 14 · 16 · 20 · 28 */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-lead: 16px;
+  --text-lead--line-height: 24px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-display: 28px;
+  --text-display--line-height: 36px;
+
+  /* 모서리 2단계, 그림자 1단계 (간격은 Tailwind 기본 4px 단위를 그대로 쓴다) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-panel: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 12px rgb(15 27 45 / 0.06);
+}
+
+/* 도면 모눈: 4칸(20px)마다 굵은 선 */
+.blueprint {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-paper-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--color-paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    20px 20px,
+    20px 20px;
+}
+
+/* 수치는 고정폭 숫자 */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: var(--font-sans);
+}
+
+/* 전선 위 전류 흐름 (dasharray 2+14 = 16) */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.4s ease-in-out infinite;
+}
+
+@keyframes sound {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.sound-waves path {
+  animation: sound 0.5s ease-in-out infinite;
+}
+.sound-waves path:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast-in {
+  animation: toast-in 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
+
+@keyframes coach-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.35;
+  }
+}
+.coach-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coach-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.callout-in {
+  animation: callout-in 0.2s ease-out;
+}
+
+@keyframes recommend {
+  50% {
+    box-shadow: 0 0 0 4px rgb(245 158 11 / 0.35);
+  }
+}
+.recommend {
+  animation: recommend 1.2s ease-in-out infinite;
+}
+
+@keyframes ghost-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+.ghost-flow {
+  animation: ghost-flow 1.4s linear infinite;
+}
+
+/* ── 게임형 수준 ── */
+@keyframes mascot-bob {
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+.mascot-bob {
+  animation: mascot-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+.pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.shake {
+  animation: shake 0.35s ease-in-out;
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.2) rotate(40deg);
+  }
+}
+.float-up {
+  animation: float-up 1.8s ease-out infinite;
+}
+
+@keyframes countdown {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.countdown {
+  animation: countdown 1s ease-out;
+}
+
+@keyframes timer-run {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes alarm-flash {
+  50% {
+    opacity: 0.35;
+  }
+}
+.alarm-flash {
+  animation: alarm-flash 0.5s steps(1) infinite;
+}
+
+/* 회색 가이드 점선: 깜빡이며 연결할 두 단자를 보여준다 */
+@keyframes ghost-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+.ghost-blink {
+  animation: ghost-blink 1.2s ease-in-out infinite;
+}
+
+/* 적립한 전기가 프로필로 쏙 */
+@keyframes reward-fly {
+  0% {
+    transform: translate(-50%, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(-50%, -10px) scale(1.15);
+    opacity: 1;
+  }
+  35% {
+    transform: translate(-50%, -10px) scale(1);
+    left: 50%;
+    top: 45%;
+  }
+  100% {
+    left: calc(100% - 110px);
+    top: 30px;
+    transform: translate(-50%, 0) scale(0.4);
+    opacity: 0.2;
+  }
+}
+.reward-fly {
+  animation: reward-fly 1.6s cubic-bezier(0.5, 0, 0.6, 1) forwards;
+}
+
+@keyframes profile-bump {
+  30% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 6px rgb(250 204 21 / 0.45);
+  }
+}
+.profile-bump {
+  animation: profile-bump 0.6s ease-out 1.35s;
+}
+
+/* ── 디자인 시스템: 작은 반응 ── */
+@keyframes v-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+.v-nudge { animation: v-nudge 0.38s ease-in-out; transform-box: fill-box; transform-origin: center; }
+
+@keyframes v-power { 0% { stroke-opacity: 0.25; } 40% { stroke-opacity: 1; filter: brightness(1.35); } 100% { stroke-opacity: 1; } }
+.v-power { animation: v-power 0.6s ease-out; }
+
+@keyframes v-heat { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+.v-heat { animation: v-heat 0.9s ease-in-out infinite; }
+
+@keyframes v-smoke {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  25% { opacity: 0.55; }
+  100% { transform: translateY(-46px) scale(1.7); opacity: 0; }
+}
+.v-smoke { animation: v-smoke 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes v-strip-in { from { transform: translateY(-4px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.v-strip-in { animation: v-strip-in 0.25s ease-out; }
+
+.v-knob { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.2s; }
+.v-press { transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
+.v-press:active { transform: translateY(2px) scale(0.96); }
+
+/* 오류 전선: 형광핑크 + 빛 번짐 + 빠른 깜빡임 / 주의: 주황빛 천천히 */
+@keyframes v-blink-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.v-fault { filter: drop-shadow(0 0 3px #ff2bd6) drop-shadow(0 0 8px rgb(255 43 214 / 0.6)); animation: v-blink-fast 0.9s ease-in-out infinite; }
+@keyframes v-blink-slow { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.5; } }
+.v-caution { animation: v-blink-slow 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-nudge, .v-power, .v-heat, .v-smoke, .v-strip-in, .v-fault, .v-caution { animation: none; }
+  .v-knob { transition: none; }
+}
+
+/* 부품 준비물 목록만 / 배선도·점검표만 인쇄 */
+@media print {
+  html[data-print="sheet"] body * {
+    visibility: hidden;
+  }
+  html[data-print="sheet"] #sheet-print,
+  html[data-print="sheet"] #sheet-print * {
+    visibility: visible;
+  }
+  html[data-print="sheet"] #sheet-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  html[data-print="cart"] body * {
+    visibility: hidden;
+  }
+  html[data-print="cart"] #cart-print,
+  html[data-print="cart"] #cart-print * {
+    visibility: visible;
+  }
+  html[data-print="cart"] #cart-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
+
+/* 부저 소리 물결 · 모터 회전 (회로 만들기) */
+@keyframes v-wave {
+  0% { opacity: 0; transform: translateX(-4px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(6px); }
+}
+.v-wave { animation: v-wave 0.9s ease-out infinite; }
+@keyframes v-spin { to { transform: rotate(360deg); } }
+.v-spin { animation: v-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .v-wave, .v-spin { animation: none; }
+}
+
+/* 부품 자동 넘김 진행 막대 (7초) */
+@keyframes v-autobar { from { width: 0; } to { width: 100%; } }
+.v-autobar { animation: v-autobar 7s linear forwards; }
+
+/* 합선 열기: 위로 피어오르며 사라짐 */
+@keyframes v-heatwave {
+  0% { opacity: 0; transform: translateY(6px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.v-heatwave { animation: v-heatwave 1.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .v-heatwave { animation: none; } }
