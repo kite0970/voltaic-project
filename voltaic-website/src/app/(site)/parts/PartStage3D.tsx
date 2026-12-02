@@ -1,7 +1,9 @@
 "use client";
 
 import { Bounds, Center, Html, OrbitControls } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import { Canvas } from "../../design/SafeCanvas";
+import { Refit } from "../../design/Refit";
 import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { Part, StudioEnvironment } from "../../design/Studio";
@@ -64,6 +66,7 @@ export default function PartStage3D({ id, autoRotate, open, onOpen, onGrab }: { 
       <directionalLight position={[-3, 2, -2]} intensity={0.45} />
       <Suspense fallback={null}>
         <Bounds key={id} fit clip observe margin={1.5}>
+          <Refit />
           <Center>
             <Spots key={id} id={id} open={open} onOpen={onOpen} />
           </Center>

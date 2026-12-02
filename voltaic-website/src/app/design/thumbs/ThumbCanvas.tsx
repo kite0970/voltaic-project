@@ -1,7 +1,7 @@
 "use client";
 
 import { Bounds, Center } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas } from "../SafeCanvas";
 import { Suspense } from "react";
 import { Part, StudioEnvironment } from "../Studio";
 
