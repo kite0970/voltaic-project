@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720"
+     font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="720" fill="#f8fafc"/>
+  <rect x="14" y="14" width="972" height="692" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+
+  <!-- title -->
+  <text x="40" y="52" font-size="19" font-weight="800" fill="#0f172a">손전등 6V — 사물 → 받침판 → 기판 → 부품 (분해 단면)</text>
+  <text x="40" y="74" font-size="11.5" fill="#475569">DeviceSpec 하나로 그리는 계층. 좌표 mm · Y-up(위가 +Y) · 기기 원점 = 케이스 바닥 중심</text>
+
+  <!-- ============ 1. lid ============ -->
+  <g>
+    <rect x="190" y="108" width="240" height="18" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.6"/>
+    <circle cx="206" cy="117" r="3.2" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="414" cy="117" r="3.2" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.9"/>
+    <text x="196" y="102" font-size="10.5" fill="#334155">lid</text>
+  </g>
+
+  <!-- stage 1 arrow -->
+  <line x1="164" y1="150" x2="164" y2="104" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="60" y="140" font-size="11" font-weight="700" fill="#0f172a">① +60mm</text>
+  <text x="60" y="155" font-size="10" fill="#475569">뚜껑 먼저</text>
+
+  <!-- ============ 2. PCB + parts + harness ============ -->
+  <g>
+    <!-- components (기판 위) -->
+    <rect x="246" y="166" width="90" height="34" rx="3" fill="#334155" stroke="#1e293b" stroke-width="1.2"/>
+    <text x="252" y="186" font-size="9.5" fill="#e2e8f0">bat 4×AA</text>
+    <rect x="344" y="182" width="16" height="18" rx="2" fill="#64748b" stroke="#1e293b" stroke-width="1"/>
+    <rect x="368" y="188" width="14" height="12" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1"/>
+    <circle cx="388" cy="194" r="6" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+    <text x="461" y="172" font-size="9.5" fill="#475569">sw</text>
+    <text x="461" y="187" font-size="9.5" fill="#475569">r1</text>
+    <text x="461" y="204" font-size="9.5" fill="#475569">led</text>
+
+    <!-- harness -->
+    <path d="M 252 166 C 252 146, 344 146, 344 182" fill="none" stroke="#ff5364" stroke-width="2"/>
+    <path d="M 360 182 C 364 168, 368 168, 368 188" fill="none" stroke="#4baaff" stroke-width="2"/>
+    <path d="M 382 188 C 384 178, 386 178, 388 188" fill="none" stroke="#e6bf44" stroke-width="2"/>
+
+    <!-- board -->
+    <rect x="200" y="200" width="220" height="18" rx="2" fill="#126548" stroke="#0b4630" stroke-width="1.4"/>
+    <circle cx="218" cy="209" r="4" fill="#f8fafc" stroke="#b9a96b" stroke-width="1.2"/>
+    <circle cx="402" cy="209" r="4" fill="#f8fafc" stroke="#b9a96b" stroke-width="1.2"/>
+    <text x="204" y="232" font-size="10.5" fill="#334155">main (PCB)</text>
+  </g>
+
+  <!-- stage 2 arrow -->
+  <line x1="452" y1="240" x2="452" y2="150" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="460" y="232" font-size="11" font-weight="700" fill="#0f172a">② +45mm</text>
+  <text x="460" y="247" font-size="10" fill="#475569">기판+부품+배선</text>
+
+  <!-- ============ 3. tray + bosses ============ -->
+  <g>
+    <!-- bosses -->
+    <rect x="210" y="300" width="16" height="20" fill="#b9a96b" stroke="#8a7b48" stroke-width="1.2"/>
+    <rect x="394" y="300" width="16" height="20" fill="#b9a96b" stroke="#8a7b48" stroke-width="1.2"/>
+    <!-- tray plate -->
+    <rect x="180" y="320" width="260" height="18" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>
+    <text x="188" y="313" font-size="10.5" fill="#334155">tray</text>
+    <text x="196" y="358" font-size="10" fill="#8a7b48">보스 M3(⌀8.4)</text>
+  </g>
+
+  <!-- alignment guides -->
+  <line x1="218" y1="218" x2="218" y2="300" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="402" y1="218" x2="402" y2="300" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="228" y="266" font-size="9.5" fill="#64748b">장착홀 ↔ 보스</text>
+
+  <!-- ============ 4. case bottom ============ -->
+  <g>
+    <path d="M 180 440 L 180 488 L 440 488 L 440 440 L 430 440 L 430 478 L 190 478 L 190 440 Z"
+          fill="#475569" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="200" y="466" font-size="10.5" fill="#334155">case bottom (하판) · wall 3 · 내부 바닥 y=0</text>
+  </g>
+
+  <!-- ============ right labels ============ -->
+  <g>
+    <line x1="430" y1="117" x2="600" y2="117" stroke="#94a3b8" stroke-width="1"/>
+    <text x="612" y="113" font-size="12.5" font-weight="700" fill="#0f172a">케이스 패널 CasePanel[]</text>
+    <text x="612" y="130" font-size="10.5" fill="#475569">size 120×3×62 · at[0,76.5,0] · xrayOpacity 0</text>
+
+    <line x1="420" y1="209" x2="600" y2="209" stroke="#94a3b8" stroke-width="1"/>
+    <text x="612" y="196" font-size="12.5" font-weight="700" fill="#0f172a">기판 BoardMount</text>
+    <text x="612" y="213" font-size="10.5" fill="#475569">70×40×1.6 · 아래면 at[0,15,0]</text>
+    <text x="612" y="229" font-size="10.5" fill="#475569">mountHoles 4점 = 보스의 유일한 출처</text>
+
+    <line x1="440" y1="329" x2="600" y2="329" stroke="#94a3b8" stroke-width="1"/>
+    <text x="612" y="316" font-size="12.5" font-weight="700" fill="#0f172a">받침판 Tray</text>
+    <text x="612" y="333" font-size="10.5" fill="#475569">z 6(트레이 윗면 높이) · 두께 3 · margin 16</text>
+    <text x="612" y="349" font-size="10.5" fill="#475569">bossesFromBoard() 로 생성 — 손으로 적지 않음</text>
+
+    <line x1="266" y1="166" x2="600" y2="166" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="612" y="152" font-size="11" fill="#334155">부품 ComponentMount[] (기판 로컬 mm)</text>
+    <text x="612" y="167" font-size="10" fill="#64748b">models3d.ts 의 size·terminals 재사용</text>
+
+    <text x="612" y="392" font-size="12.5" font-weight="700" fill="#0f172a">배선 HarnessRun[]</text>
+    <text x="612" y="409" font-size="10.5" fill="#475569">단자 키(main/bat:+) → 경유점 path[3]</text>
+    <text x="612" y="425" font-size="10.5" fill="#475569">색은 기존 terminalColors 그대로</text>
+
+    <rect x="604" y="444" width="368" height="102" rx="6" fill="#eef5f8" stroke="#bfd2dc" stroke-width="1.2"/>
+    <text x="620" y="466" font-size="12" font-weight="700" fill="#0f172a">분해 ExplodeStage[]</text>
+    <text x="620" y="486" font-size="10.5" fill="#334155">① remove-lid  [0, +60, 0]</text>
+    <text x="620" y="504" font-size="10.5" fill="#334155">② lift-board  [0, +45, 0]  (기판·부품·배선 같이)</text>
+    <text x="620" y="522" font-size="10.5" fill="#334155">③ park-lid    [+90, 0, 0]</text>
+    <text x="620" y="538" font-size="9.5" fill="#64748b">되감아도 누적 없음 (매번 처음부터 계산)</text>
+  </g>
+
+  <!-- ============ bottom notes ============ -->
+  <g>
+    <rect x="40" y="548" width="540" height="136" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="58" y="574" font-size="12" font-weight="700" fill="#0f172a">그림에서 지켜야 하는 비례</text>
+    <text x="58" y="596" font-size="11" fill="#334155">보스 높이 = 기판 아래면 y(15) − 트레이 윗면 y(6) = 9mm … 실측으로 덮어쓴다</text>
+    <text x="58" y="616" font-size="11" fill="#334155">기판 두께 1.6 · 트레이 3 · 케이스 벽 3 · 부품 최대 높이 ≈ 30</text>
+    <text x="58" y="636" font-size="11" fill="#334155">케이스 개구부(렌즈·스위치 슬롯)도 같은 좌표에서 역산한다</text>
+    <text x="58" y="660" font-size="10" fill="#64748b">점선 = 장착홀과 보스의 수직 정렬. 세로 간격은 보기 쉽도록 늘려 그렸다(축척 아님).</text>
+  </g>
+</svg>

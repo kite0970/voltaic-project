@@ -146,3 +146,105 @@ PLC 래더 로직 시뮬레이터. 시각적 래더 다이어그램 편집기, �
 - **텍스처 예산**: 2K PNG 4장(Fenix 8.9MB)은 Quest급 VR에 부담 → 1K인 Signal Flashlight·playlot 세트를 기본으로, 2K/4K(Fenix·IUPUI)는 데스크톱 뷰 전용으로 분리
 - **VRAM**: `circuit-lab-vr/scripts/audit-glb.py` 규칙(POT 2의 거듭제곱, 외부 URI 0건)에 맞춰 PNG → JPEG/WebP 재인코딩 후 투입
 - **껍데기 걸러내기**: GitHub contents API의 `size`가 130~140바이트면 git LFS 포인터만 있는 파일(`EspressoMachine.glb` 132B, Dead_Reckoning props 전부 131B). 손에 든 FPS 뷰모델(캐릭터 손가락 본 57개)과 텍스처 없는 Kenney 저폴리 프롭도 제외
+
+## 🧱 사물 내부 회로 · 받침판 — 케이스 안에 기판이 얹히는 구성
+
+조사 2026-12-02 · 아래 다섯 저장소는 클론해서 코드를 직접 읽었고 별 수·라이선스는 같은 날 GitHub API 조회값. 그림은 [docs/device-assembly.svg](docs/device-assembly.svg) — 손전등 6V를 사물 → 받침판 → 기판 → 부품 순서로 자른 분해 단면이다.
+
+![사물 → 받침판 → 기판 → 부품 분해 단면](docs/device-assembly.svg)
+
+지금 3D는 **"책상 위 작업대"**다(격자 480×270mm 위에 부품을 놓고 배선). 그런데 사물은 **"닫힌 상자 안"**이라 좌표계가 하나 더 필요하다. 세어 보면 사물 층은 아예 없다 — `src/lib/circuit/types.ts`의 `/** 3D 케이스 뷰용 (후순위) */ position3d?: Vec3` 주석 한 줄이 전부이고, 케이스·받침판·분해를 다루는 계층 코드는 0건이다(도어락 장면에서 문·몸체를 `Box`로 직접 만드는 게 유일한 예외). 반대로 재료는 이미 다 있다 — `models3d.ts`에 부품 단자 mm 좌표, `pcb-module.js`에 기판 배치 계산, `breadboard.js`에 "구멍에 부품 꽂기" 규칙. 그래서 필요한 건 새 렌더러가 아니라 **한 겹 위의 계층(사물)과, 그 안에서 기판이 어디에 얹히는지 적는 데이터**다.
+
+### 받침판은 코드에서 두 가지로 존재한다
+
+- **① 이름 붙은 장착면 — `cad_reference_surface`** (tscircuit/circuit-json · ISC)
+  `src/cad/cad_reference_surface.ts`: `center` + `normal`(단위벡터) + `x_axis` + `width/height` = 하우징 안의 장착면 프레임. 스키마 주석에 "재질을 더하지 않는 시각화용 참조"라고 못 박혀 있다. 받침판을 **형상이 아니라 좌표계**로 두는 방식이라, 부품이 `mountedTo=".HOUSING > .bearingSeat"` 한 줄로 그 면에 앉고 면을 옮기면 붙은 것이 따라 움직인다. 형상 없이 "여기가 앉는 자리"부터 잡을 때 이쪽이 맞다.
+
+- **② 계산되는 바닥판과 보스 — `TRAY` + `boardstandoff`** (Yoosseph/pc-anatomy · MIT)
+  `lib/machine.ts` 맨 위: `const TRAY = -2.95; // motherboard tray plane` / `const BOARD_Z = TRAY + 0.2; // board sits on standoffs`. 보스는 손으로 적지 않고 **기판 마운트홀 좌표에서** 만든다(아래 스니펫). 같은 계보의 `create-fdm-enclosure` 예시(`pd-power-supply/enclosure.tsx`)는 `mountingCenters` 4점 하나로 **보스(실린더 차감)·기판 홀(⌀3.2)·실크 원·키프아웃·케이스 컷아웃**을 전부 만들어 낸다 — 좌표를 두 번 적으면 반드시 어긋나기 때문이다.
+
+받침판은 장식이 아니라 **치수 기준점**이다. 보스 높이가 틀리면 기판이 뚜껑에 닿고, 홀이 어긋나면 조립이 안 된다. 그래서 보스를 "데이터"가 아니라 "기판 홀에서 나오는 계산 결과"로 둔다.
+
+### 사물 내부 회로 · 받침판 3D 구성 — 핵심 레퍼런스 5곳 (전부 MIT/ISC, 코드 복사 가능)
+
+- **[tscircuit/core](https://github.com/tscircuit/core)** (MIT, 61★)
+  사물·하우징·기판·장착면을 **한 트리**로 잡은 유일한 곳. `<assembly.device>` 아래 `<assembly.printedpart name="HOUSING">`(받침판을 품은 케이스, JSCAD 형상도 코드로)와 `<board>`를 같이 넣고, 부품은 `mountedTo=".HOUSING > .bearingSeat"`로 면에 앉힌다. 분해는 `assembly.explosion.stage` / `move`로 **단계 이름 + 이동벡터(mm)** 만 적고 `getAssemblyExplosion(circuit, { throughStageRef, stageProgress })`가 조립된 기하에서 매번 다시 계산한다 → 슬라이더를 되감아도 오차가 안 쌓인다(분해 슬라이더에 그대로 필요한 성질). 같은 데이터로 정투상도·등각도·숨은선 점선·단면 해칭을 뽑는 `assembly.drawing`도 있다. 문서: [assembly.device](https://docs.tscircuit.com/elements/assembly-device) · [assembly.printedpart](https://docs.tscircuit.com/elements/assembly-printedpart)
+
+- **[tscircuit/circuit-json](https://github.com/tscircuit/circuit-json)** (ISC, 107★)
+  그 구성의 **데이터 스키마**. `src/pcb/pcb_board.ts`(`center`·`width/height`·`thickness` 기본 1.4·`material: fr4|flex`·`carrier_pcb_board_id`) · `src/cad/cad_component.ts`(`position`·`rotation`·`layer`·GLB url 8종·**`show_as_translucent_model`** = X-Ray) · `cad_reference_surface.ts`(장착면) · `cad_cable.ts`(커넥터 사이 케이블 중심선 `path[]`) · `cad_cable_wire.ts`(심선 한 가닥 `from_pin_number→to_pin_number`·`color`·`wire_awg`) · `cad_explosion_stage.ts`/`cad_explosion_move.ts`(단계 + `translation` 벡터). **이 6개 레코드가 곧 "사물→받침판→부품→배선→분해" 그림의 최소 스키마**라, 기기 데이터를 이 이름·의미에 맞춰 두면 나중에 GLB 내보내기·도면·간섭 검사를 그대로 얹을 수 있다. 특히 `cad_cable_wire`(기기 내부 배선도)와 `cad_reference_surface`는 다른 데서 거의 못 본 개념.
+
+- **[tscircuit/3d-viewer — 게임보이 어드밴스 13단계 분해](https://github.com/tscircuit/3d-viewer/tree/main/stories/fixtures/gameboy-advance-dual-assembly)** (MIT, 22★)
+  실사례 하나에 규칙까지 문서로 남아 있다(`README.md`). 순서: 액세서리 빼서 옆에 두기 → 뒷판 → 앞 조립체 → 앞커버 180° 뒤집어 안쪽이 위로 → 스틱·스피커·버튼. 규칙 3개가 그대로 정답이다 — ① **"PCB에 실장된 전자부품은 고정"**(기판은 분해 대상이 아니라 기준면) ② 그룹마다 **먼저 뽑고(clear) 왼쪽 빈 자리로 옮긴다(park)**, 대각선 이동 금지(다른 부품 통과) ③ 끝까지 간섭 검사(python-fcl, 0.25mm 간격) 후 **남은 충돌 2건(배터리 도어/뒷판, 앞판/전원 스위치)을 `clearance-report.json`과 README에 남겨 둠**. 뚜껑 회전은 `docs/assembly-explosion-rotation.md`처럼 viewer 확장으로 `pivot` 좌표를 따로 준다.
+
+- **[Yoosseph/pc-anatomy](https://github.com/Yoosseph/pc-anatomy)** (MIT, 114★)
+  VOLTAIC 스택(Three.js)과 제일 가까운 사례 — "케이스는 안에 들어갈 것을 기준으로 만들어진다"를 코드로 보여준다. `lib/machine.ts`(TRAY·BOARD_Z·보스 생성·트레이 뒤 케이블 챔버 `BACK`) · `lib/mainboard.ts`(마운트홀 8점 실측 mm + `pcie16`/`m2`/`frontheaders` 슬롯 좌표표) · `lib/chassis.ts`(**개구부를 부품 치수에서 역산** — I/O 창 = 보드 포트 스택 위치, 슬롯 컷아웃 = 20.32mm 피치) · `lib/hardware.ts`(`add(concept, object, pos, delta /*분해벡터*/, reveal /*단계*/)` — 부품마다 분해 방향과 등장 시점을 같이 등록) · `lib/levels.ts`(`parent` 트리 + `[['Assembled',0],['Dissection',50],['Inventory',100]]`) · `lib/desktop-build.ts`(`caseRoom.boards = ['ATX','Micro-ATX']` = 호환성 검사). 같은 계보로 [BadCodesGG/interactive-pc](https://github.com/BadCodesGG/interactive-pc)(MIT)가 슬롯 개념(`slotId`, `after: []`, `phase: "bench"|"case"`)을 더한다.
+
+- **[tscircuit/create-fdm-enclosure](https://github.com/tscircuit/create-fdm-enclosure)** (MIT, 실험적)
+  보드 치수 + 개구부 요구사항 → `base`/`lid` JSCAD 껍데기 자동 생성(`lib/create-fdm-enclosure-solver.ts`, `lib/enclosure/faces.ts`, `lib/apertures/*`). README에 "mounting bosses … remain future work"라고 적혀 있지만 위 `pd-power-supply` 예시는 `mountingCenters` 배열에서 보스를 직접 JSCAD로 만들어 쓴다 — **보스 자동 생성은 아직 없고, 좌표를 한 곳에 모으는 방식만 가져오면 된다.** 부품 쪽은 [tscircuit/jscad-electronics](https://github.com/tscircuit/jscad-electronics)(MIT)의 `femalestandoff`/`malefemalestandoff`/`HexSocketBolt`/`MountedPcbModule`이 코드로 만들어져 있다.
+
+### 계층 그림 — 케이스 → 받침판/보스 → 기판 → 부품/배선 → 분해
+
+```
+Device "손전등"                         ← 기기 원점 = 케이스 바닥 중심, Y-up, mm
+├─ Case.panel  rear/front [120×78×3]  xrayOpacity .10   ← X-Ray면 이것만 투명
+│              lid         [120×3×62] xrayOpacity .0    ← 1단계에서 위로 60mm
+├─ Tray   윗면 y=6 (두께 3)            ← 받침판. 케이스 바닥에서 떠 있다
+│  ├─ boss ×4   ← mountHoles 에서 계산 (⌀8.4 / M3 클리어런스 3.2)
+│  └─ supports Board "main"
+├─ Board "main" 70×40×1.6, 아래면 y=15
+│  ├─ component bat/sw/r1/led   at[x,z] face top   ← models3d.ts 의 size·terminals
+│  └─ port main:+/main:-                            ← 기판 밖으로 나가는 단자
+├─ Harness   run "bat+→sw:1"  path[[0,16.6,0],…] color #ff5364   ← 기기 내부 배선
+└─ Explosion  remove-lid [0,60,0] · lift-board [0,45,0] · park-lid [90,0,0]
+```
+
+읽는 순서가 곧 그림이다: **뚜껑이 위로 → 기판+부품+배선이 통째로 위로 → 뚜껑이 옆으로.** 기판을 빼기 전에 뚜껑이 먼저 빠져야 하고, 배선은 target에 같이 넣어 기판과 함께 올라온다.
+
+지켜야 할 규칙 4개
+
+1. **좌표는 한 벌만** — 기기 좌표(mm, Y-up, 바닥 y=0). 기판 로컬은 `board.at` 하나로 변환한다(지금 `models3d.ts`의 "1 unit = 1 mm, Y-up, min.y=0" 규격 그대로).
+2. **보스는 적지 않고 계산한다** — `board.mountHoles` → `bossesFromBoard()`. 홀 좌표를 두 번 적으면 반드시 어긋난다.
+3. **케이스는 안에 든 것에서 역산한다** — 렌즈 구멍 = LED 위치, 스위치 슬롯 = 스위치 위치, 기판 받침 = 마운트홀 (pc-anatomy `chassis.ts` 방식).
+4. **분해는 케이스만 움직인다** — 기판·부품은 기준면 (위 게임보이 사례의 "PCB 실장 전자부품은 고정").
+
+```ts
+// pc-anatomy lib/machine.ts — 트레이 위 보스: 기판 장착홀에서 그대로 계산
+const micro = boardOptions[build.board].formFactor === 'Micro-ATX';
+const standoffs: Vec3[] = [];
+for (const gx of [-mm(100), mm(6), mm(112)])
+  for (const gy of [micro ? -mm(82) : -mm(130), mm(0), mm(132)])
+    standoffs.push([BOARD_X + gx, BOARD_Y + gy, TRAY + 0.1]);
+instances('boardstandoff', standoffs, [0.14, 0.14, 0.2], 0, '#9ba3a7');
+```
+
+```ts
+// VOLTAIC 쪽은 이렇게 — 보스 높이는 "기판 아래면 − 트레이 윗면"으로만 구한다
+export function bossesFromBoard(board: BoardMount, trayZ: number) {
+  const height = board.at[1] - trayZ;      // 예: 15 − 6 = 9mm
+  return board.mountHoles.map(([x, z]) => ({
+    x: board.at[0] + x,
+    z: board.at[2] + z,
+    height,
+  }));
+}
+```
+
+### 지금 프로젝트 어디에 붙이면 되나
+
+`circuit-lab-vr/…`·`src/lib/circuit/models3d.ts`·`public/smartlock-step*.svg`는 3D 씬이 들어 있는 `main` 기준이다(이 브랜치는 2D 회로 앱만 있어서).
+
+| 할 일 | 이미 있는 파일 | 쓰는 것 |
+|---|---|---|
+| 부품 치수·단자 시작점 | `src/lib/circuit/models3d.ts` `Model3dSpec.size`·`.terminals` | 부품을 기판에 앉힐 때 `size`로 바닥 정렬, `terminals`(mm)로 하네스 첫·끝 점 |
+| 기판 위 부품 좌표 | `circuit-lab-vr/src/pcb-module.js` `pcbLayout()` | 이미 `positions`·`pads`·`traces`를 계산한다 → `ComponentMount.at`의 원천 |
+| 기판·트레이·보스 렌더 | `circuit-lab-vr/src/pcb-assembly.jsx` | `RoundedBox`+`Line`+링 조합 그대로. 받침판은 같은 문법, 보스는 `cylinderGeometry` |
+| 배선 경로 | `src/lib/editor/wiring.ts` `routeWires()`·`src/lib/routing/orthogonal.ts` | 격자 A* → 기기 좌표 경유점 `path[]`로 확장(케이스 벽·부품을 장애물로) |
+| 회로 스키마 | `src/lib/circuit/types.ts` `position3d?` (주석 "3D 케이스 뷰용 (후순위)") | `mount?: { board, x, z, face }`로 승격, `CircuitDoc.schemaVersion` 3→4 |
+| X-Ray | `circuit-lab-vr/src/smart-door-lifesize.jsx`(`xray`·내부 `vr_power_supply_5v` 표시) | 케이스 패널 `opacity` 전환으로 일반화 = `show_as_translucent_model` |
+| 받침판의 출발점 | `circuit-lab-vr/src/breadboard.js` `snapPartToBreadboard()`·`breadboardWires()` | 홀→`node`→넷 규칙이 이미 있다. 받침판은 홀→보스→기판 마운트로 한 단계 위 |
+| GLB 등록 | `circuit-lab-vr/src/model-registry.json` | `case` 카테고리 추가(예: `flashlight6v_case`) |
+| 분해 | 없음 | `ExplodeStage[]` + `explodedOffset()` 신규 |
+| 검증 | `circuit-lab-vr/src/*.test.js`(node:test)·`circuit-lab-vr/scripts/audit-glb.py` | "보스 높이 = 기판 y − 트레이 z", "부품이 케이스 AABB 안에 들어가는가" |
+
+- **무엇을 안 가져오나** — tscircuit은 STEP/JSCAD/Gerber까지 가는 제조 파이프라인이라 도구가 무겁다. VOLTAIC은 GLB + R3F이므로 **개념·이름·관계만** 가져오고(특히 `pcb_board`·`cad_component`·`cad_reference_surface`·`cad_explosion_*` 6개 레코드 이름) 구현은 자체 스키마로 한다.
+- **붙이는 순서** — ① 손전등만, 배선 없이: `DeviceAssembly` + 케이스 반투명 + 분해 슬라이더(반나절 분량) ② 스마트 도어락 확장: 이미 X-Ray에 5V 전원이 보이는 장면이 있으니 그 자리에 `tray`/`board` 계층만 넣으면 "사물 안 회로"가 완성되고, 두 번째 사례에서 스키마가 굳는다 ③ 도면 한 장: 같은 데이터에서 정면·측면·등각 + 숨은선 점선 SVG(지금 `public/smartlock-step*.svg` 2D 단계도 옆에 "기구 분해도"가 붙는다).
