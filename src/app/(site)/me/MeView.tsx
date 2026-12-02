@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SCENARIOS } from "../../design/circuit";
 import { LIBRARY, PartIcon, btn } from "../../design/kit";
 import { CHECK_ITEMS, STEPS, isDone } from "../flow";
-import { progress, useProgress } from "../progress";
+import { CIRCUIT_KEY, progress, useProgress } from "../progress";
 import { DIAGRAMS } from "../learn/diagrams";
 
 const PART_NAME = Object.fromEntries(LIBRARY.flatMap((g) => g.items.map(([id, name]) => [id, name])));
@@ -151,6 +151,11 @@ export default function MeView() {
             <span className="text-caption font-semibold text-danger-ink">기록을 모두 지울까요? 되돌릴 수 없어요.</span>
             <button
               onClick={() => {
+                try {
+                  localStorage.removeItem(CIRCUIT_KEY);
+                } catch {
+                  /* 저장소를 못 쓰면 넘어간다 */
+                }
                 progress.reset();
                 setAsk(false);
               }}
