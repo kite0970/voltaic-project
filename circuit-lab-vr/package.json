@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "dev:vr": "VITE_HTTPS=1 vite --host 0.0.0.0",
+    "preview:vr": "VITE_HTTPS=1 vite preview --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test src/*.test.js"
   },
