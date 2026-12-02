@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start:lan": "next start -H 0.0.0.0",
+    "dev:lan": "next dev -H 0.0.0.0"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -30,5 +32,8 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18.18.0"
   }
 }
