@@ -8,6 +8,12 @@
 .motor.is-active .motor-rotor{animation:mission-motor-spin .32s linear infinite}
 @keyframes mission-motor-spin{to{transform:rotate(360deg)}}
 .meter-reading{fill:var(--ok-ink);font:600 8px "JetBrains Mono",monospace;text-anchor:middle}
+.buzzer.is-active .component-body,.relay.is-active .component-body{fill:var(--ok-soft);stroke:var(--ok);filter:drop-shadow(0 0 5px var(--ok))}
+.buzzer.is-active .component-mark{stroke:var(--ok-ink);animation:wire-flow .45s linear infinite}
+.servo.is-active .servo-horn{transform:rotate(90deg);transform-origin:center;transition:transform .25s ease}
+.sensor-control{display:flex;align-items:center;gap:9px;min-width:220px;color:var(--ink2);font-size:12px}
+.sensor-control input{width:min(180px,34vw);accent-color:var(--primary)}
+.sensor-control span{min-width:38px;color:var(--primary);font-family:"JetBrains Mono",monospace}
 @media(prefers-reduced-motion:reduce){.motor.is-active .motor-rotor{animation:none}}
 .board-title{display:flex;align-items:center;gap:8px}.board-title .eyebrow{margin:0;white-space:nowrap}
 
