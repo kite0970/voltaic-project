@@ -2,6 +2,10 @@
 
 A beginner-friendly DC circuit learning website (Korean UI), built with Next.js 15, React 19, Tailwind CSS v4 and react-three-fiber.
 
+**Open it online (no install): https://kite0970.github.io/voltaic-project/**
+
+The online version is a static build served from the `gh-pages` branch. To run it on your own computer instead, see *Running the server* below.
+
 ## Learning flow
 
 1. **Parts** – explore each component in 3D and learn its electrical symbol
