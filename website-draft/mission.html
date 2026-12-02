@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="배터리와 전자 부품을 직접 연결하며 회로를 배우는 VOLTAIC STEP LEARN">
+  <title>VOLTAIC · STEP LEARN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mission.css"><script src="part-icons.js" defer></script><script src="mission.js" defer></script>
+</head>
+<body>
+  <header class="mission-header"><a class="brand" href="index.html#step-learn" aria-label="VOLTAIC 미션 목록으로 돌아가기"><span class="bolt" aria-hidden="true">ϟ</span> VOLTAIC</a><nav aria-label="미션 내비게이션"><a class="back-link" href="index.html#step-learn">← 미션 목록</a><span class="header-label mono">STEP LEARN / CIRCUITS</span></nav></header>
+  <main class="mission-shell">
+    <section class="mission-intro"><div><p class="eyebrow">짧은 회로 미션 · 18개</p><h1>직접 연결해서<br><span>전류의 길을 배워요.</span></h1></div><p class="intro-copy">초급 회로부터 센서, 보호 부품, 계측, 액추에이터를 사용하는 중급·상급 회로까지 직접 연결하며 배워요.</p></section>
+    <nav class="mission-tabs" id="missionTabs" aria-label="짧은 미션 선택"></nav>
+    <section class="board-layout" aria-label="미션 회로 작업판">
+      <div class="board-column"><section class="board-panel" aria-label="회로도와 실행 제어">
+        <header class="board-toolbar"><div class="board-title"><span class="eyebrow">2D CIRCUIT BOARD</span><strong id="boardMissionTitle">회로 미션</strong></div><div class="run-controls"><span class="pilot-lamp" id="runLamp" aria-label="정지 상태"></span><button class="panel-button run" id="runButton" type="button" aria-label="PB1 회로 시뮬레이션 실행"><span class="cap">I</span><span>PB1 실행</span></button><button class="panel-button stop" id="stopButton" type="button" aria-label="PB2 회로 시뮬레이션 정지"><span class="cap">II</span><span>PB2 정지</span></button><button class="icon-button" id="resetButton" type="button" aria-label="현재 미션 회로를 처음 상태로 되돌리기">초기화</button></div></header>
+        <div class="status-strip info" id="statusStrip" role="status" aria-live="polite" tabindex="0" aria-label="시뮬레이션 상태를 선택하면 회로의 문제 구간을 강조합니다"><span class="status-shape" aria-hidden="true">i</span><div><strong id="statusTitle">회로를 준비하고 있어요.</strong><span id="statusMessage">회로에 필요한 전선을 연결한 뒤 PB1을 눌러 주세요.</span></div><span class="status-count mono" id="statusCount"></span></div>
+        <div class="drawing-scroll"><div class="drawing-frame"><div class="zone zone-top mono" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zone zone-side mono" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div><svg id="circuitBoard" viewBox="0 0 1040 410" role="group" aria-label="회로 부품 단자를 선택해 전선을 연결하는 회로도"></svg><div class="drawing-titleblock"><b>VOLTAIC</b><span id="drawingTitle">LED 조명 회로 · NTS</span><span class="mono">DC · 2D</span></div></div></div>
+        <div class="board-actions"><p id="wireHint">전선을 연결하려면 첫 번째 단자와 이어질 단자를 차례로 선택해요.</p><div class="action-group"><button class="secondary-button" id="undoWire" type="button" aria-label="마지막으로 연결한 전선 되돌리기">마지막 전선 되돌리기</button><button class="secondary-button" id="tidyButton" type="button">도면 정돈</button></div></div>
+        <div class="measurements" aria-label="실시간 계측값"><div class="measurement focus"><span>미는 힘 · 전압</span><strong><b id="readVoltage">0.00</b> <small>V</small></strong><em>전원이 보내는 힘이에요</em></div><div class="measurement"><span>흐르는 양 · 전류</span><strong><b id="readCurrent">0.0</b> <small>mA</small></strong><em>회로를 흐르는 전류예요</em></div><div class="measurement"><span>부품이 쓰는 힘</span><strong><b id="readPower">0.00</b> <small>W</small></strong><em>회로 부품의 전력 사용량이에요</em></div></div>
+      </section></div>
+      <aside class="lesson-panel" aria-label="미션 학습 안내"><header class="lesson-heading"><span class="eyebrow">MISSION <span id="missionNumber">01 / 07</span></span><h2 id="lessonTitle"></h2><p id="lessonSubtitle"></p></header><div class="lesson-principle"><strong>이번 회로에서 알아볼 점</strong><p id="lessonPrinciple"></p></div><section class="lesson-step-section"><header><h3>전선을 연결해요</h3><span class="mono step-progress" id="stepProgress">0 / 0</span></header><ol class="lesson-steps" id="lessonSteps"></ol></section><section class="parts-needed"><h3>필요한 부품</h3><div id="partsList"></div></section><section class="experiment-controls" id="experimentControls"></section><footer class="lesson-navigation"><button class="secondary-button" id="previousMission" type="button">이전 미션</button><button class="primary-button" id="nextMission" type="button">다음 미션</button></footer></aside>
+    </section>
+    <p class="footer-note">회로가 바뀌면 전원은 꺼져요. PB1으로 다시 실행하고, PB2로 언제든 정지할 수 있어요.</p>
+  </main>
+</body>
+</html>
