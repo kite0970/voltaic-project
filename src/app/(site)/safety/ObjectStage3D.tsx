@@ -1,7 +1,9 @@
 "use client";
 
 import { Bounds, Center, OrbitControls, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import { Canvas } from "../../design/SafeCanvas";
+import { Refit } from "../../design/Refit";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { StudioEnvironment } from "../../design/Studio";
@@ -124,6 +126,7 @@ export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {
       <directionalLight position={[-3, 2, -2]} intensity={0.4} />
       <Suspense fallback={null}>
         <Bounds key={id} fit clip observe margin={1.3}>
+          <Refit />
           <Center>
             {m ? <GltfObject url={m.url} on={on} kind={m.kind} /> : <DoorLock on={on} />}
           </Center>
