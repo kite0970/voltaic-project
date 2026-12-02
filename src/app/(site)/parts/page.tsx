@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
+import { SubNav, SubSection } from "../SubNav";
 import PartsView from "./PartsView";
+import { SymbolGuide } from "./SymbolGuide";
 
 export const metadata: Metadata = { title: "부품 · VOLTAIC" };
+
+const TABS = [
+  { id: "look", label: "살펴보기" },
+  { id: "symbol", label: "전기 기호 읽는 법" },
+];
 
 export default function PartsPage() {
   return (
     <>
-      <PageHead eyebrow="부품" title="부품의 생김새와 쓰임을 찾아봐요" desc="VR 실험실과 같은 3D 모델로 돌려 보며 생김새를 익혀요. 회로 만들기에서 바로 쓸 수 있는 부품에는 표시가 붙어 있어요." />
-      <PartsView />
+      <PageHead
+        eyebrow="1단계 · 부품"
+        title="부품의 생김새와 쓰임, 전기 기호를 알아봐요"
+        desc="필수 부품 5가지부터 3D로 돌려 보며 생김새를 익히고, 회로도에서 쓰는 전기 기호를 같이 봐요."
+      />
+      <SubNav tabs={TABS} />
+      <SubSection id="look" no={1} title="살펴보기" note="필수 5가지부터 저절로 넘어가요. 아래에서 직접 골라도 돼요.">
+        <PartsView />
+      </SubSection>
+      <SubSection id="symbol" no={2} title="전기 기호 읽는 법" note="회로도에서는 부품을 전기 기호로 그려요. 실물과 기호를 나란히 익히고, 다 봤으면 퀴즈로 확인해요.">
+        <SymbolGuide />
+      </SubSection>
     </>
   );
 }

@@ -383,3 +383,55 @@ body {
   .v-nudge, .v-power, .v-heat, .v-smoke, .v-strip-in, .v-fault, .v-caution { animation: none; }
   .v-knob { transition: none; }
 }
+
+/* 부품 준비물 목록만 / 배선도·점검표만 인쇄 */
+@media print {
+  html[data-print="sheet"] body * {
+    visibility: hidden;
+  }
+  html[data-print="sheet"] #sheet-print,
+  html[data-print="sheet"] #sheet-print * {
+    visibility: visible;
+  }
+  html[data-print="sheet"] #sheet-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  html[data-print="cart"] body * {
+    visibility: hidden;
+  }
+  html[data-print="cart"] #cart-print,
+  html[data-print="cart"] #cart-print * {
+    visibility: visible;
+  }
+  html[data-print="cart"] #cart-print {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
+
+/* 부저 소리 물결 · 모터 회전 (회로 만들기) */
+@keyframes v-wave {
+  0% { opacity: 0; transform: translateX(-4px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(6px); }
+}
+.v-wave { animation: v-wave 0.9s ease-out infinite; }
+@keyframes v-spin { to { transform: rotate(360deg); } }
+.v-spin { animation: v-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .v-wave, .v-spin { animation: none; }
+}
+
+/* 부품 자동 넘김 진행 막대 (7초) */
+@keyframes v-autobar { from { width: 0; } to { width: 100%; } }
+.v-autobar { animation: v-autobar 7s linear forwards; }
+
+/* 합선 열기: 위로 피어오르며 사라짐 */
+@keyframes v-heatwave {
+  0% { opacity: 0; transform: translateY(6px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.v-heatwave { animation: v-heatwave 1.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .v-heatwave { animation: none; } }

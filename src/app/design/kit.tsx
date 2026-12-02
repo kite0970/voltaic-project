@@ -92,19 +92,21 @@ export function PartImg({ id, cx, cy, size }: { id: string; cx: number; cy: numb
   return <image href={`/parts/${id}.png`} x={cx - size / 2} y={cy - size / 2} width={size} height={size} />;
 }
 
-export function SoundToggle() {
+export function SoundToggle({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   const muted = useSyncExternalStore(soundStore.subscribe, soundStore.get, soundStore.getServer);
   return (
     <button
       onClick={soundStore.toggle}
-      className={`v-press inline-flex h-8 items-center gap-2 rounded-sm border px-3 text-caption font-semibold ${muted ? "border-line text-ink-3" : "border-primary bg-primary-soft text-primary"}`}
+      className={`v-press inline-flex items-center gap-2 rounded-sm border text-caption font-semibold ${iconOnly ? "h-9 w-9 justify-center" : "h-8 px-3"} ${muted ? "border-line text-ink-3" : "border-primary bg-primary-soft text-primary"}`}
       aria-pressed={!muted}
+      aria-label={muted ? "효과음 켜기" : "효과음 끄기"}
+      title={muted ? "효과음 켜기" : "효과음 끄기"}
     >
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+      <svg viewBox="0 0 16 16" width={iconOnly ? 17 : 14} height={iconOnly ? 17 : 14} aria-hidden>
         <path d="M2 6 H5 L9 2.5 V13.5 L5 10 H2 Z" fill="currentColor" />
         {muted ? <path d="M11 6 L15 10 M15 6 L11 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M11.2 5.2 a4 4 0 0 1 0 5.6 M13 3.5 a6.5 6.5 0 0 1 0 9" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />}
       </svg>
-      효과음 {muted ? "꺼짐" : "켜짐"}
+      {!iconOnly && <>효과음 {muted ? "꺼짐" : "켜짐"}</>}
     </button>
   );
 }
@@ -277,15 +279,15 @@ export const LIBRARY_COUNT = LIBRARY.reduce((n, g) => n + g.items.length, 0);
 export function PanelButton({ code, label, color, onClick, pressed }: { code: string; label: string; color: "green" | "red"; onClick(): void; pressed: boolean }) {
   const face = color === "green" ? "#1f9d55" : "#d93636";
   return (
-    <button onClick={onClick} className="v-press group flex flex-col items-center gap-1" aria-label={`${code} ${label}`}>
+    <button onClick={onClick} className="v-press group flex flex-col items-center gap-1" aria-label={label ? `${code} ${label}` : code}>
       <span className="relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#c9d1dc] bg-[#e9edf2] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
         <span
           className={`h-7 w-7 rounded-full transition ${pressed ? "translate-y-px scale-95" : "group-hover:brightness-110"}`}
           style={{ background: face, boxShadow: pressed ? "inset 0 2px 3px rgb(0 0 0 / 0.35)" : "inset 0 -3px 0 rgb(0 0 0 / 0.25)" }}
         />
       </span>
-      <span className="num text-[11px] font-bold leading-none text-ink">{code}</span>
-      <span className="text-[11px] leading-none text-ink-3">{label}</span>
+      <span className="text-[12px] font-bold leading-none text-ink">{code}</span>
+      {label && <span className="text-[11px] leading-none text-ink-3">{label}</span>}
     </button>
   );
 }
@@ -301,8 +303,8 @@ export function PilotLamp({ code, label, color, on }: { code: string; label: str
           style={{ background: on ? lit : dim, boxShadow: on ? `0 0 14px ${lit}, inset 0 -2px 3px rgb(0 0 0 / 0.2)` : "inset 0 2px 3px rgb(0 0 0 / 0.4)" }}
         />
       </span>
-      <span className="num text-[11px] font-bold leading-none text-ink">{code}</span>
-      <span className="text-[11px] leading-none text-ink-3">{label}</span>
+      <span className="text-[12px] font-bold leading-none text-ink">{code}</span>
+      {label && <span className="text-[11px] leading-none text-ink-3">{label}</span>}
     </div>
   );
 }
@@ -334,10 +336,39 @@ export const FREE_PALETTE: { type: FType; img: string; desc: string }[] = [
   { type: "resistor", img: "resistor", desc: "전기가 덜 흐르게 막아요" },
   { type: "led", img: "led", desc: "왼쪽이 +(긴 다리)" },
   { type: "lamp", img: "lamp", desc: "3V 0.3A" },
+  { type: "push", img: "pushButton_tactile", desc: "누르는 동안만 이어져요" },
+  { type: "buzzer", img: "buzzer", desc: "왼쪽이 + · 전기를 받으면 삐" },
+  { type: "motor", img: "dcMotor", desc: "전기를 받으면 돌아요" },
 ];
 
+const BATTERY_IMG: Record<number, string> = { 1.5: "battery_1_5v", 3: "battery_3v", 6: "battery_6v", 9: "battery_9v" };
+
 export const imgOf = (p: FPart, lit: boolean) =>
-  p.type === "battery" ? "battery_9v" : p.type === "switch" ? "slideSwitch" : p.type === "resistor" ? "resistor-side" : p.type === "led" ? (lit ? "led-on" : "led") : lit ? "lamp-on" : "lamp";
+  p.look && !(lit && (p.type === "led" || p.type === "lamp"))
+    ? p.look
+    : p.type === "fuse"
+      ? "fuse"
+      : p.type === "diode"
+        ? "diode"
+        : p.type === "battery"
+    ? (BATTERY_IMG[p.volts ?? 9] ?? "battery_9v")
+    : p.type === "switch"
+      ? "slideSwitch"
+      : p.type === "resistor"
+        ? "resistor-side"
+        : p.type === "led"
+          ? lit
+            ? "led-on"
+            : "led"
+          : p.type === "push"
+            ? "pushButton_tactile"
+            : p.type === "buzzer"
+              ? "buzzer"
+              : p.type === "motor"
+                ? "dcMotor"
+                : lit
+                  ? "lamp-on"
+                  : "lamp";
 
 export const ROLE_STYLE: Record<PinRole, { fill: string; stroke: string; name: string; text?: string }> = {
   L1: { fill: "var(--color-kec-l1)", stroke: "var(--color-kec-l1)", name: "주회로 L1 (갈색)", text: "#fff" },
@@ -676,7 +707,7 @@ export function ExamParts({ timeline = false }: { timeline?: boolean } = {}) {
     const face = color === "green" ? "#1f9d55" : "#d93636";
     return (
       <button
-        aria-label={`${code} ${label}`}
+        aria-label={label ? `${code} ${label}` : code}
         onPointerDown={() => apply({ [key]: true } as Partial<SeqState>, "press")}
         onPointerUp={() => apply({ [key]: false } as Partial<SeqState>)}
         onPointerLeave={() => down && apply({ [key]: false } as Partial<SeqState>)}

@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { OHM_OPTIONS, flowSpeed, ohmLabel, type Ohms } from "../design/circuit";
-import { FDEF, GRID, LEAD, SAMPLE, cleanLayout, runFree, termKey, termPos, unconnected, wirePaths, wirePoints, type FCircuit, type FPart, type FType, type Term } from "../design/freeCircuit";
-import { sfx } from "../design/sound";
-import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../design/wire";
-import { Bolts, FREE_PALETTE, PanelButton, PartIcon, PartImg, PilotLamp, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../design/kit";
+import { OHM_OPTIONS, flowSpeed, ohmLabel, type Ohms } from "../../design/circuit";
+import { FDEF, GRID, LEAD, SAMPLE, cleanLayout, runFree, termKey, termPos, unconnected, wirePaths, wirePoints, type FCircuit, type FIssue, type FPart, type FResult, type FType, type Term } from "../../design/freeCircuit";
+import { sfx } from "../../design/sound";
+import { CIRCUIT_KEY, progress } from "../progress";
+import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../../design/wire";
+import { HeatWaves } from "../../design/sections";
+import { Bolts, PanelButton, PartIcon, PartImg, PilotLamp, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
 
 /**
  * 회로 만들기: 자유 회로도 편집기 + 실행.
@@ -15,7 +17,53 @@ import { Bolts, FREE_PALETTE, PanelButton, PartIcon, PartImg, PilotLamp, Readout
 const W = 960;
 const H = 540;
 
-const PREFIX: Record<FType, string> = { battery: "BT", switch: "SW", resistor: "R", led: "LED", lamp: "LP" };
+const PREFIX: Record<FType, string> = { battery: "BT", switch: "SW", resistor: "R", led: "LED", lamp: "LP", push: "PB", buzzer: "BZ", motor: "M", fuse: "F", diode: "D" };
+
+/** 부품 목록: 종류별로 접었다 펴는 드롭다운 */
+type Entry = { key: string; type: FType; name: string; img: string; extra?: Partial<FPart> };
+const CATALOG: { cat: string; items: Entry[] }[] = [
+  {
+    cat: "전원",
+    items: [
+      { key: "bt15", type: "battery", name: "건전지 1.5V", img: "battery_1_5v", extra: { volts: 1.5 } },
+      { key: "bt3", type: "battery", name: "건전지 3V", img: "battery_3v", extra: { volts: 3 } },
+      { key: "bt6", type: "battery", name: "건전지 6V", img: "battery_6v", extra: { volts: 6 } },
+      { key: "bt9", type: "battery", name: "건전지 9V", img: "battery_9v", extra: { volts: 9 } },
+    ],
+  },
+  {
+    cat: "스위치",
+    items: [
+      { key: "sw", type: "switch", name: "밀기 스위치", img: "slideSwitch" },
+      { key: "tg", type: "switch", name: "토글 스위치", img: "toggleSwitch", extra: { look: "toggleSwitch" } },
+      { key: "pb", type: "push", name: "누름 버튼", img: "pushButton_tactile" },
+    ],
+  },
+  {
+    cat: "저항 · 보호",
+    items: [
+      { key: "r", type: "resistor", name: "저항", img: "resistor" },
+      { key: "vr", type: "resistor", name: "가변저항", img: "potentiometer", extra: { look: "potentiometer", ohms: 1000 } },
+      { key: "f", type: "fuse", name: "퓨즈 1A", img: "fuse" },
+      { key: "d", type: "diode", name: "다이오드", img: "diode" },
+    ],
+  },
+  {
+    cat: "빛",
+    items: [
+      { key: "led", type: "led", name: "LED", img: "led" },
+      { key: "lp", type: "lamp", name: "꼬마전구 3V", img: "lamp" },
+    ],
+  },
+  { cat: "소리", items: [{ key: "bz", type: "buzzer", name: "부저", img: "buzzer" }] },
+  { cat: "움직임", items: [{ key: "m", type: "motor", name: "DC 모터", img: "dcMotor" }] },
+];
+/** 숫자 키 1~8 */
+const HOTKEYS = ["bt9", "sw", "r", "led", "lp", "pb", "bz", "m"];
+const ENTRY = Object.fromEntries(CATALOG.flatMap((c) => c.items).map((e) => [e.key, e]));
+/** 부품 그림 크기: 작은 부품(저항)도 잘 보이게 키운다 */
+const IMG_SIZE: Record<FType, number> = { battery: 80, switch: 70, resistor: 92, led: 74, lamp: 74, push: 66, buzzer: 66, motor: 76, fuse: 80, diode: 80 };
+const GLOWS = new Set<FType>(["led", "lamp"]);
 
 /* 예제 회로: 처음 들어와서 바로 눌러 볼 수 있게 */
 const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] = [
@@ -60,7 +108,7 @@ const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] 
   },
 ];
 
-const STORE_KEY = "voltaic:site:circuit";
+const STORE_KEY = CIRCUIT_KEY;
 
 /** 예제를 도면 가운데로 옮긴다 (격자 40px에 맞춤) */
 function centered(c: FCircuit): FCircuit {
@@ -91,15 +139,32 @@ const SHORTCUTS: [string, string][] = [
   ["R", "90° 돌리기"],
   ["← ↑ → ↓", "옮기기 (⇧ 함께: 크게)"],
   ["Space", "실행 / 정지 (PB1·PB2)"],
-  ["1 ~ 5", "부품 놓기"],
+  ["1 ~ 8", "자주 쓰는 부품 놓기"],
+  ["M", "전압계 켜고 끄기"],
   ["⇧ Alt F", "깔끔하게 정리"],
   ["⌘/Ctrl S", "이 브라우저에 저장"],
   ["Esc", "선택 해제 · 잇기 취소"],
   ["?", "단축키 보기"],
 ];
 
-export default function Simulator() {
-  const [lab, setLab] = useState(() => ({ ...runFree(EXAMPLES[0].circuit, false), power: false, pulse: 0 }));
+type Props = {
+  /** 처음 회로 (안전 실습에서 고른 사물의 회로) */
+  preset?: { id: string; name: string; circuit: FCircuit };
+  /** 이 브라우저에 저장하고 불러올지 */
+  persist?: boolean;
+  /** 진단이 바뀔 때마다 알려 준다 (안전 실습의 위험도 화살표) */
+  onIssues?: (issues: FIssue[], power: boolean) => void;
+  /** 계산 결과가 바뀔 때마다 (사물 3D가 같이 움직이게) */
+  onState?: (result: FResult, power: boolean, circuit: FCircuit) => void;
+};
+
+export default function Simulator({ preset, persist = true, onIssues, onState }: Props = {}) {
+  const startCircuit = preset ? centered(preset.circuit) : EXAMPLES[0].circuit;
+  const [lab, setLab] = useState(() => ({ ...runFree(startCircuit, false), power: false, pulse: 0 }));
+  const [pending, setPending] = useState<{ p: string; t: Term } | null>(null); // 단자 하나를 누른 뒤 다음 단자를 기다리는 중
+  const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
+  const [meter, setMeter] = useState(false);
+  const [probe, setProbe] = useState<{ red: string | null; black: string | null }>({ red: null, black: null });
   const [past, setPast] = useState<FCircuit[]>([]);
   const [future, setFuture] = useState<FCircuit[]>([]);
   const [sel, setSel] = useState<string | null>(null);
@@ -109,7 +174,8 @@ export default function Simulator() {
   const [ghost, setGhost] = useState(false);
   const [help, setHelp] = useState(false);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  const [example, setExample] = useState("flash");
+  const [example, setExample] = useState(preset ? "" : "flash");
+  const touched = useRef(false); // 예제를 그대로 켠 것과 직접 고친 것을 나눈다
   const [query, setQuery] = useState("");
   const clip = useRef<FPart | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -145,6 +211,7 @@ export default function Simulator() {
 
   /** 회로를 바꾸는 모든 동작: 되돌리기 기록 + 전원 끄기 + 비교용 '아까' 저장 */
   const edit = (next: FCircuit, note?: string, from: FCircuit = c) => {
+    touched.current = true;
     setPast((p) => [...p, from].slice(-80));
     setFuture([]);
     if (lab.power && lab.result.ran) setBefore(snapOf(lab));
@@ -187,12 +254,13 @@ export default function Simulator() {
     const spots = [pref, { x: 440, y: 300 }, { x: 600, y: 300 }, { x: 280, y: 320 }, { x: 440, y: 180 }, { x: 760, y: 360 }, { x: 600, y: 420 }, { x: 280, y: 440 }].filter(Boolean) as { x: number; y: number }[];
     return spots.find((s) => !c.parts.some((p) => Math.abs(p.x - s.x) < 70 && Math.abs(p.y - s.y) < 70)) ?? { x: 440 + (seq.current % 5) * 40, y: 300 };
   };
-  const addPart = (type: FType) => {
+  const addPart = (type: FType, extra: Partial<FPart> = {}) => {
     const id = nextId(type);
     const at = freeSpot();
-    edit({ ...c, parts: [...c.parts, { id, type, x: at.x, y: at.y, rot: 0, ohms: type === "resistor" ? 470 : undefined, on: type === "switch" ? true : undefined }] }, `${id} 놓기`);
+    edit({ ...c, parts: [...c.parts, { id, type, x: at.x, y: at.y, rot: 0, ohms: type === "resistor" ? 470 : undefined, on: type === "switch" ? true : type === "push" ? false : undefined, ...extra }] }, `${id} 놓기`);
     setSel(id);
   };
+  const addEntry = (e: Entry) => addPart(e.type, e.extra);
   const removeSel = (verb = "지우기") => {
     if (!sel) return;
     edit({ parts: c.parts.filter((p) => p.id !== sel), wires: c.wires.filter((w) => w.id !== sel && w.a.p !== sel && w.b.p !== sel) }, `${sel} ${verb}`);
@@ -254,8 +322,22 @@ export default function Simulator() {
     }
   };
 
+  // 고칠 때마다 이 브라우저에 저장해 둔다 (부품 장바구니가 이 회로를 읽는다)
+  useEffect(() => {
+    if (!persist) return;
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...c, parts: c.parts.map((p) => ({ ...p, burned: false })) }));
+      } catch {
+        /* 저장이 막혀 있으면 넘어간다 */
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [c, persist]);
+
   // 저장해 둔 회로가 있으면 불러오기
   useEffect(() => {
+    if (!persist) return;
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
@@ -263,11 +345,39 @@ export default function Simulator() {
       if (!Array.isArray(saved.parts)) return;
       setLab((l) => ({ ...l, ...runFree(saved, false), power: false }));
       setExample("");
+      touched.current = true;
       setToast({ id: Date.now(), text: "저장해 둔 회로를 불러왔어요" });
     } catch {
       /* 저장소를 못 쓰면 예제로 시작 */
     }
-  }, []);
+  }, [persist]);
+
+  // 고른 사물이 바뀌면 그 회로로 새로 시작
+  const presetId = preset?.id;
+  useEffect(() => {
+    if (!preset) return;
+    setLab({ ...runFree(centered(preset.circuit), false), power: false, pulse: 0 });
+    setPast([]);
+    setFuture([]);
+    setSel(null);
+    setBefore(null);
+    tl.clear();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetId]);
+
+  useEffect(() => {
+    onState?.(lab.result, lab.power, lab.circuit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lab]);
+
+  // 진단을 바깥(안전 실습)으로 알리고, 위험·주의는 실수 노트에 남긴다
+  const topCode = lab.issues[0].code;
+  useEffect(() => {
+    onIssues?.(lab.issues, lab.power);
+    const t = lab.issues[0];
+    if (lab.power && (t.level === "danger" || t.level === "warn") && t.code !== "unconnected") progress.mistake({ code: t.code, title: t.title, why: t.why });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topCode, lab.power]);
 
   /* ── 단축키 ── */
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -287,7 +397,7 @@ export default function Simulator() {
     if (e.shiftKey && e.altKey && (k === "f" || e.code === "KeyF")) return stop(), tidy();
     if (mod || e.altKey) return;
     if (k === "delete" || k === "backspace") return sel && (stop(), removeSel());
-    if (k === "escape") return setDrag(null), setSel(null), setHelp(false);
+    if (k === "escape") return setDrag(null), setPending(null), setSel(null), setHelp(false);
     if (k === "r") return rotate();
     if (k === " ") return stop(), run(!lab.power);
     if (k === "?" || (e.shiftKey && k === "/")) return setHelp((h) => !h);
@@ -297,7 +407,8 @@ export default function Simulator() {
     if (k === "arrowup") return selPart && (stop(), nudge(0, -step));
     if (k === "arrowdown") return selPart && (stop(), nudge(0, step));
     const n = Number(k);
-    if (n >= 1 && n <= FREE_PALETTE.length) return addPart(FREE_PALETTE[n - 1].type);
+    if (n >= 1 && n <= HOTKEYS.length) return addEntry(ENTRY[HOTKEYS[n - 1]]);
+    if (k === "m") return setMeter((m) => !m), setProbe({ red: null, black: null });
   };
   useEffect(() => {
     const h = (e: KeyboardEvent) => keyRef.current(e);
@@ -312,6 +423,7 @@ export default function Simulator() {
     const burned = new Set(c.parts.filter((p) => p.burned).map((p) => p.id));
     const p = prevOut.current;
     for (const id of lit) if (!p.lit.has(id)) tl.push("on", `${id} 켜짐`);
+    if (lit.size && !p.lit.size && touched.current) progress.built();
     for (const id of p.lit) if (!lit.has(id) && c.parts.some((x) => x.id === id) && !burned.has(id)) tl.push("off", `${id} 꺼짐`);
     for (const id of burned) if (!p.burned.has(id)) tl.push("danger", `${id} 탐`);
     const top = lab.issues[0];
@@ -342,7 +454,45 @@ export default function Simulator() {
     const dup = c.wires.some((w) => (w.a.p === from.p && w.a.t === from.t && w.b.p === best!.p && w.b.t === best!.t) || (w.b.p === from.p && w.b.t === from.t && w.a.p === best!.p && w.a.t === best!.t));
     return { p: best.p, t: best.t, ok: !same && !dup };
   };
+  const connect = (from: { p: string; t: Term }, to: { p: string; t: Term }) => {
+    const same = from.p === to.p && from.t === to.t;
+    const dup = c.wires.some((w) => (w.a.p === from.p && w.a.t === from.t && w.b.p === to.p && w.b.t === to.t) || (w.b.p === from.p && w.b.t === from.t && w.a.p === to.p && w.a.t === to.t));
+    if (same || dup) return sfx.warn(), say(same ? "같은 단자예요. 다른 단자를 눌러요" : "이미 이어진 단자예요");
+    const id = `w${seq.current++}`;
+    edit({ ...c, wires: [...c.wires, { id, a: from, b: to, routed: true }] }, `${from.p}–${to.p} 잇기`);
+  };
+  /** 단자를 눌렀을 때: 전압계면 리드, 아니면 잇기 (누르고 → 다른 단자 누르기, 또는 끌어서 놓기) */
+  const onTerminal = (e: React.PointerEvent<SVGElement>, pid: string, t: Term) => {
+    e.stopPropagation();
+    const key = termKey(pid, t);
+    if (meter) {
+      sfx.click();
+      setProbe((pr) => (!pr.red || (pr.red && pr.black) ? { red: key, black: null } : { ...pr, black: key }));
+      return;
+    }
+    if (pending) {
+      connect(pending, { p: pid, t });
+      setPending(null);
+      return;
+    }
+    svgRef.current?.setPointerCapture(e.pointerId);
+    const tp = termPos(c.parts.find((x) => x.id === pid)!, t);
+    sfx.click();
+    setDrag({ kind: "wire", from: { p: pid, t }, trail: [{ x: tp.x, y: tp.y }], snap: null });
+  };
+  const pushDown = (id: string, down: boolean) => {
+    const p = c.parts.find((x) => x.id === id);
+    if (!p || !!p.on === down) return;
+    if (down) tl.push("in", `${id} 누름`);
+    commit({ ...c, parts: c.parts.map((x) => (x.id === id ? { ...x, on: down } : x)) }, lab.power, down ? "press" : undefined);
+  };
+
   const onMove = (e: React.PointerEvent) => {
+    if (pending && !drag) {
+      const pt = toSvg(e);
+      setMouse(pt);
+      return;
+    }
     if (!drag) return;
     const pt = toSvg(e);
     if (drag.kind === "part") {
@@ -359,12 +509,23 @@ export default function Simulator() {
   const onUp = () => {
     if (!drag) return;
     if (drag.kind === "part" && drag.moved) edit(lab.circuit, "", drag.orig);
-    if (drag.kind === "wire" && drag.snap?.ok) {
-      const id = `w${seq.current++}`;
-      edit({ ...c, wires: [...c.wires, { id, a: drag.from, b: { p: drag.snap.p, t: drag.snap.t }, routed: true }] }, `${drag.from.p}–${drag.snap.p} 잇기`);
+    if (drag.kind === "wire" && drag.snap?.ok) connect(drag.from, { p: drag.snap.p, t: drag.snap.t });
+    else if (drag.kind === "wire" && drag.trail.length <= 2) {
+      // 끌지 않고 눌렀다 뗐으면: 다음 단자를 누를 때까지 점선이 따라온다
+      setPending(drag.from);
+      setMouse(drag.trail[0]);
     } else if (drag.kind === "wire" && drag.snap && !drag.snap.ok) sfx.warn();
     setDrag(null);
   };
+
+  useEffect(() => {
+    const up = () => {
+      const held = lab.circuit.parts.filter((p) => p.type === "push" && p.on);
+      if (held.length) commit({ ...lab.circuit, parts: lab.circuit.parts.map((p) => (p.type === "push" ? { ...p, on: false } : p)) }, lab.power);
+    };
+    window.addEventListener("pointerup", up);
+    return () => window.removeEventListener("pointerup", up);
+  });
 
   /* ── 그리기 준비 ── */
   const issues = lab.issues;
@@ -395,7 +556,7 @@ export default function Simulator() {
         const [pid] = other.split(".");
         const part = c.parts.find((p) => p.id === pid);
         if (!part || part.type === "battery") continue;
-        const pass = part.type === "switch" || part.type === "resistor";
+        const pass = part.type === "switch" || part.type === "push" || part.type === "resistor";
         for (const n of [other, ...(pass ? [termKey(pid, other.endsWith(".a") ? "b" : "a")] : [])]) {
           if (seen.has(n)) continue;
           seen.add(n);
@@ -427,48 +588,72 @@ export default function Simulator() {
 
   const nowSnap = snapOf(lab);
   const fmtI = (a: number) => (a >= 1 ? `${a.toFixed(2)} A` : `${(a * 1000).toFixed(1)} mA`);
-  const palette = FREE_PALETTE.map((f, i) => ({ ...f, key: i + 1 })).filter((f) => !query.trim() || FDEF[f.type].name.includes(query.trim()) || f.desc.includes(query.trim()));
+  const qq = query.trim();
+  const catalog = CATALOG.map((g) => ({ ...g, items: g.items.filter((e) => !qq || e.name.includes(qq) || g.cat.includes(qq)) })).filter((g) => g.items.length);
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_272px]">
+    <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[208px_minmax(0,1fr)]">
       {/* ── 왼쪽: 부품 ── */}
-      <aside className="flex flex-col rounded-md border border-line bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100vh-96px)]">
+      <aside className="flex flex-col self-start rounded-md border border-line bg-surface lg:row-span-2">
         <div className="border-b border-line px-4 py-3">
           <div className="flex items-baseline justify-between">
             <span className="text-body font-bold">부품</span>
-            <span className="num text-caption text-ink-3">{FREE_PALETTE.length}개</span>
+            <span className="num text-caption text-ink-3">{Object.keys(ENTRY).length}개</span>
           </div>
           <label className="mt-2 block">
             <span className="sr-only">부품 찾기</span>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="부품 이름 찾기" className="h-9 w-full rounded-sm border border-line-strong bg-surface px-3 text-body placeholder:text-ink-disabled focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-soft" />
           </label>
         </div>
-        <ul className="flex flex-col gap-0.5 overflow-y-auto p-2">
-          {palette.map((f) => (
-            <li key={f.type}>
-              <button onClick={() => addPart(f.type)} className="v-press group flex w-full items-center gap-2.5 rounded-sm border border-transparent px-1.5 py-1.5 text-left hover:border-primary-hover hover:bg-primary-soft">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-sunken">
-                  <PartIcon id={f.img} size={36} />
+        <div className="flex flex-col p-2">
+          {catalog.map((g) => (
+            <details key={g.cat} open={!!qq || g.cat === "전원" || g.cat === "빛"} className="group border-b border-line last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-sm px-2 py-2.5 text-body font-bold hover:bg-surface-sunken">
+                {g.cat}
+                <span className="flex items-center gap-2 text-caption text-ink-3">
+                  {g.items.length}
+                  <svg viewBox="0 0 12 12" width="12" height="12" className="transition-transform group-open:rotate-180" aria-hidden>
+                    <path d="M2 4 L6 8 L10 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold">{FDEF[f.type].name}</span>
-                  <span className="block truncate text-caption text-ink-3">{f.desc}</span>
-                </span>
-                <kbd className="num hidden h-5 min-w-5 items-center justify-center rounded-[3px] border border-line bg-surface-sunken px-1 text-[11px] text-ink-3 group-hover:border-primary-hover sm:flex">{f.key}</kbd>
-              </button>
-            </li>
+              </summary>
+              <ul className="flex flex-col gap-0.5 pb-2">
+                {g.items.map((e) => {
+                  const hk = HOTKEYS.indexOf(e.key);
+                  return (
+                    <li key={e.key}>
+                      <button onClick={() => addEntry(e)} className="v-press group/btn flex w-full items-center gap-2.5 rounded-sm border border-transparent px-1.5 py-1.5 text-left hover:border-primary-hover hover:bg-primary-soft">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-sunken">
+                          <PartIcon id={e.img} size={36} />
+                        </span>
+                        <span className="min-w-0 flex-1 text-body font-semibold">{e.name}</span>
+                        {hk >= 0 && <kbd className="num hidden h-5 min-w-5 items-center justify-center rounded-[3px] border border-line bg-surface-sunken px-1 text-[11px] text-ink-3 sm:flex">{hk + 1}</kbd>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
           ))}
-          {!palette.length && <li className="px-2 py-3 text-caption text-ink-3">“{query}”에 맞는 부품이 없어요.</li>}
-        </ul>
+          {!catalog.length && <p className="px-2 py-3 text-caption text-ink-3">“{query}”에 맞는 부품이 없어요.</p>}
+        </div>
         <div className="mt-auto border-t border-line px-4 py-3">
-          <p className="text-caption font-semibold text-ink-2">예제 회로</p>
+          <p className="text-caption font-semibold text-ink-2">{preset ? "처음 상태로" : "예제 회로"}</p>
           <div className="mt-2 flex flex-col gap-1">
-            {EXAMPLES.map((ex) => (
-              <button key={ex.id} onClick={() => loadExample(ex.id)} className={`v-press rounded-sm border px-2.5 py-1.5 text-left ${example === ex.id ? "border-primary bg-primary-soft" : "border-line hover:border-primary-hover"}`}>
-                <span className={`block text-body font-semibold ${example === ex.id ? "text-primary" : "text-ink"}`}>{ex.name}</span>
-                <span className="block text-caption text-ink-3">{ex.desc}</span>
-              </button>
-            ))}
+            {preset && (
+              <button onClick={() => (setSel(null), setBefore(null), tl.clear(), edit(centered(preset.circuit), `${preset.name} 처음 회로`))} className="v-press rounded-sm border border-line px-2.5 py-1.5 text-left hover:border-primary-hover">
+                <span className="block text-body font-semibold">{preset.name}</span>
+                              </button>
+            )}
+            {!preset &&
+              EXAMPLES.map((ex) => (
+                <button key={ex.id} onClick={() => loadExample(ex.id)} className={`v-press overflow-hidden rounded-sm border-2 text-left ${example === ex.id ? "border-primary" : "border-line hover:border-primary-hover"}`}>
+                  <span className="blueprint block">
+                    <MiniSheet c={ex.circuit} />
+                  </span>
+                  <span className={`block border-t border-line px-2.5 py-1.5 text-body font-semibold ${example === ex.id ? "bg-primary-soft text-primary" : "bg-surface text-ink"}`}>{ex.name}</span>
+                </button>
+              ))}
           </div>
         </div>
       </aside>
@@ -482,8 +667,8 @@ export default function Simulator() {
               <PanelButton code="PB1" label="실행" color="green" pressed={lab.power} onClick={() => run(true)} />
               <PanelButton code="PB2" label="정지" color="red" pressed={!lab.power} onClick={() => run(false)} />
               <span className="mx-1 h-12 w-px bg-line-strong" />
-              <PilotLamp code="RL" label="운전" color="red" on={lab.power} />
-              <PilotLamp code="GL" label="정지" color="green" on={!lab.power} />
+              <PilotLamp code="RL" label="빨강" color="red" on={lab.power} />
+              <PilotLamp code="GL" label="초록" color="green" on={!lab.power} />
             </div>
             <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="편집 도구">
               <ToolButton label="되돌리기" keys="⌘Z" onClick={undo} disabled={!past.length} icon="M7 7 3 11l4 4M3 11h11a5 5 0 0 1 0 10h-3" />
@@ -493,6 +678,10 @@ export default function Simulator() {
               <ToolButton label="지우기" keys="Del" onClick={() => removeSel()} disabled={!sel} icon="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
               <ToolButton label="비우기" onClick={resetAll} disabled={!c.parts.length} icon="M4 4h16v16H4zM9 9l6 6M15 9l-6 6" />
               <span className="mx-1 h-6 w-px bg-line" />
+              <button onClick={() => (setMeter((m) => !m), setProbe({ red: null, black: null }), setPending(null))} aria-pressed={meter} title="전압계 (M) · 두 점 사이 전압을 재는 점검 도구" className={`v-press inline-flex h-9 items-center gap-1.5 rounded-sm border px-2.5 text-caption font-semibold ${meter ? "border-primary bg-primary text-primary-ink" : "border-line-strong bg-surface text-ink-2 hover:border-primary-hover hover:text-primary"}`}>
+                <VoltIcon />
+                전압계
+              </button>
               <button onClick={() => setHelp((h) => !h)} aria-expanded={help} className={`${btn.ghost} h-9 px-2.5 text-caption`}>
                 단축키 <kbd className="num rounded-[3px] border border-line px-1 text-[11px]">?</kbd>
               </button>
@@ -500,6 +689,24 @@ export default function Simulator() {
           </div>
 
           <StatusStrip tone={top.level} title={top.title} hint={top.why} pulse={lab.pulse} onCause={problem && hl.size ? () => setFocus((f) => !f) : undefined} causeOn={focusOn} />
+          {meter && (
+            <div className="flex flex-wrap items-center gap-4 border-b border-line bg-surface-sunken px-4 py-2.5">
+              <span className="flex items-center gap-2 text-body font-bold text-ink">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white">
+                  <VoltIcon />
+                </span>
+                전압계
+              </span>
+              <span className="num min-w-[110px] text-[26px] font-bold leading-none tabular-nums">
+                {probe.red && probe.black && lab.power && r.ran ? ((r.nodeV[probe.red] ?? 0) - (r.nodeV[probe.black] ?? 0)).toFixed(2) : "--.--"}
+                <span className="ml-1 text-lead text-ink-3">V</span>
+              </span>
+              <span className="min-w-0 flex-1 text-caption text-ink-2">
+                <b className="text-ink">점검할 때 쓰는 도구예요.</b> 두 단자에 빨강·검정 리드를 대면 그 사이 전압이 나와요.{" "}
+                {!lab.power ? "PB1을 누른 뒤에 재요." : !probe.red ? "빨강 리드를 댈 단자를 눌러요." : !probe.black ? "검정 리드를 댈 단자를 눌러요." : `빨강 ${probe.red.replace(".", " ")} · 검정 ${probe.black.replace(".", " ")}`}
+              </span>
+            </div>
+          )}
 
           {/* 도면 */}
           <div className="blueprint relative touch-none">
@@ -510,9 +717,13 @@ export default function Simulator() {
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerLeave={onUp}
-              onPointerDown={(e) => e.target === svgRef.current && setSel(null)}
+              onPointerDown={(e) => {
+                if (e.target !== svgRef.current) return;
+                setSel(null);
+                setPending(null);
+              }}
               role="application"
-              aria-label="회로 도면. 부품을 끌어 옮기고, 단자에서 끌어 전선을 이어요."
+              aria-label="회로 도면. 부품을 끌어 옮기고, 단자를 누른 뒤 다른 단자를 누르면 전선이 이어져요."
             >
               <defs>
                 <marker id="sim-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -557,12 +768,19 @@ export default function Simulator() {
 
               {/* 부품 */}
               {c.parts.map((p) => {
-                const lit = lab.power && (r.brightness[p.id] ?? 0) > 0.05;
+                const act = lab.power && (r.brightness[p.id] ?? 0) > 0.05;
+                const lit = act && GLOWS.has(p.type);
                 const vertical = p.rot % 180 !== 0;
                 const bad = problem && hl.has(p.id);
                 return (
                   <g key={p.id} opacity={op(p.id)} style={{ transition: "opacity 0.25s" }}>
                     {lit && <circle cx={p.x} cy={p.y - 6} r={20 + 26 * Math.min(1.3, r.brightness[p.id])} fill="url(#sim-glow)" />}
+                    {p.type === "battery" && top.code === "short" && lab.power && (
+                      <>
+                        <rect x={p.x - 42} y={p.y - 42} width={84} height={84} rx={8} fill={v("danger")} opacity={0.14} className="v-heat" />
+                        <HeatWaves x={p.x} y={p.y - 46} />
+                      </>
+                    )}
                     <g
                       className={drag?.kind === "part" && drag.id === p.id ? "cursor-grabbing" : "cursor-grab"}
                       onPointerDown={(e) => {
@@ -574,50 +792,83 @@ export default function Simulator() {
                       }}
                     >
                       <path d={vertical ? `M${p.x} ${p.y - LEAD} V${p.y + LEAD}` : `M${p.x - LEAD} ${p.y} H${p.x + LEAD}`} stroke={v("ink-3")} strokeWidth={2} />
-                      <rect x={p.x - 34} y={p.y - 34} width={68} height={68} rx={6} fill={sel === p.id ? v("primary-soft") : "transparent"} stroke={sel === p.id ? v("primary") : "transparent"} strokeWidth={1.5} />
+                      <rect x={p.x - 40} y={p.y - 40} width={80} height={80} rx={6} fill={sel === p.id ? v("primary-soft") : "transparent"} stroke={sel === p.id ? v("primary") : "transparent"} strokeWidth={1.5} />
                       <g key={bad ? lab.pulse : 0} className={bad ? "v-nudge" : ""} style={{ filter: p.burned ? "grayscale(1) brightness(0.45)" : undefined }}>
                         <g transform={`rotate(${p.type === "led" || p.type === "lamp" ? 0 : p.rot} ${p.x} ${p.y})`}>
-                          <PartImg id={imgOf(p, lit)} cx={p.x} cy={p.y} size={p.type === "battery" ? 64 : 60} />
+                          <PartImg id={imgOf(p, lit)} cx={p.x} cy={p.y} size={IMG_SIZE[p.type]} />
                         </g>
                       </g>
                     </g>
+                    {act && p.type === "buzzer" && (
+                      <g className="pointer-events-none" stroke={v("primary")} strokeWidth={2.5} fill="none" strokeLinecap="round">
+                        {[14, 24, 34].map((rr, i) => (
+                          <path key={rr} d={`M${p.x + 22 + rr * 0.3} ${p.y - 26 - rr * 0.6} a${rr} ${rr} 0 0 1 0 ${rr * 1.2}`} className="v-wave" style={{ animationDelay: `${i * 0.15}s` }} />
+                        ))}
+                      </g>
+                    )}
+                    {act && p.type === "motor" && (
+                      <g className="pointer-events-none" transform={`translate(${p.x} ${p.y - 46})`}>
+                        <g className="v-spin" style={{ animationDuration: `${Math.max(0.25, 1.2 / Math.max(0.2, r.brightness[p.id]))}s` }}>
+                          <path d="M0 0 L14 -4 L14 4 Z M0 0 L-14 4 L-14 -4 Z" fill={v("primary")} />
+                        </g>
+                        <circle r={3} fill={v("ink")} />
+                      </g>
+                    )}
+                    {p.type === "push" && (
+                      <g
+                        transform={`translate(${p.x} ${p.y + (vertical ? 0 : 48)}) ${vertical ? "translate(50 0)" : ""}`}
+                        className="cursor-pointer"
+                        role="button"
+                        aria-label={`${p.id} 누름 버튼, 누르는 동안만 이어져요`}
+                        onPointerDown={(e) => (e.stopPropagation(), pushDown(p.id, true))}
+                      >
+                        <circle r={13} fill={v("surface")} stroke={v("line-strong")} strokeWidth={2} />
+                        <circle r={9} fill={p.on ? v("primary-strong") : v("primary")} style={{ transform: p.on ? "scale(0.88)" : undefined, transition: "transform 80ms" }} />
+                        <text y={30} textAnchor="middle" fontSize={11} fontWeight={700} fill={v("ink-3")}>
+                          꾹 누르기
+                        </text>
+                      </g>
+                    )}
                     {p.type === "switch" && (
-                      <g transform={`translate(${p.x - 20} ${p.y + (vertical ? 0 : 30)}) ${vertical ? "translate(30 -9)" : ""}`} className="cursor-pointer" onPointerDown={(e) => (e.stopPropagation(), toggleSwitch(p.id))}>
+                      <g transform={`translate(${p.x - 20} ${p.y + (vertical ? 0 : 38)}) ${vertical ? "translate(38 -9)" : ""}`} className="cursor-pointer" onPointerDown={(e) => (e.stopPropagation(), toggleSwitch(p.id))}>
                         <rect width={40} height={18} rx={9} fill={p.on ? v("primary") : v("line-strong")} className="v-knob" />
                         <circle cx={9} cy={9} r={6.5} fill="#fff" className="v-knob" style={{ transform: `translateX(${p.on ? 22 : 0}px)` }} />
                       </g>
                     )}
-                    <text x={p.x} y={p.y - 40} textAnchor="middle" fontSize="11" fontWeight={700} fill={v("ink-2")} transform={vertical ? "translate(52 40)" : undefined} className="pointer-events-none">
+                    <text x={p.x} y={p.y - 48} textAnchor="middle" fontSize="13" fontWeight={700} fill={v("ink-2")} transform={vertical ? "translate(60 48)" : undefined} className="pointer-events-none">
                       {p.id} <tspan fontWeight={500} fill={v("ink-3")}>{p.type === "resistor" ? ohmLabel((p.ohms ?? 470) as Ohms) : p.burned ? "탐" : ""}</tspan>
                     </text>
                     {(["a", "b"] as Term[]).map((t) => {
                       const tp = termPos(p, t);
                       const isOpen = open.some((o) => o.p === p.id && o.t === t);
                       const snapHere = drag?.kind === "wire" && drag.snap?.p === p.id && drag.snap.t === t;
+                      const isPending = pending?.p === p.id && pending.t === t;
+                      const probed = probe.red === termKey(p.id, t) ? "red" : probe.black === termKey(p.id, t) ? "black" : null;
                       const label = FDEF[p.type][t];
                       const n = termWireCount(p.id, t);
                       return (
                         <g key={t}>
                           {isOpen && <circle cx={tp.x} cy={tp.y} r={10} fill="none" stroke={v("ink-3")} strokeWidth={1.5} strokeDasharray="3 3" />}
-                          {snapHere && <circle cx={tp.x} cy={tp.y} r={12} fill="none" stroke={drag.snap!.ok ? v("ok") : v("danger")} strokeWidth={3} />}
+                          {snapHere && <circle cx={tp.x} cy={tp.y} r={14} fill="none" stroke={drag.snap!.ok ? v("ok") : v("danger")} strokeWidth={3} />}
+                          {isPending && <circle cx={tp.x} cy={tp.y} r={14} fill="none" stroke={v("primary")} strokeWidth={3} className="v-caution" />}
+                          {probed && <circle cx={tp.x} cy={tp.y} r={14} fill="none" stroke={probed === "red" ? v("danger") : v("ink")} strokeWidth={3.5} />}
+                          <circle cx={tp.x} cy={tp.y} r={16} fill="transparent" className={meter ? "cursor-cell" : "cursor-crosshair"} onPointerDown={(e) => onTerminal(e, p.id, t)} />
                           <circle
                             cx={tp.x}
                             cy={tp.y}
-                            r={n >= 2 ? 5.5 : 6}
-                            fill={n >= 2 ? v("ink") : "#fff"}
-                            stroke={v("ink-2")}
+                            r={isPending ? 9 : n >= 2 ? 7 : 8}
+                            fill={isPending ? v("primary") : n >= 2 ? v("ink") : "#fff"}
+                            stroke={isPending ? v("primary") : v("ink-2")}
                             strokeWidth={2}
-                            className="cursor-crosshair"
-                            onPointerDown={(e) => {
-                              e.stopPropagation();
-                              (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture(e.pointerId);
-                              setDrag({ kind: "wire", from: { p: p.id, t }, trail: [{ x: tp.x, y: tp.y }], snap: null });
-                            }}
+                            className="pointer-events-none"
                           />
                           {label && (
-                            <text x={tp.x + (tp.dx || 0) * 2 + (tp.dy ? 12 : 0)} y={tp.y - 10} textAnchor="middle" fontSize="12" fontWeight={700} fill={v("ink-2")} className="num pointer-events-none">
-                              {label}
-                            </text>
+                            <g className="pointer-events-none" transform={`translate(${tp.x + (tp.dy ? 20 : tp.dx * 4)} ${tp.y - (tp.dy ? 0 : 22)})`}>
+                              <circle r={10} fill={label === "+" ? v("kec-dc-plus") : v("ink")} />
+                              <text y={5} textAnchor="middle" fontSize="15" fontWeight={800} fill="#fff" className="num">
+                                {label}
+                              </text>
+                            </g>
                           )}
                         </g>
                       );
@@ -629,9 +880,26 @@ export default function Simulator() {
               {/* 잇는 중: 지나간 길을 화살표 점선으로 */}
               {drag?.kind === "wire" && drag.trail.length > 1 && <polyline points={drag.trail.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={v("primary")} strokeWidth={2} strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" markerEnd="url(#sim-arrow)" />}
 
+              {pending && mouse && (() => {
+                const pp = c.parts.find((x) => x.id === pending.p);
+                if (!pp) return null;
+                const tp = termPos(pp, pending.t);
+                return <line x1={tp.x} y1={tp.y} x2={mouse.x} y2={mouse.y} stroke={v("primary")} strokeWidth={2} strokeDasharray="6 5" className="pointer-events-none" />;
+              })()}
+              {meter &&
+                (["red", "black"] as const).map((lead) => {
+                  const key = probe[lead];
+                  if (!key) return null;
+                  const [pid, t] = key.split(".");
+                  const pp = c.parts.find((x) => x.id === pid);
+                  if (!pp) return null;
+                  const tp = termPos(pp, t as Term);
+                  return <path key={lead} d={`M${tp.x} ${tp.y} l14 -26`} stroke={lead === "red" ? v("danger") : v("ink")} strokeWidth={6} strokeLinecap="round" className="pointer-events-none" />;
+                })}
+
               {!c.parts.length && (
                 <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="15" fill={v("ink-3")}>
-                  왼쪽에서 부품을 고르거나 숫자 1~5를 눌러 보세요
+                  왼쪽에서 부품을 고르거나 숫자 1~8을 눌러 보세요
                 </text>
               )}
             </svg>
@@ -681,11 +949,11 @@ export default function Simulator() {
         </div>
 
         {/* 전 vs 후 비교 */}
-        <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했어요")) : say("PB1을 눌러 실행한 뒤에 기억할 수 있어요"))} fmtI={fmtI} />
+        <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했어요")) : say("PB1을 누른 뒤에 기억할 수 있어요"))} fmtI={fmtI} />
       </main>
 
-      {/* ── 오른쪽: 고른 것 ── */}
-      <aside className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
+      {/* ── 아래: 고른 것 · 진단 · 잇는 법 ── */}
+      <aside className="grid gap-4 lg:col-start-2 lg:grid-cols-3">
         <div className="rounded-md border border-line bg-surface">
           <div className="border-b border-line px-4 py-3 text-body font-bold">고른 것</div>
           <div className="flex flex-col gap-3 p-4">
@@ -698,9 +966,12 @@ export default function Simulator() {
                   </span>
                   <span>
                     <span className="num block text-lead font-bold">{selPart.id}</span>
-                    <span className="block text-caption text-ink-3">{FDEF[selPart.type].name}</span>
+                    <span className="block text-caption text-ink-3">{selPart.look === "toggleSwitch" ? "토글 스위치" : selPart.look === "potentiometer" ? "가변저항" : selPart.type === "battery" ? `건전지 ${selPart.volts ?? 9}V` : FDEF[selPart.type].name}</span>
                   </span>
                 </div>
+                {selPart.type === "battery" && (
+                  <Seg label="건전지 전압" value={selPart.volts ?? 9} options={[1.5, 3, 6, 9] as const} onChange={(x) => patchSel({ volts: x }, `${selPart.id} ${x}V`)} render={(x) => `${x}V`} />
+                )}
                 {selPart.type === "resistor" && <Seg label="저항값" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
                 {lab.power && r.ran && (
                   <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line text-caption">
@@ -763,10 +1034,43 @@ export default function Simulator() {
 
         <div className="rounded-md border border-line bg-surface px-4 py-3 text-caption text-ink-2">
           <p className="font-semibold text-ink">잇는 법</p>
-          <p className="mt-1">단자 동그라미에서 끌어 다른 단자에 놓으면 90° 전선으로 이어져요. 잇는 동안에는 지나간 길이 화살표 점선으로 따라오고, 이을 수 있으면 초록 고리, 안 되면 빨강 고리가 떠요.</p>
+          <p className="mt-1">단자 동그라미를 누르고, 이을 다른 단자를 누르면 전선이 부품을 피해 90°로 이어져요. 끌어서 놓아도 돼요. 잇는 중에는 점선이 마우스를 따라오고, 빈 곳을 누르거나 Esc를 누르면 취소돼요.</p>
+          <p className="mt-2">빨강 동그라미 + 는 건전지에서 전기가 나가는 쪽, 검정 − 는 돌아오는 쪽이에요. 누름 버튼은 아래 파란 단추를 꾹 누르고 있는 동안만 이어져요.</p>
         </div>
       </aside>
     </div>
+  );
+}
+
+/** 예제 회로 미리보기: 부품 그림과 전선만 작게 */
+function MiniSheet({ c }: { c: FCircuit }) {
+  const xs = c.parts.map((p) => p.x);
+  const ys = c.parts.map((p) => p.y);
+  const x0 = Math.min(...xs) - 70;
+  const y0 = Math.min(...ys) - 70;
+  const w = Math.max(...xs) - x0 + 70;
+  const h = Math.max(...ys) - y0 + 70;
+  return (
+    <svg viewBox={`${x0} ${y0} ${w} ${h}`} className="block h-auto w-full" aria-hidden>
+      {c.wires.map((wi) => (
+        <polyline key={wi.id} points={wirePoints(c, wi).map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={v("ink-2")} strokeWidth={5} strokeLinejoin="round" />
+      ))}
+      {c.parts.map((p) => (
+        <g key={p.id} transform={`rotate(${p.type === "led" || p.type === "lamp" ? 0 : p.rot} ${p.x} ${p.y})`}>
+          <PartImg id={imgOf(p, false)} cx={p.x} cy={p.y} size={p.type === "resistor" ? 96 : 84} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** 전압계 아이콘: 동그란 계기에 V */
+function VoltIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M8 8.5 12 16l4-7.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

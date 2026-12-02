@@ -4,8 +4,8 @@ import { useMemo, useState } from "react";
 import { DrawingSheet } from "@/components/levels/DrawingSheet";
 import { DRAWINGS } from "@/lib/drawings";
 import { LESSONS } from "@/lib/lessons";
-import { sfx } from "../../design/sound";
-import { ToneIcon } from "../../design/kit";
+import { sfx } from "../../../design/sound";
+import { ToneIcon } from "../../../design/kit";
 
 /** 데이터에 섞인 이모지는 화면에서 빼고 글만 쓴다 (디자인 시스템 11 문장 쓰기) */
 const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s{2,}/g, " ").trim();

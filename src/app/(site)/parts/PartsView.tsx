@@ -1,11 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LIBRARY, PartIcon, btn } from "../../design/kit";
 import { sfx } from "../../design/sound";
+import { SYMBOL_OF } from "../symbols";
+import { Glyph } from "../learn/LiveDiagram";
+import { KIND_MEAN, KIND_NAME } from "../learn/diagrams";
+import { progress, useProgress } from "../progress";
+import { BASIC_PARTS } from "../flow";
 
-const PartViewer3D = dynamic(() => import("../../design/PartViewer3D"), {
+const PartStage3D = dynamic(() => import("./PartStage3D"), {
   ssr: false,
   loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">3D 부품 불러오는 중…</div>,
 });
@@ -31,80 +36,146 @@ const INFO: Record<string, { spec: string; use: string; care: string; sim?: bool
   ammeter: { spec: "DC 전류 측정 · 직렬 연결", use: "길 중간을 끊고 그 사이에 끼워요.", care: "건전지에 바로 대면 합선이에요." },
 };
 
+/** 메뉴 이름은 쉬운 말로: 무엇을 하는 부품인지 바로 알게 */
+const GROUP_NAME: Record<string, string> = { "누르고 켜기": "스위치", "빛 · 소리 · 움직임": "전구 · 부저", "지켜 주기": "저항 · 보호", "재 보기": "측정기" };
+const BASIC = BASIC_PARTS as readonly string[];
+
 export default function PartsView() {
-  const all = LIBRARY.flatMap((g) => g.items.map(([id, name, desc]) => ({ id, name, desc, group: g.group })));
-  const [group, setGroup] = useState<string>("전체");
+  const all = useMemo(() => {
+    const list = LIBRARY.flatMap((g) => g.items.map(([id, name, desc]) => ({ id, name, desc, group: GROUP_NAME[g.group] ?? g.group })));
+    // 기본 부품 5가지를 맨 앞에
+    return [...BASIC.map((b) => list.find((p) => p.id === b)!).filter(Boolean), ...list.filter((p) => !BASIC.includes(p.id))];
+  }, []);
+  const groups = ["필수 5가지", "전체", ...[...new Set(LIBRARY.map((g) => GROUP_NAME[g.group] ?? g.group))]];
+  const [group, setGroup] = useState<string>("필수 5가지");
   const [id, setId] = useState(all[0].id);
-  const [spin, setSpin] = useState(true);
-  const list = group === "전체" ? all : all.filter((p) => p.group === group);
+  const [auto, setAuto] = useState(true);
+  const [open, setOpen] = useState<string | null>(null);
+  const prog = useProgress();
+  const list = group === "필수 5가지" ? all.filter((p) => BASIC.includes(p.id)) : group === "전체" ? all : all.filter((p) => p.group === group);
   const cur = all.find((p) => p.id === id)!;
   const info = INFO[cur.id];
+  const sym = SYMBOL_OF[cur.id];
+  const seenBasic = BASIC.filter((b) => prog.parts.includes(b)).length;
+  useEffect(() => progress.seePart(id), [id]);
 
+  // 저절로 다음 부품으로 (만지면 멈춤)
+  useEffect(() => {
+    if (!auto || open) return;
+    const t = setTimeout(() => {
+      const i = list.findIndex((p) => p.id === id);
+      setId(list[(i + 1) % list.length].id);
+    }, 7000);
+    return () => clearTimeout(t);
+  }, [auto, open, id, list]);
+
+  const pick = (pid: string) => {
+    sfx.click();
+    setOpen(null);
+    setAuto(false);
+    setId(pid);
+  };
+  const step = (d: number) => {
+    const i = list.findIndex((p) => p.id === id);
+    pick(list[(i + d + list.length) % list.length].id);
+  };
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <section aria-label="부품 목록">
-        <div className="mb-4 flex flex-wrap gap-1.5" role="tablist" aria-label="부품 종류">
-          {["전체", ...LIBRARY.map((g) => g.group)].map((g) => (
-            <button key={g} role="tab" aria-selected={group === g} onClick={() => (sfx.click(), setGroup(g))} className={`v-press h-8 rounded-sm border px-3 text-caption font-semibold ${group === g ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink-2 hover:border-primary-hover"}`}>
-              {g}
-              <span className={`num ml-1.5 ${group === g ? "text-white/70" : "text-ink-3"}`}>{g === "전체" ? all.length : all.filter((p) => p.group === g).length}</span>
-            </button>
-          ))}
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        {/* 3D 부품 */}
+        <section aria-label="부품 3D 보기" className="overflow-hidden rounded-md border border-line-strong bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div>
+              <p className="flex items-center gap-2 text-caption font-semibold text-ink-3">
+                {cur.group}
+                {BASIC.includes(cur.id) && <span className="rounded-[3px] bg-primary px-1.5 text-[11px] font-bold leading-4 text-white">필수</span>}
+              </p>
+              <h2 className="text-[24px] font-bold tracking-[-0.02em]">{cur.name}</h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => step(-1)} className={`${btn.secondary} h-9 px-3`} aria-label="이전 부품">
+                ←
+              </button>
+              <button onClick={() => setAuto((a) => !a)} aria-pressed={auto} className={`${auto ? btn.primary : btn.secondary} h-9 px-3 text-caption`}>
+                {auto ? "자동 넘김 켜짐" : "자동 넘김 꺼짐"}
+              </button>
+              <button onClick={() => step(1)} className={`${btn.secondary} h-9 px-3`} aria-label="다음 부품">
+                →
+              </button>
+            </div>
+          </div>
+          <div className="relative h-[440px] bg-surface-sunken sm:h-[500px]">
+            <PartStage3D id={cur.id} autoRotate={auto} open={open} onOpen={(h) => (setOpen(h), h && setAuto(false))} onGrab={() => setAuto(false)} />
+            {auto && !open && (
+              <span className="absolute inset-x-0 bottom-0 h-1 bg-line">
+                <span key={id} className="v-autobar block h-full bg-primary" />
+              </span>
+            )}
+          </div>
+        </section>
+
+        {/* 전기 기호: 크게 */}
+        <aside className="flex flex-col overflow-hidden rounded-md border-2 border-ink bg-surface">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <span className="text-body font-bold">전기 기호</span>
+            {sym && <span className="num rounded-sm bg-ink px-2 py-0.5 text-body font-bold text-white">{sym.code}</span>}
+          </div>
+          {sym ? (
+            <>
+              <div className="flex flex-1 items-center justify-center bg-white px-4 py-6">
+                <Glyph kind={sym.kind} size={280} />
+              </div>
+              <div className="border-t border-line px-4 py-4">
+                <p className="text-title font-bold">{KIND_NAME[sym.kind]}</p>
+                <p className="mt-1 text-body text-ink-2">{KIND_MEAN[sym.kind]}</p>
+              </div>
+            </>
+          ) : (
+            <p className="px-4 py-6 text-body text-ink-3">이 부품은 회로도에서 전용 기호 대신 이름으로 적어요.</p>
+          )}
+          {info && (
+            <dl className="grid grid-cols-[64px_1fr] gap-x-3 gap-y-2 border-t border-line px-4 py-3 text-body">
+              <dt className="text-caption font-semibold text-ink-3">규격</dt>
+              <dd className="text-ink">{info.spec}</dd>
+              <dt className="text-caption font-semibold text-ink-3">쓰는 법</dt>
+              <dd className="text-ink">{info.use}</dd>
+              <dt className="text-caption font-semibold text-warn-ink">조심</dt>
+              <dd className="text-warn-ink">{info.care}</dd>
+            </dl>
+          )}
+        </aside>
+      </div>
+
+      {/* 부품 고르기: 네모 칸 */}
+      <section aria-label="부품 고르기" className="rounded-md border border-line bg-surface p-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="부품 종류">
+            {groups.map((g) => (
+              <button key={g} role="tab" aria-selected={group === g} onClick={() => (sfx.click(), setGroup(g))} className={`h-9 rounded-sm border px-3 text-body font-semibold ${group === g ? "border-primary bg-primary text-white" : "border-line-strong text-ink-2 hover:border-primary-hover"}`}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <span className={`num text-body font-semibold ${seenBasic >= 5 ? "text-ok-ink" : "text-primary"}`}>필수 {seenBasic}/5</span>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {list.map((p) => {
             const on = p.id === id;
+            const seen = prog.parts.includes(p.id);
+            const sy = SYMBOL_OF[p.id];
             return (
               <li key={p.id}>
-                <button onClick={() => (sfx.click(), setId(p.id))} aria-pressed={on} className={`v-press flex w-full flex-col overflow-hidden rounded-md border bg-surface text-left transition-colors ${on ? "border-primary ring-2 ring-primary-soft" : "border-line hover:border-primary-hover"}`}>
-                  <span className="relative flex h-28 items-center justify-center bg-surface-sunken">
-                    <PartIcon id={p.id} size={84} />
-                    {INFO[p.id]?.sim && <span className="absolute left-2 top-2 rounded-[3px] bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-white">회로 만들기</span>}
-                  </span>
-                  <span className="border-t border-line px-3 py-2.5">
-                    <span className="block text-body font-bold text-ink">{p.name}</span>
-                    <span className="block truncate text-caption text-ink-3">{p.desc}</span>
-                  </span>
+                <button onClick={() => pick(p.id)} aria-pressed={on} className={`relative flex aspect-square w-full flex-col items-center justify-between rounded-md border-2 p-3 transition ${on ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
+                  {seen && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-[10px] font-bold text-white">✓</span>}
+                  <PartIcon id={p.id} size={76} />
+                  {sy && <Glyph kind={sy.kind} size={64} />}
+                  <span className={`text-body font-bold ${on ? "text-primary" : "text-ink"}`}>{p.name}</span>
                 </button>
               </li>
             );
           })}
         </ul>
       </section>
-
-      <aside className="self-start rounded-md border border-line bg-surface lg:sticky lg:top-20" aria-live="polite">
-        <div className="relative h-[300px] border-b border-line bg-surface-sunken">
-          <PartViewer3D id={cur.id} autoRotate={spin} />
-          <button onClick={() => setSpin((s) => !s)} aria-pressed={spin} className={`${btn.ghost} absolute right-2 top-2 h-8 bg-surface/80 px-2.5 text-caption`}>
-            {spin ? "돌리기 멈춤" : "자동으로 돌리기"}
-          </button>
-          <span className="absolute bottom-2 left-3 text-[11px] text-ink-3">끌어서 돌리고, 휠로 확대해요</span>
-        </div>
-        <div className="flex flex-col gap-3 p-4">
-          <div>
-            <p className="text-caption font-semibold text-ink-3">{cur.group}</p>
-            <h2 className="text-title font-bold text-ink">{cur.name}</h2>
-            <p className="text-body text-ink-2">{cur.desc}</p>
-          </div>
-          {info && (
-            <dl className="flex flex-col gap-px overflow-hidden rounded-sm border border-line bg-line text-body">
-              <div className="grid grid-cols-[72px_1fr] gap-3 bg-surface px-3 py-2">
-                <dt className="text-caption font-semibold text-ink-3">규격</dt>
-                <dd className="text-ink">{info.spec}</dd>
-              </div>
-              <div className="grid grid-cols-[72px_1fr] gap-3 bg-surface px-3 py-2">
-                <dt className="text-caption font-semibold text-ink-3">쓰는 법</dt>
-                <dd className="text-ink">{info.use}</dd>
-              </div>
-              <div className="grid grid-cols-[72px_1fr] gap-3 bg-warn-soft px-3 py-2">
-                <dt className="text-caption font-semibold text-warn-ink">조심</dt>
-                <dd className="text-warn-ink">{info.care}</dd>
-              </div>
-            </dl>
-          )}
-          {info?.sim ? <p className="text-caption text-primary">회로 만들기 왼쪽 부품 목록에서 바로 놓을 수 있어요.</p> : <p className="text-caption text-ink-3">회로 만들기에서는 아직 쓸 수 없어요. 준비 중이에요.</p>}
-        </div>
-      </aside>
     </div>
   );
 }

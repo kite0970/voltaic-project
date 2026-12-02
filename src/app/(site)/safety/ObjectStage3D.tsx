@@ -1,0 +1,135 @@
+"use client";
+
+import { Bounds, Center, OrbitControls, useGLTF } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { StudioEnvironment } from "../../design/Studio";
+
+/** 회로가 동작하면 사물도 같이 움직인다: 손전등·스탠드등은 빛, 선풍기는 회전, 초인종은 떨림, 도어락은 문 열림 */
+
+
+
+
+
+
+/** 도어락: 3d-only 브랜치의 시연 스탠드 모델. 문이 경첩을 따라 열리고 걸쇠가 들어간다 */
+function DoorLock({ on }: { on: boolean }) {
+  const { scene } = useGLTF("/models/doorLockStand.glb");
+  const root = useMemo(() => scene.clone(true), [scene]);
+  const pivot = useMemo(() => root.getObjectByName("Door_Pivot"), [root]);
+  const bolt = useMemo(() => root.getObjectByName("Deadbolt_Latch"), [root]);
+  const glass = useMemo(() => {
+    let m: THREE.MeshStandardMaterial | null = null;
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((mat, i) => {
+        if (mat.name === "Lock_TouchPanel_Glass") {
+          const c = (mat as THREE.MeshStandardMaterial).clone();
+          if (Array.isArray(mesh.material)) mesh.material[i] = c;
+          else mesh.material = c;
+          m = c;
+        }
+      });
+    });
+    return m as THREE.MeshStandardMaterial | null;
+  }, [root]);
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    t.current += ((on ? 1 : 0) - t.current) * Math.min(1, dt * 3);
+    if (bolt) bolt.position.x = -13.5 * Math.min(1, t.current * 2);
+    if (pivot) pivot.rotation.y = -0.84 * Math.max(0, t.current * 1.25 - 0.25);
+  });
+  useEffect(() => {
+    if (!glass) return;
+    glass.emissive = new THREE.Color(on ? "#34d399" : "#93c5fd");
+    glass.emissiveIntensity = on ? 1.35 : 0.75;
+  }, [on, glass]);
+  return <primitive object={root} />;
+}
+
+/** Poly Haven 모델 (CC0): 회로가 동작하면 날개가 돌고, 렌즈·전구가 빛나고, 전건이 눌린다 */
+function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: "flashlight" | "pulllamp" | "fan" | "telegraph" }) {
+  const { scene } = useGLTF(url);
+  const root = useMemo(() => scene.clone(true), [scene]);
+  const blades = useMemo(() => root.getObjectByName("ceiling_fan_blades"), [root]);
+  const key = useMemo(() => root.getObjectByName("vintage_radio_transceiver_morse_key_arm"), [root]);
+  const glass = useMemo(() => {
+    const list: THREE.MeshStandardMaterial[] = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      if (kind === "flashlight" && mat.name === "portable_searchlight_glass") {
+        const c = mat.clone();
+        m.material = c;
+        list.push(c);
+      }
+    });
+    return list;
+  }, [root, kind]);
+  const box = useMemo(() => new THREE.Box3().setFromObject(root), [root]);
+  const speed = useRef(0);
+  const keyRot = useRef(key?.rotation.x ?? 0);
+  useFrame((_, dt) => {
+    speed.current += ((on ? 9 : 0) - speed.current) * Math.min(1, dt * 1.5);
+    if (blades) blades.rotation.y += speed.current * dt;
+    if (key) key.rotation.x = keyRot.current + (on ? 0.12 : 0);
+  });
+  useEffect(() => {
+    for (const g of glass) {
+      g.emissive = new THREE.Color(on ? "#fff1b8" : "#000");
+      g.emissiveIntensity = on ? 3 : 0;
+    }
+  }, [on, glass]);
+  const c = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  return (
+    <group>
+      <primitive object={root} />
+      {kind === "pulllamp" && (
+        <mesh position={[c.x, box.min.y - size.y * 0.18, c.z]}>
+          <sphereGeometry args={[size.x * 0.32, 32, 24]} />
+          <meshStandardMaterial color={on ? "#fff6d0" : "#e8ecf1"} emissive={on ? "#ffd75e" : "#000"} emissiveIntensity={on ? 2.6 : 0} transparent opacity={0.92} />
+        </mesh>
+      )}
+      {on && (kind === "pulllamp" || kind === "flashlight") && <pointLight position={[c.x, c.y, c.z + size.z]} intensity={4} distance={size.length() * 4} color="#ffe680" />}
+      {on && kind === "telegraph" && (
+        <mesh position={[box.max.x - size.x * 0.1, box.max.y, c.z]}>
+          <sphereGeometry args={[size.x * 0.03, 16, 12]} />
+          <meshStandardMaterial color="#ff4d4d" emissive="#ff4d4d" emissiveIntensity={2} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+const MODEL: Record<string, { url: string; kind: "flashlight" | "pulllamp" | "fan" | "telegraph" }> = {
+  flashlight: { url: "/models/objects/portable_searchlight/portable_searchlight.gltf", kind: "flashlight" },
+  pulllamp: { url: "/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf", kind: "pulllamp" },
+  fan: { url: "/models/objects/ceiling_fan/ceiling_fan.gltf", kind: "fan" },
+  telegraph: { url: "/models/objects/vintage_radio_transceiver/vintage_radio_transceiver.gltf", kind: "telegraph" },
+};
+
+export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {
+  const m = MODEL[id];
+  return (
+    <Canvas camera={{ position: [1.1, 0.7, 1.9], fov: 32 }} dpr={[1, 2]}>
+      <color attach="background" args={["#f5f8fc"]} />
+      <StudioEnvironment />
+      <ambientLight intensity={0.45} />
+      <directionalLight position={[3, 5, 3]} intensity={1.5} />
+      <directionalLight position={[-3, 2, -2]} intensity={0.4} />
+      <Suspense fallback={null}>
+        <Bounds key={id} fit clip observe margin={1.3}>
+          <Center>
+            {m ? <GltfObject url={m.url} on={on} kind={m.kind} /> : <DoorLock on={on} />}
+          </Center>
+        </Bounds>
+      </Suspense>
+      <OrbitControls makeDefault enablePan={false} autoRotate={!on} autoRotateSpeed={0.8} />
+    </Canvas>
+  );
+}

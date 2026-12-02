@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Simulator from "./Simulator";
+import Home from "./Home";
 
-export const metadata: Metadata = { title: "회로 만들기 · VOLTAIC" };
+export const metadata: Metadata = { title: "VOLTAIC · 처음 배우는 전기 회로" };
 
-export default function Home() {
-  return <Simulator />;
+export default function HomePage() {
+  return <Home />;
 }
