@@ -1,0 +1,283 @@
+/* ==========================================================================
+ * Volume. 1 (vol.1) Design System Tokens — Light Monotone Default
+ * Koval Single-Ink Alpha Hierarchy + Asymmetric Content/Rail + Starforge Wire Frame
+ * Architecture: Layer 1 (Primitive) -> Layer 2 (Semantic) -> Layer 3 (Component)
+ * ========================================================================== */
+
+@font-face {
+  font-family: "KIMM";
+  src: url("./fonts/KIMM_Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KIMM";
+  src: url("./fonts/KIMM_bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EliceDigitalBaeum";
+  src: url("./fonts/EliceDigitalBaeum_Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EliceDigitalBaeum";
+  src: url("./fonts/EliceDigitalBaeum_Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* === LAYER 1: PRIMITIVES (Koval Single-Ink Monotone Calibration) === */
+  --raw-ground-white: #ffffff;
+  --raw-ground-light: #f4f4f2;    /* Koval Light Monotone Paper */
+  --raw-ground-sunken: #ecece8;   /* Subtle Sunken Surface */
+
+  --raw-ink-primary: #111110;     /* Single Master Carbon Ink */
+  --raw-ink-body: #3a3a38;        /* Graphite Body Copy */
+  --raw-ink-quiet: #656561;       /* Quiet Metadata Slate */
+  --raw-ink-disabled: #9c9c96;
+
+  /* Single-Ink Alpha Hierarchy (15% / 35% / 55% of #111110) */
+  --raw-ink-alpha-15: #11111026;  /* Hairline & Grid Minor */
+  --raw-ink-alpha-35: #11111059;  /* Border & Grid Major */
+  --raw-ink-alpha-55: #1111108c;  /* Soft Ink & Secondary Wire */
+
+  /* Inverse Alpha Hierarchy (for Dark Closer Band) */
+  --raw-light-alpha-20: #f4f4f233;
+  --raw-light-alpha-55: #f4f4f28c;
+  --raw-white-alpha-35: #ffffff59;
+
+  /* Warm Lemon Point Color (#F7F249FF) */
+  --raw-lemon-100: #fcf9c4;
+  --raw-lemon-400: #f7f249;
+  --raw-lemon-500: #ebe52d;
+  --raw-lemon-600: #dbd416;
+  --raw-lemon-700: #c9c10d;
+  --raw-lemon-900: #5c5600;
+
+  /* Electricity & Semantic Status Primitives */
+  --raw-amber-100: #fef3c7;
+  --raw-amber-500: #f59e0b;
+  --raw-amber-900: #6b4400;
+
+  --raw-green-100: #e2f5e9;
+  --raw-green-600: #12a150;
+  --raw-green-900: #0b6b35;
+
+  --raw-orange-100: #ffeedd;
+  --raw-orange-600: #ee7a12;
+  --raw-orange-900: #8a3b00;
+
+  --raw-red-100: #fde8e8;
+  --raw-red-200: #fcd5d5;
+  --raw-red-600: #d93636;
+  --raw-red-900: #a11f1f;
+
+  --raw-pink-100: #fce7f3;
+  --raw-pink-500: #ff2bd6;
+  --raw-pink-900: #9d174d;
+
+  /* === LAYER 2: SEMANTIC TOKENS (Koval White Ground + Micro Raster Tone) === */
+  --color-ground: var(--raw-ground-white);
+  --color-paper: var(--raw-ground-white);      /* Every section: crisp #ffffff */
+  --color-light: var(--raw-ground-light);      /* #f4f4f2 subtle monotone tint */
+  --color-surface: var(--raw-ground-white);
+  --color-surface-sunken: var(--raw-ground-light);
+
+  /* Koval Exact 4x4px 1px #111110 (10% opacity) Crisp-Edge Micro Raster Tone */
+  --raster-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23111110' fill-opacity='0.10' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  --raster-tone-inverse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23f4f4f2' fill-opacity='0.08' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+
+  /* Single-Ink Alpha Lines & Schematic Grid */
+  --color-hairline: var(--raw-ink-alpha-15);
+  --color-border: var(--raw-ink-alpha-35);
+  --color-ink-soft: var(--raw-ink-alpha-55);
+  --color-line: var(--color-hairline);
+  --color-line-strong: var(--color-border);
+  --color-line-ink: var(--raw-ink-primary);
+  --color-paper-grid: #11111014;
+  --color-paper-grid-major: var(--raw-ink-alpha-15);
+
+  /* Text */
+  --color-ink: var(--raw-ink-primary);
+  --color-ink-2: var(--raw-ink-body);
+  --color-ink-3: var(--raw-ink-quiet);
+  --color-ink-disabled: var(--raw-ink-disabled);
+
+  /* Accent: Warm Lemon (#F7F249) + v1.0 --color-primary alias */
+  --color-accent: var(--raw-lemon-400);
+  --color-accent-hover: var(--raw-lemon-500);
+  --color-accent-strong: var(--raw-lemon-600);
+  --color-accent-soft: var(--raw-lemon-100);
+  --color-accent-border: var(--raw-lemon-700);
+  --color-accent-ink: var(--raw-lemon-900);
+  --color-on-accent: var(--raw-ink-primary);
+
+  --color-primary: var(--color-accent);
+  --color-primary-hover: var(--color-accent-hover);
+  --color-primary-strong: var(--color-accent-strong);
+  --color-primary-soft: var(--color-accent-soft);
+  --color-primary-ink: var(--color-on-accent);
+
+  /* Status */
+  --color-ok: var(--raw-green-600);
+  --color-ok-soft: var(--raw-green-100);
+  --color-ok-ink: var(--raw-green-900);
+
+  --color-warn: var(--raw-orange-600);
+  --color-warn-soft: var(--raw-orange-100);
+  --color-warn-ink: var(--raw-orange-900);
+
+  --color-danger: var(--raw-red-600);
+  --color-danger-soft: var(--raw-red-100);
+  --color-danger-active: var(--raw-red-200);
+  --color-danger-ink: var(--raw-red-900);
+
+  --color-info: var(--raw-ink-primary);
+  --color-info-soft: var(--raw-ground-sunken);
+  --color-info-ink: var(--raw-ink-primary);
+
+  /* Electricity & Current Flow */
+  --color-flow: var(--raw-amber-500);
+  --color-flow-soft: var(--raw-amber-100);
+  --color-flow-ink: var(--raw-amber-900);
+  --color-wire: #272726;
+  --color-wire-done: var(--raw-green-600);
+  --color-wire-fault: var(--raw-pink-500);
+  --color-wire-fault-soft: var(--raw-pink-100);
+  --color-wire-fault-ink: var(--raw-pink-900);
+
+  /* KEC 121.2 Wire Identification Colors (2D Preserved) */
+  --color-kec-l1: #8b4513;
+  --color-kec-l2: #1e293b;
+  --color-kec-l3: #94a3b8;
+  --color-kec-n: #2563eb;
+  --color-kec-dc-plus: #ef4444;
+  --color-kec-dc-minus: #1e293b;
+  --color-kec-pe: #16a34a;
+  --color-kec-pe-stripe: #facc15;
+  --color-kec-fe: #ec4899;
+  --color-kec-control: #eab308;
+  --color-kec-signal: #10b981;
+
+  /* Panel Lamps (Exam Standard) */
+  --color-lamp-rl: #dc2626;
+  --color-lamp-gl: #16a34a;
+  --color-lamp-yl: #eab308;
+
+  /* Typography */
+  --font-display: "KIMM", "EliceDigitalBaeum", sans-serif;
+  --font-sans: "EliceDigitalBaeum", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale (Koval-inspired linear clamp) */
+  --text-hero: clamp(2rem, calc(2rem + (100vw - 24.375rem) * 0.03), 3rem);
+  --text-display: clamp(1.5rem, calc(1.5rem + (100vw - 24.375rem) * 0.012), 1.875rem);
+  --text-title: 20px;
+  --text-lead: 16px;
+  --text-body: 15px;
+  --text-body-dense: 14px;
+  --text-caption: 12px;
+  --text-reading: 28px;
+  --text-measure: 27rem;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* 5-Level Gestalt Grouping Scale (L0 < L1 < L2 < L3 < L4) */
+  --group-atom: 8px;                             /* L0 내부 결합: 라벨+수치, 레일 헤더+본문 */
+  --group-sibling: 12px;                         /* L1 형제 묶음: 스와치, KEC, 버튼쌍, 태그+제목 */
+  --group-sibling-lg: 16px;                      /* L1 그룹 내 결합: 레몬 카드+사용규칙, 컨트롤+설명 */
+  --group-pair-tight: 20px;                      /* L2 연관 시리즈: 진단카드 3종, 레일 요약+키값표 */
+  --group-pair: 24px;                            /* L2 연관 페어: 바디+CTA, 대조 2열 시트 */
+  --group-block: 48px;                           /* L3 이질 그룹 분리: 팔레트 시트 간, 액션+메타바 */
+  --group-block-lg: 56px;                        /* L3 주요 블록 분리: 설명->콘텐츠, 컨트롤->진단카드 */
+
+  /* Typography Vertical Rhythm (Top-Anchored Title + Grouping Alignment) */
+  --gap-kicker-head: var(--group-sibling);       /* L1: 라벨/태그 -> 헤드카피 (12px) */
+  --gap-head-body-hero: clamp(64px, 7.5vw, 112px); /* L4: 상단 고정 히어로/클로저 타이틀 -> 바디카피 */
+  --gap-head-body: clamp(56px, 5.5vw, 84px);     /* L4: 상단 고정 섹션 타이틀 -> 바디카피 (항상 L3 이상) */
+  --gap-subhead-body: 20px;                      /* 소제목 -> 본문 */
+  --gap-body-body: 16px;                         /* 문단 -> 다음 문단 */
+  --gap-body-action: var(--group-pair);          /* L2: 바디카피 -> 버튼/액션 (24px 밀착 연계) */
+  --gap-body-content: var(--group-block-lg);     /* L3: 섹션 설명 -> 첫 콘텐츠 블록 (56px) */
+  --gap-content-block: var(--group-block-lg);    /* L3: 한 섹션 내 이질 콘텐츠 블록 간 (56px) */
+  --gap-label-value: 6px;                        /* L0: 계측 라벨 -> 수치 값 */
+  --gap-section-rhythm: clamp(88px, 10vw, 144px); /* L4: 물리적 경계 없는 섹션 간 호흡 */
+
+  /* Ambient Background Wire Zone (Guaranteed Non-Overlapping Dedicated Air) */
+  --wire-zone-hero-h: clamp(48px, 4.5vw, 68px);
+  --wire-zone-h: clamp(84px, 8.5vw, 128px);
+  --wire-bg-opacity: 0.14;
+  --wire-bg-symbol-opacity: 0.22;
+  --wire-bg-pulse-opacity: 0.55;
+
+  /* Radius & Shadows */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+  --shadow-breaker: 2px 2px 0 var(--raw-ink-primary);
+  --shadow-breaker-inverse: 2px 2px 0 var(--raw-lemon-400);
+  --shadow-float: 0 2px 6px rgb(17 17 16 / 0.08), 0 1px 0 var(--raw-ink-primary);
+  --shadow-lamp-rl: 0 0 10px rgb(220 38 38 / 0.55);
+  --shadow-lamp-gl: 0 0 10px rgb(22 163 74 / 0.45);
+  --shadow-lamp-yl: 0 0 10px rgb(234 179 8 / 0.55);
+
+  /* Layout (Full-Viewport Seamless Canvas + Asymmetric Content & Rail) */
+  --page-edge: clamp(16px, 3vw, 48px);
+  --section-pad-x: clamp(16px, 3.5vw, 56px);
+  --section-pad-y: clamp(48px, 6vw, 88px);
+  --rail-width: clamp(220px, 18vw, 300px);
+  --rail-gap: clamp(40px, 4.8vw, 88px);
+  --header-h: 64px;
+
+  /* === LAYER 3: COMPONENT TOKENS === */
+  --btn-primary-bg: var(--color-accent);
+  --btn-primary-bg-hover: var(--color-accent-hover);
+  --btn-primary-bg-active: var(--color-accent-strong);
+  --btn-primary-fg: var(--color-on-accent);
+  --btn-primary-border: var(--color-line-ink);
+
+  --wire-rail-color: var(--color-hairline);
+  --wire-divider-core: var(--color-line-ink);
+  --wire-ui-idle: var(--color-border);
+  --wire-ui-active: var(--color-accent);
+  --wire-ui-done: var(--color-ink);
+  --node-size: 8px;
+  --bus-bar-width: 3px;
+}
+
+/* Inverted Dark Closer Semantic Reassignment (Koval Closer Pattern) */
+.dark-closer {
+  --color-ground: var(--raw-ink-primary);
+  --color-paper: var(--raw-ink-primary);
+  --color-surface: #1b1b19;
+  --color-surface-sunken: #242421;
+  --color-ink: var(--raw-ground-white);
+  --color-ink-2: #d6d6d0;
+  --color-ink-3: var(--raw-light-alpha-55);
+  --color-hairline: var(--raw-light-alpha-20);
+  --color-border: var(--raw-white-alpha-35);
+  --color-line: var(--raw-light-alpha-20);
+  --color-line-strong: var(--raw-white-alpha-35);
+  --color-line-ink: var(--raw-lemon-400);
+  --raster-tone: var(--raster-tone-inverse);
+}

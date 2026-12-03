@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Volume. 1 (vol.1) 전기 회로 기초 입문자용 라이트 모드 공학 디자인 시스템 명세 및 실시간 인터랙티브 테스트 페이지입니다." />
+  <title>Volume. 1 (vol.1): 디자인 시스템 명세 및 테스트 페이지</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll-linked energized wire running along the left structural bus rail -->
+  <div class="rail-wire-progress" aria-hidden="true"></div>
+
+  <!-- Sticky Engineering Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-link" aria-label="Volume. 1 디자인 시스템 최상단으로 이동">
+        <!-- Full Lockup: Volume ● 1 -->
+        <span class="logo-full">
+          <svg width="166" height="32" viewBox="0 0 166 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Volume. 1">
+            <rect x="1" y="1" width="164" height="30" rx="3" fill="#FFFFFF" stroke="#111315" stroke-width="1.5" />
+            <path d="M12 9L17.5 23L23 9" stroke="#111315" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" />
+            <text x="27" y="21.5" fill="#111315" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" letter-spacing="-0.4">olume</text>
+            <circle cx="94" cy="18.5" r="5" fill="#F7F249" stroke="#111315" stroke-width="1.8" />
+            <line x1="99" y1="18.5" x2="114" y2="18.5" stroke="#111315" stroke-width="1.5" />
+            <rect x="114" y="6" width="42" height="20" rx="2" fill="#111315" />
+            <text x="135" y="20.5" text-anchor="middle" fill="#F7F249" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">01</text>
+          </svg>
+        </span>
+        <!-- Compact Mark: vol●1 -->
+        <span class="logo-compact">
+          <svg width="92" height="32" viewBox="0 0 92 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vol.1">
+            <rect x="1" y="1" width="90" height="30" rx="3" fill="#111315" stroke="#111315" stroke-width="1.5" />
+            <text x="13" y="21" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">vol</text>
+            <circle cx="55" cy="18.5" r="4.5" fill="#F7F249" />
+            <text x="65" y="21" fill="#F7F249" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">1</text>
+          </svg>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="디자인 시스템 섹션 이동">
+        <a href="#sec-01" class="nav-link" data-section="sec-01"><span class="nav-idx">01</span>브랜드와 로고</a>
+        <a href="#sec-02" class="nav-link" data-section="sec-02"><span class="nav-idx">02</span>컬러</a>
+        <a href="#sec-03" class="nav-link" data-section="sec-03"><span class="nav-idx">03</span>서체</a>
+        <a href="#sec-04" class="nav-link" data-section="sec-04"><span class="nav-idx">04</span>배선 모티브</a>
+        <a href="#sec-05" class="nav-link" data-section="sec-05"><span class="nav-idx">05</span>컴포넌트</a>
+        <a href="#sec-06" class="nav-link" data-section="sec-06"><span class="nav-idx">06</span>격식체 말투</a>
+        <a href="#sec-07" class="nav-link" data-section="sec-07"><span class="nav-idx">07</span>토큰</a>
+      </nav>
+
+      <div class="header-tools">
+        <button type="button" class="tool-toggle" id="btn-grayscale" aria-pressed="false">
+          <span class="terminal-dot" id="dot-grayscale"></span>
+          흑백 검증
+        </button>
+        <button type="button" class="tool-toggle" id="btn-sound" aria-pressed="true">
+          <span class="terminal-dot is-energized" id="dot-sound"></span>
+          사운드 ON
+        </button>
+        <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <span class="terminal-dot is-energized"></span>
+          목차
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Responsive Mobile/Tablet Navigation Drawer -->
+  <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="모바일 섹션 이동" hidden>
+    <a href="#sec-01" class="nav-link" data-section="sec-01"><span class="nav-idx">01</span>브랜드와 로고</a>
+    <a href="#sec-02" class="nav-link" data-section="sec-02"><span class="nav-idx">02</span>컬러</a>
+    <a href="#sec-03" class="nav-link" data-section="sec-03"><span class="nav-idx">03</span>서체</a>
+    <a href="#sec-04" class="nav-link" data-section="sec-04"><span class="nav-idx">04</span>배선 모티브</a>
+    <a href="#sec-05" class="nav-link" data-section="sec-05"><span class="nav-idx">05</span>컴포넌트</a>
+    <a href="#sec-06" class="nav-link" data-section="sec-06"><span class="nav-idx">06</span>격식체 말투</a>
+    <a href="#sec-07" class="nav-link" data-section="sec-07"><span class="nav-idx">07</span>토큰</a>
+    <a href="#sec-closer" class="nav-link" data-section="sec-closer"><span class="nav-idx">08</span>다크 클로저</a>
+  </nav>
+
+  <main class="page-shell" id="top">
+    <!-- =================================================================== -->
+    <!-- HERO: Asymmetric Split Workbench                                    -->
+    <!-- =================================================================== -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="wire-ambient" data-wire-bus="BUS-00" data-wire-sym="switch" data-wire-route="0" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-spec-tag">
+            <span class="terminal-dot is-energized"></span>
+            VOL1-DS-2.1 / LIGHT MODE DEFAULT
+          </span>
+          <h1 class="hero-headline" id="hero-heading">
+            전선과 접점으로 설계한<br />
+            <span class="hero-highlight">첫 번째</span> 전기 회로 시스템
+          </h1>
+          <p class="hero-desc">
+            Volume. 1은 전기 회로 기초를 처음 시작하는 사용자를 위해, 공학 도면의 정밀한 질서와 밝은 레몬색 통전 신호를 결합한 라이트 모드 디자인 시스템입니다.
+          </p>
+          <div class="hero-actions">
+            <a href="#sec-02" class="btn btn-primary" id="hero-cta">
+              <span class="terminal-dot"></span>
+              색상 및 토큰 명세 확인
+            </a>
+            <a href="#sec-07" class="btn btn-secondary">3-Layer CSS 보기</a>
+          </div>
+          <div class="hero-meta-grid" aria-label="디자인 시스템 핵심 사양">
+            <div class="hero-meta-cell">
+              <span class="hero-meta-label">포인트 컬러 (AAA 15.97:1)</span>
+              <span class="hero-meta-val">#F7F249</span>
+            </div>
+            <div class="hero-meta-cell">
+              <span class="hero-meta-label">서체 조합 (WOFF2 -92.2%)</span>
+              <span class="hero-meta-val">KIMM, Elice, JB Mono</span>
+            </div>
+            <div class="hero-meta-cell">
+              <span class="hero-meta-label">어조 규칙 (Unified)</span>
+              <span class="hero-meta-val">전역 격식체 통일</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Circuit Workbench -->
+        <div class="workbench-shell" aria-label="실시간 디자인 시스템 회로 테스트 작업판">
+          <div class="workbench-toolbar">
+            <div class="workbench-title-group">
+              <span class="workbench-title">실시간 회로 테스트판</span>
+              <span class="state-pill" id="wb-state-pill" data-state="ok">운전 중</span>
+            </div>
+            <div class="panel-controls" aria-label="제어반 운전 및 정지 제어">
+              <div class="pb-unit">
+                <button type="button" class="pb-btn pb-btn-run" id="wb-pb1" aria-label="PB1 전원 투입"></button>
+                <span class="pb-label">PB1 투입</span>
+              </div>
+              <div class="pb-unit">
+                <button type="button" class="pb-btn pb-btn-stop" id="wb-pb2" aria-label="PB2 전원 차단"></button>
+                <span class="pb-label">PB2 차단</span>
+              </div>
+              <div class="pb-unit" aria-label="RL 운전 표시등">
+                <span class="lamp-indicator lamp-rl is-lit" id="wb-rl"></span>
+                <span class="pb-label">RL</span>
+              </div>
+              <div class="pb-unit" aria-label="GL 정지 표시등">
+                <span class="lamp-indicator lamp-gl" id="wb-gl"></span>
+                <span class="pb-label">GL</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="wb-reset">초기화</button>
+            </div>
+          </div>
+
+          <!-- Non-blocking 1-line Status Strip (2-Tier Voice Live Demo) -->
+          <div class="status-strip" id="wb-status-strip" data-state="ok" role="status" aria-live="polite">
+            <div class="status-strip-body">
+              <span class="status-icon" id="wb-status-icon" aria-hidden="true"></span>
+              <div class="status-copy">
+                <strong class="status-title" id="wb-status-title">회로가 정상 동작합니다.</strong>
+                <span class="status-reason" id="wb-status-reason">현재 14.8 mA가 안정적으로 흐르며, LED가 적정 밝기로 점등되었습니다.</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="wb-fix-btn" hidden>보호 저항 추가</button>
+          </div>
+
+          <!-- Schematic Drawing Frame (1-8 / A-D + Orthogonal Wires) -->
+          <div class="schematic-frame blueprint-bg">
+            <div class="schematic-inner">
+              <svg class="schematic-svg" viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="실시간 손전등 DC 회로도">
+                <!-- Zone frame guides -->
+                <rect x="18" y="16" width="604" height="216" fill="none" stroke="#9FA49D" stroke-width="1" />
+                <!-- Zone letters & numbers -->
+                <g fill="#5E6672" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+                  <text x="93" y="12">1</text><text x="244" y="12">2</text><text x="395" y="12">3</text><text x="546" y="12">4</text>
+                  <text x="9" y="74">A</text><text x="9" y="176">B</text>
+                  <text x="631" y="74">A</text><text x="631" y="176">B</text>
+                </g>
+
+                <!-- DC+ Wire (KEC Red #EF4444) -->
+                <path id="wire-dc-plus" d="M 110 176 L 110 68 L 490 68 L 490 112" fill="none" stroke="#EF4444" stroke-width="3.2" stroke-linejoin="miter" />
+                <!-- DC- Wire (KEC Black #1E293B) -->
+                <path id="wire-dc-minus" d="M 490 148 L 490 192 L 154 192 L 154 176" fill="none" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="miter" />
+
+                <!-- Short-Circuit Fault Wire (Fluorescent Pink #FF2BD6) -->
+                <path id="wire-fault" class="fault-wire-blink" d="M 110 140 L 180 140 L 180 192" fill="none" stroke="#FF2BD6" stroke-width="4.5" opacity="0" />
+
+                <!-- Current Flow Amber Overlay (#F59E0B) -->
+                <path id="wire-current-flow" class="current-flow-path" d="M 110 176 L 110 68 L 490 68 L 490 192 L 154 192 L 154 176" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Battery BT1 -->
+                <g transform="translate(96, 152)">
+                  <rect x="0" y="0" width="72" height="36" rx="3" fill="#FFFFFF" stroke="#111315" stroke-width="1.8" />
+                  <rect x="0" y="0" width="22" height="36" rx="2" fill="#111315" />
+                  <text x="11" y="22" text-anchor="middle" fill="#F7F249" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BT1</text>
+                  <text id="svg-bat-label" x="47" y="22" text-anchor="middle" fill="#111315" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">9.0V</text>
+                  <circle cx="14" cy="0" r="4" fill="#FFFFFF" stroke="#111315" stroke-width="1.5" />
+                  <circle cx="58" cy="36" r="4" fill="#FFFFFF" stroke="#111315" stroke-width="1.5" />
+                </g>
+
+                <!-- Switch SW1 -->
+                <g transform="translate(216, 48)">
+                  <rect x="0" y="0" width="76" height="40" rx="3" fill="#FFFFFF" stroke="#111315" stroke-width="1.5" />
+                  <circle cx="14" cy="20" r="4.5" fill="#F7F249" stroke="#111315" stroke-width="1.5" />
+                  <circle cx="62" cy="20" r="4.5" fill="#F7F249" stroke="#111315" stroke-width="1.5" />
+                  <line id="svg-sw-arm" x1="18" y1="20" x2="58" y2="20" stroke="#111315" stroke-width="3" stroke-linecap="round" />
+                  <text x="38" y="54" text-anchor="middle" fill="#3E444D" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">SW1 스위치</text>
+                </g>
+
+                <!-- Resistor R1 -->
+                <g id="svg-resistor-group" transform="translate(344, 52)">
+                  <rect x="0" y="0" width="84" height="32" rx="3" fill="#FFFFFF" stroke="#111315" stroke-width="1.5" />
+                  <rect x="14" y="8" width="56" height="16" rx="2" fill="#EFEFE9" stroke="#111315" stroke-width="1.2" />
+                  <!-- 470 ohm color bands: yellow, violet, brown, gold -->
+                  <rect x="24" y="8" width="5" height="16" fill="#EAB308" />
+                  <rect x="35" y="8" width="5" height="16" fill="#7C3AED" />
+                  <rect x="46" y="8" width="5" height="16" fill="#8B4513" />
+                  <rect x="59" y="8" width="4" height="16" fill="#D97706" />
+                  <text id="svg-res-label" x="42" y="48" text-anchor="middle" fill="#3E444D" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">R1 470Ω</text>
+                </g>
+
+                <!-- LED D1 -->
+                <g transform="translate(490, 130)">
+                  <circle id="svg-led-glow" cx="0" cy="0" r="24" fill="#EF4444" opacity="0.28" />
+                  <circle id="svg-led-body" cx="0" cy="0" r="14" fill="#EF4444" stroke="#111315" stroke-width="1.8" />
+                  <circle cx="-4" cy="-4" r="3.5" fill="#FFFFFF" opacity="0.65" />
+                  <text id="svg-led-pol" x="24" y="-8" fill="#5E6672" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">+ / -</text>
+                  <text x="24" y="8" fill="#111315" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">LED1</text>
+                </g>
+
+                <!-- Drawing Title Block (Bottom Right) -->
+                <g transform="translate(432, 200)">
+                  <rect x="0" y="0" width="186" height="28" fill="#FFFFFF" stroke="#111315" stroke-width="1.2" />
+                  <rect x="0" y="0" width="52" height="28" fill="#111315" />
+                  <text x="26" y="18" text-anchor="middle" fill="#F7F249" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">vol.1</text>
+                  <text x="60" y="18" fill="#111214" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">VOL1-001 / DC LED / NTS</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Experiment Conditions Bar -->
+          <div class="conditions-bar">
+            <div class="cond-group">
+              <span class="cond-label">전압 (BT1)</span>
+              <div class="segmented" role="group" aria-label="전압 선택">
+                <button type="button" class="seg-btn" data-cond="voltage" data-val="3" aria-pressed="false">3V</button>
+                <button type="button" class="seg-btn" data-cond="voltage" data-val="6" aria-pressed="false">6V</button>
+                <button type="button" class="seg-btn" data-cond="voltage" data-val="9" aria-pressed="true">9V</button>
+              </div>
+            </div>
+            <div class="cond-group">
+              <span class="cond-label">저항 (R1)</span>
+              <div class="segmented" role="group" aria-label="저항 선택">
+                <button type="button" class="seg-btn" data-cond="resistor" data-val="0" aria-pressed="false">없음</button>
+                <button type="button" class="seg-btn" data-cond="resistor" data-val="470" aria-pressed="true">470Ω</button>
+                <button type="button" class="seg-btn" data-cond="resistor" data-val="1000" aria-pressed="false">1kΩ</button>
+              </div>
+            </div>
+            <div class="cond-group">
+              <span class="cond-label">스위치 (SW1)</span>
+              <div class="segmented" role="group" aria-label="스위치 상태">
+                <button type="button" class="seg-btn" data-cond="sw" data-val="on" aria-pressed="true">닫힘</button>
+                <button type="button" class="seg-btn" data-cond="sw" data-val="off" aria-pressed="false">열림</button>
+              </div>
+            </div>
+            <div class="cond-group">
+              <span class="cond-label">합선 테스트</span>
+              <div class="segmented" role="group" aria-label="합선 테스트">
+                <button type="button" class="seg-btn" data-cond="short" data-val="no" aria-pressed="true">정상</button>
+                <button type="button" class="seg-btn" data-cond="short" data-val="yes" aria-pressed="false">합선</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Readout Strip -->
+          <div class="readout-strip" aria-label="실시간 회로 계측 수치">
+            <div class="readout-cell">
+              <span class="readout-label">전압 <span class="readout-term">V</span></span>
+              <div class="readout-value-row">
+                <span class="readout-num" id="rd-v">8.97</span>
+                <span class="readout-unit">V</span>
+              </div>
+              <span class="readout-help">전기를 밀어 보내는 힘입니다</span>
+            </div>
+            <div class="readout-cell is-watched">
+              <span class="readout-label">전류 <span class="readout-term">I</span></span>
+              <div class="readout-value-row">
+                <span class="readout-num" id="rd-i">14.8</span>
+                <span class="readout-unit" id="rd-i-unit">mA</span>
+              </div>
+              <span class="readout-help">LED 권장 기준 약 20 mA</span>
+            </div>
+            <div class="readout-cell">
+              <span class="readout-label">밝기 <span class="readout-term">LUM</span></span>
+              <div class="readout-value-row">
+                <span class="readout-num" id="rd-b">74</span>
+                <span class="readout-unit">%</span>
+              </div>
+              <span class="readout-help">적정 전류 대비 발광률</span>
+            </div>
+            <div class="readout-cell">
+              <span class="readout-label">소비 전력 <span class="readout-term">P</span></span>
+              <div class="readout-value-row">
+                <span class="readout-num" id="rd-p">0.10</span>
+                <span class="readout-unit">W</span>
+              </div>
+              <span class="readout-help">1/4W(0.25W) 저항 허용치</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 01: Brand & Responsive Logo System                          -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-01" aria-labelledby="title-01">
+      <div class="wire-ambient" data-wire-bus="BUS-01" data-wire-sym="switch" data-wire-route="1" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">01</span>
+                <h2 class="section-title" id="title-01">브랜드 및 반응형 로고 시스템</h2>
+              </div>
+              <span class="section-spec-code">Volume. 1 -> vol.1 / Custom SVG</span>
+            </div>
+            <p class="section-lead">
+              Volume. 1은 전기 회로 기초를 여는 첫 번째 권(Volume 1)이자 전압 단위 Volt의 시작점을 뜻합니다. 화면 폭과 용도에 따라 마침표 통전 단자(●)를 중심으로 vol.1까지 자연스럽게 축약됩니다.
+            </p>
+
+      <div class="logo-showcase-grid">
+        <div class="sheet sheet-strong logo-stage">
+          <div class="sheet-header">
+            <h3 class="sheet-title">로고 축약 인터랙션 프리뷰</h3>
+            <div class="segmented" role="group" aria-label="로고 변형 단계 선택">
+              <button type="button" class="seg-btn" data-logo-mode="full" aria-pressed="true">Full (Volume. 1)</button>
+              <button type="button" class="seg-btn" data-logo-mode="compact" aria-pressed="false">Compact (vol.1)</button>
+              <button type="button" class="seg-btn" data-logo-mode="micro" aria-pressed="false">Favicon (v.1)</button>
+            </div>
+          </div>
+          <div class="logo-canvas blueprint-bg" id="logo-preview-stage"></div>
+          <div class="sheet-header" style="border-top: 1px solid var(--color-line); border-bottom: 0;">
+            <span class="sheet-meta" id="logo-mode-desc">Full Lockup (Volume. 1), 데스크톱 헤더, 표지, 문서 상단 기본 적용</span>
+            <span class="sheet-meta">BI/CI: 커스텀 SVG 전용 (KIMM 라이선스 준수)</span>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 class="sheet-title">로고 설계 규칙</h3>
+            <span class="sheet-meta">SPEC 01-B</span>
+          </div>
+          <table class="logo-spec-table">
+            <tbody>
+              <tr>
+                <th>핵심 심볼</th>
+                <td>마침표(`.`)를 <strong>Warm Lemon (`#F7F249`) 통전 단자(`●`)</strong>로 치환하여 회로가 처음 연결되는 접점을 상징합니다.</td>
+              </tr>
+              <tr>
+                <th>축약 체계</th>
+                <td>데스크톱 기본 <code>Volume. 1</code> → 스크롤, 모바일, 도면 타이틀 블록 <code>vol.1</code> → 파비콘 <code>v.1</code> 3단계로 자동 대응합니다.</td>
+              </tr>
+              <tr>
+                <th>라이선스 보호</th>
+                <td><code>KIMM</code>(공공누리 1유형)의 BI/CI 사용 제한을 준수하여 로고에는 서체를 쓰지 않고 <strong>독자 기하학 SVG 패스</strong>만 사용합니다.</td>
+              </tr>
+              <tr>
+                <th>배경 대비</th>
+                <td>라이트 배경에서는 <code>#111110</code> 외곽선 프레임을 유지하고, 축약형 <code>vol.1</code>은 카본 플레이트 위에 고대비(15.92:1)로 각인합니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="브랜드 및 로고 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 01 / IDENTITY</span>
+              <p class="rail-copy">로고 축약은 뷰포트 폭과 스크롤 위치(140px)에 연동되어 헤더에서 자동으로 전환됩니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Full</dt><dd>Volume. 1</dd></div>
+              <div class="rail-kv-row"><dt>Compact</dt><dd>vol.1</dd></div>
+              <div class="rail-kv-row"><dt>Favicon</dt><dd>v.1</dd></div>
+              <div class="rail-kv-row"><dt>Format</dt><dd>Custom SVG</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 02: Color System & Warm Lemon (#F7F249)                     -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-02" aria-labelledby="title-02">
+      <div class="wire-ambient" data-wire-bus="BUS-02" data-wire-sym="resistor" data-wire-route="2" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">02</span>
+                <h2 class="section-title" id="title-02">컬러 시스템: 단일 잉크 알파 및 Warm Lemon</h2>
+              </div>
+              <span class="section-spec-code">Click swatch to copy / WCAG 2.1 AA, AAA</span>
+            </div>
+            <p class="section-lead">
+              kovalseo.com의 단일 잉크 알파 계층(#111110의 15%, 35%, 55%)으로 모든 선과 경계를 통일하고, Warm Lemon(#F7F249)은 통전과 핵심 액션에만 집중 배치합니다. 각 색상 카드를 클릭하면 CSS 토큰과 HEX 값이 복사됩니다.
+            </p>
+
+      <!-- Warm Lemon Hero + 5 Derived Swatches -->
+      <div class="color-hero-row">
+        <button type="button" class="lemon-hero-card" data-copy="--color-accent: #F7F249;" style="text-align: left;">
+          <div class="lemon-hero-top">
+            <div>
+              <span class="sheet-meta" style="color: var(--color-ink-2);">PRIMARY ACCENT / SIGNAL BUS</span>
+              <div style="font-family: var(--font-display); font-size: 32px; font-weight: 700; margin-top: 4px;">Warm Lemon</div>
+              <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">#F7F249</div>
+            </div>
+            <span class="aaa-badge">15.92:1 AAA</span>
+          </div>
+          <div style="border-top: 1px solid var(--color-ink); padding-top: 12px; font-size: 13px;">
+            <strong>용도:</strong> 화면당 1개 Primary CTA, 활성 단자(●), 라이브 버스바<br />
+            <span style="color: var(--color-ink-2);">H 58.3°, S 91.6%, L 62.7% / 반드시 #111110 텍스트와 페어링</span>
+          </div>
+        </button>
+
+        <div class="swatch-grid-5" id="lemon-swatches"></div>
+      </div>
+
+      <!-- Light Mode Lemon Usage Rules -->
+      <div class="usage-rules-bar">
+        <div class="usage-rule" style="background-color: var(--color-accent-soft); border-color: var(--color-accent-border);">
+          <span class="rule-tag rule-tag-ok">OK</span>
+          <span>형광 마커 강조 + Carbon Ink (#111110), 17.47:1 AAA</span>
+        </div>
+        <div class="usage-rule">
+          <span class="rule-tag rule-tag-ok" style="background-color: var(--color-accent-ink); color: var(--color-surface);">OK</span>
+          <span style="color: var(--color-accent-ink);">흰 배경 위 레몬 텍스트는 #5C5600, 7.54:1 AAA</span>
+        </div>
+        <div class="usage-rule" style="background-color: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger-ink);">
+          <span class="rule-tag rule-tag-no">NO</span>
+          <span>흰 배경 위 #F7F249 직접 텍스트 금지 (1.18:1 판독 불가)</span>
+        </div>
+      </div>
+
+      <!-- Monochrome Base -->
+      <div class="sheet" style="margin-bottom: var(--group-block);">
+        <div class="sheet-header">
+          <h3 class="sheet-title">단일 잉크 알파 모노톤 베이스 (#111110 15%, 35%, 55%)</h3>
+          <span class="sheet-meta">ZERO PURE #000000 / SINGLE-INK ALPHA</span>
+        </div>
+        <div style="padding: var(--space-4);">
+          <div class="swatch-grid-6" id="neutral-swatches"></div>
+        </div>
+      </div>
+
+      <!-- Status & Current Flow -->
+      <div class="sheet" style="margin-bottom: var(--group-block);">
+        <div class="sheet-header">
+          <h3 class="sheet-title">상태 및 전류 색상 체계 (색마다 하나의 의미)</h3>
+          <span class="sheet-meta">HUE SEPARATION: LEMON 58° vs FLOW 38°</span>
+        </div>
+        <div style="padding: var(--space-4);">
+          <div class="swatch-grid-6" id="status-swatches"></div>
+        </div>
+      </div>
+
+      <!-- KEC 121.2 Wires -->
+      <div class="sheet">
+        <div class="sheet-header">
+          <h3 class="sheet-title">KEC 121.2 전선 식별 색상 규격 (2D 회로도 100% 보존)</h3>
+          <span class="sheet-meta">VOLTAIC_WIRE_ENGINE_V4</span>
+        </div>
+        <div style="padding: var(--space-4);">
+          <div class="kec-grid" id="kec-wires-grid"></div>
+        </div>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="컬러 시스템 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 02 / ALPHA LINES</span>
+              <p class="rail-copy">불투명 회색을 늘리지 않고 마스터 잉크(#111110)의 알파값 3단계만으로 모든 헤어라인과 보더를 통일합니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Hairline</dt><dd>#11111026 (15%)</dd></div>
+              <div class="rail-kv-row"><dt>Border</dt><dd>#11111059 (35%)</dd></div>
+              <div class="rail-kv-row"><dt>Soft Ink</dt><dd>#1111108c (55%)</dd></div>
+              <div class="rail-kv-row"><dt>Point CR</dt><dd>15.92:1 AAA</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 03: Typography & Font Optimization                          -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-03" aria-labelledby="title-03">
+      <div class="wire-ambient" data-wire-bus="BUS-03" data-wire-sym="capacitor" data-wire-route="3" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">03</span>
+                <h2 class="section-title" id="title-03">타이포그래피 (KIMM / Elice / JetBrains Mono)</h2>
+              </div>
+              <span class="section-spec-code">WOFF2 Optimized / Tabular Nums</span>
+            </div>
+            <p class="section-lead">
+              직선 뼈대의 기계공학적 인상을 주는 KIMM으로 제목을 세우고, 디지털 학습 가독성에 특화된 엘리스 디지털 배움체로 본문을 구성합니다. 실시간 계측 수치와 핀번호는 JetBrains Mono로 자릿수 흔들림을 방지합니다.
+            </p>
+
+      <div class="sheet">
+        <table class="type-specimen-table">
+          <tbody>
+            <tr>
+              <td class="type-meta-col">
+                <strong>Hero Display</strong><br />
+                <span class="swatch-token">KIMM Bold, clamp(32~48px)</span>
+              </td>
+              <td style="font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2;">
+                회로를 연결하면 전류가 흐릅니다
+              </td>
+            </tr>
+            <tr>
+              <td class="type-meta-col">
+                <strong>Page Display</strong><br />
+                <span class="swatch-token">KIMM Bold, 28/36px, -0.025em</span>
+              </td>
+              <td style="font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.025em;">
+                01. 직류 LED 회로와 보호 저항 설계
+              </td>
+            </tr>
+            <tr>
+              <td class="type-meta-col">
+                <strong>Lead / Subhead</strong><br />
+                <span class="swatch-token">KIMM Light, 18/26px</span>
+              </td>
+              <td style="font-family: var(--font-display); font-size: 18px; font-weight: 300;">
+                전압, 전류, 저항의 관계를 도면 위 실시간 수치로 검증합니다.
+              </td>
+            </tr>
+            <tr>
+              <td class="type-meta-col">
+                <strong>Body (설명 본문)</strong><br />
+                <span class="swatch-token">Elice Regular, 15/24px</span>
+              </td>
+              <td style="font-family: var(--font-sans); font-size: 15px; line-height: 1.65;">
+                건전지의 +극에서 출발한 전류는 스위치와 저항, LED를 지나 -극으로 한 바퀴 돌아와야 불이 켜집니다. 저항을 연결하면 LED가 손상되지 않도록 전류 세기를 적정 수준으로 제한할 수 있습니다.
+              </td>
+            </tr>
+            <tr>
+              <td class="type-meta-col">
+                <strong>Meter Reading</strong><br />
+                <span class="swatch-token">JetBrains Mono 600, 28px, tabular-nums</span>
+              </td>
+              <td>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px;">
+                  <div>
+                    <span class="readout-num" id="type-sim-v">9.00</span>
+                    <span class="readout-unit">V</span>
+                  </div>
+                  <div>
+                    <span class="readout-num" id="type-sim-i">14.8</span>
+                    <span class="readout-unit">mA</span>
+                  </div>
+                  <div>
+                    <span class="readout-num" id="type-sim-p">0.10</span>
+                    <span class="readout-unit">W</span>
+                  </div>
+                  <label style="display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: var(--color-ink-3);">
+                    수치 변동 테스트
+                    <input type="range" id="type-voltage-slider" min="15" max="120" value="90" />
+                  </label>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Text Spacing & Grouping Rules Specification Sheet -->
+      <div class="sheet" style="margin-top: var(--group-block-lg); overflow-x: auto;">
+        <div class="sheet-header">
+          <h3 class="sheet-title">개체간 그룹핑 및 텍스트 여백 규칙 (L0 &lt; L1 &lt; L2 &lt; L3 &lt; L4)</h3>
+          <span class="sheet-meta">LAW OF PROXIMITY / BIND vs SEPARATE</span>
+        </div>
+        <table class="voice-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>CSS 토큰</th>
+              <th>여백 값</th>
+              <th>적용 대상 및 설계 기준</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>L0 내부 결합 (붙임)</strong></td>
+              <td><code>--group-atom</code>, <code>--gap-label-value</code></td>
+              <td><strong>6px~8px</strong></td>
+              <td>계측 라벨과 수치, 레일 제목과 설명, 스텝퍼 번호와 제목을 하나의 원자로 밀착합니다.</td>
+            </tr>
+            <tr>
+              <td><strong>L1 형제 묶음 (붙임)</strong></td>
+              <td><code>--group-sibling</code>, <code>--group-sibling-lg</code></td>
+              <td><strong>12px~16px</strong></td>
+              <td>스펙 태그와 제목, 스와치 카드, KEC 전선, Warm Lemon 카드와 사용 규칙 바, 컨트롤과 설명을 묶습니다.</td>
+            </tr>
+            <tr>
+              <td><strong>L2 연관 페어 (결합)</strong></td>
+              <td><code>--group-pair-tight</code>, <code>--group-pair</code></td>
+              <td><strong>20px~24px</strong></td>
+              <td>바디카피와 CTA 버튼, 대조 2열 시트, 진단 카드 3종, 레일 요약과 키값 표를 짝짓습니다.</td>
+            </tr>
+            <tr>
+              <td><strong>L3 이질 그룹 분리 (띄움)</strong></td>
+              <td><code>--group-block</code>, <code>--group-block-lg</code></td>
+              <td><strong>48px~56px</strong></td>
+              <td>섹션 설명문과 첫 콘텐츠, 팔레트 시트 간, 기본 컨트롤과 진단 카드 사이를 명확히 분리합니다.</td>
+            </tr>
+            <tr>
+              <td><strong>L4 상단 타이틀 분리 (띄움)</strong></td>
+              <td><code>--gap-head-body</code>, <code>--gap-head-body-hero</code></td>
+              <td><strong>clamp(56px~112px)</strong></td>
+              <td>상단 고정 타이틀과 바디카피 사이를 L3보다 크게 벌려 최상위 위계를 확립합니다.</td>
+            </tr>
+            <tr>
+              <td><strong>L4 섹션 간 호흡 (띄움)</strong></td>
+              <td><code>--gap-section-rhythm</code></td>
+              <td><strong>clamp(88px, 10vw, 144px)</strong></td>
+              <td>물리적 경계선 없이 전선 전용 상단 여백과 수직 호흡만으로 섹션 전환을 인지시킵니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Font Optimization Proof Cards -->
+      <div class="font-opt-grid">
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 class="sheet-title">EliceDigitalBaeum WOFF2 최적화 실적</h3>
+            <span class="aaa-badge">-92.2% 경량화</span>
+          </div>
+          <div class="comp-body" style="gap: 12px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <strong>EliceDigitalBaeum_Regular</strong>
+                <span style="font-family: var(--font-mono);">4,519.4 KB -> <strong>348.4 KB</strong></span>
+              </div>
+              <div class="opt-bar-track"><div class="opt-bar-fill" style="width: 7.7%;"></div></div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <strong>EliceDigitalBaeum_Bold</strong>
+                <span style="font-family: var(--font-mono);">4,543.0 KB -> <strong>354.8 KB</strong></span>
+              </div>
+              <div class="opt-bar-track"><div class="opt-bar-fill" style="width: 7.8%;"></div></div>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              한글 완성형 11,172자 포함 전체 12,262 글리프를 손실 없이 보존하면서도 총 용량을 9.06 MB에서 703.2 KB로 절감했습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 class="sheet-title">KIMM 웹폰트 경량화 및 라이선스 기준</h3>
+            <span class="sheet-meta">공공누리 제1유형</span>
+          </div>
+          <div class="comp-body" style="gap: 12px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <strong>KIMM_bold.woff2</strong>
+                <span style="font-family: var(--font-mono);">902.2 KB -> <strong>205.0 KB</strong> (-77.3%)</span>
+              </div>
+              <div class="opt-bar-track"><div class="opt-bar-fill" style="width: 22.7%;"></div></div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <strong>KIMM_Light.woff2</strong>
+                <span style="font-family: var(--font-mono);">915.3 KB -> <strong>184.3 KB</strong> (-79.9%)</span>
+              </div>
+              <div class="opt-bar-track"><div class="opt-bar-fill" style="width: 20.1%;"></div></div>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              웹 제목 및 콘텐츠 영역에 출처 표기 조건으로 적용하며, BI/CI 로고 영역에서는 커스텀 SVG 워드마크만 사용합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="타이포그래피 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 03 / TYPE MATH</span>
+              <p class="rail-copy">390px에서 1440px까지 선형 보간 clamp()로 제목 크기를 제어하며, 모든 계측 숫자는 고정폭(tabular-nums)을 강제합니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Display</dt><dd>KIMM WOFF2</dd></div>
+              <div class="rail-kv-row"><dt>Body</dt><dd>Elice -92.2%</dd></div>
+              <div class="rail-kv-row"><dt>Mono</dt><dd>JetBrains Mono</dd></div>
+              <div class="rail-kv-row"><dt>Word Break</dt><dd>keep-all</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 04: Wire & Electrical Connection Motif                      -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-04" aria-labelledby="title-04">
+      <div class="wire-ambient" data-wire-bus="BUS-04" data-wire-sym="bridge" data-wire-route="1" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">04</span>
+                <h2 class="section-title" id="title-04">전선 및 전기 연결 모티브 (Wired Stepper)</h2>
+              </div>
+              <span class="section-spec-code">Open -> Energized (#F7F249) -> Done</span>
+            </div>
+            <p class="section-lead">
+              각 학습 단계를 클릭해 보십시오. 미완료 구간은 개방된 점선 배선으로, 현재 단계는 Warm Lemon 통전 단자로, 완료 구간은 카본 실선 배선으로 전환됩니다.
+            </p>
+
+      <div class="sheet sheet-strong">
+        <div class="wired-stepper" role="tablist" aria-label="Volume. 1 학습 단계 배선 스텝퍼">
+          <button type="button" class="step-node-btn" data-step="0" data-step-state="done" role="tab" aria-selected="false">
+            <div class="step-wire-row">
+              <span class="step-circle">01</span>
+              <span class="step-trace"></span>
+            </div>
+            <div>
+              <strong style="display: block; font-size: 15px;">기초 원리 이해</strong>
+              <span style="font-size: 12px; color: var(--color-ink-3);">전압, 전류, 저항 개념</span>
+            </div>
+          </button>
+          <button type="button" class="step-node-btn" data-step="1" data-step-state="active" role="tab" aria-selected="true">
+            <div class="step-wire-row">
+              <span class="step-circle">02</span>
+              <span class="step-trace"></span>
+            </div>
+            <div>
+              <strong style="display: block; font-size: 15px;">2D 회로 실습</strong>
+              <span style="font-size: 12px; color: var(--color-ink-3);">KEC 배선 및 오결선 진단</span>
+            </div>
+          </button>
+          <button type="button" class="step-node-btn" data-step="2" data-step-state="open" role="tab" aria-selected="false">
+            <div class="step-wire-row">
+              <span class="step-circle">03</span>
+              <span class="step-trace"></span>
+            </div>
+            <div>
+              <strong style="display: block; font-size: 15px;">3D 트레이 조립</strong>
+              <span style="font-size: 12px; color: var(--color-ink-3);">실물 부품 배치, STL 출력</span>
+            </div>
+          </button>
+          <button type="button" class="step-node-btn" data-step="3" data-step-state="open" role="tab" aria-selected="false">
+            <div class="step-wire-row">
+              <span class="step-circle">04</span>
+              <span class="step-trace"></span>
+            </div>
+            <div>
+              <strong style="display: block; font-size: 15px;">VR 실험실 연계</strong>
+              <span style="font-size: 12px; color: var(--color-ink-3);">전기기능사 실기 01–18</span>
+            </div>
+          </button>
+        </div>
+        <div class="step-detail-box" id="stepper-detail">
+          <div>
+            <span class="tier-badge tier-1" id="stepper-code">STAGE 02 / ENERGIZED</span>
+            <strong style="margin-left: 8px; font-size: 15px;" id="stepper-title">2D 회로 실습을 진행합니다.</strong>
+            <p style="margin: 6px 0 0; font-size: 13px; color: var(--color-ink-2);" id="stepper-desc">
+              직각 배선과 KEC 규격 색상을 사용해 손전등 회로를 직접 연결하고, 합선이나 과전류 상황을 안전하게 실험할 수 있습니다.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="stepper-next-btn">다음 단계 통전</button>
+        </div>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="전선 모티브 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 04 / WIRE SIGNATURE</span>
+              <p class="rail-copy">kovalseo.com의 인쇄 망점 대신 Volume. 1은 풀와이드 전선 구분선(BUS-01~08)과 통전 단자(#F7F249)를 고유 시그니처로 사용합니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Open</dt><dd>Dashed + ○</dd></div>
+              <div class="rail-kv-row"><dt>Live</dt><dd>#F7F249 + ●</dd></div>
+              <div class="rail-kv-row"><dt>Done</dt><dd>#111110 Solid</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 05: Components & 8-State Matrix                             -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-05" aria-labelledby="title-05">
+      <div class="wire-ambient" data-wire-bus="BUS-05" data-wire-sym="diode" data-wire-route="2" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">05</span>
+                <h2 class="section-title" id="title-05">핵심 컴포넌트 및 상태 규칙</h2>
+              </div>
+              <span class="section-spec-code">One Primary CTA / No Emoji</span>
+            </div>
+            <p class="section-lead">
+              조작 컨트롤(버튼, 토글, 세그먼트)과 상태 피드백(4종 기하학 아이콘, 진단 카드)을 명확히 분리하여, 화면당 하나의 핵심 행동만 강조합니다.
+            </p>
+
+      <div class="comp-grid">
+        <!-- Buttons -->
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 class="sheet-title">버튼 시스템 (차단기 촉각 클릭)</h3>
+            <span class="sheet-meta">80ms HARD PRESS</span>
+          </div>
+          <div class="comp-body">
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" data-sound="press">
+                <span class="terminal-dot"></span>
+                회로 실행
+              </button>
+              <button type="button" class="btn btn-secondary" data-sound="click">되돌리기</button>
+              <button type="button" class="btn btn-ghost" data-sound="click">
+                <span class="terminal-dot"></span>
+                <span class="wire-underline">도면 보기</span>
+              </button>
+              <button type="button" class="btn btn-danger" data-sound="press">합선 전선 제거</button>
+              <button type="button" class="btn" disabled>투입 불가 (오류 해결 필요)</button>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              Warm Lemon Primary 버튼은 한 화면에 단 하나, 지금 수행해야 할 핵심 조치에만 사용합니다. 비활성 버튼에는 반드시 불가 사유를 병기합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Controls & Status Icons -->
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 class="sheet-title">토글, 세그먼트, 4종 기하학 상태 아이콘</h3>
+            <span class="sheet-meta">COLOR + SHAPE</span>
+          </div>
+          <div class="comp-body">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px;">
+              <button type="button" class="wire-toggle" id="demo-toggle" role="switch" aria-checked="true">
+                <span class="toggle-track"><span class="toggle-knob"></span></span>
+                <span id="demo-toggle-label">KEC 규격 전선 활성</span>
+              </button>
+              <div class="segmented" role="group" aria-label="도면 배율 선택">
+                <button type="button" class="seg-btn" data-zoom="100" aria-pressed="true">100%</button>
+                <button type="button" class="seg-btn" data-zoom="150" aria-pressed="false">150%</button>
+                <button type="button" class="seg-btn" data-zoom="200" aria-pressed="false">200%</button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
+              <div class="state-pill" data-state="ok" style="justify-content: center; padding: 6px;">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#12A150" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                성공
+              </div>
+              <div class="state-pill" data-state="warn" style="justify-content: center; padding: 6px;">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#EE7A12" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" /></svg>
+                경고
+              </div>
+              <div class="state-pill" data-state="danger" style="justify-content: center; padding: 6px;">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" stroke-width="2" stroke-linecap="round" /></svg>
+                위험
+              </div>
+              <div class="state-pill" style="justify-content: center; padding: 6px;">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#111315" stroke-width="2" /><circle cx="10" cy="6.6" r="1.1" fill="#111315" /><path d="M10 9.4V14" stroke="#111315" stroke-width="2" stroke-linecap="round" /></svg>
+                정보
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Diagnostic Cards (2-Tier Voice Showcase) -->
+      <div class="diag-grid">
+        <article class="diag-card" data-state="danger">
+          <div class="diag-head">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" stroke-width="2" stroke-linecap="round" /></svg>
+            합선이 발생했습니다.
+          </div>
+          <div class="diag-row">
+            <span class="diag-sublabel">CAUSE / 격식체 진단 설명</span>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              +극과 -극이 부하 없이 직접 연결되어 4.92 A의 과전류가 한꺼번에 흐르고 있습니다.
+            </p>
+          </div>
+          <div class="diag-foot">
+            <button type="button" class="btn btn-danger btn-sm" style="width: 100%;" data-sound="press">합선 전선 제거</button>
+          </div>
+        </article>
+
+        <article class="diag-card" data-state="warn">
+          <div class="diag-head">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#EE7A12" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" /></svg>
+            회로가 개방되어 있습니다.
+          </div>
+          <div class="diag-row">
+            <span class="diag-sublabel">CAUSE / 격식체 진단 설명</span>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              스위치 SW1이 열려 있어 전류가 순환하지 못합니다. 스위치를 닫으십시오.
+            </p>
+          </div>
+          <div class="diag-foot">
+            <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" data-sound="click">스위치 닫기</button>
+          </div>
+        </article>
+
+        <article class="diag-card" data-state="ok">
+          <div class="diag-head">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#12A150" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            회로가 정상 동작합니다.
+          </div>
+          <div class="diag-row">
+            <span class="diag-sublabel">RESULT / 격식체 진단 설명</span>
+            <p style="margin: 0; font-size: 13px; color: var(--color-ink-2);">
+              현재 14.8 mA가 안정적으로 흐르며, LED가 적정 밝기로 점등되었습니다.
+            </p>
+          </div>
+          <div class="diag-foot">
+            <button type="button" class="btn btn-primary btn-sm" style="width: 100%;" data-sound="press">다음 단계로 이동</button>
+          </div>
+        </article>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="컴포넌트 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 05 / TACTILE UI</span>
+              <p class="rail-copy">한 화면에 Warm Lemon Primary 버튼은 단 하나만 배치합니다. 모든 상태는 색상과 4종 기하학 도형을 함께 표기합니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Press</dt><dd>80ms (2px, 2px)</dd></div>
+              <div class="rail-kv-row"><dt>Focus</dt><dd>0ms Instant Ring</dd></div>
+              <div class="rail-kv-row"><dt>Emoji</dt><dd>0 (SVG Only)</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 06: 2-Tier Voice Matrix                                     -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-06" aria-labelledby="title-06">
+      <div class="wire-ambient" data-wire-bus="BUS-06" data-wire-sym="fuse" data-wire-route="3" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">06</span>
+                <h2 class="section-title" id="title-06">UX 라이팅 (전역 격식체 규격)</h2>
+              </div>
+              <span class="section-spec-code">Unified Formal Voice / No Middle Dot</span>
+            </div>
+            <p class="section-lead">
+              제목, 경고, 버튼, 제어반 지침은 물론 개념 해설과 원인 진단 본문까지 서비스 전역에 일관된 격식체(~합니다, ~입니다, ~하십시오, 간결한 명사형)를 적용합니다.
+            </p>
+
+      <div class="sheet" style="overflow-x: auto;">
+        <table class="voice-table">
+          <thead>
+            <tr>
+              <th>상황</th>
+              <th>영역</th>
+              <th>규격</th>
+              <th>v1.0 (기존 구어체)</th>
+              <th>Volume. 1 (전역 격식체 적용안)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>합선 발생</strong></td>
+              <td>상태 제목</td>
+              <td><span class="tier-badge tier-1">격식체</span></td>
+              <td style="color: var(--color-ink-3);">합선이에요! 건전지가 뜨거워져요.</td>
+              <td><strong>합선이 발생했습니다. 전원부 과열 위험이 있습니다.</strong></td>
+            </tr>
+            <tr>
+              <td><strong>합선 발생</strong></td>
+              <td>원인 설명</td>
+              <td><span class="tier-badge tier-1">격식체</span></td>
+              <td style="color: var(--color-ink-3);">+ 와 - 가 부품 없이 바로 이어졌어요.</td>
+              <td>+극과 -극이 부하 없이 직접 연결되어 4.92 A가 한꺼번에 흐르고 있습니다.</td>
+            </tr>
+            <tr>
+              <td><strong>저항 누락</strong></td>
+              <td>상태 제목</td>
+              <td><span class="tier-badge tier-1">격식체</span></td>
+              <td style="color: var(--color-ink-3);">LED가 타고 있어요!</td>
+              <td><strong>과전류로 인해 LED가 손상되었습니다.</strong></td>
+            </tr>
+            <tr>
+              <td><strong>저항 누락</strong></td>
+              <td>조치 버튼</td>
+              <td><span class="tier-badge tier-1">명사형</span></td>
+              <td style="color: var(--color-ink-3);">저항 넣기</td>
+              <td><strong>보호 저항 추가</strong></td>
+            </tr>
+            <tr>
+              <td><strong>전원 차단</strong></td>
+              <td>제어반 안내</td>
+              <td><span class="tier-badge tier-1">격식체</span></td>
+              <td style="color: var(--color-ink-3);">전원이 꺼져 있어요.</td>
+              <td><strong>전원이 차단된 상태입니다. PB1을 눌러 투입하십시오.</strong></td>
+            </tr>
+            <tr>
+              <td><strong>구두점 규칙</strong></td>
+              <td>단어 연결 전역</td>
+              <td><span class="tier-badge tier-1">필수 금지</span></td>
+              <td style="color: var(--color-ink-3);">전압·전류·저항 / 브랜드·로고</td>
+              <td><strong>단어 사이 중간점 사용 금지</strong> (쉼표, 조사, 슬래시 또는 줄바꿈 사용)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="UX 라이팅 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 06 / WRITING RULE</span>
+              <p class="rail-copy">모든 문구를 격식체로 통일하며, 단어와 단어 사이에 중간점을 넣지 않습니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Voice</dt><dd>전역 격식체 통일</dd></div>
+              <div class="rail-kv-row"><dt>Ending</dt><dd>~합니다 / ~십시오</dd></div>
+              <div class="rail-kv-row"><dt>Middle Dot</dt><dd>BANNED (0)</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 07: 3-Layer CSS Token Inspector                             -->
+    <!-- =================================================================== -->
+    <section class="spec-section" id="sec-07" aria-labelledby="title-07">
+      <div class="wire-ambient" data-wire-bus="BUS-07" data-wire-sym="ground" data-wire-route="1" aria-hidden="true"></div>
+      <div class="section-body">
+        <div class="section-grid">
+          <div class="section-content">
+            <div class="section-heading-row">
+              <div class="section-heading-left">
+                <span class="section-index">07</span>
+                <h2 class="section-title" id="title-07">3-Layer CSS 토큰 인스펙터</h2>
+              </div>
+              <span class="section-spec-code">Primitive -> Semantic -> Component</span>
+            </div>
+            <p class="section-lead">
+              원시 값(Primitive), 의미 별칭(Semantic), 컴포넌트 규격(Component) 3단계 계층으로 모든 색상, 서체, 그룹핑 여백을 중앙에서 제어합니다.
+            </p>
+
+      <div class="sheet sheet-strong" style="overflow: hidden;">
+        <div class="sheet-header">
+          <div class="segmented" role="tablist" aria-label="토큰 레이어 선택">
+            <button type="button" class="seg-btn" data-token-tab="primitive" aria-pressed="true">Layer 1 / Primitive</button>
+            <button type="button" class="seg-btn" data-token-tab="semantic" aria-pressed="false">Layer 2 / Semantic</button>
+            <button type="button" class="seg-btn" data-token-tab="component" aria-pressed="false">Layer 3 / Component</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-tokens">현재 레이어 CSS 복사</button>
+        </div>
+        <pre class="code-box"><code id="token-code-view"></code></pre>
+      </div>
+          </div>
+          <aside class="section-rail" aria-label="CSS 토큰 기술 레일">
+            <div class="rail-card">
+              <span class="rail-head"><span class="terminal-dot is-energized"></span>RAIL 07 / THEME SWAP</span>
+              <p class="rail-copy">하단 다크 클로저 역시 별도 색상 클래스 없이 Layer 2 시맨틱 변수만 재할당해 구현했습니다.</p>
+            </div>
+            <dl class="rail-kv">
+              <div class="rail-kv-row"><dt>Layer 1</dt><dd>Primitives</dd></div>
+              <div class="rail-kv-row"><dt>Layer 2</dt><dd>Semantic</dd></div>
+              <div class="rail-kv-row"><dt>Layer 3</dt><dd>Component</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- INVERTED DARK CLOSER BAND (Koval #111110 Inversion + Warm Lemon)    -->
+    <!-- =================================================================== -->
+    <section class="dark-closer spec-section" id="sec-closer" aria-labelledby="closer-heading">
+      <div class="wire-ambient" data-wire-bus="BUS-08" data-wire-sym="switch" data-wire-route="0" aria-hidden="true"></div>
+      <div class="closer-body">
+        <div class="closer-main">
+          <h2 class="closer-title" id="closer-heading">
+            Volume. 1과 함께 첫 번째 회로를 설계하십시오.
+          </h2>
+          <p class="closer-desc">
+            라이트 모노톤의 공학적 정밀함과 밝은 레몬색 통전 신호를 통해 전기 회로 입문의 모든 과정을 명쾌하게 학습할 수 있습니다.
+          </p>
+          <div class="closer-actions">
+            <a href="#top" class="btn btn-primary" data-sound="press">
+              <span class="terminal-dot"></span>
+              히어로 회로 테스트판으로 이동
+            </a>
+            <button type="button" class="btn btn-secondary" id="btn-copy-all-tokens">
+              전체 핵심 토큰 복사
+            </button>
+          </div>
+        </div>
+        <aside class="closer-rail" aria-label="다크 반전 클로저 토큰 요약">
+          <span style="color: var(--color-accent); font-weight: 700;">CLOSER INVERSION</span>
+          <span>--color-paper: #111110</span>
+          <span>--color-ink: #ffffff</span>
+          <span>--color-accent: #f7f249</span>
+          <span>--color-hairline: #f4f4f233</span>
+        </aside>
+      </div>
+
+      <!-- Inverted Engineering Footer Title Block -->
+      <footer class="drawing-footer">
+        <div class="footer-stamp">VOLUME. 1 (vol.1)</div>
+        <div class="footer-desc">
+          Conductive Blueprint Design System Test Page / Light Monotone Default / Warm Lemon (#F7F249) / KIMM(공공누리 1유형), EliceDigitalBaeum(OFL), JetBrains Mono(OFL)
+        </div>
+        <div class="footer-meta">DOC: VOL1-DS-2.2 / NTS</div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast-bar" id="toast-bar" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

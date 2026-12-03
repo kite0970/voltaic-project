@@ -1,5 +1,20 @@
 # voltaic-project
 
+## Volume. 1 (`vol.1`) 디자인 시스템 (`design-system` 브랜치)
+
+- **[테스트 페이지 바로 열기 (Volume. 1 인터랙티브 쇼케이스)](https://raw.githack.com/kite0970/voltaic-project/design-system/volume1-design-system/index.html)**
+  위 링크를 클릭하시면 별도 설치 없이 브라우저에서 Volume. 1 디자인 시스템 테스트 페이지(실시간 DC LED 회로판, 모노톤 및 Warm Lemon 팔레트, KIMM 및 Elice WOFF2 서체, L0~L4 그룹핑, 흑백 접근성 점검 포함)를 바로 확인하실 수 있습니다.
+- **소스 및 문서**
+  - 테스트 페이지 진입 파일: [`volume1-design-system/index.html`](volume1-design-system/index.html)
+  - 디자인 토큰 및 스타일: [`tokens.css`](volume1-design-system/tokens.css), [`styles.css`](volume1-design-system/styles.css), [`app.js`](volume1-design-system/app.js)
+  - 디자인 시스템 기획서: [`DESIGN_SYSTEM_PLAN.md`](volume1-design-system/docs/DESIGN_SYSTEM_PLAN.md)
+  - 개체간 그룹핑 규칙 명세: [`GROUPING_RULES.md`](volume1-design-system/docs/GROUPING_RULES.md)
+  - 색상 시스템 차트: [`volume1_color_chart.png`](volume1-design-system/docs/volume1_color_chart.png)
+- **로컬 환경 실행 방법**: 저장소 루트에서 아래 명령을 실행한 뒤 `http://localhost:8080`으로 접속하십시오.
+  ```bash
+  python3 -m http.server 8080 --directory volume1-design-system
+  ```
+
 ## VOLTAIC 웹사이트
 
 - **[웹사이트 열기 (site/VOLTAIC.html)](site/VOLTAIC.html)**
