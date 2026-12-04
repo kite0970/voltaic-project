@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
-import { SubNav } from "../SubNav";
+import { SubNav, type Tab } from "../SubNav";
 import CheckView from "./CheckView";
 
 export const metadata: Metadata = { title: "실물 제작 전 점검 | Volume. 1" };
 
-const TABS = [
+const TABS: Tab[] = [
   { id: "follow", label: "예제 따라 끼우기" },
-  { id: "final", label: "마지막 확인" },
+  { id: "final", label: "마지막 확인", need: "assembly" },
   { id: "ready", label: "점검표" },
-  { id: "cart", label: "장바구니" },
+  { id: "cart", label: "장바구니", need: "allO" },
 ];
 
 export default function CheckPage() {

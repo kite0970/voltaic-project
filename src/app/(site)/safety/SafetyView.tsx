@@ -68,7 +68,6 @@ export default function SafetyView() {
     if (top.code !== "burned") lastBurnSource.current = id;
     progress.dangerTried(id);
     setCaught({ scenario: id, issue: top, at: Date.now() });
-    setTimeout(() => document.getElementById("danger-now")?.scrollIntoView({ behavior: "smooth", block: "center" }), 350);
   }, []);
 
   const choose = (id: string) => {
@@ -84,18 +83,18 @@ export default function SafetyView() {
 
   return (
     <>
-      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 고르면 그 안의 회로가 아래 작업판에 올라옵니다. 작업판에서 켜면 사물도 같이 움직입니다.">
+      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 하나 고르십시오. 고르면 다음 단계 작업판에 그 사물의 회로가 올라옵니다.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="relative h-[380px] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
             <ObjectStage3D id={obj.id} on={active} />
-            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface/90 text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "작업판에서 켜면 움직입니다"}</span>
+            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface/90 text-ink-2"}`}>{prog.object ? `${obj.name} 미리 보기` : "사물을 고르면 여기에 나옵니다"}</span>
           </div>
           <div className="flex flex-col gap-3">
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
               {OBJECTS.map((o) => (
                 <li key={o.id}>
-                  <button onClick={() => choose(o.id)} aria-pressed={o.id === obj.id} className={`flex h-full w-full flex-col gap-1 rounded-md border-2 px-3 py-3 text-left transition ${o.id === obj.id ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
-                    <span className={`text-lead font-bold ${o.id === obj.id ? "text-primary" : "text-ink"}`}>{o.name}</span>
+                  <button onClick={() => choose(o.id)} aria-pressed={o.id === prog.object} className={`flex h-full w-full flex-col gap-1 rounded-md border-2 px-3 py-3 text-left transition ${o.id === prog.object ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
+                    <span className={`text-lead font-bold ${o.id === prog.object ? "text-primary" : "text-ink"}`}>{o.name}</span>
                     <span className="text-caption text-ink-3">{o.inside.length}가지 부품</span>
                   </button>
                 </li>
@@ -118,9 +117,17 @@ export default function SafetyView() {
       </SubSection>
 
       <SubSection id="board" no={2} title={`${obj.name} 작업판`} note="실물을 만들기 전에 회로를 켜 보고 점검합니다. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나옵니다.">
-        <div className="-mx-4 sm:-mx-6">
-          <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
+        <div className="mb-6 flex items-center gap-4 border border-line bg-surface p-3">
+          <div className="relative h-[160px] w-[220px] shrink-0 overflow-hidden border border-line bg-surface-sunken">
+            <ObjectStage3D id={obj.id} on={active} />
+          </div>
+          <div>
+            <p className="text-title font-bold">{obj.name}</p>
+            <p className="mt-1 text-body text-ink-2">{obj.line}</p>
+            <p className={`mt-2 inline-block px-2 py-0.5 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface-sunken text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "PB1을 눌러 켜면 사물이 움직입니다"}</p>
+          </div>
         </div>
+        <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
       </SubSection>
 
       <SubSection id="mistakes" no={3} title="점검 결과" note="작업판에서 위험한 연결이 생기면 여기에 원인, 위험도, 안전한 방법이 나옵니다.">
