@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
-import { SubNav } from "../SubNav";
+import { SubNav, type Tab } from "../SubNav";
 import SafetyView from "./SafetyView";
 
 export const metadata: Metadata = { title: "안전 실습 | Volume. 1" };
 
-const TABS = [
+const TABS: Tab[] = [
   { id: "object", label: "사물 고르기" },
-  { id: "board", label: "작업판" },
-  { id: "mistakes", label: "점검 결과" },
+  { id: "board", label: "작업판", need: "object" },
+  { id: "mistakes", label: "점검 결과", need: "objectRan" },
 ];
 
 export default function SafetyPage() {

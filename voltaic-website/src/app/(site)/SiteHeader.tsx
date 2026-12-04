@@ -4,13 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SoundToggle } from "../design/kit";
 import { BrandLogo } from "./BrandLogo";
-import { EXTRA, STEPS } from "./flow";
+import { Fragment } from "react";
+import { EXTRA, STEPS, isDone } from "./flow";
+import { useProgress } from "./progress";
 
 /** 메뉴는 배우는 순서대로 놓고, 메뉴마다 무엇을 하는 곳인지 한 줄로 같이 보여 준다 */
 export const MENU = [...STEPS.map((s) => ({ href: s.href, label: s.label, desc: s.desc, no: s.no as number | null })), { ...EXTRA, no: null }];
 
 export function SiteHeader() {
   const path = usePathname();
+  const p = useProgress();
   const active = (href: string) => path === href || path.startsWith(href + "/");
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface">
@@ -18,28 +21,28 @@ export function SiteHeader() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Volume. 1 처음 화면">
           <BrandLogo />
         </Link>
-        <nav aria-label="주요 메뉴" className="-mb-px flex h-full min-w-0 flex-1 items-stretch overflow-x-auto">
-          {MENU.map((m, i) => {
-            const on = active(m.href);
+        <nav aria-label="주요 메뉴" className="flex h-full min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none]">
+          {STEPS.map((st, i) => {
+            const state = active(st.href) ? "active" : isDone(st, p) ? "done" : "open";
             return (
-              <Link
-                key={m.href}
-                href={m.href}
-                aria-current={on ? "page" : undefined}
-                className={`group flex shrink-0 flex-col justify-center border-b-2 px-3 transition-colors ${on ? "border-primary" : "border-transparent hover:border-line-strong"} ${m.no === null && i > 0 ? "relative ml-3 before:absolute before:inset-y-4 before:-left-1.5 before:w-px before:bg-line" : ""}`}
-              >
-                <span className={`flex items-center gap-1.5 text-body font-bold leading-5 ${on ? "text-primary" : "text-ink group-hover:text-primary"}`}>
-                  {m.no !== null ? (
-                    <span className={`num flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${on ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{m.no}</span>
-                  ) : (
-                    <span className="rounded-sm bg-surface-sunken px-1 text-[10px] font-bold leading-4 text-ink-3 ring-1 ring-line">심화</span>
-                  )}
-                  {m.label}
-                </span>
-                <span className={`hidden pl-[22px] text-[11px] leading-4 lg:block ${on ? "text-primary/80" : "text-ink-3"}`}>{m.desc}</span>
-              </Link>
+              <Fragment key={st.href}>
+                {i > 0 && <span className="v1-htrace" data-state={isDone(STEPS[i - 1], p) ? "done" : active(STEPS[i - 1].href) ? "active" : "open"} aria-hidden />}
+                <Link href={st.href} className="v1-hstep" data-state={state} aria-current={state === "active" ? "page" : undefined}>
+                  <span className="v1-step-circle">{String(st.no).padStart(2, "0")}</span>
+                  <span className="flex flex-col">
+                    <span className="v1-step-title whitespace-nowrap">{st.label}</span>
+                  </span>
+                </Link>
+              </Fragment>
             );
           })}
+          <span className="mx-4 h-8 w-px shrink-0 bg-line" aria-hidden />
+          <Link href={EXTRA.href} className="v1-hstep" data-state={active(EXTRA.href) ? "active" : "open"} aria-current={active(EXTRA.href) ? "page" : undefined}>
+            <span className="v1-badge">심화</span>
+            <span className="flex flex-col">
+              <span className="v1-step-title whitespace-nowrap">{EXTRA.label}</span>
+            </span>
+          </Link>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <span className="hidden sm:block">
