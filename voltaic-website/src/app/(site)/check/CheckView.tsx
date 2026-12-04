@@ -71,13 +71,13 @@ export default function CheckView() {
         </div>
       </SubSection>
 
-      <SubSection id="final" no={2} title={`마지막 확인 · ${obj.name}`} note="안전 실습에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았어요. 배선도는 인쇄해서 옆에 두고 만들어요.">
+      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 실습에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았어요. 배선도는 인쇄해서 옆에 두고 만들어요.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <span className="text-body font-bold">실물 배선도 · {obj.name}</span>
+              <span className="text-body font-bold">{obj.name} 실물 배선도</span>
               <button onClick={print} className={btn.secondary}>
-                배선도·점검표 인쇄
+                배선도, 점검표 인쇄
               </button>
             </div>
             <div className="blueprint p-3">
@@ -100,7 +100,7 @@ export default function CheckView() {
             <li className="text-caption text-ink-3">
               다른 사물로 바꾸려면{" "}
               <Link href="/safety#object" className="font-semibold text-primary hover:underline">
-                안전 실습 · 사물 고르기
+                안전 실습에서 사물 고르기
               </Link>
             </li>
           </ul>
@@ -109,7 +109,7 @@ export default function CheckView() {
 
       <SubSection id="ready" no={3} title="만들기 직전 점검표" note="하나씩 확인하고 O 또는 X를 눌러요. 모두 O여야 장바구니로 넘어갈 수 있어요.">
         <div id="sheet-print" className="max-w-[860px]">
-          <p className="mb-3 hidden text-title font-bold print:block">{obj.name} · 만들기 직전 점검표</p>
+          <p className="mb-3 hidden text-title font-bold print:block">{obj.name} 만들기 직전 점검표</p>
           <ol className="flex flex-col gap-3">
             {CHECK_ITEMS.map((c, i) => {
               const a = p.answers[c.id];
@@ -148,7 +148,7 @@ export default function CheckView() {
           <div className="mt-5 flex flex-wrap items-center gap-3 print:hidden">
             {allO ? (
               <a href="#cart" className={btn.primary}>
-                모두 O · 장바구니로 ↓
+                장바구니로 ↓
               </a>
             ) : (
               <button className={btn.disabled} disabled>

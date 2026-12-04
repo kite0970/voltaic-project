@@ -253,7 +253,7 @@ export default function PrintAssembly3D({ step, exploded, faults }: { step: numb
   return (
     <div className="relative h-full w-full">
       <Canvas shadows camera={{ position: [66, 112, 150], fov: 32, near: 1, far: 2000 }} dpr={[1, 2]}>
-        <color attach="background" args={["#edf2f9"]} />
+        <color attach="background" args={["#f4f4f2"]} />
         <StudioEnvironment />
         <ambientLight intensity={0.25} />
         <directionalLight

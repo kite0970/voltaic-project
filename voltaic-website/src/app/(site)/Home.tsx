@@ -20,10 +20,10 @@ const PartStage3D = dynamic(() => import("./parts/PartStage3D"), {
 
 /* 단계마다: 여기서 하는 일 세 줄 */
 const DOES: Record<number, string[]> = {
-  1: ["필수 부품 5가지를 3D로 돌려 보며 생김새를 익혀요", "점선 동그라미를 누르면 단자·다리가 무엇인지 알려 줘요", "부품마다 회로도에서 쓰는 기호를 같이 익혀요"],
+  1: ["필수 부품 5가지를 3D로 돌려 보며 생김새를 익혀요", "점선 동그라미를 누르면 단자, 다리가 무엇인지 알려 줘요", "부품마다 회로도에서 쓰는 기호를 같이 익혀요"],
   2: ["부품을 판 위에 놓고 단자끼리 전선으로 이어요", "PB1을 누르면 실제로 계산한 전류가 흘러요", "틀리면 왜 안 되는지, 어떻게 고치는지 바로 알려 줘요"],
-  3: ["부품 대신 기호로 그린 회로도를 읽어요", "스위치를 누르면 접점이 닫히고 전류 점이 흘러요", "직렬·병렬·누름 버튼까지 하나씩 해 봐요"],
-  4: ["손전등·도어락·선풍기처럼 만들 사물을 먼저 골라요", "그 사물의 회로를 작업판에서 켜 보며 점검해요", "위험한 연결이 생기면 원인과 위험도를 바로 알려 줘요"],
+  3: ["부품 대신 기호로 그린 회로도를 읽어요", "스위치를 누르면 접점이 닫히고 전류 점이 흘러요", "직렬, 병렬, 누름 버튼까지 하나씩 해 봐요"],
+  4: ["손전등, 도어락, 선풍기처럼 만들 사물을 먼저 골라요", "그 사물의 회로를 작업판에서 켜 보며 점검해요", "위험한 연결이 생기면 원인과 위험도를 바로 알려 줘요"],
   5: ["PLA 받침판에 부품을 끼우는 순서를 3D로 봐요", "고른 사물의 실물 배선도를 보고 인쇄해요", "점검표를 모두 O로 채우면 장바구니가 열려요"],
 };
 
@@ -110,7 +110,7 @@ function DiagramPreview() {
         onPress={() => {}}
       />
       <p className="border-t border-line bg-surface px-3 py-2 text-caption text-ink-2">
-        <b className="text-ink">눌러 보세요</b> · 위쪽 스위치 SW1을 누르면 길이 이어지고 노란 전류 점이 흘러요.
+        <b className="text-ink">눌러 보세요.</b> 위쪽 스위치 SW1을 누르면 길이 이어지고 노란 전류 점이 흘러요.
       </p>
     </div>
   );
@@ -251,21 +251,21 @@ export default function Home() {
         <div className="mx-auto max-w-[1440px] px-4 pb-5 pt-8 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-caption font-semibold text-primary">처음이라면 이 순서대로</p>
-              <h1 className="mt-1 text-display font-bold tracking-[-0.02em]">다섯 걸음이면 실제 회로를 안전하게 만들 수 있어요</h1>
+              <p className="text-caption font-semibold text-ink-3">배우는 순서</p>
+              <h1 className="mt-1 text-display font-bold tracking-[-0.02em]">전기 회로를 5단계로 배워요</h1>
               <p className="mt-1 max-w-[680px] text-body text-ink-2">
-                부품을 알고 → 직접 이어 보고 → 회로도를 읽고 → 위험한 실수를 먼저 겪은 뒤 → 실물을 만들기 전에 마지막으로 점검해요. 한 일은 이 브라우저에 저장돼서 다음에 와도 이어서 할 수 있어요.
+                부품 알기, 회로 만들기, 회로도 읽기, 안전 실습, 실물 제작 전 점검 순서로 해요. 한 일은 이 브라우저에 저장돼서 다음에 와도 이어서 할 수 있어요.
               </p>
             </div>
             <div className="flex items-center gap-3">
               <span className="num text-caption text-ink-3">{doneCount}/5 단계 끝냄</span>
               {next ? (
                 <Link href={next.href} className={btn.primary}>
-                  {p.parts.length || p.builds || p.diagrams.length ? "이어서 하기" : "1단계부터 시작"} · {next.no} {next.label} →
+                  {p.parts.length || p.builds || p.diagrams.length ? `${next.no}단계 ${next.label} 이어서 하기` : "1단계 부품부터 시작하기"} →
                 </Link>
               ) : (
                 <Link href="/me" className={btn.primary}>
-                  다 끝냈어요 · 내 기록 보기 →
+                  내 기록 보기 →
                 </Link>
               )}
             </div>
@@ -345,7 +345,7 @@ export default function Home() {
                   </ul>
                   <div className="mt-5 max-w-[360px]">
                     <p className="flex items-baseline justify-between text-caption">
-                      <span className="font-semibold text-ink-2">목표 · {s.goal}</span>
+                      <span className="font-semibold text-ink-2">목표 / {s.goal}</span>
                       <span className={`num font-semibold ${done ? "text-ok-ink" : "text-primary"}`}>
                         {c.done}/{c.of}
                       </span>
@@ -376,7 +376,7 @@ export default function Home() {
         <section className="mx-auto mb-12 mt-10 grid w-full max-w-[1440px] gap-4 px-4 sm:px-6 md:grid-cols-2">
           <Link href={EXTRA.href} className="group flex items-center justify-between gap-4 rounded-md border border-line bg-surface px-5 py-4 transition hover:border-primary-hover">
             <div>
-              <p className="text-caption font-semibold text-ink-3">심화 · 다섯 걸음을 마쳤다면</p>
+              <p className="text-caption font-semibold text-ink-3">5단계를 다 마쳤다면</p>
               <p className="text-lead font-bold group-hover:text-primary">{EXTRA.label} 실기 회로</p>
               <p className="text-body text-ink-2">시험판을 조작하면 시퀀스 회로도 위로 전류가 흐르고 접점이 붙어요.</p>
             </div>

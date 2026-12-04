@@ -1,7 +1,14 @@
 @import "tailwindcss";
 
+/* Volume. 1 서체: 제목 KIMM, 본문 엘리스 디지털배움체, 수치 JetBrains Mono */
+@font-face { font-family: "KIMM"; src: url("/fonts/KIMM_Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "KIMM"; src: url("/fonts/KIMM_bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "EliceDigitalBaeum"; src: url("/fonts/EliceDigitalBaeum_Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EliceDigitalBaeum"; src: url("/fonts/EliceDigitalBaeum_Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 @theme inline {
-  --font-sans: var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: "EliceDigitalBaeum", var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: "KIMM", "EliceDigitalBaeum", var(--font-pretendard), "Apple SD Gothic Neo", sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -11,28 +18,35 @@
  * static: 클래스에 안 쓰여도 SVG 등에서 var(--color-…)로 쓸 수 있게 늘 내보낸다.
  */
 @theme static {
-  /* 바탕: 청사진 도면 용지 */
-  --color-paper: #edf2f9;
-  --color-paper-grid: #d9e3f0;
-  --color-paper-grid-major: #c2d2e7;
-  /* 면: 패널·카드 */
+  /* Volume. 1 (design-system 브랜치 tokens.css) 값을 그대로 쓴다 */
+  /* 바탕: 모노톤 종이 */
+  --color-paper: #f4f4f2;
+  --color-paper-grid: #11111014;
+  --color-paper-grid-major: #11111026;
+  /* 면 */
   --color-surface: #ffffff;
-  --color-surface-sunken: #f5f8fc;
-  /* 선 */
-  --color-line: #d2dcea;
-  --color-line-strong: #a7b8d0;
-  /* 글자 3단계 + 비활성 */
-  --color-ink: #0f1b2d;
-  --color-ink-2: #3d4b62;
-  --color-ink-3: #66758c;
-  --color-ink-disabled: #a3aebd;
-  /* 포인트: 딥 네이비 = 버튼·선택 */
-  --color-primary: #1e3a8a;
-  --color-primary-strong: #142a66;
-  --color-primary-hover: #4a67c7;
-  --color-primary-soft: #e2e8f6;
+  --color-surface-sunken: #f4f4f2;
+  /* 선: 먹색 한 가지의 투명도 */
+  --color-line: #11111026;
+  --color-line-strong: #11111059;
+  /* 글자 */
+  --color-ink: #111110;
+  --color-ink-2: #3a3a38;
+  --color-ink-3: #656561;
+  --color-ink-disabled: #9c9c96;
+  /* 선택·강조는 먹색, 은은한 강조는 레몬 */
+  --color-primary: #111110;
+  --color-primary-strong: #000000;
+  --color-primary-hover: #3a3a38;
+  --color-primary-soft: #fcf9c4;
   --color-primary-ink: #ffffff;
-  /* 상태: 성공 · 경고 · 위험 */
+  /* 포인트: 웜 레몬 */
+  --color-accent: #f7f249;
+  --color-accent-hover: #ebe52d;
+  --color-accent-strong: #dbd416;
+  --color-accent-soft: #fcf9c4;
+  --color-accent-ink: #5c5600;
+  /* 상태 */
   --color-ok: #12a150;
   --color-ok-soft: #e2f5e9;
   --color-ok-ink: #0b6b35;
@@ -42,8 +56,8 @@
   --color-danger: #d93636;
   --color-danger-soft: #fde8e8;
   --color-danger-ink: #a11f1f;
-  /* 전선: 기본 · 완성 · 전류 흐름(노란 번개) */
-  --color-wire: #2b3a55;
+  /* 전선 */
+  --color-wire: #272726;
   --color-wire-done: #12a150;
   --color-wire-fault: #ff2bd6;
   /* KEC 121.2 전선 식별 색 (2D) */
@@ -58,25 +72,43 @@
   --color-kec-fe: #ec4899;
   --color-kec-control: #eab308;
   --color-kec-signal: #10b981;
-  --color-flow: #f5b800;
-  --color-flow-ink: #5c4300;
+  /* 전류 흐름 */
+  --color-flow: #f59e0b;
+  --color-flow-ink: #6b4400;
 
-  /* 글자 5단계: 12 · 14 · 16 · 20 · 28 */
+  /* 글자 크기 (Volume. 1 기준) */
   --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
   --text-lead: 16px;
   --text-lead--line-height: 24px;
   --text-title: 20px;
   --text-title--line-height: 28px;
-  --text-display: 28px;
-  --text-display--line-height: 36px;
+  --text-display: 30px;
+  --text-display--line-height: 38px;
 
-  /* 모서리 2단계, 그림자 1단계 (간격은 Tailwind 기본 4px 단위를 그대로 쓴다) */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --shadow-panel: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 12px rgb(15 27 45 / 0.06);
+  /* 모서리와 그림자 */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --shadow-panel: 0 2px 6px rgb(17 17 16 / 0.08), 0 1px 0 #111110;
+  --shadow-breaker: 2px 2px 0 #111110;
+}
+
+/* Volume. 1 미세 망점(4px 격자 1px 점) */
+:root {
+  --raster-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23111110' fill-opacity='0.10' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+}
+.bg-paper {
+  background-image: var(--raster-tone);
+}
+
+/* 제목은 KIMM */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 /* 도면 모눈: 4칸(20px)마다 굵은 선 */
@@ -101,8 +133,8 @@
 }
 
 body {
-  background: #f8fafc;
-  color: #1e293b;
+  background: #ffffff;
+  color: #111110;
   font-family: var(--font-sans);
 }
 

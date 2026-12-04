@@ -9,9 +9,9 @@ function SocketFace({ s }: { s: Socket }) {
   const R = 92;
   return (
     <svg viewBox="-130 -130 260 260" className="h-auto w-full max-w-[300px]" role="img" aria-label={`${s.code} ${s.pins}핀 소켓`}>
-      <circle r={118} fill="#f5f8fc" stroke="#a7b8d0" strokeWidth={2} />
+      <circle r={118} fill="#f4f4f2" stroke="#11111059" strokeWidth={2} />
       <rect x={-12} y={-128} width={24} height={14} rx={3} fill="#a7b8d0" />
-      <text y={6} textAnchor="middle" fontSize={20} fontWeight={800} fill="#0f1b2d">
+      <text y={6} textAnchor="middle" fontSize={20} fontWeight={800} fill="#111110">
         {s.code}
       </text>
       <text y={26} textAnchor="middle" fontSize={11} fill="#66758c">
@@ -52,7 +52,7 @@ export function PinPopup({ s, onClose }: { s: Socket; onClose(): void }) {
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <div>
             <p className="text-caption font-semibold text-ink-3">
-              {s.pins}핀 소켓 · {s.code}
+              {s.pins}핀 소켓 / {s.code}
             </p>
             <p className="text-title font-bold">{s.name}</p>
           </div>

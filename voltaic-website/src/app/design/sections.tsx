@@ -368,7 +368,7 @@ export function Board() {
               [180, 356, `건전지 ${s.volts}V`, "middle"],
               [337, 178, "스위치", "middle"],
               [490, 152, s.resistor ? `저항 ${ohmLabel(s.resistor)}` : "저항 없음", "middle"],
-              [lamp ? 632 : 612, 228, lamp ? "꼬마전구" : s.reversed ? "LED · 거꾸로" : "LED", "start"],
+              [lamp ? 632 : 612, 228, lamp ? "꼬마전구" : s.reversed ? "LED / 거꾸로" : "LED", "start"],
             ].map(([x, y, t, a]) => (
               <text key={String(a) + String(x)} x={Number(x)} y={Number(y)} textAnchor={a as "start" | "middle"} fontSize="14" fontWeight={600} fill={v("ink")}>
                 {t}
@@ -412,7 +412,7 @@ export function Board() {
             unitName="전류"
             value={(s.short ? r.current : r.iLoad) >= 1 ? (s.short ? r.current : r.iLoad).toFixed(2) : ((s.short ? r.current : r.iLoad) * 1000).toFixed(1)}
             unit={(s.short ? r.current : r.iLoad) >= 1 ? "A" : "mA"}
-            tip={s.short ? "합선 때문에 건전지에서 쏟아지는 양" : `${lamp ? "꼬마전구" : "LED"}에 흐르는 양 · 알맞은 양 ${lamp ? "300" : "20"}mA`}
+            tip={s.short ? "합선 때문에 건전지에서 쏟아지는 양" : `${lamp ? "꼬마전구" : "LED"}에 흐르는 양 / 알맞은 양 ${lamp ? "300" : "20"}mA`}
             active
             tone={s.short || r.iLoad > 0.05 ? "danger" : r.iLoad > (lamp ? 0.33 : 0.03) ? "warn" : undefined}
           />
@@ -517,9 +517,9 @@ export function Learning() {
 export const PARTS = [
   { id: "battery_9v", name: "건전지 9V", spec: "네모난 건전지 1개", need: 1, price: 1500 },
   { id: "slideSwitch", name: "밀기 스위치", spec: "밀어서 켜고 끄는 것", need: 1, price: 300 },
-  { id: "resistor", name: "저항 470Ω", spec: "LED를 지켜 주는 부품 · 10개 묶음", need: 1, price: 500 },
-  { id: "led", name: "LED 빨강", spec: "5mm · 10개 묶음", need: 1, price: 1000 },
-  { id: "breadboard_link", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선 · 20개", need: 1, price: 3000 },
+  { id: "resistor", name: "저항 470Ω", spec: "LED를 지켜 주는 부품 / 10개 묶음", need: 1, price: 500 },
+  { id: "led", name: "LED 빨강", spec: "5mm / 10개 묶음", need: 1, price: 1000 },
+  { id: "breadboard_link", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선 / 20개", need: 1, price: 3000 },
   { id: "breadboard", name: "브레드보드", spec: "납땜 없이 꽂는 판", need: 1, price: 2500 },
 ];
 export function Order() {
@@ -640,7 +640,7 @@ export function Schematic() {
           </svg>
         </div>
         <div className="bg-surface">
-          <p className="border-b border-line px-3 py-2 text-caption font-semibold text-ink-3">회로도 · 현장에서 쓰는 그림</p>
+          <p className="border-b border-line px-3 py-2 text-caption font-semibold text-ink-3">회로도 / 현장에서 쓰는 그림</p>
           <svg viewBox="0 0 300 200" className="h-auto w-full bg-surface">
             <g stroke={v("ink")} strokeWidth={2} fill="none" strokeLinecap="round">
               <path d="M60 150 V50 H130 M170 50 H240 V90 M240 120 V160 H60 V160" />
@@ -698,7 +698,7 @@ export function Assembly() {
       <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           <span className="text-body font-bold">
-            부품 보기 <span className="font-normal text-ink-3">· {current[1]}</span>
+            부품 보기 <span className="font-normal text-ink-3">{current[1]}</span>
           </span>
           <button
             onClick={() => setSpin((s) => !s)}
@@ -772,9 +772,9 @@ export function PrintBuild({ onDone, finalHint, real }: { onDone?: () => void; f
       <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           <span className="text-body font-bold">
-            받침판에 끼우기 <span className="font-normal text-ink-3">· 손전등</span>
+            받침판에 끼우기 <span className="font-normal text-ink-3">손전등</span>
           </span>
-          <span className="num rounded-sm bg-surface-sunken px-2 py-0.5 text-caption text-ink-3">PLA 출력물 · 124 × 74 mm</span>
+          <span className="num rounded-sm bg-surface-sunken px-2 py-0.5 text-caption text-ink-3">PLA 출력물 / 124 × 74 mm</span>
         </div>
         <div className={`border-l-4 px-4 py-2 text-body ${step === last ? "border-ok bg-ok-soft" : "border-primary bg-primary-soft"}`}>
           <b className={step === last ? "text-ok-ink" : "text-primary"}>
@@ -972,7 +972,7 @@ export function Danger({ onTry }: { onTry?: (id: string) => void } = {}) {
             </div>
             <div className="flex flex-1 flex-col gap-3 px-4 py-3">
               <p className="text-body text-ink-2">
-                <b className="text-ink">해 볼 실수</b> · {d.how}
+                <b className="text-ink">해 볼 실수</b> / {d.how}
               </p>
               <div className="flex items-baseline justify-between gap-2 rounded-sm bg-surface-sunken px-3 py-2">
                 <span className={`num text-lead font-semibold tabular-nums ${severe ? "text-danger-ink" : "text-warn-ink"}`}>{m.value}</span>
@@ -980,10 +980,10 @@ export function Danger({ onTry }: { onTry?: (id: string) => void } = {}) {
               </div>
               <Gauge level={level} />
               <p className="text-body text-ink-2">
-                <b className="text-ink">실제였다면</b> · {d.real}
+                <b className="text-ink">실제였다면</b> / {d.real}
               </p>
               <p className="text-body text-ok-ink">
-                <b>안전하게</b> · {d.fix}
+                <b>안전하게</b> / {d.fix}
               </p>
             </div>
             <div className="border-t border-line px-4 py-3">
@@ -1043,7 +1043,7 @@ export function VrReady() {
           <p className="mt-1 text-body text-ink-2">{left}가지만 더 하면 VR 실험실 문이 열려요. 위험한 실수는 여기서 먼저 겪어 보고 들어가요.</p>
         </div>
         <button className={`${btn.disabled} w-full`} disabled>
-          VR 실험실 들어가기 · {left}개 남음
+          VR 실험실 들어가기 / {left}개 남음
         </button>
       </div>
     </div>
@@ -1069,7 +1069,7 @@ export const TAG_TEXT: Record<string, string> = {
   short: "합선!",
   burned: "탔어요",
   "led-reverse": "거꾸로예요",
-  "led-reverse-high": "거꾸로 · 위험",
+  "led-reverse-high": "거꾸로 / 위험",
   "led-bright": "너무 밝아요",
   "lamp-bright": "너무 밝아요",
   "res-burn": "타려고 해요",

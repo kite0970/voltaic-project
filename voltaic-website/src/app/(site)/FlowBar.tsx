@@ -57,7 +57,7 @@ export function FlowBar() {
         <div className="ml-auto">
           {next ? (
             <Link href={next.href} className="inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-caption font-semibold text-primary hover:bg-primary-soft">
-              다음 {next.no}단계 · {next.label} →
+              다음은 {next.no}단계 {next.label} →
             </Link>
           ) : (
             <Link href="/me" className="inline-flex h-8 items-center gap-1 rounded-sm px-2.5 text-caption font-semibold text-primary hover:bg-primary-soft">

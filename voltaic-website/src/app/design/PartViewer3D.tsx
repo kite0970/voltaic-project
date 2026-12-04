@@ -8,7 +8,7 @@ import { Part, StudioEnvironment } from "./Studio";
 export default function PartViewer3D({ id, autoRotate }: { id: string; autoRotate: boolean }) {
   return (
     <Canvas camera={{ position: [0.9, 0.75, 1.4], fov: 32 }} dpr={[1, 2]}>
-      <color attach="background" args={["#f5f8fc"]} />
+      <color attach="background" args={["#f4f4f2"]} />
       <StudioEnvironment />
       <ambientLight intensity={0.3} />
       <directionalLight position={[3, 5, 3]} intensity={1.6} />

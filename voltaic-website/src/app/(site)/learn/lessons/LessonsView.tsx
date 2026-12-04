@@ -11,7 +11,7 @@ import { ToneIcon } from "../../../design/kit";
 const plain = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s{2,}/g, " ").trim();
 
 const TRACKS = [
-  { id: "sprout", name: "처음 배우기", desc: "전압·전류·저항을 하나씩" },
+  { id: "sprout", name: "처음 배우기", desc: "전압, 전류, 저항을 하나씩" },
   { id: "kid", name: "따라 만들기", desc: "생활 속 회로를 그림 보고" },
 ] as const;
 
@@ -54,7 +54,7 @@ export default function LessonsView() {
           return (
             <div key={t.id} className="border-b border-line pb-1">
               <div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-                <span className="text-caption font-bold text-ink">기초 강의 · {t.name}</span>
+                <span className="text-caption font-bold text-ink">기초 강의 / {t.name}</span>
                 <span className="num text-[11px] text-ink-3">{list.length}강</span>
               </div>
               <ul>{list.map((l) => item(pick.kind === "lesson" && pick.id === l.id, () => choose({ kind: "lesson", id: l.id }), `${t.id === "sprout" ? "A" : "B"}-${String(base.filter((x) => x.track === t.id).indexOf(l) + 1).padStart(2, "0")}`, l.title, plain(l.story)))}</ul>
@@ -64,7 +64,7 @@ export default function LessonsView() {
         {categories.map((cat) => (
           <div key={cat} className="border-b border-line pb-1 last:border-b-0">
             <div className="flex items-baseline justify-between px-4 pb-1 pt-3">
-              <span className="text-caption font-bold text-ink">실무 도면 · {cat}</span>
+              <span className="text-caption font-bold text-ink">실무 도면 / {cat}</span>
             </div>
             <ul>{DRAWINGS.filter((d) => d.category === cat).map((d) => item(pick.kind === "drawing" && pick.no === d.no, () => choose({ kind: "drawing", no: d.no }), d.no, d.title, plain(d.notes[0])))}</ul>
           </div>
@@ -75,7 +75,7 @@ export default function LessonsView() {
       <article className="min-w-0">
         <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-caption font-semibold text-ink-3">{lesson ? `기초 강의 · ${TRACKS.find((t) => t.id === lesson.track)!.name}` : `실무 도면 · ${drawing!.category} · ${drawing!.no}`}</p>
+            <p className="text-caption font-semibold text-ink-3">{lesson ? `기초 강의 / ${TRACKS.find((t) => t.id === lesson.track)!.name}` : `실무 도면, ${drawing!.category}, ${drawing!.no}`}</p>
             <h2 className="mt-0.5 text-title font-bold text-ink">{lesson ? lesson.title : drawing!.title}</h2>
             {lesson && <p className="mt-0.5 text-body text-ink-2">{plain(lesson.story)}</p>}
           </div>

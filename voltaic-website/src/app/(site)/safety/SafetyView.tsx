@@ -117,7 +117,7 @@ export default function SafetyView() {
         </div>
       </SubSection>
 
-      <SubSection id="board" no={2} title={`작업판 · ${obj.name}`} note="실물을 만들기 전에 회로를 켜 보고 점검해요. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나와요.">
+      <SubSection id="board" no={2} title={`${obj.name} 작업판`} note="실물을 만들기 전에 회로를 켜 보고 점검해요. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나와요.">
         <div className="-mx-4 sm:-mx-6">
           <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
         </div>
@@ -192,7 +192,7 @@ export default function SafetyView() {
             );
           })}
         </ul>
-        <p className="mt-4 text-body font-semibold text-danger-ink">주의 · 집의 220V 전기는 직접 만지지 않아요.</p>
+        <p className="mt-4 text-body font-semibold text-danger-ink">주의: 집의 220V 전기는 직접 만지지 않아요.</p>
       </SubSection>
     </>
   );

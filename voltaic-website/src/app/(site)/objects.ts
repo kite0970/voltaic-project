@@ -95,7 +95,7 @@ export const OBJECTS: ObjectDef[] = [
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
       { part: "LED", img: "led", check: "긴 다리가 저항 쪽" },
-      { part: "저항", img: "resistor", check: "노랑·보라·갈색 띠(470Ω)" },
+      { part: "저항", img: "resistor", check: "노랑, 보라, 갈색 띠(470Ω)" },
       { part: "스위치", img: "slideSwitch", check: "가운데 다리를 회로에 연결" },
     ],
   },

@@ -32,7 +32,7 @@ export const STEPS: FlowStep[] = [
     no: 1,
     href: "/parts",
     label: "부품",
-    desc: "생김새·쓰임·전기 기호 알기",
+    desc: "생김새, 쓰임, 전기 기호 알기",
     goal: "기본 부품 5가지 살펴보기",
     link: { from: "처음 시작", here: "부품 생김새와 전기 기호를 익혀요", to: "익힌 부품을 2단계에서 직접 이어요" },
     count: (p) => ({ done: BASIC_PARTS.filter((id) => p.parts.includes(id)).length, of: BASIC_PARTS.length }),

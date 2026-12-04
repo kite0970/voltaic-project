@@ -37,16 +37,16 @@ function linesOf(c: FCircuit): Line[] {
   const count = (t: string) => c.parts.filter((p) => p.type === t).length;
   const out: Line[] = [];
   if (count("battery")) out.push({ key: "bt", id: "battery_9v", name: "건전지 9V", spec: "네모난 건전지", need: count("battery"), price: 1500, q: "9V 건전지" });
-  if (count("switch")) out.push({ key: "sw", id: "slideSwitch", name: "밀기 스위치", spec: "SS12D00 · 밀어서 켜고 끄는 것", need: count("switch"), price: 300, q: "슬라이드 스위치 SS12D00" });
+  if (count("switch")) out.push({ key: "sw", id: "slideSwitch", name: "밀기 스위치", spec: "SS12D00, 밀어서 켜고 끄는 것", need: count("switch"), price: 300, q: "슬라이드 스위치 SS12D00" });
   const ohms = [...new Set(c.parts.filter((p) => p.type === "resistor").map((p) => p.ohms ?? 470))].sort((a, b) => a - b);
   for (const o of ohms)
-    out.push({ key: `r${o}`, id: "resistor", name: `저항 ${ohm(o)}`, spec: "1/4W · 10개 묶음", need: 1, price: 500, q: `저항 ${o >= 1000 ? `${o / 1000}K` : o}옴 1/4W` });
-  if (count("led")) out.push({ key: "led", id: "led", name: "LED 빨강", spec: "5mm · 10개 묶음", need: Math.ceil(count("led") / 10), price: 1000, q: "5mm LED 빨강" });
-  if (count("lamp")) out.push({ key: "lamp", id: "lamp", name: "꼬마전구 + 소켓", spec: "3V · E10", need: count("lamp"), price: 1200, q: "꼬마전구 E10 소켓" });
+    out.push({ key: `r${o}`, id: "resistor", name: `저항 ${ohm(o)}`, spec: "1/4W, 10개 묶음", need: 1, price: 500, q: `저항 ${o >= 1000 ? `${o / 1000}K` : o}옴 1/4W` });
+  if (count("led")) out.push({ key: "led", id: "led", name: "LED 빨강", spec: "5mm, 10개 묶음", need: Math.ceil(count("led") / 10), price: 1000, q: "5mm LED 빨강" });
+  if (count("lamp")) out.push({ key: "lamp", id: "lamp", name: "꼬마전구 + 소켓", spec: "3V, E10", need: count("lamp"), price: 1200, q: "꼬마전구 E10 소켓" });
   if (count("push")) out.push({ key: "pb", id: "pushButton_tactile", name: "누름 버튼", spec: "6×6mm 택트 스위치", need: count("push"), price: 200, q: "택트 스위치 6x6" });
-  if (count("buzzer")) out.push({ key: "bz", id: "buzzer", name: "부저", spec: "능동 부저 · 12mm", need: count("buzzer"), price: 700, q: "능동 부저 12mm" });
-  if (count("motor")) out.push({ key: "m", id: "dcMotor", name: "DC 모터", spec: "130형 · 3~6V", need: count("motor"), price: 1500, q: "130 DC 모터" });
-  if (c.wires.length) out.push({ key: "wire", id: "breadboard_link", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선 · 20개", need: Math.ceil(c.wires.length / 20), price: 3000, q: "점퍼 와이어 수-수" });
+  if (count("buzzer")) out.push({ key: "bz", id: "buzzer", name: "부저", spec: "능동 부저, 12mm", need: count("buzzer"), price: 700, q: "능동 부저 12mm" });
+  if (count("motor")) out.push({ key: "m", id: "dcMotor", name: "DC 모터", spec: "130형, 3~6V", need: count("motor"), price: 1500, q: "130 DC 모터" });
+  if (c.wires.length) out.push({ key: "wire", id: "breadboard_link", name: "점퍼 전선", spec: "꽂기만 하면 되는 전선, 20개", need: Math.ceil(c.wires.length / 20), price: 3000, q: "점퍼 와이어 수-수" });
   out.push({ key: "bb", id: "breadboard", name: "브레드보드", spec: "납땜 없이 꽂는 판", need: 1, price: 2500, q: "브레드보드 400홀" });
   return out;
 }

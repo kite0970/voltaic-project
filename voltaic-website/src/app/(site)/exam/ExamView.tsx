@@ -10,7 +10,7 @@ import { SOCKETS, type Socket } from "./pins";
 const PROBLEMS = Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(2, "0"));
 const DRAWINGS = [
   { src: "/exam/sequence_01.png", title: "시퀀스 제어회로도", page: "7쪽" },
-  { src: "/exam/internal_wiring.png", title: "기구 내부 결선도 · 소켓 구성도", page: "9쪽" },
+  { src: "/exam/internal_wiring.png", title: "기구 내부 결선도 / 소켓 구성도", page: "9쪽" },
 ];
 
 export default function ExamView() {
@@ -19,7 +19,7 @@ export default function ExamView() {
   const [zoom, setZoom] = useState<(typeof DRAWINGS)[number] | null>(null);
   return (
     <>
-      <SubSection id="run" no={1} title={`공개문제 ${no}번 · 회로 돌려 보기`} note="가상 시험판을 조작하면 회로도에서 전기가 흐르는 줄만 번개로 보여요. 누른 것과 붙은 것은 아래 동작 기록에 순서대로 남아요.">
+      <SubSection id="run" no={1} title={`공개문제 ${no}번 / 회로 돌려 보기`} note="가상 시험판을 조작하면 회로도에서 전기가 흐르는 줄만 번개로 보여요. 누른 것과 붙은 것은 아래 동작 기록에 순서대로 남아요.">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-caption font-semibold text-ink-3">공개문제</span>
           {PROBLEMS.map((p) => {
@@ -47,7 +47,7 @@ export default function ExamView() {
             <figure key={d.src} className="overflow-hidden rounded-md border border-line-strong bg-surface">
               <figcaption className="flex items-center justify-between border-b border-line px-4 py-2.5">
                 <span className="text-body font-bold">{d.title}</span>
-                <span className="text-caption text-ink-3">공개문제 01번 · {d.page}</span>
+                <span className="text-caption text-ink-3">공개문제 01번 / {d.page}</span>
               </figcaption>
               <button onClick={() => setZoom(d)} className="block w-full bg-white p-3" aria-label={`${d.title} 크게 보기`}>
                 <img src={d.src} alt={`전기기능사 공개문제 01번 ${d.title}`} className="mx-auto max-h-[460px] w-auto" />
@@ -68,7 +68,7 @@ export default function ExamView() {
                 <span className="num flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-line-strong bg-surface-sunken text-body font-extrabold">{s.code}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-lead font-bold">{s.name}</span>
-                  <span className="block text-caption text-ink-3">{s.pins}핀 소켓 · 핀 번호 보기</span>
+                  <span className="block text-caption text-ink-3">{s.pins}핀 소켓 / 핀 번호 보기</span>
                 </span>
                 <span className="text-primary">→</span>
               </button>
