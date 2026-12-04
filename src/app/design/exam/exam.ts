@@ -26,7 +26,7 @@ export const DEVICES: Device[] = [
     code: "EOCR",
     name: "전자식 과전류계전기",
     socket: 12,
-    rule: "10-4(b접점)는 반드시 제어선에 직렬로. 트립되면 10-4가 열리고 10-5가 닫혀요.",
+    rule: "10-4(b접점)는 반드시 제어선에 직렬로. 트립되면 10-4가 열리고 10-5가 닫힙니다.",
     pins: [
       { n: 1, role: "L1", label: "주회로 입력 L1" },
       { n: 2, role: "L2", label: "주회로 입력 L2" },
@@ -47,7 +47,7 @@ export const DEVICES: Device[] = [
     code: "MC",
     name: "전자접촉기",
     socket: 12,
-    rule: "4-10(a접점)은 자기유지, 표시등, 5-11(b접점)은 정역 인터록에 써요.",
+    rule: "4-10(a접점)은 자기유지, 표시등, 5-11(b접점)은 정역 인터록에 씁니다.",
     pins: [
       { n: 1, role: "L1", label: "주접점 입력 L1" },
       { n: 2, role: "L2", label: "주접점 입력 L2" },
@@ -68,7 +68,7 @@ export const DEVICES: Device[] = [
     code: "T",
     name: "타이머",
     socket: 8,
-    rule: "1-3은 전원이 들어오자마자, 8-6은 설정한 시간이 지난 뒤 닫혀요.",
+    rule: "1-3은 전원이 들어오자마자, 8-6은 설정한 시간이 지난 뒤 닫힙니다.",
     pins: [
       { n: 2, role: "coil", label: "전원 +" },
       { n: 7, role: "coil", label: "전원 −" },
@@ -85,7 +85,7 @@ export const DEVICES: Device[] = [
     code: "FR",
     name: "플리커 릴레이",
     socket: 8,
-    rule: "전원이 들어오면 8-5와 8-6이 번갈아 닫혀 YL과 BZ가 교대로 켜져요.",
+    rule: "전원이 들어오면 8-5와 8-6이 번갈아 닫혀 YL과 BZ가 교대로 켜집니다.",
     pins: [
       { n: 2, role: "coil", label: "전원 +" },
       { n: 7, role: "coil", label: "전원 −" },
@@ -119,7 +119,7 @@ export const DEVICES: Device[] = [
     code: "FLS",
     name: "플로트레스 스위치",
     socket: 8,
-    rule: "전극봉 E1 7번(위), E2 8번(가운데), E3 1번(접지). 물이 낮으면 4-3이 닫혀요.",
+    rule: "전극봉 E1 7번(위), E2 8번(가운데), E3 1번(접지). 물이 낮으면 4-3이 닫힙니다.",
     pins: [
       { n: 5, role: "coil", label: "전원" },
       { n: 6, role: "coil", label: "전원" },
@@ -156,12 +156,12 @@ export function validateExam(nl: Netlist): { isValid: boolean; score: string; pa
   const r5 = joined(nl, "T1.6", "MC2.6");
   const r6 = joined(nl, "FLS1.3", "X1.2");
   const rules: Rule[] = [
-    { id: "RULE-01", title: "EOCR 주회로 핀 배치", target: "EOCR 1, 2, 3 → 7, 8, 9", pass: r1, msg: r1 ? "L1, L2, L3가 1, 2, 3번으로 들어가 7, 8, 9번으로 나가요." : "EOCR 1번에 주전원이 이어지지 않았어요." },
-    { id: "RULE-02", title: "EOCR b접점 직렬 보호", target: "EOCR 10 → 4", pass: r2, msg: r2 ? "10-4 b접점이 제어선 맨 앞에 직렬로 있어서, 과전류면 회로 전체가 끊겨요." : "EOCR 4번(b접점)이 제어선에 직렬로 없어요. 과전류 보호가 안 돼서 시험에서 바로 실격이에요." },
-    { id: "RULE-03", title: "트립 경보 (플리커)", target: "EOCR 5 → FR 2", pass: r3, msg: r3 ? "트립되면 FR 코일에 전기가 들어가 YL과 BZ가 번갈아 켜져요." : "EOCR 5번(a접점)과 FR 2번이 이어지지 않았어요." },
-    { id: "RULE-04", title: "셀렉터 자동, 수동 분기", target: "SS A → FLS / M → PB0", pass: r4, msg: r4 ? "자동(FLS)과 수동(PB0) 길이 서로 섞이지 않게 갈라져 있어요." : "셀렉터 스위치의 자동(A) 또는 수동(M) 길이 빠졌어요." },
-    { id: "RULE-05", title: "타이머 순차 기동", target: "T 8-6 → MC2 6", pass: r5, msg: r5 ? "PB1을 누르면 MC1이 바로, t초 뒤 MC2가 차례로 켜져요." : "타이머 한시 a접점(6번)과 MC2 코일이 이어지지 않았어요." },
-    { id: "RULE-06", title: "FLS 전극봉 연동", target: "FLS 4-3 → X 2", pass: r6, msg: r6 ? "물 높이를 감지하면 4-3이 닫혀 릴레이 X가 켜져요." : "FLS a접점(3번)과 릴레이 X 코일(2번)이 이어지지 않았어요." },
+    { id: "RULE-01", title: "EOCR 주회로 핀 배치", target: "EOCR 1, 2, 3 → 7, 8, 9", pass: r1, msg: r1 ? "L1, L2, L3가 1, 2, 3번으로 들어가 7, 8, 9번으로 나갑니다." : "EOCR 1번에 주전원이 이어지지 않았습니다." },
+    { id: "RULE-02", title: "EOCR b접점 직렬 보호", target: "EOCR 10 → 4", pass: r2, msg: r2 ? "10-4 b접점이 제어선 맨 앞에 직렬로 있어서, 과전류면 회로 전체가 끊깁니다." : "EOCR 4번(b접점)이 제어선에 직렬로 없습니다. 과전류 보호가 안 돼서 시험에서 바로 실격입니다." },
+    { id: "RULE-03", title: "트립 경보 (플리커)", target: "EOCR 5 → FR 2", pass: r3, msg: r3 ? "트립되면 FR 코일에 전기가 들어가 YL과 BZ가 번갈아 켜집니다." : "EOCR 5번(a접점)과 FR 2번이 이어지지 않았습니다." },
+    { id: "RULE-04", title: "셀렉터 자동, 수동 분기", target: "SS A → FLS / M → PB0", pass: r4, msg: r4 ? "자동(FLS)과 수동(PB0) 길이 서로 섞이지 않게 갈라져 있습니다." : "셀렉터 스위치의 자동(A) 또는 수동(M) 길이 빠졌습니다." },
+    { id: "RULE-05", title: "타이머 순차 기동", target: "T 8-6 → MC2 6", pass: r5, msg: r5 ? "PB1을 누르면 MC1이 바로, t초 뒤 MC2가 차례로 켜집니다." : "타이머 한시 a접점(6번)과 MC2 코일이 이어지지 않았습니다." },
+    { id: "RULE-06", title: "FLS 전극봉 연동", target: "FLS 4-3 → X 2", pass: r6, msg: r6 ? "물 높이를 감지하면 4-3이 닫혀 릴레이 X가 켜집니다." : "FLS a접점(3번)과 릴레이 X 코일(2번)이 이어지지 않았습니다." },
   ];
   const passed = rules.filter((r) => r.pass).length;
   return { isValid: passed === rules.length, score: `${passed}/${rules.length}`, passed, rules };

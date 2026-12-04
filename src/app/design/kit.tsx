@@ -150,7 +150,7 @@ export function StatusStrip({ tone, title, hint, action, pulse, onCause, causeOn
         <ToneIcon tone={tone} />
       </span>
       {onCause ? (
-        <button onClick={onCause} aria-pressed={causeOn} className={`min-w-0 flex-1 text-left text-body font-semibold ${TONE_INK[tone]}`} title="누르면 문제 구간만 보여요">
+        <button onClick={onCause} aria-pressed={causeOn} className={`min-w-0 flex-1 text-left text-body font-semibold ${TONE_INK[tone]}`} title="누르면 문제 구간만 보입니다">
           <span className="underline decoration-dotted decoration-2 underline-offset-4">{title}</span> <span className="font-normal text-ink-2">{hint}</span>
           <span className={`ml-2 inline-flex rounded-sm border px-1.5 text-caption font-semibold ${causeOn ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink-2"}`}>
             {causeOn ? "전체 보기" : "원인 보기"}
@@ -217,11 +217,11 @@ export function Diagnostic({ tone, what, why, todo, onTodo }: { tone: Level; wha
         <p className="text-lead font-bold">{what}</p>
       </div>
       <div className="flex-1 px-4 py-3">
-        <p className="text-caption font-semibold text-ink-3">왜 그럴까요?</p>
+        <p className="text-caption font-semibold text-ink-3">왜 그렇습니까?</p>
         <p className="mt-1 text-body text-ink-2">{why}</p>
       </div>
       <div className="border-t border-line px-4 py-3">
-        <p className="mb-2 text-caption font-semibold text-ink-3">이렇게 해 보세요</p>
+        <p className="mb-2 text-caption font-semibold text-ink-3">이렇게 해 보십시오</p>
         <button onClick={onTodo} className={`${btn.primary} v-press w-full`}>
           {todo}
         </button>
@@ -234,43 +234,43 @@ export const LIBRARY: { group: string; items: [string, string, string][] }[] = [
   {
     group: "전원",
     items: [
-      ["battery_9v", "건전지 9V", "전기를 밀어 보내요"],
+      ["battery_9v", "건전지 9V", "전기를 밀어 보냅니다"],
       ["battery_3v", "건전지 묶음", "AA 두 개를 이어 3V"],
     ],
   },
   {
     group: "누르고 켜기",
     items: [
-      ["slideSwitch", "밀기 스위치", "밀어서 켜고 꺼요"],
-      ["toggleSwitch", "젖히기 스위치", "손잡이를 젖혀 켜요"],
-      ["pushButton_tactile", "누름 버튼", "누르는 동안만 이어져요"],
+      ["slideSwitch", "밀기 스위치", "밀어서 켜고 끕니다"],
+      ["toggleSwitch", "젖히기 스위치", "손잡이를 젖혀 켭니다"],
+      ["pushButton_tactile", "누름 버튼", "누르는 동안만 이어집니다"],
       ["pushButton_22mm", "PB 누름 버튼", "제어반의 실행, 정지 버튼"],
     ],
   },
   {
     group: "빛, 소리, 움직임",
     items: [
-      ["led", "LED", "한쪽으로만 받아 빛나요"],
-      ["lamp", "꼬마전구", "전기를 받으면 빛나요"],
-      ["pilotLamp", "표시등", "운전, 정지를 알려 줘요"],
-      ["buzzer", "부저", "삐 소리를 내요"],
-      ["dcMotor", "모터", "빙글빙글 돌아요"],
+      ["led", "LED", "한쪽으로만 받아 빛납니다"],
+      ["lamp", "꼬마전구", "전기를 받으면 빛납니다"],
+      ["pilotLamp", "표시등", "운전, 정지를 알려 줍니다"],
+      ["buzzer", "부저", "삐 소리를 냅니다"],
+      ["dcMotor", "모터", "빙글빙글 돕니다"],
     ],
   },
   {
     group: "지켜 주기",
     items: [
-      ["resistor", "저항", "전기가 덜 흐르게 막아요"],
-      ["potentiometer", "가변 저항", "돌려서 세기를 바꿔요"],
-      ["fuse", "퓨즈", "너무 많이 흐르면 끊어져요"],
-      ["diode", "다이오드", "한쪽으로만 보내요"],
+      ["resistor", "저항", "전기가 덜 흐르게 막습니다"],
+      ["potentiometer", "가변 저항", "돌려서 세기를 바꿉니다"],
+      ["fuse", "퓨즈", "너무 많이 흐르면 끊어집니다"],
+      ["diode", "다이오드", "한쪽으로만 보냅니다"],
     ],
   },
   {
     group: "재 보기",
     items: [
-      ["voltmeter", "전압계", "미는 힘을 재요"],
-      ["ammeter", "전류계", "흐르는 양을 재요"],
+      ["voltmeter", "전압계", "미는 힘을 잽니다"],
+      ["ammeter", "전류계", "흐르는 양을 잽니다"],
     ],
   },
 ];
@@ -309,6 +309,27 @@ export function PilotLamp({ code, label, color, on }: { code: string; label: str
   );
 }
 
+/** 회로 속 LED가 켜졌는지 보여 주는 표시등. PB 버튼과 같은 회색 테두리 안에 유리알처럼 빛나는 빨간 알 */
+export function LedIndicator({ code, on }: { code: string; on: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-1" role="status" aria-label={`${code} ${on ? "켜짐" : "꺼짐"}`}>
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#c9d1dc] bg-[#e9edf2] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)]">
+        <span
+          className="relative h-7 w-7 rounded-full transition-[background,box-shadow] duration-200"
+          style={{
+            background: on ? "radial-gradient(circle at 35% 30%, #ffd1d1 0%, #ff4d4d 38%, #d61f1f 100%)" : "radial-gradient(circle at 35% 30%, #c98a8a 0%, #8a3a3a 45%, #5a2222 100%)",
+            boxShadow: on ? "0 0 16px 3px rgb(255 77 77 / 0.65), inset 0 -3px 0 rgb(0 0 0 / 0.2)" : "inset 0 -3px 0 rgb(0 0 0 / 0.3)",
+          }}
+        >
+          <span className="absolute left-[6px] top-[4px] h-2 w-2.5 rounded-full bg-white/70 blur-[0.5px]" />
+        </span>
+      </span>
+      <span className="text-[12px] font-bold leading-none text-ink">{code}</span>
+      <span className="text-[11px] leading-none text-ink-3">{on ? "켜짐" : "꺼짐"}</span>
+    </div>
+  );
+}
+
 export const SOUND_OF: Record<Level, keyof typeof sfx> = { danger: "danger", warn: "warn", ok: "ok", info: "off" };
 
 export function Seg<T extends string | number>({ label, value, options, onChange, render }: { label: string; value: T; options: readonly T[]; onChange(v: T): void; render?: (v: T) => React.ReactNode }) {
@@ -332,13 +353,13 @@ export function Seg<T extends string | number>({ label, value, options, onChange
 
 export const FREE_PALETTE: { type: FType; img: string; desc: string }[] = [
   { type: "battery", img: "battery_9v", desc: "9V / 왼쪽이 −, 오른쪽이 +" },
-  { type: "switch", img: "slideSwitch", desc: "손잡이를 눌러 켜고 꺼요" },
-  { type: "resistor", img: "resistor", desc: "전기가 덜 흐르게 막아요" },
+  { type: "switch", img: "slideSwitch", desc: "손잡이를 눌러 켜고 끕니다" },
+  { type: "resistor", img: "resistor", desc: "전기가 덜 흐르게 막습니다" },
   { type: "led", img: "led", desc: "왼쪽이 +(긴 다리)" },
   { type: "lamp", img: "lamp", desc: "3V 0.3A" },
-  { type: "push", img: "pushButton_tactile", desc: "누르는 동안만 이어져요" },
+  { type: "push", img: "pushButton_tactile", desc: "누르는 동안만 이어집니다" },
   { type: "buzzer", img: "buzzer", desc: "왼쪽이 + / 전기를 받으면 삐" },
-  { type: "motor", img: "dcMotor", desc: "전기를 받으면 돌아요" },
+  { type: "motor", img: "dcMotor", desc: "전기를 받으면 돕니다" },
 ];
 
 const BATTERY_IMG: Record<number, string> = { 1.5: "battery_1_5v", 3: "battery_3v", 6: "battery_6v", 9: "battery_9v" };
@@ -593,7 +614,7 @@ const TL_DOT: Record<TLKind, string> = {
   danger: "bg-danger",
 };
 
-export function Timeline({ events, onClear, empty = "아직 기록이 없어요. 버튼을 누르거나 부품을 바꾸면 여기에 순서대로 쌓여요." }: { events: TLEvent[]; onClear(): void; empty?: string }) {
+export function Timeline({ events, onClear, empty = "아직 기록이 없습니다. 버튼을 누르거나 부품을 바꾸면 여기에 순서대로 쌓입니다." }: { events: TLEvent[]; onClear(): void; empty?: string }) {
   const track = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const el = track.current;
@@ -740,12 +761,12 @@ export function ExamParts({ timeline = false }: { timeline?: boolean } = {}) {
           </div>
           <StatusStrip
             tone={out.tripBus ? "danger" : out.mc1 ? "ok" : "info"}
-            title={out.tripBus ? "과전류 트립! 제어 전원이 끊겼어요." : out.mc2 ? "M1, M2가 차례로 돌고 있어요." : out.mc1 ? "MC1이 붙었어요. 노란 번개가 지나는 줄이 지금 전기가 흐르는 줄이에요." : s.mccb ? "제어 전원이 들어왔어요." : "MCCB가 내려가 있어요."}
-            hint={out.tripBus ? "EOCR 10-4가 열리고 10-5가 닫혀 YL, BZ가 번갈아 켜져요. 리셋을 누르세요." : out.mc1 ? "" : s.mccb ? (s.mode === "M" ? "PB1을 눌러 기동해 보세요." : "자동이에요. 물이 낮으면 X가 붙어요.") : "오른쪽에서 MCCB를 올려 보세요."}
+            title={out.tripBus ? "과전류 트립. 제어 전원이 끊겼습니다." : out.mc2 ? "M1, M2가 차례로 돌고 있습니다." : out.mc1 ? "MC1이 붙었습니다. 노란 번개가 지나는 줄이 지금 전기가 흐르는 줄입니다." : s.mccb ? "제어 전원이 들어왔습니다." : "MCCB가 내려가 있습니다."}
+            hint={out.tripBus ? "EOCR 10-4가 열리고 10-5가 닫혀 YL, BZ가 번갈아 켜집니다. 리셋을 누르십시오." : out.mc1 ? "" : s.mccb ? (s.mode === "M" ? "PB1을 눌러 기동해 보십시오." : "자동입니다. 물이 낮으면 X가 붙습니다.") : "오른쪽에서 MCCB를 올려 보십시오."}
             pulse={out.tripBus ? 1 : 0}
           />
           <ExamSequence s={s} out={out} focus={focus} />
-          {timeline && <Timeline events={tl.events} onClear={tl.clear} empty="MCCB를 올리고 PB1을 눌러 보세요. 누른 것과 붙은 것이 순서대로 쌓여요." />}
+          {timeline && <Timeline events={tl.events} onClear={tl.clear} empty="MCCB를 올리고 PB1을 눌러 보십시오. 누른 것과 붙은 것이 순서대로 쌓입니다." />}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-caption text-ink-3">
             <span>
               제어선 <span className="font-semibold" style={{ color: VOLTAIC_WIRE_ENGINE_V4.colors.CONTROL_YELLOW }}>황색</span> / 모선 L1 갈색 / L3 회색 / 붙은 접점은 초록 막대
@@ -833,7 +854,7 @@ export function ExamParts({ timeline = false }: { timeline?: boolean } = {}) {
                 );
               })}
             </ul>
-            <p className="mt-auto border-t border-line px-4 py-2 text-caption text-ink-3">항목에 마우스를 올리면 그 동작에 쓰이는 줄만 회로도에 남아요.</p>
+            <p className="mt-auto border-t border-line px-4 py-2 text-caption text-ink-3">항목에 마우스를 올리면 그 동작에 쓰이는 줄만 회로도에 남습니다.</p>
           </div>
         </div>
       </div>

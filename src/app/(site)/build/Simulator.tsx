@@ -7,7 +7,7 @@ import { sfx } from "../../design/sound";
 import { CIRCUIT_KEY, progress } from "../progress";
 import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../../design/wire";
 import { HeatWaves } from "../../design/sections";
-import { Bolts, PanelButton, PartIcon, PartImg, PilotLamp, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
+import { Bolts, PanelButton, PartIcon, PartImg, LedIndicator, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
 
 /**
  * 회로 만들기: 자유 회로도 편집기 + 실행.
@@ -71,7 +71,7 @@ const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] 
   {
     id: "lamp",
     name: "꼬마전구",
-    desc: "9V로 3V 전구를 켜려면 저항이 필요해요",
+    desc: "9V로 3V 전구를 켜려면 저항이 필요합니다",
     circuit: {
       parts: [
         { id: "BT1", type: "battery", x: 160, y: 260, rot: 270 },
@@ -90,7 +90,7 @@ const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] 
   {
     id: "two",
     name: "LED 두 개",
-    desc: "한 줄로 이으면 둘이 같이 켜지고 같이 꺼져요",
+    desc: "한 줄로 이으면 둘이 같이 켜지고 같이 꺼집니다",
     circuit: {
       parts: [
         { id: "BT1", type: "battery", x: 160, y: 280, rot: 270 },
@@ -227,7 +227,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
     if (sel && !prev.parts.some((p) => p.id === sel) && !prev.wires.some((w) => w.id === sel)) setSel(null);
     tl.push("in", "되돌리기");
     commit(prev, false, lab.power ? "off" : "click");
-    say("되돌렸어요");
+    say("되돌렸습니다");
   };
   const redo = () => {
     if (!future.length) return;
@@ -236,7 +236,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
     setPast((p) => [...p, c]);
     tl.push("in", "다시 하기");
     commit(next, false, lab.power ? "off" : "click");
-    say("다시 했어요");
+    say("다시 했습니다");
   };
 
   const run = (on: boolean) => {
@@ -296,12 +296,12 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
     setBefore(null);
     tl.clear();
     edit({ parts: [], wires: [] }, "모두 비우기");
-    say("빈 도면이에요. 왼쪽에서 부품을 골라 보세요");
+    say("빈 도면입니다. 왼쪽에서 부품을 골라 보십시오");
   };
   const copy = () => {
     if (!selPart) return false;
     clip.current = selPart;
-    say(`${selPart.id} 복사했어요`);
+    say(`${selPart.id} 복사했습니다`);
     return true;
   };
   const paste = () => {
@@ -316,9 +316,9 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const save = () => {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(c));
-      say("이 브라우저에 저장했어요");
+      say("이 브라우저에 저장했습니다");
     } catch {
-      say("저장할 수 없는 환경이에요");
+      say("저장할 수 없는 환경입니다");
     }
   };
 
@@ -346,7 +346,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
       setLab((l) => ({ ...l, ...runFree(saved, false), power: false }));
       setExample("");
       touched.current = true;
-      setToast({ id: Date.now(), text: "저장해 둔 회로를 불러왔어요" });
+      setToast({ id: Date.now(), text: "저장해 둔 회로를 불러왔습니다" });
     } catch {
       /* 저장소를 못 쓰면 예제로 시작 */
     }
@@ -457,7 +457,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const connect = (from: { p: string; t: Term }, to: { p: string; t: Term }) => {
     const same = from.p === to.p && from.t === to.t;
     const dup = c.wires.some((w) => (w.a.p === from.p && w.a.t === from.t && w.b.p === to.p && w.b.t === to.t) || (w.b.p === from.p && w.b.t === from.t && w.a.p === to.p && w.a.t === to.t));
-    if (same || dup) return sfx.warn(), say(same ? "같은 단자예요. 다른 단자를 눌러요" : "이미 이어진 단자예요");
+    if (same || dup) return sfx.warn(), say(same ? "같은 단자입니다. 다른 단자를 누릅니다" : "이미 이어진 단자입니다");
     const id = `w${seq.current++}`;
     edit({ ...c, wires: [...c.wires, { id, a: from, b: to, routed: true }] }, `${from.p}–${to.p} 잇기`);
   };
@@ -592,7 +592,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const catalog = CATALOG.map((g) => ({ ...g, items: g.items.filter((e) => !qq || e.name.includes(qq) || g.cat.includes(qq)) })).filter((g) => g.items.length);
 
   return (
-    <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[208px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-[1600px] gap-4 px-(--page-edge) py-4 lg:grid-cols-[208px_minmax(0,1fr)]">
       {/* ── 왼쪽: 부품 ── */}
       <aside className="flex flex-col self-start rounded-md border border-line bg-surface lg:row-span-2">
         <div className="border-b border-line px-4 py-3">
@@ -635,7 +635,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               </ul>
             </details>
           ))}
-          {!catalog.length && <p className="px-2 py-3 text-caption text-ink-3">“{query}”에 맞는 부품이 없어요.</p>}
+          {!catalog.length && <p className="px-2 py-3 text-caption text-ink-3">“{query}”에 맞는 부품이 없습니다.</p>}
         </div>
         <div className="mt-auto border-t border-line px-4 py-3">
           <p className="text-caption font-semibold text-ink-2">{preset ? "처음 상태로" : "예제 회로"}</p>
@@ -667,8 +667,10 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               <PanelButton code="PB1" label="실행" color="green" pressed={lab.power} onClick={() => run(true)} />
               <PanelButton code="PB2" label="정지" color="red" pressed={!lab.power} onClick={() => run(false)} />
               <span className="mx-1 h-12 w-px bg-line-strong" />
-              <PilotLamp code="RL" label="빨강" color="red" on={lab.power} />
-              <PilotLamp code="GL" label="초록" color="green" on={!lab.power} />
+              {(() => {
+                const light = c.parts.find((p) => p.type === "led") ?? c.parts.find((p) => p.type === "lamp");
+                return <LedIndicator code={light?.id ?? "LED"} on={!!light && lab.power && (r.brightness[light.id] ?? 0) > 0.25} />;
+              })()}
             </div>
             <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="편집 도구">
               <ToolButton label="되돌리기" keys="⌘Z" onClick={undo} disabled={!past.length} icon="M7 7 3 11l4 4M3 11h11a5 5 0 0 1 0 10h-3" />
@@ -702,8 +704,8 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                 <span className="ml-1 text-lead text-ink-3">V</span>
               </span>
               <span className="min-w-0 flex-1 text-caption text-ink-2">
-                <b className="text-ink">점검할 때 쓰는 도구예요.</b> 두 단자에 빨강, 검정 리드를 대면 그 사이 전압이 나와요.{" "}
-                {!lab.power ? "PB1을 누른 뒤에 재요." : !probe.red ? "빨강 리드를 댈 단자를 눌러요." : !probe.black ? "검정 리드를 댈 단자를 눌러요." : `빨강 ${probe.red.replace(".", " ")}, 검정 ${probe.black.replace(".", " ")}`}
+                <b className="text-ink">점검할 때 쓰는 도구입니다.</b> 두 단자에 빨강, 검정 리드를 대면 그 사이 전압이 나옵니다.{" "}
+                {!lab.power ? "PB1을 누른 뒤에 잽니다." : !probe.red ? "빨강 리드를 댈 단자를 누릅니다." : !probe.black ? "검정 리드를 댈 단자를 누릅니다." : `빨강 ${probe.red.replace(".", " ")}, 검정 ${probe.black.replace(".", " ")}`}
               </span>
             </div>
           )}
@@ -723,7 +725,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                 setPending(null);
               }}
               role="application"
-              aria-label="회로 도면. 부품을 끌어 옮기고, 단자를 누른 뒤 다른 단자를 누르면 전선이 이어져요."
+              aria-label="회로 도면. 부품을 끌어 옮기고, 단자를 누른 뒤 다른 단자를 누르면 전선이 이어집니다."
             >
               <defs>
                 <marker id="sim-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -819,7 +821,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                         transform={`translate(${p.x} ${p.y + (vertical ? 0 : 48)}) ${vertical ? "translate(50 0)" : ""}`}
                         className="cursor-pointer"
                         role="button"
-                        aria-label={`${p.id} 누름 버튼, 누르는 동안만 이어져요`}
+                        aria-label={`${p.id} 누름 버튼, 누르는 동안만 이어집니다`}
                         onPointerDown={(e) => (e.stopPropagation(), pushDown(p.id, true))}
                       >
                         <circle r={13} fill={v("surface")} stroke={v("line-strong")} strokeWidth={2} />
@@ -899,7 +901,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
 
               {!c.parts.length && (
                 <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="15" fill={v("ink-3")}>
-                  왼쪽에서 부품을 고르거나 숫자 1~8을 눌러 보세요
+                  왼쪽에서 부품을 고르거나 숫자 1~8을 눌러 보십시오
                 </text>
               )}
             </svg>
@@ -949,7 +951,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
         </div>
 
         {/* 전 vs 후 비교 */}
-        <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했어요")) : say("PB1을 누른 뒤에 기억할 수 있어요"))} fmtI={fmtI} />
+        <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했습니다")) : say("PB1을 누른 뒤에 기억할 수 있습니다"))} fmtI={fmtI} />
       </main>
 
       {/* ── 아래: 고른 것 · 진단 · 잇는 법 ── */}
@@ -957,7 +959,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
         <div className="rounded-md border border-line bg-surface">
           <div className="border-b border-line px-4 py-3 text-body font-bold">고른 것</div>
           <div className="flex flex-col gap-3 p-4">
-            {!sel && <p className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있어요. 바꾸면 전원이 먼저 꺼지고, PB1을 다시 눌러야 흘러요.</p>}
+            {!sel && <p className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있습니다. 바꾸면 전원이 먼저 꺼지고, PB1을 다시 눌러야 흐릅니다.</p>}
             {selPart && (
               <>
                 <div className="flex items-center gap-3">
@@ -1034,8 +1036,8 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
 
         <div className="rounded-md border border-line bg-surface px-4 py-3 text-caption text-ink-2">
           <p className="font-semibold text-ink">잇는 법</p>
-          <p className="mt-1">단자 동그라미를 누르고, 이을 다른 단자를 누르면 전선이 부품을 피해 90°로 이어져요. 끌어서 놓아도 돼요. 잇는 중에는 점선이 마우스를 따라오고, 빈 곳을 누르거나 Esc를 누르면 취소돼요.</p>
-          <p className="mt-2">빨강 동그라미 + 는 건전지에서 전기가 나가는 쪽, 검정 − 는 돌아오는 쪽이에요. 누름 버튼은 아래 파란 단추를 꾹 누르고 있는 동안만 이어져요.</p>
+          <p className="mt-1">단자 동그라미를 누르고, 이을 다른 단자를 누르면 전선이 부품을 피해 90°로 이어집니다. 끌어서 놓아도 됩니다. 잇는 중에는 점선이 마우스를 따라오고, 빈 곳을 누르거나 Esc를 누르면 취소됩니다.</p>
+          <p className="mt-2">빨강 동그라미 + 는 건전지에서 전기가 나가는 쪽, 검정 − 는 돌아오는 쪽입니다. 누름 버튼은 아래 파란 단추를 꾹 누르고 있는 동안만 이어집니다.</p>
         </div>
       </aside>
     </div>
@@ -1100,7 +1102,7 @@ function Compare({ before, now, ghost, onGhost, onPin, fmtI }: { before: Snap | 
           <h2 id="cmp-title" className="text-body font-bold">
             전 vs 후 비교
           </h2>
-          <p className="text-caption text-ink-3">부품을 바꾸기 직전에 돌던 값이 ‘아까’로 남아요. 바꾼 뒤 PB1을 누르면 ‘지금’과 나란히 비교돼요.</p>
+          <p className="text-caption text-ink-3">부품을 바꾸기 직전에 돌던 값이 ‘아까’로 남습니다. 바꾼 뒤 PB1을 누르면 ‘지금’과 나란히 비교됩니다.</p>
         </div>
         <div className="flex gap-1.5">
           <button onClick={onGhost} disabled={!before} aria-pressed={ghost} className={`${ghost ? btn.primary : btn.secondary} v-press h-8 px-3 text-caption disabled:opacity-40`}>
@@ -1125,9 +1127,9 @@ function Compare({ before, now, ghost, onGhost, onPin, fmtI }: { before: Snap | 
                 <span className="num text-title font-semibold text-ink">{row.b !== null ? row.fmt(row.b) : "—"}</span>
               </div>
               <p className={`mt-1 text-caption font-semibold ${delta === null ? "text-ink-3" : Math.abs(delta) < 0.5 ? "text-ink-3" : delta > 0 ? "text-primary" : "text-ink-2"}`}>
-                {delta === null ? (before ? "PB1을 누르면 비교돼요" : "아직 ‘아까’ 값이 없어요") : Math.abs(delta) < 0.5 ? "그대로예요" : (
+                {delta === null ? (before ? "PB1을 누르면 비교됩니다" : "아직 ‘아까’ 값이 없습니다") : Math.abs(delta) < 0.5 ? "그대로입니다" : (
                   <>
-                    {delta > 0 ? "▲" : "▼"} <span className="num">{Math.abs(delta).toFixed(0)}%</span> {delta > 0 ? "늘었어요" : "줄었어요"}
+                    {delta > 0 ? "▲" : "▼"} <span className="num">{Math.abs(delta).toFixed(0)}%</span> {delta > 0 ? "늘었습니다" : "줄었습니다"}
                   </>
                 )}
               </p>

@@ -80,19 +80,29 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-body: 15px;
-  --text-body--line-height: 22px;
+  --text-body--line-height: 1.65;
   --text-lead: 16px;
-  --text-lead--line-height: 24px;
+  --text-lead--line-height: 1.7;
   --text-title: 20px;
-  --text-title--line-height: 28px;
-  --text-display: 30px;
-  --text-display--line-height: 38px;
+  --text-title--line-height: 1.35;
+  --text-display: clamp(1.5rem, calc(1.5rem + (100vw - 24.375rem) * 0.012), 1.875rem);
+  --text-display--line-height: 1.25;
+  --text-hero: clamp(2rem, calc(2rem + (100vw - 24.375rem) * 0.03), 3rem);
+  --text-hero--line-height: 1.18;
 
   /* 모서리와 그림자 */
   --radius-sm: 2px;
   --radius-md: 4px;
   --shadow-panel: 0 2px 6px rgb(17 17 16 / 0.08), 0 1px 0 #111110;
   --shadow-breaker: 2px 2px 0 #111110;
+}
+
+/* 화면 양옆 여백과 구역 간격 (Volume. 1 레이아웃 토큰, 여백은 넉넉하게) */
+:root {
+  --page-edge: clamp(20px, 4vw, 64px);
+  --section-pad-y: clamp(56px, 6vw, 96px);
+  --gap-head-body: clamp(24px, 2.5vw, 36px);
+  --gap-body-content: clamp(40px, 4vw, 56px);
 }
 
 /* Volume. 1 미세 망점(4px 격자 1px 점) */
@@ -467,3 +477,40 @@ body {
 }
 .v-heatwave { animation: v-heatwave 1.2s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .v-heatwave { animation: none; } }
+
+/* ===== Volume. 1 전선 띠 (design-system styles.css 그대로) ===== */
+.wire-ambient {
+  position: relative;
+  width: 100%;
+  height: clamp(84px, 8.5vw, 128px);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  color: var(--color-ink);
+}
+.wire-ambient.is-hero { height: clamp(48px, 4.5vw, 68px); }
+.wire-ambient-svg { width: 100%; height: 76px; display: block; overflow: visible; }
+.wire-ambient.is-hero .wire-ambient-svg { height: 48px; }
+.wire-ambient-main { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.14; }
+.wire-ambient-return { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 5; fill: none; opacity: 0.077; }
+.wire-ambient-pulse { stroke: var(--color-accent); stroke-width: 2.5; fill: none; opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) {
+  .wire-ambient-pulse { stroke-dasharray: 42 360; animation: ambient-wire-flow 5.5s linear infinite; }
+}
+@keyframes ambient-wire-flow { from { stroke-dashoffset: 402; } to { stroke-dashoffset: 0; } }
+.wire-ambient-badge {
+  position: absolute; top: 50%; right: var(--page-edge); transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 10px; padding: 2px 8px; opacity: 0.34;
+  background-color: inherit;
+}
+.wire-ambient-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+.wire-ambient.is-dark { color: #f4f4f2; }
+.wire-ambient.is-dark .wire-ambient-main { opacity: 0.22; }
+@media (max-width: 640px) { .wire-ambient-badge { display: none; } }
+
+/* 구역 번호 칩 (먹색 바탕, 레몬 숫자) */
+.v1-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 26px; padding: 0 8px; background: var(--color-ink); color: var(--color-accent); font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+.v1-tag { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--color-line-strong); background: var(--color-surface); padding: 4px 10px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--color-ink); }
+.v1-tag::before { content: ""; width: 8px; height: 8px; border-radius: 9999px; background: var(--color-accent); border: 1.5px solid var(--color-ink); }

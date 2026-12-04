@@ -17,7 +17,7 @@ function Box({ title, count, children, href, empty }: { title: string; count: st
         <span className="text-body font-semibold">{title}</span>
         <span className="num text-caption text-ink-3">{count}</span>
       </div>
-      <div className="flex-1 p-4">{empty ? <p className="text-body text-ink-3">아직 없어요.</p> : children}</div>
+      <div className="flex-1 p-4">{empty ? <p className="text-body text-ink-3">아직 없습니다.</p> : children}</div>
       <div className="border-t border-line px-4 py-2.5">
         <Link href={href} className="text-caption font-semibold text-primary hover:underline">
           하러 가기 →
@@ -32,7 +32,7 @@ export default function MeView() {
   const [ask, setAsk] = useState(false);
   const done = STEPS.filter((s) => isDone(s, p)).length;
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-(--page-edge) py-6">
       <ol className="grid gap-2 sm:grid-cols-5">
         {STEPS.map((s) => {
           const c = s.count(p);
@@ -59,7 +59,7 @@ export default function MeView() {
         })}
       </ol>
       <p className="text-body text-ink-2">
-        다섯 단계 중 <b className="num text-ink">{done}</b>단계를 끝냈어요.
+        다섯 단계 중 <b className="num text-ink">{done}</b>단계를 끝냈습니다.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -75,7 +75,7 @@ export default function MeView() {
         </Box>
         <Box title="회로 만들기" count={`${p.builds}번 켬`} href="/build" empty={!p.builds}>
           <p className="text-body text-ink-2">
-            직접 이은 회로로 불을 <b className="num text-ink">{p.builds}</b>번 켰어요. 만든 회로는 이 브라우저에 저장돼 있어서 회로 만들기에 다시 가면 이어서 할 수 있어요.
+            직접 이은 회로로 불을 <b className="num text-ink">{p.builds}</b>번 켰습니다. 만든 회로는 이 브라우저에 저장돼 있어서 회로 만들기에 다시 가면 이어서 할 수 있습니다.
           </p>
         </Box>
         <Box title="끝낸 회로도" count={`${p.diagrams.length}/${DIAGRAMS.length}`} href="/learn" empty={!p.diagrams.length}>
@@ -103,7 +103,7 @@ export default function MeView() {
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
             <p className="text-title font-bold">실수 노트</p>
-            <p className="text-caption text-ink-3">작업판 점검에서 나온 위험이 모여요. 자주 나온 것이 위에 와요.</p>
+            <p className="text-caption text-ink-3">작업판 점검에서 나온 위험이 모입니다. 자주 나온 것이 위에 옵니다.</p>
           </div>
           {p.mistakes.length > 0 && (
             <button onClick={() => progress.clearMistakes()} className={btn.ghost}>
@@ -128,11 +128,11 @@ export default function MeView() {
           </ul>
         ) : (
           <p className="px-4 py-6 text-body text-ink-3">
-            아직 기록이 없어요.{" "}
+            아직 기록이 없습니다.{" "}
             <Link href="/safety#board" className="font-semibold text-primary hover:underline">
               안전 실습 작업판
             </Link>
-            에서 점검하다 위험한 연결이 생기면 여기에 모여요.
+            에서 점검하다 위험한 연결이 생기면 여기에 모입니다.
           </p>
         )}
       </section>
@@ -145,10 +145,10 @@ export default function MeView() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface-sunken px-4 py-3">
-        <p className="flex-1 text-caption text-ink-3">기록은 로그인 없이 이 브라우저에만 저장돼요. 다른 기기나 사생활 보호 창에서는 보이지 않아요.</p>
+        <p className="flex-1 text-caption text-ink-3">기록은 로그인 없이 이 브라우저에만 저장됩니다. 다른 기기나 사생활 보호 창에서는 보이지 않습니다.</p>
         {ask ? (
           <span className="flex items-center gap-2">
-            <span className="text-caption font-semibold text-danger-ink">기록을 모두 지울까요? 되돌릴 수 없어요.</span>
+            <span className="text-caption font-semibold text-danger-ink">기록을 모두 지우시겠습니까? 되돌릴 수 없습니다.</span>
             <button
               onClick={() => {
                 try {

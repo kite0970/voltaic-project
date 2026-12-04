@@ -215,11 +215,11 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
       {!exploded && f.short && <Wire points={WIRE_SHORT} color="#ff2bd6" show />}
       {f.hotBattery && <Heat position={[BAT.x + 10, T + 22, BAT.z]} size={90} />}
       {f.hotResistor && <Heat position={[RES.x, T + 8, RES.z]} size={40} />}
-      {done && f.short && <Warn at={[BAT.x, T + 30 + lift, BAT.z]} text="합선! 건전지가 뜨거워요" tone="danger" />}
-      {done && f.burned && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="LED가 탔어요" tone="danger" />}
-      {done && !f.burned && f.reversed && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="거꾸로예요" tone="warn" />}
-      {done && f.noResistor && !f.burned && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 없어요" tone="warn" />}
-      {done && f.hotResistor && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 뜨거워요" tone="danger" />}
+      {done && f.short && <Warn at={[BAT.x, T + 30 + lift, BAT.z]} text="합선. 건전지가 뜨겁습니다" tone="danger" />}
+      {done && f.burned && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="LED가 탔습니다" tone="danger" />}
+      {done && !f.burned && f.reversed && <Warn at={[LED.x, T + 26 + lift, LED.z]} text="거꾸로입니다" tone="warn" />}
+      {done && f.noResistor && !f.burned && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 없습니다" tone="warn" />}
+      {done && f.hotResistor && <Warn at={[RES.x, T + 12 + lift, RES.z]} text="저항이 뜨겁습니다" tone="danger" />}
 
       {!exploded && (
         <>

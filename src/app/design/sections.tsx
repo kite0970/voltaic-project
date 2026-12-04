@@ -385,7 +385,7 @@ export function Board() {
             {showTag && <ProblemTag x={tagAt[top.target][0]} y={tagAt[top.target][1]} tone={top.level as "warn" | "danger"} text={TAG_TEXT[top.code]} pulse={pulse} />}
           </svg>
           <p className="pointer-events-none absolute bottom-[7%] left-[4%] hidden rounded-sm bg-surface/90 px-2 py-1 text-caption text-ink-3 md:block">
-            스위치 손잡이를 눌러 켜고 꺼 보세요
+            스위치 손잡이를 눌러 켜고 꺼 보십시오
           </p>
         </div>
 
@@ -464,9 +464,9 @@ export function Learning() {
   const steps = ["완성 그림 보기", "따라 만들기", "알아보기", "실험하기", "퀴즈"];
   const [picked, setPicked] = useState<number | null>(1);
   const options = [
-    { t: "건전지 + 쪽만 이으면 돼요", ok: false },
-    { t: "한 바퀴 빙 둘러 이어져야 해요", ok: true },
-    { t: "전선이 길수록 잘 흘러요", ok: false },
+    { t: "건전지 + 쪽만 이으면 됩니다", ok: false },
+    { t: "한 바퀴 빙 둘러 이어져야 합니다", ok: true },
+    { t: "전선이 길수록 잘 흐릅니다", ok: false },
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -485,12 +485,12 @@ export function Learning() {
           ))}
         </ol>
         <div className="mt-5 rounded-md border border-line bg-surface-sunken p-4">
-          <p className="text-lead font-bold">저항은 오르막길이에요</p>
-          <p className="mt-1 text-body text-ink-2">전선은 평평한 길이라 전기가 쉽게 지나가요. 저항은 오르막이라 전기가 덜 흘러요.</p>
+          <p className="text-lead font-bold">저항은 오르막길입니다</p>
+          <p className="mt-1 text-body text-ink-2">전선은 평평한 길이라 전기가 쉽게 지나갑니다. 저항은 오르막이라 전기가 덜 흐릅니다.</p>
         </div>
       </Panel>
       <Panel title="퀴즈 (고르면 바로 알려 줌)">
-        <p className="text-lead font-bold">전기가 흐르려면 길이 어떻게 되어야 할까요?</p>
+        <p className="text-lead font-bold">전기가 흐르려면 길이 어떻게 되어야 하시겠습니까?</p>
         <div className="mt-3 flex flex-col gap-2">
           {options.map((o, i) => {
             const chosen = picked === i;
@@ -503,12 +503,12 @@ export function Learning() {
                 }`}
               >
                 {o.t}
-                {chosen && <span className="text-caption font-bold">{o.ok ? "정답" : "다시 골라 보세요"}</span>}
+                {chosen && <span className="text-caption font-bold">{o.ok ? "정답" : "다시 골라 보십시오"}</span>}
               </button>
             );
           })}
         </div>
-        {picked !== null && options[picked].ok && <p className="mt-3 text-body text-ok-ink">맞아요! 한 바퀴 이어진 길을 ‘회로’라고 해요. +15점</p>}
+        {picked !== null && options[picked].ok && <p className="mt-3 text-body text-ok-ink">맞습니다. 한 바퀴 이어진 길을 ‘회로’라고 합니다. +15점</p>}
       </Panel>
     </div>
   );
@@ -584,8 +584,8 @@ export const SYMBOLS = [
   { name: "건전지", code: "BT", mean: "전기를 밀어 보내는 통. 긴 쪽이 +", art: "battery", id: "battery_9v" },
   { name: "스위치", code: "SW", mean: "길을 열고 닫는 문", art: "switch", id: "slideSwitch" },
   { name: "저항", code: "R", mean: "전기가 덜 흐르게 막는 부품", art: "resistor", id: "resistor" },
-  { name: "꼬마전구", code: "L", mean: "전기를 받으면 빛나요", art: "lamp", id: "lamp" },
-  { name: "LED", code: "LED", mean: "한쪽으로만 전기를 받아 빛나요", art: "led", id: "led" },
+  { name: "꼬마전구", code: "L", mean: "전기를 받으면 빛납니다", art: "lamp", id: "lamp" },
+  { name: "LED", code: "LED", mean: "한쪽으로만 전기를 받아 빛납니다", art: "led", id: "led" },
 ] as const;
 
 export function Sym({ kind }: { kind: (typeof SYMBOLS)[number]["art"] }) {
@@ -681,7 +681,7 @@ export function Schematic() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-caption text-ink-3">회로도 위 영어 기호(BT1, SW1)는 부품 번호예요. 한글 이름을 먼저, 번호는 작게 같이 씁니다.</p>
+        <p className="mt-2 text-caption text-ink-3">회로도 위 영어 기호(BT1, SW1)는 부품 번호입니다. 한글 이름을 먼저, 번호는 작게 같이 씁니다.</p>
       </Panel>
     </div>
   );
@@ -710,7 +710,7 @@ export function Assembly() {
         <div className="h-[380px]">
           <PartViewer3D id={model} autoRotate={spin} />
         </div>
-        <p className="border-t border-line px-4 py-2 text-caption text-ink-3">끌어서 돌리고, 휠로 확대해요. VR 실험실에서 쓰는 모델과 같은 파일이에요.</p>
+        <p className="border-t border-line px-4 py-2 text-caption text-ink-3">끌어서 돌리고, 휠로 확대합니다. VR 실험실에서 쓰는 모델과 같은 파일입니다.</p>
       </div>
       <div className="rounded-md border border-line bg-surface">
         <div className="flex items-baseline justify-between border-b border-line px-4 py-2.5">
@@ -737,13 +737,13 @@ export function Assembly() {
 }
 
 export const PRINT_STEPS = [
-  { title: "받침판 확인", hint: "출력한 받침판의 홈 네 곳을 확인해요." },
-  { title: "건전지 넣기", hint: "+ 단자가 오른쪽을 보게 눕혀 넣어요." },
-  { title: "스위치 끼우기", hint: "꺼짐 쪽으로 밀어 둔 채 끼워요." },
-  { title: "저항 올리기", hint: "받침 두 개 위에 걸쳐 올려요. 방향은 상관없어요." },
-  { title: "LED 꽂기", hint: "긴 다리(+)가 저항 쪽을 보게 꽂아요." },
-  { title: "전선 잇기", hint: "+ 에서 출발해 한 바퀴 돌아 − 로 와요." },
-  { title: "켜서 검사", hint: "실수를 넣어 보고 위험한지 확인해요. 통과하면 VR로 가요." },
+  { title: "받침판 확인", hint: "출력한 받침판의 홈 네 곳을 확인합니다." },
+  { title: "건전지 넣기", hint: "+ 단자가 오른쪽을 보게 눕혀 넣습니다." },
+  { title: "스위치 끼우기", hint: "꺼짐 쪽으로 밀어 둔 채 끼웁니다." },
+  { title: "저항 올리기", hint: "받침 두 개 위에 걸쳐 올립니다. 방향은 상관없습니다." },
+  { title: "LED 꽂기", hint: "긴 다리(+)가 저항 쪽을 보게 꽂습니다." },
+  { title: "전선 잇기", hint: "+ 에서 출발해 한 바퀴 돌아 − 로 옵니다." },
+  { title: "켜서 검사", hint: "실수를 넣어 보고 위험한지 확인합니다. 통과하면 VR로 갑니다." },
 ];
 
 export function PrintBuild({ onDone, finalHint, real }: { onDone?: () => void; finalHint?: string; real?: boolean } = {}) {
@@ -808,7 +808,7 @@ export function PrintBuild({ onDone, finalHint, real }: { onDone?: () => void; f
         {step === last ? (
           <div className="flex flex-1 flex-col gap-3 p-3">
             <p className="text-body font-bold">켜서 검사하기</p>
-            <p className="-mt-2 text-caption text-ink-3">{real ? "잘못 끼웠을 때 받침판에서 무슨 일이 생기는지 확인해요. " : "실수를 일부러 넣어 보고, 받침판에서 무슨 일이 생기는지 확인해요. "}{real ? "통과하면 실제로 끼워도 좋아요." : "통과하면 VR 시연이 열려요."}</p>
+            <p className="-mt-2 text-caption text-ink-3">{real ? "잘못 끼웠을 때 받침판에서 무슨 일이 생기는지 확인합니다. " : "실수를 일부러 넣어 보고, 받침판에서 무슨 일이 생기는지 확인합니다. "}{real ? "통과하면 실제로 끼워도 좋습니다." : "통과하면 VR 시연이 열립니다."}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
               <Seg label="건전지" value={cs.volts} options={[3, 9, 12] as const} onChange={(x) => setCheck({ volts: x }, "click")} render={(x) => `${x}V`} />
               <Seg label="저항" value={cs.resistor ? "on" : "off"} options={["on", "off"] as const} onChange={(x) => setCheck({ resistor: x === "on" ? 470 : 0 }, "click")} render={(x) => (x === "on" ? "470Ω" : "빼기")} />
@@ -847,7 +847,7 @@ export function PrintBuild({ onDone, finalHint, real }: { onDone?: () => void; f
               </button>
             )}
             <button className={`${ci[0].level === "ok" ? btn.primary : btn.disabled} v-press mt-auto`} disabled={ci[0].level !== "ok"}>
-              {ci[0].level === "ok" ? (real ? "통과! 이대로 끼우면 안전해요" : "통과! VR에서 시연하기") : real ? "문제를 고치면 통과예요" : "문제를 고치면 VR 시연이 열려요"}
+              {ci[0].level === "ok" ? (real ? "통과. 이대로 끼우면 안전합니다" : "통과. VR에서 시연하기") : real ? "문제를 고치면 통과입니다" : "문제를 고치면 VR 시연이 열립니다"}
             </button>
           </div>
         ) : (
@@ -993,7 +993,7 @@ export function Danger({ onTry }: { onTry?: (id: string) => void } = {}) {
                 </button>
               ) : (
                 <button className={`${btn.disabled} w-full`} disabled>
-                  VR에서만 해 볼 수 있어요
+                  VR에서만 해 볼 수 있습니다
                 </button>
               )}
             </div>
@@ -1039,8 +1039,8 @@ export function VrReady() {
       </Panel>
       <div className="flex flex-col justify-between gap-4 rounded-md border border-line bg-surface p-5">
         <div>
-          <p className="text-title font-bold">거의 다 왔어요</p>
-          <p className="mt-1 text-body text-ink-2">{left}가지만 더 하면 VR 실험실 문이 열려요. 위험한 실수는 여기서 먼저 겪어 보고 들어가요.</p>
+          <p className="text-title font-bold">거의 다 왔습니다</p>
+          <p className="mt-1 text-body text-ink-2">{left}가지만 더 하면 VR 실험실 문이 열립니다. 위험한 실수는 여기서 먼저 겪어 보고 들어갑니다.</p>
         </div>
         <button className={`${btn.disabled} w-full`} disabled>
           VR 실험실 들어가기 / {left}개 남음
@@ -1066,15 +1066,15 @@ export const biggerOhm = (r: Ohms, steps = 1): Ohms => {
 };
 
 export const TAG_TEXT: Record<string, string> = {
-  short: "합선!",
-  burned: "탔어요",
-  "led-reverse": "거꾸로예요",
+  short: "합선.",
+  burned: "탔습니다",
+  "led-reverse": "거꾸로입니다",
   "led-reverse-high": "거꾸로 / 위험",
-  "led-bright": "너무 밝아요",
-  "lamp-bright": "너무 밝아요",
-  "res-burn": "타려고 해요",
-  "res-hot": "뜨거워요",
-  "too-weak": "힘이 모자라요",
+  "led-bright": "너무 밝습니다",
+  "lamp-bright": "너무 밝습니다",
+  "res-burn": "타려고 합니다",
+  "res-hot": "뜨겁습니다",
+  "too-weak": "힘이 모자랍니다",
 };
 
 export const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;

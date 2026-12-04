@@ -12,6 +12,8 @@ import { useProgress, type Progress } from "./progress";
 import { DIAGRAMS, initialOn, run } from "./learn/diagrams";
 import { OBJECTS } from "./objects";
 import { LiveDiagram } from "./learn/LiveDiagram";
+import { HeroBench } from "./HeroBench";
+import { WireBand } from "./WireBand";
 
 const PartStage3D = dynamic(() => import("./parts/PartStage3D"), {
   ssr: false,
@@ -20,11 +22,11 @@ const PartStage3D = dynamic(() => import("./parts/PartStage3D"), {
 
 /* 단계마다: 여기서 하는 일 세 줄 */
 const DOES: Record<number, string[]> = {
-  1: ["필수 부품 5가지를 3D로 돌려 보며 생김새를 익혀요", "점선 동그라미를 누르면 단자, 다리가 무엇인지 알려 줘요", "부품마다 회로도에서 쓰는 기호를 같이 익혀요"],
-  2: ["부품을 판 위에 놓고 단자끼리 전선으로 이어요", "PB1을 누르면 실제로 계산한 전류가 흘러요", "틀리면 왜 안 되는지, 어떻게 고치는지 바로 알려 줘요"],
-  3: ["부품 대신 기호로 그린 회로도를 읽어요", "스위치를 누르면 접점이 닫히고 전류 점이 흘러요", "직렬, 병렬, 누름 버튼까지 하나씩 해 봐요"],
-  4: ["손전등, 도어락, 선풍기처럼 만들 사물을 먼저 골라요", "그 사물의 회로를 작업판에서 켜 보며 점검해요", "위험한 연결이 생기면 원인과 위험도를 바로 알려 줘요"],
-  5: ["PLA 받침판에 부품을 끼우는 순서를 3D로 봐요", "고른 사물의 실물 배선도를 보고 인쇄해요", "점검표를 모두 O로 채우면 장바구니가 열려요"],
+  1: ["필수 부품 5가지를 3D로 돌려 보며 생김새를 익힙니다", "점선 동그라미를 누르면 단자, 다리가 무엇인지 알려 줍니다", "부품마다 회로도에서 쓰는 기호를 같이 익힙니다"],
+  2: ["부품을 판 위에 놓고 단자끼리 전선으로 잇습니다", "PB1을 누르면 실제로 계산한 전류가 흐릅니다", "틀리면 왜 안 되는지, 어떻게 고치는지 바로 알려 줍니다"],
+  3: ["부품 대신 기호로 그린 회로도를 읽습니다", "스위치를 누르면 접점이 닫히고 전류 점이 흐릅니다", "직렬, 병렬, 누름 버튼까지 하나씩 해 봅니다"],
+  4: ["손전등, 도어락, 선풍기처럼 만들 사물을 먼저 고릅니다", "그 사물의 회로를 작업판에서 켜 보며 점검합니다", "위험한 연결이 생기면 원인과 위험도를 바로 알려 줍니다"],
+  5: ["PLA 받침판에 부품을 끼우는 순서를 3D로 봅니다", "고른 사물의 실물 배선도를 보고 인쇄합니다", "점검표를 모두 O로 채우면 장바구니가 열립니다"],
 };
 
 function Bar({ done, of }: { done: number; of: number }) {
@@ -110,7 +112,7 @@ function DiagramPreview() {
         onPress={() => {}}
       />
       <p className="border-t border-line bg-surface px-3 py-2 text-caption text-ink-2">
-        <b className="text-ink">눌러 보세요.</b> 위쪽 스위치 SW1을 누르면 길이 이어지고 노란 전류 점이 흘러요.
+        <b className="text-ink">눌러 보십시오.</b> 위쪽 스위치 SW1을 누르면 길이 이어지고 노란 전류 점이 흐릅니다.
       </p>
     </div>
   );
@@ -246,33 +248,54 @@ export default function Home() {
 
   return (
     <div>
-      {/* 맨 위: 순서 안내 */}
-      <section className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-[1440px] px-4 pb-5 pt-8 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-caption font-semibold text-ink-3">배우는 순서</p>
-              <h1 className="mt-1 text-display font-bold tracking-[-0.02em]">전기 회로를 5단계로 배워요</h1>
-              <p className="mt-1 max-w-[680px] text-body text-ink-2">
-                부품 알기, 회로 만들기, 회로도 읽기, 안전 실습, 실물 제작 전 점검 순서로 해요. 한 일은 이 브라우저에 저장돼서 다음에 와도 이어서 할 수 있어요.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="num text-caption text-ink-3">{doneCount}/5 단계 끝냄</span>
+      {/* 맨 위: Volume. 1 히어로. 왼쪽 소개, 오른쪽 실시간 회로 테스트판 */}
+      <section className="border-b border-line bg-surface bg-[image:var(--raster-tone)]">
+        <WireBand bus={0} hero />
+        <div className="mx-auto grid max-w-[1440px] items-start gap-12 px-(--page-edge) pb-16 pt-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <div className="flex flex-col">
+            <span className="v1-tag self-start">VOL1 / 처음 배우는 전기 회로</span>
+            <h1 className="mt-6 text-hero font-bold [text-wrap:balance]">
+              부품부터 실물까지
+              <br />
+              <mark className="bg-accent px-1.5 text-ink">다섯 단계</mark>로 배우는
+              <br />
+              전기 회로
+            </h1>
+            <p className="mt-(--gap-head-body) max-w-[520px] text-lead text-ink-2">
+              Volume. 1은 전기 회로를 처음 배우는 사람을 위한 연습 사이트입니다. 부품을 익히고, 직접 이어 보고, 회로도를 읽은 뒤, 만들기 전에 안전하게 점검합니다.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               {next ? (
                 <Link href={next.href} className={btn.primary}>
-                  {p.parts.length || p.builds || p.diagrams.length ? `${next.no}단계 ${next.label} 이어서 하기` : "1단계 부품부터 시작하기"} →
+                  <span className="h-2 w-2 rounded-full border-[1.5px] border-ink" />
+                  {p.parts.length || p.builds || p.diagrams.length ? `${next.no}단계 ${next.label} 이어서 하기` : "1단계 부품부터 시작하기"}
                 </Link>
               ) : (
                 <Link href="/me" className={btn.primary}>
-                  내 기록 보기 →
+                  내 기록 보기
                 </Link>
               )}
+              <Link href="/build" className={btn.secondary}>
+                회로 만들기 바로 가기
+              </Link>
             </div>
+            <dl className="mt-12 grid grid-cols-3 border border-line bg-surface">
+              {[
+                ["진행 상황", `${doneCount}/5 단계`],
+                ["기록 저장", "이 브라우저"],
+                ["이용 대상", "전기 회로 입문자"],
+              ].map(([k, val]) => (
+                <div key={k} className="border-l border-line px-4 py-3 first:border-l-0">
+                  <dt className="text-caption text-ink-3">{k}</dt>
+                  <dd className="num mt-1 text-body font-bold">{val}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+          <HeroBench />
         </div>
         <nav aria-label="단계 바로가기" ref={tilesRef}>
-          <ol className="mx-auto flex max-w-[1440px] gap-3 overflow-x-auto px-4 pb-6 sm:px-6">
+          <ol className="mx-auto flex max-w-[1440px] gap-3 overflow-x-auto px-(--page-edge) pb-6">
             {STEPS.map((s) => (
               <li key={s.no} className="flex flex-1">
                 <StepCard s={s} p={p} cur={next?.no === s.no} here={here === s.no} onJump={() => jump(s.no)} />
@@ -284,7 +307,7 @@ export default function Home() {
 
       {/* 내려가면 위에 붙는 작은 단계 줄: 지금 어느 단계를 보고 있는지 */}
       <div className={`sticky top-16 z-20 border-b border-line bg-surface/95 backdrop-blur transition-opacity ${tilesGone ? "opacity-100" : "pointer-events-none h-0 overflow-hidden border-0 opacity-0"}`} aria-hidden={!tilesGone}>
-        <ol className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 py-2 sm:px-6">
+        <ol className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-(--page-edge) py-2">
           {STEPS.map((s, i) => (
             <li key={s.no} className="flex items-center gap-1">
               {i > 0 && <span className="h-px w-5 bg-line-strong" />}
@@ -306,7 +329,7 @@ export default function Home() {
           const cur = next?.no === s.no;
           return (
             <section key={s.no} id={`step-${s.no}`} className={`scroll-mt-[120px] border-b-2 border-line-strong ${i % 2 ? "bg-paper" : "bg-surface"}`}>
-              <div className="mx-auto grid min-h-[620px] max-w-[1440px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+              <div className="mx-auto grid min-h-[620px] max-w-[1440px] items-center gap-10 px-(--page-edge) py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-4">
                     <span className={`num flex h-16 w-16 items-center justify-center rounded-md text-[30px] font-extrabold ${done ? "bg-ok text-white" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line-strong"}`}>
@@ -373,12 +396,12 @@ export default function Home() {
           );
         })}
 
-        <section className="mx-auto mb-12 mt-10 grid w-full max-w-[1440px] gap-4 px-4 sm:px-6 md:grid-cols-2">
+        <section className="mx-auto mb-12 mt-10 grid w-full max-w-[1440px] gap-4 px-(--page-edge) md:grid-cols-2">
           <Link href={EXTRA.href} className="group flex items-center justify-between gap-4 rounded-md border border-line bg-surface px-5 py-4 transition hover:border-primary-hover">
             <div>
               <p className="text-caption font-semibold text-ink-3">5단계를 다 마쳤다면</p>
               <p className="text-lead font-bold group-hover:text-primary">{EXTRA.label} 실기 회로</p>
-              <p className="text-body text-ink-2">시험판을 조작하면 시퀀스 회로도 위로 전류가 흐르고 접점이 붙어요.</p>
+              <p className="text-body text-ink-2">시험판을 조작하면 시퀀스 회로도 위로 전류가 흐르고 접점이 붙습니다.</p>
             </div>
             <span className="text-primary">→</span>
           </Link>
@@ -386,7 +409,7 @@ export default function Home() {
             <div>
               <p className="text-caption font-semibold text-ink-3">내가 한 것</p>
               <p className="text-lead font-bold group-hover:text-primary">내 기록</p>
-              <p className="text-body text-ink-2">살펴본 부품, 끝낸 회로도, 해 본 위험 실수를 한눈에 봐요.</p>
+              <p className="text-body text-ink-2">살펴본 부품, 끝낸 회로도, 해 본 위험 실수를 한눈에 봅니다.</p>
             </div>
             <span className="text-primary">→</span>
           </Link>

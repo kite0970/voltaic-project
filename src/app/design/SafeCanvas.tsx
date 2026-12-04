@@ -19,7 +19,7 @@ function hasWebGL() {
 function Fallback() {
   return (
     <div className="flex h-full w-full items-center justify-center bg-surface-sunken p-4 text-center text-caption text-ink-3">
-      이 브라우저에서는 3D 화면을 그릴 수 없어요
+      이 브라우저에서는 3D 화면을 그릴 수 없습니다
     </div>
   );
 }

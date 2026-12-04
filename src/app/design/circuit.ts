@@ -173,8 +173,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "burned",
-      title: `${loadName(s)}가 타 버렸어요.`,
-      why: "한 번 탄 부품은 안이 끊어져서 다시 켜지지 않아요. 그래서 지금은 전기가 흐르지 않아요.",
+      title: `${loadName(s)}가 타 버렸습니다.`,
+      why: "한 번 탄 부품은 안이 끊어져서 다시 켜지지 않습니다. 그래서 지금은 전기가 흐르지 않습니다.",
       todo: `새 ${loadName(s)}로 바꾸기`,
       target: "load",
     });
@@ -183,8 +183,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "short",
-      title: "합선이에요! 건전지가 뜨거워져요.",
-      why: `+ 와 − 가 부품 없이 바로 이어져서 ${fmtA(r.iShort)}나 한꺼번에 흘러요. 실제라면 건전지가 부풀거나 터질 수 있어요.`,
+      title: "합선이 발생했습니다. 전원부 과열 위험이 있습니다.",
+      why: `+ 와 − 가 부품 없이 바로 이어져서 ${fmtA(r.iShort)}나 한꺼번에 흐릅니다. 실제라면 건전지가 부풀거나 터질 수 있습니다.`,
       todo: "빨간 합선 전선 빼기",
       target: "short",
     });
@@ -193,8 +193,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "led-reverse-high",
-      title: "LED가 거꾸로인데 전압이 너무 세요.",
-      why: `LED는 거꾸로는 ${LED_MAX_REVERSE}V까지만 견뎌요. 지금 ${fmtV(r.vLoad)}가 거꾸로 걸려서 망가질 수 있어요.`,
+      title: "LED가 거꾸로 연결되어 역전압이 너무 높습니다.",
+      why: `LED는 거꾸로는 ${LED_MAX_REVERSE}V까지만 견딥니다. 지금 ${fmtV(r.vLoad)}가 거꾸로 걸려서 망가질 수 있습니다.`,
       todo: "LED 돌려 꽂기",
       target: "load",
     });
@@ -202,8 +202,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "warn",
       code: "led-reverse",
-      title: "LED가 거꾸로 꽂혔어요.",
-      why: "LED는 긴 다리(+) 쪽으로만 전기를 받아요. 거꾸로면 불이 안 켜져요.",
+      title: "LED가 거꾸로 꽂혔습니다.",
+      why: "LED는 긴 다리(+) 쪽으로만 전기를 받습니다. 거꾸로면 불이 안 켜집니다.",
       todo: "LED 돌려 꽂기",
       target: "load",
     });
@@ -212,8 +212,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "led-burn",
-      title: "LED가 타 버려요!",
-      why: `LED는 20mA 정도가 알맞은데 지금 ${fmtmA(r.iLoad)}가 흘러요. ${s.resistor ? "저항이 너무 작아요." : "전기를 줄여 줄 저항이 없어요."}`,
+      title: "과전류로 인해 LED가 손상되었습니다.",
+      why: `LED는 20mA 정도가 알맞은데 지금 ${fmtmA(r.iLoad)}가 흐릅니다. ${s.resistor ? "저항이 너무 작습니다." : "전기를 줄여 줄 저항이 없습니다."}`,
       todo: s.resistor ? "더 큰 저항으로 바꾸기" : "저항 끼우기",
       target: "load",
       burns: true,
@@ -222,8 +222,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "warn",
       code: "led-bright",
-      title: "LED가 너무 밝아요.",
-      why: `알맞은 양(20mA)보다 많은 ${fmtmA(r.iLoad)}가 흘러요. 오래 켜 두면 빨리 망가져요.`,
+      title: "LED가 너무 밝습니다.",
+      why: `알맞은 양(20mA)보다 많은 ${fmtmA(r.iLoad)}가 흐릅니다. 오래 켜 두면 빨리 망가집니다.`,
       todo: "더 큰 저항으로 바꾸기",
       target: "load",
     });
@@ -232,8 +232,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "lamp-burn",
-      title: "꼬마전구가 끊어져요!",
-      why: `3V짜리 꼬마전구에 ${fmtV(r.vLoad)}가 걸렸어요. 안의 가는 실(필라멘트)이 번쩍하고 끊어져요.`,
+      title: "꼬마전구가 끊어집니다.",
+      why: `3V짜리 꼬마전구에 ${fmtV(r.vLoad)}가 걸렸습니다. 안의 가는 실(필라멘트)이 번쩍하고 끊어집니다.`,
       todo: "건전지를 낮추거나 저항 달기",
       target: "load",
       burns: true,
@@ -242,8 +242,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "warn",
       code: "lamp-bright",
-      title: "꼬마전구가 너무 밝아요.",
-      why: `알맞은 3V보다 높은 ${fmtV(r.vLoad)}가 걸렸어요. 오래 켜면 끊어질 수 있어요.`,
+      title: "꼬마전구가 너무 밝습니다.",
+      why: `알맞은 3V보다 높은 ${fmtV(r.vLoad)}가 걸렸습니다. 오래 켜면 끊어질 수 있습니다.`,
       todo: "건전지를 낮추기",
       target: "load",
     });
@@ -252,8 +252,8 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "danger",
       code: "res-burn",
-      title: "저항이 타려고 해요. 손대지 마세요!",
-      why: `이 저항은 0.25W까지 견디는데 지금 ${fmtW(r.pResistor)}나 열을 내요. 연기가 나고 손을 델 수 있어요.`,
+      title: "저항이 타려고 합니다. 손대지 마십시오.",
+      why: `이 저항은 0.25W까지 견디는데 지금 ${fmtW(r.pResistor)}나 열을 냅니다. 연기가 나고 손을 델 수 있습니다.`,
       todo: "더 큰 저항으로 바꾸기",
       target: "resistor",
     });
@@ -261,27 +261,27 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     out.push({
       level: "warn",
       code: "res-hot",
-      title: "저항이 뜨거워요.",
-      why: `견딜 수 있는 0.25W를 넘는 ${fmtW(r.pResistor)}를 열로 내고 있어요.`,
+      title: "저항이 뜨겁습니다.",
+      why: `견딜 수 있는 0.25W를 넘는 ${fmtW(r.pResistor)}를 열로 내고 있습니다.`,
       todo: "더 큰 저항으로 바꾸기",
       target: "resistor",
     });
   }
   if (!out.length) {
-    if (!s.power) out.push({ level: "info", code: "stopped", title: "전원이 꺼져 있어요.", why: "부품을 바꾸면 안전하게 먼저 꺼져요. PB1을 누르면 회로에 전기가 흘러요.", todo: "PB1 누르기", target: "power" });
-    else if (!s.switchOn) out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있어요.", why: "스위치가 길을 막고 있어서 전기가 못 지나가요.", todo: "스위치 켜기", target: "switch" });
+    if (!s.power) out.push({ level: "info", code: "stopped", title: "전원이 차단된 상태입니다.", why: "부품을 바꾸면 안전을 위해 먼저 차단됩니다. PB1을 눌러 투입하십시오.", todo: "PB1 누르기", target: "power" });
+    else if (!s.switchOn) out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치가 길을 막고 있어서 전기가 못 지나갑니다.", todo: "스위치 켜기", target: "switch" });
     else if (s.load === "led" && r.iLoad < 0.0005)
       out.push({
         level: "warn",
         code: "too-weak",
-        title: "건전지 힘이 모자라요.",
-        why: `LED는 ${LED_VF}V 넘게 밀어 줘야 켜져요. ${s.volts}V로는 ${s.resistor >= 1000 ? "저항까지 커서 " : ""}거의 흐르지 않아요.`,
+        title: "건전지 힘이 모자랍니다.",
+        why: `LED는 ${LED_VF}V 넘게 밀어 줘야 켜집니다. ${s.volts}V로는 ${s.resistor >= 1000 ? "저항까지 커서 " : ""}거의 흐르지 않습니다.`,
         todo: "건전지를 높이기",
         target: "battery",
       });
     else if (r.brightness < 0.25)
-      out.push({ level: "info", code: "dim", title: "켜졌지만 어두워요.", why: `지금 ${fmtmA(r.iLoad)}만 흘러요. 저항을 조금 작게 하면 밝아져요.`, todo: "저항 줄이기", target: "resistor" });
-    else out.push({ level: "ok", code: "ok", title: "완성! 불이 켜졌어요.", why: `${fmtmA(r.iLoad)}가 흘러요. ${loadName(s)}에 딱 맞는 세기예요.`, todo: "다음 수업으로", target: "load" });
+      out.push({ level: "info", code: "dim", title: "켜졌지만 어둡습니다.", why: `지금 ${fmtmA(r.iLoad)}만 흐릅니다. 저항을 조금 작게 하면 밝아집니다.`, todo: "저항 줄이기", target: "resistor" });
+    else out.push({ level: "ok", code: "ok", title: "완성. 불이 켜졌습니다.", why: `${fmtmA(r.iLoad)}가 흐릅니다. ${loadName(s)}에 딱 맞는 세기입니다.`, todo: "다음 수업으로", target: "load" });
   }
   const order: Record<Level, number> = { danger: 0, warn: 1, info: 2, ok: 3 };
   return out.sort((a, b) => order[a.level] - order[b.level]);
@@ -311,8 +311,8 @@ export const SCENARIOS: Scenario[] = [
     part: "battery_9v",
     title: "합선",
     how: "건전지 + 와 − 를 전선으로 바로 잇기",
-    real: "건전지가 뜨거워지고 부풀거나 터질 수 있어요.",
-    fix: "+ 와 − 사이에는 꼭 부품을 넣어요.",
+    real: "건전지가 뜨거워지고 부풀거나 터질 수 있습니다.",
+    fix: "+ 와 − 사이에는 꼭 부품을 넣습니다.",
     setup: { ...DEFAULT_SETUP, short: true },
   },
   {
@@ -320,8 +320,8 @@ export const SCENARIOS: Scenario[] = [
     part: "led",
     title: "저항 없이 LED",
     how: "9V 건전지에 LED만 바로 잇기",
-    real: "LED가 번쩍하고 타서 다시 켜지지 않아요.",
-    fix: "LED 앞에는 꼭 저항(470Ω 정도)을 달아요.",
+    real: "LED가 번쩍하고 타서 다시 켜지지 않습니다.",
+    fix: "LED 앞에는 꼭 저항(470Ω 정도)을 답니다.",
     setup: { ...DEFAULT_SETUP, resistor: 0 },
   },
   {
@@ -329,8 +329,8 @@ export const SCENARIOS: Scenario[] = [
     part: "led",
     title: "LED 거꾸로 + 센 전압",
     how: "LED를 거꾸로 꽂고 9V 잇기",
-    real: "불은 안 켜지고, 거꾸로 받은 센 전압에 LED가 망가질 수 있어요.",
-    fix: "긴 다리(+)가 건전지 + 쪽을 보게 꽂아요.",
+    real: "불은 안 켜지고, 거꾸로 받은 센 전압에 LED가 망가질 수 있습니다.",
+    fix: "긴 다리(+)가 건전지 + 쪽을 보게 꽂습니다.",
     setup: { ...DEFAULT_SETUP, reversed: true },
   },
   {
@@ -338,8 +338,8 @@ export const SCENARIOS: Scenario[] = [
     part: "lamp",
     title: "과전압",
     how: "3V 꼬마전구에 9V 건전지 잇기",
-    real: "필라멘트가 번쩍하고 끊어져요.",
-    fix: "부품에 적힌 전압에 맞는 건전지를 골라요.",
+    real: "필라멘트가 번쩍하고 끊어집니다.",
+    fix: "부품에 적힌 전압에 맞는 건전지를 고릅니다.",
     setup: { ...DEFAULT_SETUP, load: "lamp", resistor: 0 },
   },
   {
@@ -347,8 +347,8 @@ export const SCENARIOS: Scenario[] = [
     part: "resistor",
     title: "저항 과열",
     how: "작은 저항(22Ω)으로 꼬마전구 켜기",
-    real: "저항이 뜨거워져 연기가 나고 손을 델 수 있어요.",
-    fix: "알맞은 크기나 더 센 와트의 저항을 써요.",
+    real: "저항이 뜨거워져 연기가 나고 손을 델 수 있습니다.",
+    fix: "알맞은 크기나 더 센 와트의 저항을 씁니다.",
     setup: { ...DEFAULT_SETUP, load: "lamp", resistor: 22 },
   },
   {
@@ -356,8 +356,8 @@ export const SCENARIOS: Scenario[] = [
     part: "battery_6v",
     title: "센 건전지로 바꾸기",
     how: "LED 회로의 건전지를 12V로 바꾸기 (저항 220Ω)",
-    real: "LED가 너무 밝게 켜지고 금방 망가져요.",
-    fix: "건전지를 올리면 저항도 같이 키워요.",
+    real: "LED가 너무 밝게 켜지고 금방 망가집니다.",
+    fix: "건전지를 올리면 저항도 같이 키웁니다.",
     setup: { ...DEFAULT_SETUP, volts: 12, resistor: 220 },
   },
   {
@@ -365,8 +365,8 @@ export const SCENARIOS: Scenario[] = [
     part: "breaker",
     title: "감전 220V",
     how: "벽 콘센트 전기를 맨손으로 만지기",
-    real: "사람이 크게 다칠 수 있어요. 실제로는 절대 하면 안 돼요.",
-    fix: "콘센트 전기는 VR에서만 배워요.",
+    real: "사람이 크게 다칠 수 있습니다. 실제로는 절대 하면 안 됩니다.",
+    fix: "콘센트 전기는 VR에서만 배웁니다.",
     setup: null,
   },
 ];

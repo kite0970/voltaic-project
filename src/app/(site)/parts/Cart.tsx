@@ -88,7 +88,7 @@ export function Cart({ circuit, title }: { circuit?: FCircuit; title?: string } 
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <div>
         <p className={`mb-3 rounded-sm border-l-4 px-3 py-2 text-body ${mine ? "border-ok bg-ok-soft text-ok-ink" : "border-primary bg-primary-soft text-primary"}`}>
-          {title ? `${title}에 쓴 부품을 그대로 담았어요. 수량을 고르고 쇼핑몰에서 찾아요.` : mine === null ? "회로를 확인하는 중…" : mine ? "회로 만들기에서 만든 회로의 부품을 담았어요. 회로를 고치면 여기도 바뀌어요." : "아직 만든 회로가 없어서 손전등(LED) 회로 준비물을 보여 줘요."}{" "}
+          {title ? `${title}에 쓴 부품을 그대로 담았습니다. 수량을 고르고 쇼핑몰에서 찾습니다.` : mine === null ? "회로를 확인하는 중…" : mine ? "회로 만들기에서 만든 회로의 부품을 담았습니다. 회로를 고치면 여기도 바뀝니다." : "아직 만든 회로가 없어서 손전등(LED) 회로 준비물을 보여 줍니다."}{" "}
           {!title && (
             <Link href="/build" className="font-semibold underline-offset-2 hover:underline">
               회로 만들기로 →
@@ -152,7 +152,7 @@ export function Cart({ circuit, title }: { circuit?: FCircuit; title?: string } 
           <button onClick={print} className={btn.secondary}>
             준비물 목록 PDF로 저장
           </button>
-          <p className="text-caption text-ink-3">값은 대략적인 값이에요. 실제 값은 쇼핑몰에서 확인해요. 부품마다 ‘찾기’를 누르면 그 부품을 검색해요.</p>
+          <p className="text-caption text-ink-3">값은 대략적인 값입니다. 실제 값은 쇼핑몰에서 확인합니다. 부품마다 ‘찾기’를 누르면 그 부품을 검색합니다.</p>
         </div>
       </div>
     </div>
