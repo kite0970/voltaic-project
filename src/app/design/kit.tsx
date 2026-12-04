@@ -330,6 +330,64 @@ export function LedIndicator({ code, on }: { code: string; on: boolean }) {
   );
 }
 
+/** Volume. 1 4종 기하학 상태 아이콘: 성공 원, 경고 삼각형, 위험 팔각형, 정보 원 (색과 모양을 함께 쓴다) */
+export function StatusIcon({ level, size = 18 }: { level: Level; size?: number }) {
+  if (level === "ok")
+    return (
+      <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+        <circle cx="10" cy="10" r="8.5" stroke="#12A150" strokeWidth="2" />
+        <path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  if (level === "warn")
+    return (
+      <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+        <path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M10 7.6V11.6" stroke="#EE7A12" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" />
+      </svg>
+    );
+  if (level === "danger")
+    return (
+      <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+        <polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
+      <circle cx="10" cy="10" r="8.5" stroke="#111315" strokeWidth="2" />
+      <circle cx="10" cy="6.6" r="1.1" fill="#111315" />
+      <path d="M10 9.4V14" stroke="#111315" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const DIAG_HEAD: Record<Level, string> = {
+  danger: "border-danger bg-danger-soft text-danger-ink",
+  warn: "border-warn bg-warn-soft text-warn-ink",
+  ok: "border-ok bg-ok-soft text-ok-ink",
+  info: "border-line-strong bg-surface-sunken text-ink",
+};
+
+/** Volume. 1 진단 카드: 색 머리(아이콘과 제목), 원인 설명, 아래 조치 버튼 */
+export function DiagCard({ level, title, why, todo, action }: { level: Level; title: string; why: string; todo?: string; action?: React.ReactNode }) {
+  return (
+    <article className="flex flex-col border-[1.5px] border-ink bg-surface">
+      <div className={`flex items-center gap-2 border-b-[1.5px] px-4 py-3 text-body font-bold ${DIAG_HEAD[level]}`}>
+        <StatusIcon level={level} />
+        {title}
+      </div>
+      <div className="flex-1 px-4 py-3">
+        <p className="num text-[11px] font-bold tracking-[0.04em] text-ink-3">{level === "ok" ? "RESULT" : "CAUSE"} / 진단 설명</p>
+        <p className="mt-1.5 text-caption leading-5 text-ink-2">{why}</p>
+        {todo && <p className="mt-2 text-caption font-bold text-ink">해결 방법: {todo}</p>}
+      </div>
+      {action && <div className="border-t border-line bg-surface-sunken px-4 py-3">{action}</div>}
+    </article>
+  );
+}
+
 export const SOUND_OF: Record<Level, keyof typeof sfx> = { danger: "danger", warn: "warn", ok: "ok", info: "off" };
 
 export function Seg<T extends string | number>({ label, value, options, onChange, render }: { label: string; value: T; options: readonly T[]; onChange(v: T): void; render?: (v: T) => React.ReactNode }) {

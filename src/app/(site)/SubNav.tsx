@@ -18,22 +18,22 @@ export function SubNav({ tabs }: { tabs: { id: string; label: string }[] }) {
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [tabs]);
+  const ci = Math.max(0, tabs.findIndex((t) => t.id === cur));
   return (
     <nav aria-label="이 페이지 구역" className="sticky top-16 z-20 border-b border-line bg-surface/95 backdrop-blur">
-      <ul className="mx-auto flex h-12 max-w-[1440px] items-stretch gap-1 overflow-x-auto px-(--page-edge)">
+      <ol className="v1-stepper mx-auto max-w-[1440px] overflow-x-auto px-(--page-edge)" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(180px, 280px))` }}>
         {tabs.map((t, i) => (
-          <li key={t.id} className="flex">
-            <a
-              href={`#${t.id}`}
-              aria-current={cur === t.id ? "location" : undefined}
-              className={`flex items-center gap-2 border-b-[3px] px-3 text-body font-semibold transition-colors ${cur === t.id ? "border-primary text-primary" : "border-transparent text-ink-2 hover:text-primary"}`}
-            >
-              <span className={`num flex h-5 w-5 items-center justify-center rounded-sm text-[11px] font-bold ${cur === t.id ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{i + 1}</span>
-              {t.label}
+          <li key={t.id}>
+            <a href={`#${t.id}`} className="v1-step py-2.5" data-state={i < ci ? "done" : i === ci ? "active" : "open"} aria-current={i === ci ? "location" : undefined}>
+              <span className="v1-step-row">
+                <span className="v1-step-circle">{String(i + 1).padStart(2, "0")}</span>
+                <span className="v1-step-trace" />
+              </span>
+              <span className="v1-step-title">{t.label}</span>
             </a>
           </li>
         ))}
-      </ul>
+      </ol>
     </nav>
   );
 }

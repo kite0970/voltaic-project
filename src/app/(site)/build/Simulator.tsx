@@ -7,7 +7,7 @@ import { sfx } from "../../design/sound";
 import { CIRCUIT_KEY, progress } from "../progress";
 import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../../design/wire";
 import { HeatWaves } from "../../design/sections";
-import { Bolts, PanelButton, PartIcon, PartImg, LedIndicator, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
+import { Bolts, DiagCard, PanelButton, PartIcon, PartImg, LedIndicator, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
 
 /**
  * 회로 만들기: 자유 회로도 편집기 + 실행.
@@ -950,6 +950,28 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
           </div>
         </div>
 
+        {/* 진단 카드: 작업판 바로 아래 (Volume. 1 진단 카드) */}
+        {issues.length > 0 && (
+          <section aria-label="진단" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {issues.slice(0, 3).map((i, n) => (
+              <DiagCard
+                key={i.code + n}
+                level={i.level}
+                title={i.title}
+                why={i.why}
+                todo={i.todo || undefined}
+                action={
+                  i.ids.length > 0 && i.level !== "ok" ? (
+                    <button onClick={() => setFocus((f) => !f)} className={`${i.level === "danger" ? btn.danger : btn.secondary} h-9 w-full`}>
+                      {focusOn ? "원인 표시 끄기" : "원인 부품 보기"}
+                    </button>
+                  ) : undefined
+                }
+              />
+            ))}
+          </section>
+        )}
+
         {/* 전 vs 후 비교 */}
         <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했습니다")) : say("PB1을 누른 뒤에 기억할 수 있습니다"))} fmtI={fmtI} />
       </main>
@@ -1014,24 +1036,6 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               </>
             )}
           </div>
-        </div>
-
-        <div className="rounded-md border border-line bg-surface">
-          <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
-            <span className="text-body font-bold">진단</span>
-            <span className="num text-caption text-ink-3">{issues.length}건</span>
-          </div>
-          <ul className="flex flex-col">
-            {issues.map((i, n) => (
-              <li key={i.code + n} className="flex gap-2.5 border-b border-line px-4 py-2.5 last:border-b-0">
-                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${i.level === "danger" ? "bg-danger" : i.level === "warn" ? "bg-warn" : i.level === "ok" ? "bg-ok" : "bg-primary"}`} />
-                <span className="text-caption">
-                  <span className="block text-body font-semibold text-ink">{i.title}</span>
-                  <span className="text-ink-2">{i.why}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="rounded-md border border-line bg-surface px-4 py-3 text-caption text-ink-2">
