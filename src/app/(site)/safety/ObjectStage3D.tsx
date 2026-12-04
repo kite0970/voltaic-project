@@ -119,7 +119,7 @@ export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {
   const m = MODEL[id];
   return (
     <Canvas camera={{ position: [1.1, 0.7, 1.9], fov: 32 }} dpr={[1, 2]}>
-      <color attach="background" args={["#f5f8fc"]} />
+      <color attach="background" args={["#f4f4f2"]} />
       <StudioEnvironment />
       <ambientLight intensity={0.45} />
       <directionalLight position={[3, 5, 3]} intensity={1.5} />

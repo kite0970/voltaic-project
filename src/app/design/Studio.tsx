@@ -94,7 +94,7 @@ function fixNineVolt(mesh: THREE.Mesh) {
 }
 
 /* ── 실제 치수(mm)로 만든 부품 ──────────────────────────────
-   3d-only의 led.glb·resistor.glb는 모양이 거칠어서, 아이콘·작업판에는
+   3d-only의 led.glb, resistor.glb는 모양이 거칠어서, 아이콘, 작업판에는
    5mm LED와 1/4W 저항을 실제 치수대로 다시 만들어 씁니다. */
 
 const BAND_HEX: Record<string, string> = {

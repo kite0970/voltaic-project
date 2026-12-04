@@ -92,7 +92,7 @@ export default function MeView() {
           <ul className="flex flex-col gap-1">
             {SCENARIOS.filter((s) => p.dangers.includes(s.id)).map((s) => (
               <li key={s.id} className="text-body text-ink-2">
-                {s.title} <span className="text-caption text-ink-3">· {s.how}</span>
+                {s.title} <span className="text-caption text-ink-3">{s.how}</span>
               </li>
             ))}
           </ul>
@@ -140,7 +140,7 @@ export default function MeView() {
       <div className="rounded-md border border-line bg-surface px-4 py-3">
         <p className="text-body font-semibold">실물 제작 전 점검</p>
         <p className="mt-1 text-body text-ink-2">
-          받침판 순서 {p.assembly ? "봤음" : "아직"} · 점검표 <span className="num">{CHECK_ITEMS.filter((c) => p.checks.includes(c.id)).length}/{CHECK_ITEMS.length}</span>
+          받침판 순서 {p.assembly ? "봤음" : "아직"} / 점검표 <span className="num">{CHECK_ITEMS.filter((c) => p.checks.includes(c.id)).length}/{CHECK_ITEMS.length}</span>
         </p>
       </div>
 

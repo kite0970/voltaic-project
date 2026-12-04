@@ -18,13 +18,13 @@ function explain(d: Diagram, on: Record<string, boolean>, total: number, bright:
   if (total > 0 && lit.length)
     return {
       tone: "ok" as const,
-      title: `${lit.map((p) => p.code).join(" · ")} 켜짐 · 전기가 한 바퀴 돌고 있어요`,
+      title: `${lit.map((p) => p.code).join(", ")} 켜짐, 전기가 한 바퀴 돌고 있어요`,
       hint: "노란 점이 전류예요. 건전지 + 에서 나와 − 로 돌아가요. 점이 빠를수록 많이 흘러요.",
     };
   const open = d.parts.filter((p) => (p.kind === "switch" || p.kind === "push") && !on[p.id]);
   return {
     tone: "info" as const,
-    title: open.length ? `${open.map((p) => p.code).join(" · ")}이(가) 열려 있어 길이 끊겼어요` : "전기가 흐르지 않아요",
+    title: open.length ? `${open.map((p) => p.code).join(", ")}이(가) 열려 있어 길이 끊겼어요` : "전기가 흐르지 않아요",
     hint: open.some((p) => p.kind === "push") ? "누름 버튼은 꾹 누르고 있는 동안만 닫혀요." : "회로도의 스위치를 눌러 닫아 보세요. 키보드는 Tab으로 고르고 Space로 눌러요.",
   };
 }
@@ -114,7 +114,7 @@ export default function LearnView() {
         </ol>
         <div className="border-t border-line px-4 py-3">
           <Link href="/learn/lessons" className="text-caption font-semibold text-primary hover:underline">
-            더 배우기 · 기초 강의와 실무 도면 →
+            기초 강의와 실무 도면 더 보기 →
           </Link>
         </div>
       </nav>
@@ -172,11 +172,11 @@ export default function LearnView() {
             <p className="text-body font-semibold text-ok-ink">회로도 {d.no}을 다 해 봤어요.</p>
             {next ? (
               <button onClick={() => pick(idx + 1)} className={btn.primary}>
-                다음 회로도 · {next.title} →
+                다음 회로도 {next.title} →
               </button>
             ) : (
               <Link href="/safety" className={btn.primary}>
-                4단계 · 안전 실습으로 →
+                4단계 안전 실습으로 →
               </Link>
             )}
           </div>
@@ -187,7 +187,7 @@ export default function LearnView() {
       <aside className="flex min-w-0 flex-col gap-4 lg:col-span-2 xl:col-span-1">
         <div className="rounded-md border-2 border-primary bg-surface">
           <ol className="grid grid-cols-3 border-b border-line text-center text-caption font-bold">
-            {["1 읽기·예측", "2 눌러 확인", "3 정리"].map((t, i) => (
+            {["1 읽기, 예측", "2 눌러 확인", "3 정리"].map((t, i) => (
               <li key={t} className={`px-1 py-2.5 ${i === stage ? "bg-primary text-primary-ink" : i < stage ? "bg-ok-soft text-ok-ink" : "text-ink-3"}`}>
                 {i < stage ? "✓ " : ""}
                 {t}
@@ -278,7 +278,7 @@ export default function LearnView() {
           <p className="border-t border-line px-4 py-2 text-caption text-ink-3">
             생김새가 헷갈리면{" "}
             <Link href="/parts" className="font-semibold text-primary hover:underline">
-              1단계 · 부품
+              1단계 부품
             </Link>
             에서 다시 봐요.
           </p>
@@ -333,7 +333,7 @@ function SymbolTable({ onClose, first }: { onClose(): void; first: DKind[] }) {
     <div role="dialog" aria-modal="true" aria-label="기호 표" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div className="max-h-[86vh] w-full max-w-[640px] overflow-y-auto rounded-md bg-surface shadow-panel" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 flex items-center justify-between border-b border-line bg-surface px-4 py-3">
-          <p className="text-title font-bold">기호 표 · 실물과 기호</p>
+          <p className="text-title font-bold">실물과 기호 표</p>
           <button onClick={onClose} className={btn.ghost}>
             닫기 Esc
           </button>

@@ -50,7 +50,7 @@ export const CHECKS: { id: string; title: string; how: string; rungs: string[] }
   { id: "seq", title: "3초 뒤 T 8-6이 닫혀 MC2가 붙고 GL이 켜져요", how: "기다리기", rungs: ["r7", "r9"] },
   { id: "stop", title: "PB0을 누르면 모두 멈춰요", how: "운전 중에 PB0", rungs: ["r5"] },
   { id: "auto", title: "자동(A)에서 물이 낮으면 X가 붙어 MC1이 돌아요", how: "셀렉터 A, 수위 낮음", rungs: ["r4", "r6", "r8"] },
-  { id: "trip", title: "EOCR 트립이면 제어가 끊기고 YL·BZ가 번갈아 켜져요", how: "EOCR 트립", rungs: ["r1", "r2", "r3"] },
+  { id: "trip", title: "EOCR 트립이면 제어가 끊기고 YL, BZ가 번갈아 켜져요", how: "EOCR 트립", rungs: ["r1", "r2", "r3"] },
 ];
 
 export function observed(prev: SeqState, next: SeqState, done: Set<string>): Set<string> {

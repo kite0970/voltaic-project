@@ -59,7 +59,7 @@ function Spots({ id, open, onOpen }: { id: string; open: string | null; onOpen(i
 export default function PartStage3D({ id, autoRotate, open, onOpen, onGrab }: { id: string; autoRotate: boolean; open: string | null; onOpen(id: string | null): void; onGrab(): void }) {
   return (
     <Canvas camera={{ position: [0.9, 0.75, 1.4], fov: 30 }} dpr={[1, 2]} onPointerDown={onGrab} onPointerMissed={() => onOpen(null)}>
-      <color attach="background" args={["#f5f8fc"]} />
+      <color attach="background" args={["#f4f4f2"]} />
       <StudioEnvironment />
       <ambientLight intensity={0.3} />
       <directionalLight position={[3, 5, 3]} intensity={1.6} />

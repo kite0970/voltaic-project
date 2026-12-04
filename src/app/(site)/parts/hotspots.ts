@@ -16,7 +16,7 @@ export const HOTSPOTS: Record<string, Hotspot[]> = {
   ],
   resistor: [
     { id: "lead-a", label: "다리 (한쪽)", desc: "저항은 방향이 없어요. 아무 쪽이나 이어도 돼요.", at: [-0.45, 0, 0] },
-    { id: "bands", label: "색 띠", desc: "색 띠로 저항값을 읽어요. 노랑·보라·갈색이면 470Ω이에요.", at: [0, 0.5, 0] },
+    { id: "bands", label: "색 띠", desc: "색 띠로 저항값을 읽어요. 노랑, 보라, 갈색이면 470Ω이에요.", at: [0, 0.5, 0] },
     { id: "lead-b", label: "다리 (다른 쪽)", desc: "전선이나 브레드보드 구멍에 꽂아요. 몸통이 뜨거우면 더 큰 저항으로 바꿔요.", at: [0.45, 0, 0] },
   ],
   led: [

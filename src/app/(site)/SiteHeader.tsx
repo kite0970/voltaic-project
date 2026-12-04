@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo, SoundToggle } from "../design/kit";
+import { SoundToggle } from "../design/kit";
+import { BrandLogo } from "./BrandLogo";
 import { EXTRA, STEPS } from "./flow";
 
 /** 메뉴는 배우는 순서대로 놓고, 메뉴마다 무엇을 하는 곳인지 한 줄로 같이 보여 준다 */
@@ -14,9 +15,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-5 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="VOLTAIC 처음 화면">
-          <Logo />
-          <span className="text-[18px] font-extrabold tracking-[-0.02em] text-ink">VOLTAIC</span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Volume. 1 처음 화면">
+          <BrandLogo />
         </Link>
         <nav aria-label="주요 메뉴" className="-mb-px flex h-full min-w-0 flex-1 items-stretch overflow-x-auto">
           {MENU.map((m, i) => {

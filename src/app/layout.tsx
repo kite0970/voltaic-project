@@ -7,7 +7,7 @@ const pretendard = localFont({ src: "./fonts/PretendardVariable.woff2", variable
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "VOLTAIC — 초보자를 위한 전기 회로 시뮬레이터",
+  title: "Volume. 1 처음 배우는 전기 회로",
   description: "부품을 놓고 단자를 클릭하면 끝. 실시간으로 계산되는 전기 회로 프로토타이핑.",
 };
 

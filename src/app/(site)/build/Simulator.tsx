@@ -40,7 +40,7 @@ const CATALOG: { cat: string; items: Entry[] }[] = [
     ],
   },
   {
-    cat: "저항 · 보호",
+    cat: "저항과 보호",
     items: [
       { key: "r", type: "resistor", name: "저항", img: "resistor" },
       { key: "vr", type: "resistor", name: "가변저항", img: "potentiometer", extra: { look: "potentiometer", ohms: 1000 } },
@@ -67,7 +67,7 @@ const GLOWS = new Set<FType>(["led", "lamp"]);
 
 /* 예제 회로: 처음 들어와서 바로 눌러 볼 수 있게 */
 const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] = [
-  { id: "flash", name: "손전등", desc: "건전지 · 스위치 · 저항 · LED", circuit: SAMPLE },
+  { id: "flash", name: "손전등", desc: "건전지, 스위치, 저항, LED", circuit: SAMPLE },
   {
     id: "lamp",
     name: "꼬마전구",
@@ -132,18 +132,18 @@ const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(n
 
 const SHORTCUTS: [string, string][] = [
   ["⌘/Ctrl Z", "되돌리기"],
-  ["⌘/Ctrl ⇧ Z · Ctrl Y", "다시 하기"],
-  ["Delete · Backspace", "고른 것 지우기"],
-  ["⌘/Ctrl C · X · V", "복사 · 잘라내기 · 붙여넣기"],
+  ["⌘/Ctrl ⇧ Z 또는 Ctrl Y", "다시 하기"],
+  ["Delete 또는 Backspace", "고른 것 지우기"],
+  ["⌘/Ctrl C, X, V", "복사, 잘라내기, 붙여넣기"],
   ["⌘/Ctrl D", "복제"],
   ["R", "90° 돌리기"],
   ["← ↑ → ↓", "옮기기 (⇧ 함께: 크게)"],
-  ["Space", "실행 / 정지 (PB1·PB2)"],
+  ["Space", "실행 / 정지 (PB1, PB2)"],
   ["1 ~ 8", "자주 쓰는 부품 놓기"],
   ["M", "전압계 켜고 끄기"],
   ["⇧ Alt F", "깔끔하게 정리"],
   ["⌘/Ctrl S", "이 브라우저에 저장"],
-  ["Esc", "선택 해제 · 잇기 취소"],
+  ["Esc", "선택 해제, 잇기 취소"],
   ["?", "단축키 보기"],
 ];
 
@@ -678,7 +678,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               <ToolButton label="지우기" keys="Del" onClick={() => removeSel()} disabled={!sel} icon="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
               <ToolButton label="비우기" onClick={resetAll} disabled={!c.parts.length} icon="M4 4h16v16H4zM9 9l6 6M15 9l-6 6" />
               <span className="mx-1 h-6 w-px bg-line" />
-              <button onClick={() => (setMeter((m) => !m), setProbe({ red: null, black: null }), setPending(null))} aria-pressed={meter} title="전압계 (M) · 두 점 사이 전압을 재는 점검 도구" className={`v-press inline-flex h-9 items-center gap-1.5 rounded-sm border px-2.5 text-caption font-semibold ${meter ? "border-primary bg-primary text-primary-ink" : "border-line-strong bg-surface text-ink-2 hover:border-primary-hover hover:text-primary"}`}>
+              <button onClick={() => (setMeter((m) => !m), setProbe({ red: null, black: null }), setPending(null))} aria-pressed={meter} title="전압계 (M): 두 점 사이 전압을 재는 점검 도구" className={`v-press inline-flex h-9 items-center gap-1.5 rounded-sm border px-2.5 text-caption font-semibold ${meter ? "border-primary bg-primary text-primary-ink" : "border-line-strong bg-surface text-ink-2 hover:border-primary-hover hover:text-primary"}`}>
                 <VoltIcon />
                 전압계
               </button>
@@ -702,8 +702,8 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                 <span className="ml-1 text-lead text-ink-3">V</span>
               </span>
               <span className="min-w-0 flex-1 text-caption text-ink-2">
-                <b className="text-ink">점검할 때 쓰는 도구예요.</b> 두 단자에 빨강·검정 리드를 대면 그 사이 전압이 나와요.{" "}
-                {!lab.power ? "PB1을 누른 뒤에 재요." : !probe.red ? "빨강 리드를 댈 단자를 눌러요." : !probe.black ? "검정 리드를 댈 단자를 눌러요." : `빨강 ${probe.red.replace(".", " ")} · 검정 ${probe.black.replace(".", " ")}`}
+                <b className="text-ink">점검할 때 쓰는 도구예요.</b> 두 단자에 빨강, 검정 리드를 대면 그 사이 전압이 나와요.{" "}
+                {!lab.power ? "PB1을 누른 뒤에 재요." : !probe.red ? "빨강 리드를 댈 단자를 눌러요." : !probe.black ? "검정 리드를 댈 단자를 눌러요." : `빨강 ${probe.red.replace(".", " ")}, 검정 ${probe.black.replace(".", " ")}`}
               </span>
             </div>
           )}
@@ -1089,9 +1089,9 @@ function ToolButton({ label, keys, onClick, disabled, icon }: { label: string; k
 /* ── 전 vs 후 비교: 바꾸기 직전에 돌던 값과 지금 값을 나란히 ── */
 function Compare({ before, now, ghost, onGhost, onPin, fmtI }: { before: Snap | null; now: Snap | null; ghost: boolean; onGhost(): void; onPin(): void; fmtI(a: number): string }) {
   const rows: { name: string; unit: string; a: number | null; b: number | null; fmt(x: number): string }[] = [
-    { name: "미는 힘 · 전압", unit: "V", a: before?.batteryV ?? null, b: now?.batteryV ?? null, fmt: (x) => `${x.toFixed(2)} V` },
-    { name: "흐르는 양 · 전류", unit: "A", a: before?.batteryI ?? null, b: now?.batteryI ?? null, fmt: fmtI },
-    { name: "밝기 · 빛", unit: "%", a: before ? before.bright * 100 : null, b: now ? now.bright * 100 : null, fmt: (x) => `${Math.round(x)} %` },
+    { name: "미는 힘 / 전압", unit: "V", a: before?.batteryV ?? null, b: now?.batteryV ?? null, fmt: (x) => `${x.toFixed(2)} V` },
+    { name: "흐르는 양 / 전류", unit: "A", a: before?.batteryI ?? null, b: now?.batteryI ?? null, fmt: fmtI },
+    { name: "밝기 / 빛", unit: "%", a: before ? before.bright * 100 : null, b: now ? now.bright * 100 : null, fmt: (x) => `${Math.round(x)} %` },
   ];
   return (
     <section className="mt-4 rounded-md border border-line bg-surface" aria-labelledby="cmp-title">

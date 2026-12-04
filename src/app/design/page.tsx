@@ -24,28 +24,28 @@ import { v, btn, StatusStrip, Panel, Readout, PanelButton, PilotLamp, Seg, Bolts
 
 const COLORS: { group: string; items: { name: string; token: string; hex: string; use: string }[] }[] = [
   {
-    group: "바탕 · 면 · 선",
+    group: "바탕, 면, 선",
     items: [
-      { name: "도면 용지", token: "paper", hex: "#EDF2F9", use: "회로판·화면 바탕" },
+      { name: "도면 용지", token: "paper", hex: "#EDF2F9", use: "회로판, 화면 바탕" },
       { name: "모눈 (가는 선)", token: "paper-grid", hex: "#D9E3F0", use: "회로판 모눈" },
       { name: "모눈 (굵은 선)", token: "paper-grid-major", hex: "#C2D2E7", use: "4칸마다 굵은 모눈" },
-      { name: "패널", token: "surface", hex: "#FFFFFF", use: "패널·카드" },
+      { name: "패널", token: "surface", hex: "#FFFFFF", use: "패널, 카드" },
       { name: "들어간 칸", token: "surface-sunken", hex: "#F5F8FC", use: "패널 안 칸, 입력칸" },
-      { name: "구분선", token: "line", hex: "#D2DCEA", use: "구분선·테두리" },
+      { name: "구분선", token: "line", hex: "#D2DCEA", use: "구분선, 테두리" },
       { name: "진한 선", token: "line-strong", hex: "#A7B8D0", use: "부품 테두리" },
     ],
   },
   {
     group: "글자",
     items: [
-      { name: "글자", token: "ink", hex: "#0F1B2D", use: "제목·본문" },
+      { name: "글자", token: "ink", hex: "#0F1B2D", use: "제목, 본문" },
       { name: "보조 글자", token: "ink-2", hex: "#3D4B62", use: "설명" },
-      { name: "작은 글자", token: "ink-3", hex: "#66758C", use: "라벨·도움말" },
+      { name: "작은 글자", token: "ink-3", hex: "#66758C", use: "라벨, 도움말" },
       { name: "흐린 글자", token: "ink-disabled", hex: "#A3AEBD", use: "누를 수 없음" },
     ],
   },
   {
-    group: "버튼 · 선택",
+    group: "버튼 / 선택",
     items: [
       { name: "네이비", token: "primary", hex: "#1E3A8A", use: "버튼, 선택한 것" },
       { name: "진한 네이비", token: "primary-strong", hex: "#142A66", use: "버튼 누를 때" },
@@ -54,7 +54,7 @@ const COLORS: { group: string; items: { name: string; token: string; hex: string
     ],
   },
   {
-    group: "상태 · 전선",
+    group: "상태 / 전선",
     items: [
       { name: "성공 (초록)", token: "ok", hex: "#12A150", use: "회로 완성, 전선이 초록으로 바뀜" },
       { name: "경고 (주황)", token: "warn", hex: "#EE7A12", use: "끊긴 곳, 덜 닫힌 회로, 주의" },
@@ -70,16 +70,16 @@ const TYPE = [
   { name: "제목", px: 20, weight: 700, sample: "스위치로 켜고 끄는 손전등" },
   { name: "강조 본문", px: 16, weight: 600, sample: "전압은 전기를 밀어 주는 힘이에요" },
   { name: "본문", px: 14, weight: 400, sample: "건전지의 + 에서 나온 전기는 한 바퀴를 돌아 − 로 돌아와야 흘러요." },
-  { name: "작은 글자", px: 12, weight: 500, sample: "2번째 수업 · 3분이면 돼요" },
+  { name: "작은 글자", px: 12, weight: 500, sample: "2번째 수업 / 3분이면 돼요" },
 ];
 
 /** 부품은 실물 3D 그림(public/parts/*.png). VR과 같은 모델을 같은 조명·각도로 찍었다. */
 /** 상태 표시: 색과 모양이 둘 다 달라 흑백에서도 구분된다 */
 const TONES: { tone: Level; name: string; shape: string }[] = [
-  { tone: "ok", name: "성공", shape: "초록 동그라미 · 체크" },
-  { tone: "warn", name: "경고", shape: "주황 세모 · 느낌표" },
-  { tone: "danger", name: "위험", shape: "빨강 팔각형 · 엑스" },
-  { tone: "info", name: "알림", shape: "네이비 동그라미 · i" },
+  { tone: "ok", name: "성공", shape: "초록 동그라미 / 체크" },
+  { tone: "warn", name: "경고", shape: "주황 세모 / 느낌표" },
+  { tone: "danger", name: "위험", shape: "빨강 팔각형 / 엑스" },
+  { tone: "info", name: "알림", shape: "네이비 동그라미 / i" },
 ];
 
 /** 직접 그린 상태 아이콘. 경고는 노랑(전류)과 헷갈리지 않게 주황 세모. */
@@ -122,9 +122,9 @@ export default function DesignPage() {
         </Section>
 
         <Section
-          no="01·2"
+          no="01, 2"
           title="전선 색"
-          note="전선은 한국전기설비규정 KEC 121.2 식별 색을 따릅니다. 색은 전선의 역할을 말하고, 전류·경고·오류는 그 위에 겹쳐 보여 줍니다. 잘못된 전선만 형광핑크로 바뀌고 빛이 번지며 깜빡입니다."
+          note="전선은 한국전기설비규정 KEC 121.2 식별 색을 따릅니다. 색은 전선의 역할을 말하고, 전류, 경고, 오류는 그 위에 겹쳐 보여 줍니다. 잘못된 전선만 형광핑크로 바뀌고 빛이 번지며 깜빡입니다."
         >
           <WireGuide />
         </Section>
@@ -160,12 +160,12 @@ export default function DesignPage() {
                   ))}
                 </div>
                 <ul className="flex flex-col gap-1 text-caption text-ink-2">
-                  <li>· 숫자는 고정폭(JetBrains Mono), 자리가 흔들리지 않게</li>
-                  <li>· 단위는 숫자보다 한 단계 작고 옅게, 한 칸 띄움</li>
-                  <li>· 전압 소수 둘째 자리, 전류는 mA 소수 한 자리, 전력 소수 둘째 자리</li>
-                  <li>· 라벨은 숫자 위 12px, 이름 먼저 · 단위 이름은 옅게</li>
-                  <li>· 숫자 칸끼리는 1px 선으로 붙이고 안쪽 여백 12px</li>
-                  <li>· 경고·위험일 때는 숫자 색만 바꾸고 크기는 그대로</li>
+                  <li>숫자는 고정폭(JetBrains Mono), 자리가 흔들리지 않게</li>
+                  <li>단위는 숫자보다 한 단계 작고 옅게, 한 칸 띄움</li>
+                  <li>전압 소수 둘째 자리, 전류는 mA 소수 한 자리, 전력 소수 둘째 자리</li>
+                  <li>라벨은 숫자 위 12px, 이름 먼저 / 단위 이름은 옅게</li>
+                  <li>숫자 칸끼리는 1px 선으로 붙이고 안쪽 여백 12px</li>
+                  <li>경고, 위험일 때는 숫자 색만 바꾸고 크기는 그대로</li>
                 </ul>
               </div>
             </li>
@@ -180,7 +180,7 @@ export default function DesignPage() {
           </ul>
         </Section>
 
-        <Section no="03" title="간격 · 모서리 · 그림자" note="간격은 4px 단위. 모서리는 4px·8px 두 단계만 써서 너무 동글동글한 장난감 느낌을 피합니다.">
+        <Section no="03" title="간격, 모서리, 그림자" note="간격은 4px 단위. 모서리는 4px, 8px 두 단계만 써서 너무 동글동글한 장난감 느낌을 피합니다.">
           <div className="grid gap-8 md:grid-cols-3">
             <div>
               <Label>간격 (4px 단위)</Label>
@@ -215,7 +215,7 @@ export default function DesignPage() {
           title="아이콘"
           note="부품은 실물 그대로 보여 줍니다. VR과 같은 3D 모델을 같은 조명, 같은 각도로 찍은 그림이라 화면에서 본 부품을 VR과 실제 부품 상자에서 바로 알아봅니다. 상태는 직접 그린 네 가지 모양으로만 표시하고, 경고는 노랑(전류)과 헷갈리지 않게 주황 세모입니다."
         >
-          <Label>부품 · 실물 3D 그림</Label>
+          <Label>부품 / 실물 3D 그림</Label>
           <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-6 lg:grid-cols-8">
             {PART_ICONS.map(([id, name]) => (
               <div key={id} className="flex flex-col items-center gap-1.5 bg-surface px-2 pb-3 pt-2">
@@ -226,7 +226,7 @@ export default function DesignPage() {
           </div>
           <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr]">
             <div>
-              <Label>상태 표시 · 직접 그린 모양 4가지</Label>
+              <Label>상태 표시 / 직접 그린 모양 4가지</Label>
               <div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
                 {TONES.map((t) => (
                   <div key={t.tone} className="flex items-center gap-2.5 bg-surface px-3 py-2.5">
@@ -259,7 +259,7 @@ export default function DesignPage() {
         <Section
           no="05"
           title="상태 규칙"
-          note="색만 바꾸지 않고 두께·점선·표시를 같이 바꿉니다. 흑백으로 봐도 구분돼야 합니다."
+          note="색만 바꾸지 않고 두께, 점선, 표시를 같이 바꿉니다. 흑백으로 봐도 구분돼야 합니다."
           aside={
             <button onClick={() => setGray((g) => !g)} className={gray ? btn.primary : btn.secondary}>
               ◐ 흑백으로 보기 {gray ? "켜짐" : "꺼짐"}
@@ -279,16 +279,16 @@ export default function DesignPage() {
           <Feedback />
         </Section>
 
-        <Section no="07" title="공통 컴포넌트" note="버튼, 숫자 칸, 건전지 고르기, 진단 카드. 진단 카드는 '무슨 일 · 왜 · 이렇게 해 보세요' 세 칸이고 모두 쉬운 말로 씁니다.">
+        <Section no="07" title="공통 컴포넌트" note="버튼, 숫자 칸, 건전지 고르기, 진단 카드. 진단 카드는 '무슨 일, 왜, 이렇게 해 보세요' 세 칸이고 모두 쉬운 말로 씁니다.">
           <Components />
         </Section>
 
-        <Section no="08" title="회로 작업판" note="정해진 손전등 회로로 실험하는 작업판입니다. 아래 실험 조건을 바꾸면 전원이 먼저 꺼지고, 제어반 PB1을 눌러야 회로도에 전기가 흐릅니다. 지금 상태는 RL·GL 램프로, 전기가 지나가는 순서는 ①②③ 번호로 보여 줍니다.">
+        <Section no="08" title="회로 작업판" note="정해진 손전등 회로로 실험하는 작업판입니다. 아래 실험 조건을 바꾸면 전원이 먼저 꺼지고, 제어반 PB1을 눌러야 회로도에 전기가 흐릅니다. 지금 상태는 RL, GL 램프로, 전기가 지나가는 순서는 ①②③ 번호로 보여 줍니다.">
           <Board />
         </Section>
 
         <Section
-          no="08·2"
+          no="08, 2"
           title="자유 회로도"
           note="부품을 직접 놓고 단자끼리 이어 보는 편집기입니다. 잇는 동안에는 지나간 길이 화살표 점선으로 따라오고, 단자에 놓으면 90° 직각 전선이 됩니다. 급하게 놓아 흐트러져도 '깔끔하게 정리' 한 번이면 격자에 맞춰 정돈됩니다. 부품을 바꾸면 전원이 먼저 꺼지고, PB1을 눌러야 전기가 흐릅니다."
         >
@@ -296,14 +296,14 @@ export default function DesignPage() {
         </Section>
 
         <Section
-          no="08·3"
+          no="08, 3"
           title="병목 보기 (미리보기)"
           note="회로에서 전압을 가장 많이 쓰는 곳을 남색 띠로 조용히 감싸 주는 보기 모드입니다. 설명 없이도 '여기가 핵심 부하구나'를 짚게 합니다. 저항값을 바꿔 보면 주인공이 바뀌는 걸 볼 수 있어요."
         >
           <Bottleneck />
         </Section>
 
-        <Section no="09" title="수업 · 연습" note="수업은 늘 같은 다섯 걸음으로 진행합니다. 퀴즈는 고르는 즉시 맞았는지 보여 주고, 틀려도 다시 고를 수 있습니다.">
+        <Section no="09" title="수업 / 연습" note="수업은 늘 같은 다섯 걸음으로 진행합니다. 퀴즈는 고르는 즉시 맞았는지 보여 주고, 틀려도 다시 고를 수 있습니다.">
           <Learning />
         </Section>
 
@@ -315,7 +315,7 @@ export default function DesignPage() {
           <Schematic />
         </Section>
 
-        <Section no="12" title="3D 부품 보기 · 결합" note="VR 실험실과 같은 3D 모델을 씁니다. 먼저 부품을 돌려 보며 생김새를 익히고, 3D 프린터로 뽑은 받침판에 하나씩 끼워 회로를 완성합니다. 받침판은 STL로 받아 직접 출력할 수 있습니다.">
+        <Section no="12" title="3D 부품 보기 / 결합" note="VR 실험실과 같은 3D 모델을 씁니다. 먼저 부품을 돌려 보며 생김새를 익히고, 3D 프린터로 뽑은 받침판에 하나씩 끼워 회로를 완성합니다. 받침판은 STL로 받아 직접 출력할 수 있습니다.">
           <Assembly />
           <PrintBuild />
         </Section>
@@ -324,7 +324,7 @@ export default function DesignPage() {
           <Danger />
         </Section>
 
-        <Section no="14" title="VR 입장 준비" note="공부·연습·위험 테스트를 마치면 VR 실험실 문이 열립니다. 남은 것이 무엇인지 한눈에 보이게 합니다.">
+        <Section no="14" title="VR 입장 준비" note="공부, 연습, 위험 테스트를 마치면 VR 실험실 문이 열립니다. 남은 것이 무엇인지 한눈에 보이게 합니다.">
           <VrReady />
         </Section>
 
@@ -353,7 +353,7 @@ function TitleBlock() {
           </div>
           <h1 className="mt-6 text-display font-bold tracking-tight">디자인 시스템</h1>
           <p className="mt-2 max-w-xl text-body text-ink-2">
-            전기를 처음 배우는 사람을 위한 회로 시뮬레이터. 2D 사이트와 VR 실험실이 같은 규칙으로 보이도록 정한 색·글자·상태 기준입니다.
+            전기를 처음 배우는 사람을 위한 회로 시뮬레이터. 2D 사이트와 VR 실험실이 같은 규칙으로 보이도록 정한 색, 글자, 상태 기준입니다.
           </p>
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
@@ -429,7 +429,7 @@ const RULES: Record<"전선" | "단자" | "부품", Record<State, string>> = {
     "마우스 올림": "커지고 네이비 테두리",
     선택: "네이비로 꽉 참",
     "이을 수 있음": "네이비 고리가 숨 쉬듯 깜빡",
-    경고: "주황 점선 고리 · 아직 안 이어짐",
+    경고: "주황 점선 고리 / 아직 안 이어짐",
     위험: "빨강으로 꽉 참 + ✕",
     "전류 흐름": "전선과 이어진 곳이 노란 번개로 바뀜",
     완성: "초록으로 꽉 참",
@@ -1208,7 +1208,7 @@ function FreeBoard() {
           {selPart && (
             <>
               <span className="flex items-center gap-2 text-body font-semibold">
-                <PartIcon id={imgOf(selPart, false)} size={28} /> {selPart.id} · {FDEF[selPart.type].name}
+                <PartIcon id={imgOf(selPart, false)} size={28} /> {selPart.id} / {FDEF[selPart.type].name}
               </span>
               {selPart.type === "resistor" && <Seg label="" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
               <button onClick={rotate} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
@@ -1342,7 +1342,7 @@ function Bottleneck() {
               <g className="v-strip-in">
                 <rect x={main.x - 92} y={main.y + main.h / 2 + 10} width={184} height={28} rx={4} fill={v("primary")} />
                 <text x={main.x} y={main.y + main.h / 2 + 29} textAnchor="middle" fontSize="12" fontWeight={700} fill="#fff">
-                  여기서 <tspan className="num">{main.v.toFixed(1)}V</tspan>를 써요 · {share(main.v)}%
+                  여기서 <tspan className="num">{main.v.toFixed(1)}V</tspan>를 써요 / {share(main.v)}%
                 </text>
               </g>
             )}
@@ -1379,9 +1379,9 @@ function Bottleneck() {
         <Panel title="쓰는 규칙">
           <ul className="flex flex-col gap-2 text-caption text-ink-2">
             <li>버튼으로 켜고 끄는 보기 모드예요. 기본은 꺼짐.</li>
-            <li>색은 네이비만 씁니다. 주황·빨강은 경고·위험 전용이라 쓰지 않아요.</li>
+            <li>색은 네이비만 씁니다. 주황, 빨강은 경고, 위험 전용이라 쓰지 않아요.</li>
             <li>저항값을 바꾸면 띠와 막대가 바로 따라 움직여요.</li>
-            <li>문제가 있을 때(경고·위험)는 병목보다 원인 표시가 먼저예요.</li>
+            <li>문제가 있을 때(경고, 위험)는 병목보다 원인 표시가 먼저예요.</li>
           </ul>
         </Panel>
       </aside>
@@ -1405,7 +1405,7 @@ const KEC_ROWS: { type: WireType; name: string; color: string; gauge: "thick" | 
   { type: "PE", name: "보호 접지 PE", color: "녹색 + 황색 줄무늬", gauge: "thin" },
   { type: "DC_PLUS", name: "직류 +", color: "적색", gauge: "thin" },
   { type: "DC_MINUS", name: "직류 −", color: "흑색", gauge: "thin" },
-  { type: "CONTROL", name: "제어·스위치·릴레이 신호", color: "황색", gauge: "thin" },
+  { type: "CONTROL", name: "제어, 스위치, 릴레이 신호", color: "황색", gauge: "thin" },
   { type: "SIGNAL_GREEN", name: "보조 신호", color: "녹색", gauge: "thin" },
   { type: "FE", name: "기능 접지 FE", color: "분홍", gauge: "thin" },
 ];
@@ -1430,7 +1430,7 @@ function WireGuide() {
             <span className="min-w-0 flex-1">
               <span className="block text-body font-semibold">{r.name}</span>
               <span className="block text-caption text-ink-3">
-                {r.color} · {r.gauge === "thick" ? "굵게" : "가늘게"} {VOLTAIC_WIRE_ENGINE_V4.thickness[r.type === "PE" ? "ground" : r.gauge]}px
+                {r.color} / {r.gauge === "thick" ? "굵게" : "가늘게"} {VOLTAIC_WIRE_ENGINE_V4.thickness[r.type === "PE" ? "ground" : r.gauge]}px
               </span>
             </span>
             <span className="num shrink-0 text-right text-[11px] leading-4 text-ink-3">
@@ -1446,7 +1446,7 @@ function WireGuide() {
           </svg>
           <span className="min-w-0 flex-1">
             <span className="block text-body font-bold">오류 전선</span>
-            <span className="block text-caption text-ink-3">형광핑크 · 빛 번짐 · 빠르게 깜빡 · 원래 굵기보다 조금 굵게</span>
+            <span className="block text-caption text-ink-3">형광핑크, 빛 번짐, 빠르게 깜빡, 원래 굵기보다 조금 굵게</span>
           </span>
           <span className="num shrink-0 text-right text-[11px] leading-4 text-ink-3">
             FAULT
@@ -1481,7 +1481,7 @@ function WireGuide() {
             </text>
           </svg>
         </Panel>
-        <Panel title="늘어진 전선 곡선 · 3D 받침판 실물 배선 전용">
+        <Panel title="늘어진 전선 곡선 / 3D 받침판 실물 배선 전용">
           <svg viewBox="0 0 320 150" className="h-auto w-full">
             {[
               { p1: { x: 30, y: 30, dir: "down" as const }, p2: { x: 150, y: 30, dir: "down" as const }, type: "AC_L1", gauge: "thick" as const, lane: 0 },

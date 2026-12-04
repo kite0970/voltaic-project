@@ -168,8 +168,8 @@ export function StatusStrip({ tone, title, hint, action, pulse, onCause, causeOn
 
 export const btnBase = "inline-flex h-10 items-center justify-center gap-2 rounded-sm px-4 text-body font-semibold transition active:translate-y-px disabled:pointer-events-none";
 export const btn = {
-  primary: `${btnBase} bg-primary text-primary-ink hover:bg-primary-strong`,
-  secondary: `${btnBase} border border-line-strong bg-surface text-ink hover:border-primary-hover hover:text-primary`,
+  primary: `${btnBase} border-[1.5px] border-ink bg-accent text-ink shadow-[2px_2px_0_#111110] hover:bg-accent-hover active:shadow-none`,
+  secondary: `${btnBase} border-[1.5px] border-ink bg-surface text-ink hover:bg-surface-sunken`,
   ghost: `${btnBase} text-ink-2 hover:bg-primary-soft hover:text-primary`,
   danger: `${btnBase} border border-danger bg-surface text-danger hover:bg-danger-soft`,
   disabled: `${btnBase} bg-surface-sunken text-ink-disabled`,
@@ -244,15 +244,15 @@ export const LIBRARY: { group: string; items: [string, string, string][] }[] = [
       ["slideSwitch", "밀기 스위치", "밀어서 켜고 꺼요"],
       ["toggleSwitch", "젖히기 스위치", "손잡이를 젖혀 켜요"],
       ["pushButton_tactile", "누름 버튼", "누르는 동안만 이어져요"],
-      ["pushButton_22mm", "PB 누름 버튼", "제어반의 실행·정지 버튼"],
+      ["pushButton_22mm", "PB 누름 버튼", "제어반의 실행, 정지 버튼"],
     ],
   },
   {
-    group: "빛 · 소리 · 움직임",
+    group: "빛, 소리, 움직임",
     items: [
       ["led", "LED", "한쪽으로만 받아 빛나요"],
       ["lamp", "꼬마전구", "전기를 받으면 빛나요"],
-      ["pilotLamp", "표시등", "운전·정지를 알려 줘요"],
+      ["pilotLamp", "표시등", "운전, 정지를 알려 줘요"],
       ["buzzer", "부저", "삐 소리를 내요"],
       ["dcMotor", "모터", "빙글빙글 돌아요"],
     ],
@@ -331,13 +331,13 @@ export function Seg<T extends string | number>({ label, value, options, onChange
 }
 
 export const FREE_PALETTE: { type: FType; img: string; desc: string }[] = [
-  { type: "battery", img: "battery_9v", desc: "9V · 왼쪽이 −, 오른쪽이 +" },
+  { type: "battery", img: "battery_9v", desc: "9V / 왼쪽이 −, 오른쪽이 +" },
   { type: "switch", img: "slideSwitch", desc: "손잡이를 눌러 켜고 꺼요" },
   { type: "resistor", img: "resistor", desc: "전기가 덜 흐르게 막아요" },
   { type: "led", img: "led", desc: "왼쪽이 +(긴 다리)" },
   { type: "lamp", img: "lamp", desc: "3V 0.3A" },
   { type: "push", img: "pushButton_tactile", desc: "누르는 동안만 이어져요" },
-  { type: "buzzer", img: "buzzer", desc: "왼쪽이 + · 전기를 받으면 삐" },
+  { type: "buzzer", img: "buzzer", desc: "왼쪽이 + / 전기를 받으면 삐" },
   { type: "motor", img: "dcMotor", desc: "전기를 받으면 돌아요" },
 ];
 
@@ -373,8 +373,8 @@ export const imgOf = (p: FPart, lit: boolean) =>
 export const ROLE_STYLE: Record<PinRole, { fill: string; stroke: string; name: string; text?: string }> = {
   L1: { fill: "var(--color-kec-l1)", stroke: "var(--color-kec-l1)", name: "주회로 L1 (갈색)", text: "#fff" },
   L2: { fill: "var(--color-kec-l2)", stroke: "var(--color-kec-l2)", name: "주회로 L2 (흑색)", text: "#fff" },
-  L3: { fill: "var(--color-kec-l3)", stroke: "var(--color-kec-l3)", name: "주회로 L3 (회색)", text: "#0f1b2d" },
-  coil: { fill: "var(--color-primary)", stroke: "var(--color-primary)", name: "코일·전원", text: "#fff" },
+  L3: { fill: "var(--color-kec-l3)", stroke: "var(--color-kec-l3)", name: "주회로 L3 (회색)", text: "#111110" },
+  coil: { fill: "var(--color-primary)", stroke: "var(--color-primary)", name: "코일, 전원", text: "#fff" },
   com: { fill: "#fff", stroke: "var(--color-ink-2)", name: "공통(COM)" },
   no: { fill: "var(--color-ok-soft)", stroke: "var(--color-ok)", name: "a접점 (평소 열림)" },
   nc: { fill: "var(--color-warn-soft)", stroke: "var(--color-warn)", name: "b접점 (평소 닫힘)" },
@@ -393,7 +393,7 @@ export function SocketPins({ device, hover, onHover }: { device: Device; hover: 
       <rect x={8} y={8} width={w - 16} height={174} rx={8} fill="#2b3240" />
       <rect x={18} y={18} width={w - 36} height={154} rx={6} fill="#353d4d" />
       <text x={w / 2} y={98} textAnchor="middle" fontSize="11" fontWeight={700} fill="#9aa6b8" className="num">
-        {device.socket}P · {device.code}
+        {device.socket}P / {device.code}
       </text>
       {rows.map((row, ri) =>
         row.map((n, ci) => {
@@ -406,7 +406,7 @@ export function SocketPins({ device, hover, onHover }: { device: Device; hover: 
             <g key={n} onMouseEnter={() => onHover(n)} onMouseLeave={() => onHover(null)} className="cursor-pointer">
               {on && <circle cx={cx} cy={cy} r={24} fill="none" stroke="#fff" strokeWidth={2} />}
               <circle cx={cx} cy={cy} r={18} fill={st.fill} stroke={st.stroke} strokeWidth={3} />
-              <text x={cx} y={cy + 5} textAnchor="middle" fontSize="15" fontWeight={700} fill={st.text ?? "#0f1b2d"} className="num">
+              <text x={cx} y={cy + 5} textAnchor="middle" fontSize="15" fontWeight={700} fill={st.text ?? "#111110"} className="num">
                 {n}
               </text>
             </g>
@@ -530,10 +530,10 @@ export function ExamSequence({ s, out, focus }: { s: SeqState; out: SeqOut; focu
       <path d="M50 40 V670" stroke={s.mccb ? c.AC_L1 : v("line-strong")} strokeWidth={5} />
       <path d="M850 40 V670" stroke={s.mccb ? c.AC_L3 : v("line-strong")} strokeWidth={5} />
       <text x={50} y={28} textAnchor="middle" fontSize="11" fontWeight={700} fill={v("ink-2")} className="num">
-        L1 · FUSE
+        L1 / FUSE
       </text>
       <text x={850} y={28} textAnchor="middle" fontSize="11" fontWeight={700} fill={v("ink-2")} className="num">
-        L3 · FUSE
+        L3 / FUSE
       </text>
       {lines.map((l) => (
         <path key={l.rung + l.d} d={l.d} fill="none" stroke={c.CONTROL_YELLOW} strokeWidth={3} strokeLinejoin="round" opacity={dim(l.rung)} style={{ transition: "opacity 0.25s" }} />
@@ -732,23 +732,23 @@ export function ExamParts({ timeline = false }: { timeline?: boolean } = {}) {
         <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
             <span className="text-body font-bold">
-              동작 회로도 <span className="font-normal text-ink-3">· 공개문제 01번 제어회로</span>
+              동작 회로도 <span className="font-normal text-ink-3">공개문제 01번 제어회로</span>
             </span>
             <span className={`rounded-sm px-2 py-0.5 text-caption font-bold ${out.mc1 ? "bg-ok-soft text-ok-ink" : s.mccb ? "bg-primary-soft text-primary" : "bg-surface-sunken text-ink-3"}`}>
-              {out.tripBus ? "트립" : out.mc2 ? "MC1 · MC2 운전" : out.mc1 ? "MC1 운전" : s.mccb ? "대기" : "전원 꺼짐"}
+              {out.tripBus ? "트립" : out.mc2 ? "MC1 / MC2 운전" : out.mc1 ? "MC1 운전" : s.mccb ? "대기" : "전원 꺼짐"}
             </span>
           </div>
           <StatusStrip
             tone={out.tripBus ? "danger" : out.mc1 ? "ok" : "info"}
-            title={out.tripBus ? "과전류 트립! 제어 전원이 끊겼어요." : out.mc2 ? "M1·M2가 차례로 돌고 있어요." : out.mc1 ? "MC1이 붙었어요. 노란 번개가 지나는 줄이 지금 전기가 흐르는 줄이에요." : s.mccb ? "제어 전원이 들어왔어요." : "MCCB가 내려가 있어요."}
-            hint={out.tripBus ? "EOCR 10-4가 열리고 10-5가 닫혀 YL·BZ가 번갈아 켜져요. 리셋을 누르세요." : out.mc1 ? "" : s.mccb ? (s.mode === "M" ? "PB1을 눌러 기동해 보세요." : "자동이에요. 물이 낮으면 X가 붙어요.") : "오른쪽에서 MCCB를 올려 보세요."}
+            title={out.tripBus ? "과전류 트립! 제어 전원이 끊겼어요." : out.mc2 ? "M1, M2가 차례로 돌고 있어요." : out.mc1 ? "MC1이 붙었어요. 노란 번개가 지나는 줄이 지금 전기가 흐르는 줄이에요." : s.mccb ? "제어 전원이 들어왔어요." : "MCCB가 내려가 있어요."}
+            hint={out.tripBus ? "EOCR 10-4가 열리고 10-5가 닫혀 YL, BZ가 번갈아 켜져요. 리셋을 누르세요." : out.mc1 ? "" : s.mccb ? (s.mode === "M" ? "PB1을 눌러 기동해 보세요." : "자동이에요. 물이 낮으면 X가 붙어요.") : "오른쪽에서 MCCB를 올려 보세요."}
             pulse={out.tripBus ? 1 : 0}
           />
           <ExamSequence s={s} out={out} focus={focus} />
           {timeline && <Timeline events={tl.events} onClear={tl.clear} empty="MCCB를 올리고 PB1을 눌러 보세요. 누른 것과 붙은 것이 순서대로 쌓여요." />}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-caption text-ink-3">
             <span>
-              제어선 <span className="font-semibold" style={{ color: VOLTAIC_WIRE_ENGINE_V4.colors.CONTROL_YELLOW }}>황색</span> · 모선 L1 갈색 · L3 회색 · 붙은 접점은 초록 막대
+              제어선 <span className="font-semibold" style={{ color: VOLTAIC_WIRE_ENGINE_V4.colors.CONTROL_YELLOW }}>황색</span> / 모선 L1 갈색 / L3 회색 / 붙은 접점은 초록 막대
             </span>
             <span className="flex items-center gap-1.5">
               <ToneIcon tone={wiring.isValid ? "ok" : "danger"} size={14} /> 결선 규칙 <span className="num font-semibold text-ink">{wiring.score}</span>
@@ -948,7 +948,7 @@ export function SheetFrame({ w, h, cols, rows, no, name }: { w: number; h: numbe
         <rect width={tb.w} height={tb.h} fill={v("surface")} stroke={v("ink-3")} strokeWidth={1.2} />
         <path d={`M0 ${tb.h / 2} H${tb.w} M64 ${tb.h / 2} V${tb.h} M112 ${tb.h / 2} V${tb.h}`} stroke={line} />
         <text x={6} y={12} fontSize="8.5" fontWeight={700} fill={v("ink")} fontFamily="var(--font-pretendard), sans-serif">
-          VOLTAIC · 회로 작업판
+          Volume. 1 회로 작업판
         </text>
         <text x={6} y={30} fontSize="8" fill={v("ink-2")}>{no}</text>
         <text x={70} y={30} fontSize="8" fill={v("ink-2")} fontFamily="var(--font-pretendard), sans-serif">{name}</text>

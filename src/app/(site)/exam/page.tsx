@@ -3,7 +3,7 @@ import { PageHead } from "../PageHead";
 import { SubNav } from "../SubNav";
 import ExamView from "./ExamView";
 
-export const metadata: Metadata = { title: "전기기능사 · VOLTAIC" };
+export const metadata: Metadata = { title: "전기기능사 | Volume. 1" };
 
 export default function ExamPage() {
   return (

@@ -3,7 +3,7 @@ export type PinRole = "power" | "main" | "a" | "b" | "com" | "sensor" | "spare";
 export type Socket = { id: string; code: string; name: string; pins: 8 | 12; map: Record<number, { role: PinRole; text: string }>; rule: string };
 
 export const ROLE: Record<PinRole, { name: string; color: string }> = {
-  power: { name: "코일 전원", color: "#1e3a8a" },
+  power: { name: "코일 전원", color: "#111110" },
   main: { name: "주회로 (모터 쪽)", color: "#8b4513" },
   com: { name: "공통 (COM)", color: "#3d4b62" },
   a: { name: "a접점 (평소 열림)", color: "#12a150" },
@@ -101,7 +101,7 @@ export const SOCKETS: Socket[] = [
       6: { role: "a", text: "2극 a" },
       5: { role: "b", text: "2극 b" },
     },
-    rule: "접점이 두 묶음(1·3·4, 8·6·5)이라 한 릴레이로 두 곳을 같이 켜고 끌 수 있어요.",
+    rule: "접점이 두 묶음(1, 3, 4번과 8, 6, 5번)이라 한 릴레이로 두 곳을 같이 켜고 끌 수 있어요.",
   },
   {
     id: "fls",
