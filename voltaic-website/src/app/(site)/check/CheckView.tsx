@@ -64,14 +64,14 @@ export default function CheckView() {
         id="follow"
         no={1}
         title="예제 따라 끼우기"
-        note="3D 프린터로 뽑은 PLA 받침판에 부품을 끼우는 순서예요. 한 단계씩 넘기며 어디에 무엇을 끼우는지 보고, 마지막 단계에서 잘못 끼웠을 때 받침판에서 무슨 일이 생기는지 확인해요."
+        note="3D 프린터로 뽑은 PLA 받침판에 부품을 끼우는 순서입니다. 한 단계씩 넘기며 어디에 무엇을 끼우는지 보고, 마지막 단계에서 잘못 끼웠을 때 받침판에서 무슨 일이 생기는지 확인합니다."
       >
         <div className="-mt-6">
-          <PrintBuild real onDone={done} finalHint="실수를 넣어 보고 위험한지 확인해요. 통과하면 실제로 끼워도 좋아요." />
+          <PrintBuild real onDone={done} finalHint="실수를 넣어 보고 위험한지 확인합니다. 통과하면 실제로 끼워도 좋습니다." />
         </div>
       </SubSection>
 
-      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 실습에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았어요. 배선도는 인쇄해서 옆에 두고 만들어요.">
+      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 실습에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았습니다. 배선도는 인쇄해서 옆에 두고 만듭니다.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -83,7 +83,7 @@ export default function CheckView() {
             <div className="blueprint p-3">
               <WiringSheet circuit={obj.circuit} />
             </div>
-            <p className="border-t border-line px-4 py-2 text-caption text-ink-3">빨강 선은 건전지 + 에서, 검정 선은 − 로 돌아오는 선이에요.</p>
+            <p className="border-t border-line px-4 py-2 text-caption text-ink-3">빨강 선은 건전지 + 에서, 검정 선은 − 로 돌아오는 선입니다.</p>
           </div>
           <ul className="flex flex-col gap-2">
             {obj.final.map((f) => (
@@ -107,7 +107,7 @@ export default function CheckView() {
         </div>
       </SubSection>
 
-      <SubSection id="ready" no={3} title="만들기 직전 점검표" note="하나씩 확인하고 O 또는 X를 눌러요. 모두 O여야 장바구니로 넘어갈 수 있어요.">
+      <SubSection id="ready" no={3} title="만들기 직전 점검표" note="하나씩 확인하고 O 또는 X를 누릅니다. 모두 O여야 장바구니로 넘어갈 수 있습니다.">
         <div id="sheet-print" className="max-w-[860px]">
           <p className="mb-3 hidden text-title font-bold print:block">{obj.name} 만들기 직전 점검표</p>
           <ol className="flex flex-col gap-3">
@@ -152,7 +152,7 @@ export default function CheckView() {
               </a>
             ) : (
               <button className={btn.disabled} disabled>
-                {anyX ? "X인 항목을 고친 뒤 O를 눌러요" : `${CHECK_ITEMS.length - answered}개 남았어요`}
+                {anyX ? "X인 항목을 고친 뒤 O를 누릅니다" : `${CHECK_ITEMS.length - answered}개 남았습니다`}
               </button>
             )}
           </div>
@@ -162,12 +162,12 @@ export default function CheckView() {
         </div>
       </SubSection>
 
-      <SubSection id="cart" no={4} title="장바구니" note={`${obj.name}에 쓴 부품을 그대로 담았어요. 살 것을 골라 쇼핑몰에서 찾아요.`}>
+      <SubSection id="cart" no={4} title="장바구니" note={`${obj.name}에 쓴 부품을 그대로 담았습니다. 살 것을 골라 쇼핑몰에서 찾습니다.`}>
         {allO ? (
           <Cart circuit={obj.circuit} title={obj.name} />
         ) : (
           <div className="rounded-md border-2 border-dashed border-line-strong bg-surface px-5 py-8 text-center">
-            <p className="text-lead font-bold">점검표를 모두 O로 채우면 열려요</p>
+            <p className="text-lead font-bold">점검표를 모두 O로 채우면 열립니다</p>
             <a href="#ready" className={`${btn.secondary} mt-3`}>
               점검표로 ↑
             </a>

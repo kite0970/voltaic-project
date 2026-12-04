@@ -409,18 +409,18 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
   const wiresOf = (pid: string) => c.wires.filter((w) => w.a.p === pid || w.b.p === pid).map((w) => w.id);
   for (const p of c.parts.filter((x) => x.burned))
     if (p.type === "fuse")
-      out.push({ level: "warn", code: "fuse-blown", title: "퓨즈가 끊어져 회로를 지켰어요.", why: `${FUSE_LIMIT}A보다 많이 흘러서 퓨즈가 먼저 끊어졌어요. 원인을 고친 뒤 새 퓨즈로 바꿔요.`, todo: "새 퓨즈로 바꾸기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
-    else out.push({ level: "danger", code: "burned", title: `${FDEF[p.type].name}가 타 버렸어요.`, why: "한 번 탄 부품은 안이 끊어져서 다시 켜지지 않아요.", todo: "새 부품으로 바꾸기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
+      out.push({ level: "warn", code: "fuse-blown", title: "퓨즈가 끊어져 회로를 지켰습니다.", why: `${FUSE_LIMIT}A보다 많이 흘러서 퓨즈가 먼저 끊어졌습니다. 원인을 고친 뒤 새 퓨즈로 바꿉니다.`, todo: "새 퓨즈로 바꾸기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
+    else out.push({ level: "danger", code: "burned", title: `${FDEF[p.type].name}가 타 버렸습니다.`, why: "한 번 탄 부품은 안이 끊어져서 다시 켜지지 않습니다.", todo: "새 부품으로 바꾸기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
   if (!c.parts.some((p) => p.type === "battery"))
-    out.push({ level: "info", code: "no-battery", title: "건전지가 없어요.", why: "왼쪽에서 건전지를 놓아야 전기가 흘러요.", todo: "", target: "battery", ids: [] });
+    out.push({ level: "info", code: "no-battery", title: "건전지가 없습니다.", why: "왼쪽에서 건전지를 놓아야 전기가 흐릅니다.", todo: "", target: "battery", ids: [] });
   if (r.ran) {
     const big = c.wires.filter((w) => Math.abs(r.wireI[w.id] ?? 0) > 1);
     if (big.length || Math.abs(r.batteryI) > 1.5)
       out.push({
         level: "danger",
         code: "short",
-        title: "합선이에요! 건전지가 뜨거워져요.",
-        why: `부품을 거치지 않는 길로 ${fmtA(Math.abs(r.batteryI))}가 한꺼번에 흘러요. 보통은 0.02A 정도예요.`,
+        title: "합선이 발생했습니다. 전원부 과열 위험이 있습니다.",
+        why: `부품을 거치지 않는 길로 ${fmtA(Math.abs(r.batteryI))}가 한꺼번에 흐릅니다. 보통은 0.02A 정도입니다.`,
         todo: "형광핑크 전선 지우기",
         target: "short",
         ids: [...big.map((w) => w.id), ...c.parts.filter((p) => p.type === "battery").map((p) => p.id)],
@@ -430,21 +430,21 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
       const I = r.partI[p.id] ?? 0;
       const Vab = r.partV[p.id] ?? 0;
       if (p.type === "led") {
-        if (I > 0.05) out.push({ level: "danger", code: "led-burn", title: "LED가 타 버려요!", why: `LED는 20mA가 알맞은데 ${fmtmA(I)}가 흘러요. 저항이 없거나 너무 작아요.`, todo: "저항 넣기", target: "load", ids: [p.id, ...wiresOf(p.id)], burns: true });
-        else if (I > 0.03) out.push({ level: "warn", code: "led-bright", title: "LED가 너무 밝아요.", why: `알맞은 20mA보다 많은 ${fmtmA(I)}가 흘러요.`, todo: "더 큰 저항으로", target: "load", ids: [p.id] });
-        if (-Vab > 5) out.push({ level: "danger", code: "led-reverse-high", title: "LED가 거꾸로인데 전압이 너무 세요.", why: `거꾸로는 5V까지만 견디는데 ${fmtV(-Vab)}가 걸렸어요.`, todo: "LED 돌리기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
-        else if (-Vab > LED_VF) out.push({ level: "warn", code: "led-reverse", title: "LED가 거꾸로예요.", why: "긴 다리(+)가 건전지 + 쪽을 봐야 켜져요.", todo: "LED 돌리기", target: "load", ids: [p.id] });
+        if (I > 0.05) out.push({ level: "danger", code: "led-burn", title: "과전류로 인해 LED가 손상되었습니다.", why: `LED는 20mA가 알맞은데 ${fmtmA(I)}가 흐릅니다. 저항이 없거나 너무 작습니다.`, todo: "보호 저항 추가", target: "load", ids: [p.id, ...wiresOf(p.id)], burns: true });
+        else if (I > 0.03) out.push({ level: "warn", code: "led-bright", title: "LED가 너무 밝습니다.", why: `알맞은 20mA보다 많은 ${fmtmA(I)}가 흐릅니다.`, todo: "더 큰 저항으로", target: "load", ids: [p.id] });
+        if (-Vab > 5) out.push({ level: "danger", code: "led-reverse-high", title: "LED가 거꾸로 연결되어 역전압이 너무 높습니다.", why: `거꾸로는 5V까지만 견디는데 ${fmtV(-Vab)}가 걸렸습니다.`, todo: "LED 돌리기", target: "load", ids: [p.id, ...wiresOf(p.id)] });
+        else if (-Vab > LED_VF) out.push({ level: "warn", code: "led-reverse", title: "LED가 거꾸로입니다.", why: "긴 다리(+)가 건전지 + 쪽을 봐야 켜집니다.", todo: "LED 돌리기", target: "load", ids: [p.id] });
       }
       if (p.type === "lamp") {
-        if (Math.abs(Vab) > 3.9) out.push({ level: "danger", code: "lamp-burn", title: "꼬마전구가 끊어져요!", why: `3V짜리에 ${fmtV(Math.abs(Vab))}가 걸렸어요.`, todo: "저항 넣기", target: "load", ids: [p.id, ...wiresOf(p.id)], burns: true });
-        else if (Math.abs(Vab) > 3.3) out.push({ level: "warn", code: "lamp-bright", title: "꼬마전구가 너무 밝아요.", why: `알맞은 3V보다 높은 ${fmtV(Math.abs(Vab))}가 걸렸어요.`, todo: "저항 넣기", target: "load", ids: [p.id] });
+        if (Math.abs(Vab) > 3.9) out.push({ level: "danger", code: "lamp-burn", title: "꼬마전구가 끊어집니다.", why: `3V짜리에 ${fmtV(Math.abs(Vab))}가 걸렸습니다.`, todo: "보호 저항 추가", target: "load", ids: [p.id, ...wiresOf(p.id)], burns: true });
+        else if (Math.abs(Vab) > 3.3) out.push({ level: "warn", code: "lamp-bright", title: "꼬마전구가 너무 밝습니다.", why: `알맞은 3V보다 높은 ${fmtV(Math.abs(Vab))}가 걸렸습니다.`, todo: "보호 저항 추가", target: "load", ids: [p.id] });
       }
-      if (p.type === "fuse" && Math.abs(I) > FUSE_LIMIT) out.push({ level: "warn", code: "fuse-blow", title: "퓨즈가 끊어져요.", why: `퓨즈는 ${FUSE_LIMIT}A까지인데 ${fmtA(Math.abs(I))}가 흘러요.`, todo: "", target: "load", ids: [p.id], burns: true });
-      if (p.type === "buzzer" && Vab < -1) out.push({ level: "warn", code: "buzzer-reverse", title: "부저가 거꾸로예요.", why: "부저는 + 표시 다리가 건전지 + 쪽을 봐야 소리가 나요.", todo: "부저 돌리기", target: "load", ids: [p.id] });
+      if (p.type === "fuse" && Math.abs(I) > FUSE_LIMIT) out.push({ level: "warn", code: "fuse-blow", title: "퓨즈가 끊어집니다.", why: `퓨즈는 ${FUSE_LIMIT}A까지인데 ${fmtA(Math.abs(I))}가 흐릅니다.`, todo: "", target: "load", ids: [p.id], burns: true });
+      if (p.type === "buzzer" && Vab < -1) out.push({ level: "warn", code: "buzzer-reverse", title: "부저가 거꾸로입니다.", why: "부저는 + 표시 다리가 건전지 + 쪽을 봐야 소리가 납니다.", todo: "부저 돌리기", target: "load", ids: [p.id] });
       if (p.type === "resistor") {
         const P = I * I * (p.ohms ?? 470);
-        if (P > 0.5) out.push({ level: "danger", code: "res-burn", title: "저항이 타려고 해요.", why: `0.25W까지 견디는데 ${fmtW(P)}나 열을 내요.`, todo: "더 큰 저항으로", target: "resistor", ids: [p.id, ...wiresOf(p.id)] });
-        else if (P > 0.25) out.push({ level: "warn", code: "res-hot", title: "저항이 뜨거워요.", why: `견딜 수 있는 0.25W를 넘는 ${fmtW(P)}를 내요.`, todo: "더 큰 저항으로", target: "resistor", ids: [p.id] });
+        if (P > 0.5) out.push({ level: "danger", code: "res-burn", title: "저항이 타려고 합니다.", why: `0.25W까지 견디는데 ${fmtW(P)}나 열을 냅니다.`, todo: "더 큰 저항으로", target: "resistor", ids: [p.id, ...wiresOf(p.id)] });
+        else if (P > 0.25) out.push({ level: "warn", code: "res-hot", title: "저항이 뜨겁습니다.", why: `견딜 수 있는 0.25W를 넘는 ${fmtW(P)}를 냅니다.`, todo: "더 큰 저항으로", target: "resistor", ids: [p.id] });
       }
     }
   }
@@ -453,22 +453,22 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
     out.push({
       level: "warn",
       code: "unconnected",
-      title: `단자 ${open.length}개가 이어지지 않았어요.`,
-      why: "회색 점선 고리가 비어 있는 단자예요. 전기는 + 에서 나와 한 바퀴 돌아 − 로 와야 흘러요.",
+      title: `단자 ${open.length}개가 이어지지 않았습니다.`,
+      why: "회색 점선 고리가 비어 있는 단자입니다. 전기는 + 에서 나와 한 바퀴 돌아 − 로 와야 흐릅니다.",
       todo: "",
       target: "load",
       ids: [...new Set(open.map((o) => o.p))],
     });
   if (!out.some((i) => i.level === "danger" || i.level === "warn")) {
-    if (!power) out.push({ level: "info", code: "stopped", title: "전원이 꺼져 있어요.", why: "부품을 바꾸면 안전하게 먼저 꺼져요. PB1을 누르면 전기가 흘러요.", todo: "PB1 누르기", target: "power", ids: [] });
+    if (!power) out.push({ level: "info", code: "stopped", title: "전원이 차단된 상태입니다.", why: "부품을 바꾸면 안전을 위해 먼저 차단됩니다. PB1을 눌러 투입하십시오.", todo: "PB1 누르기", target: "power", ids: [] });
     else if (c.parts.some((p) => (p.type === "switch" || p.type === "push") && !p.on) && Math.abs(r.batteryI) < 1e-4)
-      out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있어요.", why: "스위치 손잡이를 누르거나, 누름 버튼을 꾹 눌러 보세요.", todo: "", target: "switch", ids: c.parts.filter((p) => p.type === "switch" || p.type === "push").map((p) => p.id) });
+      out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치 손잡이를 누르거나, 누름 버튼을 꾹 눌러 보십시오.", todo: "", target: "switch", ids: c.parts.filter((p) => p.type === "switch" || p.type === "push").map((p) => p.id) });
     else if (r.ran && Math.abs(r.batteryI) < 1e-4)
-      out.push({ level: "warn", code: "open", title: "길이 끊겼어요.", why: "전선이 한 바퀴로 이어지지 않아서 전기가 흐르지 않아요.", todo: "", target: "load", ids: [] });
+      out.push({ level: "warn", code: "open", title: "길이 끊겼습니다.", why: "전선이 한 바퀴로 이어지지 않아서 전기가 흐르지 않습니다.", todo: "", target: "load", ids: [] });
     else {
       const lit = Object.values(r.brightness).filter((b) => b >= 0.25).length;
-      if (lit) out.push({ level: "ok", code: "ok", title: c.parts.some((p) => (p.type === "lamp" || p.type === "led") && (r.brightness[p.id] ?? 0) >= 0.25) ? "완성! 불이 켜졌어요." : "완성! 회로가 동작해요.", why: `건전지에서 ${fmtmA(Math.abs(r.batteryI))}가 나와 한 바퀴를 돌고 있어요.`, todo: "", target: "load", ids: [] });
-      else out.push({ level: "info", code: "dim", title: "전기는 흐르지만 불이 어두워요.", why: "LED나 꼬마전구를 넣고, 저항 크기를 바꿔 보세요.", todo: "", target: "load", ids: [] });
+      if (lit) out.push({ level: "ok", code: "ok", title: c.parts.some((p) => (p.type === "lamp" || p.type === "led") && (r.brightness[p.id] ?? 0) >= 0.25) ? "완성. 불이 켜졌습니다." : "완성. 회로가 동작합니다.", why: `건전지에서 ${fmtmA(Math.abs(r.batteryI))}가 나와 한 바퀴를 돌고 있습니다.`, todo: "", target: "load", ids: [] });
+      else out.push({ level: "info", code: "dim", title: "전기는 흐르지만 불이 어둡습니다.", why: "LED나 꼬마전구를 넣고, 저항 크기를 바꿔 보십시오.", todo: "", target: "load", ids: [] });
     }
   }
   const order = { danger: 0, warn: 1, info: 2, ok: 3 } as const;

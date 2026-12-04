@@ -18,7 +18,7 @@ export default function CheckPage() {
       <PageHead
         eyebrow="5단계 / 실물 제작 전 점검"
         title="실제로 만들기 전에 확인할 것"
-        desc="3D 프린터로 뽑은 받침판에 부품을 끼우는 순서를 보고, 점검표를 모두 O로 채워요. 그다음 필요한 부품을 장바구니에 담아요."
+        desc="3D 프린터로 뽑은 받침판에 부품을 끼우는 순서를 보고, 점검표를 모두 O로 채웁니다. 그다음 필요한 부품을 장바구니에 담습니다."
       />
       <SubNav tabs={TABS} />
       <CheckView />

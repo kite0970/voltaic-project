@@ -67,7 +67,7 @@ function Quiz({ onClose }: { onClose(): void }) {
               {score}
               <span className="text-[24px] text-ink-3"> / {qs.length}</span>
             </p>
-            <p className="text-lead text-ink-2">{score === qs.length ? "모두 맞았어요" : "틀린 기호는 위 표에서 다시 확인해요"}</p>
+            <p className="text-lead text-ink-2">{score === qs.length ? "모두 맞았습니다" : "틀린 기호는 위 표에서 다시 확인합니다"}</p>
             <button
               onClick={() => {
                 setN(0);
@@ -81,7 +81,7 @@ function Quiz({ onClose }: { onClose(): void }) {
           </div>
         ) : (
           <div className="px-5 py-6">
-            <p className="text-center text-body font-semibold text-ink-2">이 기호는 어떤 부품일까요?</p>
+            <p className="text-center text-body font-semibold text-ink-2">이 기호는 어떤 부품입니까?</p>
             <div className="mx-auto my-4 flex h-[180px] w-full max-w-[420px] items-center justify-center rounded-md border border-line bg-white">
               <Glyph kind={q.g.kind} size={260} />
             </div>
@@ -102,7 +102,7 @@ function Quiz({ onClose }: { onClose(): void }) {
             {pick !== null && (
               <div className="mt-4 flex items-center justify-between gap-3">
                 <p className={`text-body font-semibold ${q.options[pick].kind === q.g.kind ? "text-ok-ink" : "text-danger-ink"}`}>
-                  {q.options[pick].kind === q.g.kind ? "맞아요." : `정답은 ${KIND_NAME[q.g.kind]}예요.`} <span className="font-normal text-ink-2">{KIND_MEAN[q.g.kind]}</span>
+                  {q.options[pick].kind === q.g.kind ? "맞습니다." : `정답은 ${KIND_NAME[q.g.kind]}입니다.`} <span className="font-normal text-ink-2">{KIND_MEAN[q.g.kind]}</span>
                 </p>
                 <button onClick={next} className={btn.primary}>
                   {n + 1 >= qs.length ? "결과 보기" : "다음"}

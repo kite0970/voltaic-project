@@ -88,7 +88,7 @@ export const OBJECTS: ObjectDef[] = [
   {
     id: "flashlight",
     name: "손전등",
-    line: "스위치를 밀면 LED가 켜져요.",
+    line: "스위치를 밀면 LED가 켜집니다.",
     inside: ["건전지 9V", "밀기 스위치", "저항 470Ω", "LED"],
     circuit: flashlight,
     active: (r) => lit(r, "led", flashlight),
@@ -102,7 +102,7 @@ export const OBJECTS: ObjectDef[] = [
   {
     id: "doorlock",
     name: "디지털 도어락",
-    line: "열림 버튼을 누르면 모터가 걸쇠를 당기고 초록 불이 켜져요.",
+    line: "열림 버튼을 누르면 모터가 걸쇠를 당기고 초록 불이 켜집니다.",
     inside: ["건전지 9V", "누름 버튼", "모터", "저항 470Ω", "LED"],
     circuit: doorlock,
     active: (r) => lit(r, "motor", doorlock),
@@ -116,7 +116,7 @@ export const OBJECTS: ObjectDef[] = [
   {
     id: "pulllamp",
     name: "당김줄 전등",
-    line: "줄을 당기면 스위치가 닫혀 전구가 켜져요. 3V 전구에는 3V 건전지를 써요.",
+    line: "줄을 당기면 스위치가 닫혀 전구가 켜집니다. 3V 전구에는 3V 건전지를 씁니다.",
     inside: ["건전지 3V", "당김줄 스위치", "꼬마전구 3V"],
     circuit: pullLamp,
     active: (r) => lit(r, "lamp", pullLamp),
@@ -129,7 +129,7 @@ export const OBJECTS: ObjectDef[] = [
   {
     id: "fan",
     name: "선풍기",
-    line: "스위치를 켜면 모터가 날개를 돌려요. 퓨즈가 모터를 지켜요.",
+    line: "스위치를 켜면 모터가 날개를 돌립니다. 퓨즈가 모터를 지킵니다.",
     inside: ["건전지 9V", "퓨즈 1A", "밀기 스위치", "DC 모터"],
     circuit: fan,
     active: (r) => lit(r, "motor", fan),
@@ -142,7 +142,7 @@ export const OBJECTS: ObjectDef[] = [
   {
     id: "telegraph",
     name: "모스 전신기",
-    line: "전건(누름 버튼)을 누르는 동안 부저가 울리고 불이 켜져요.",
+    line: "전건(누름 버튼)을 누르는 동안 부저가 울리고 불이 켜집니다.",
     inside: ["건전지 9V", "누름 버튼", "부저", "저항 470Ω", "LED"],
     circuit: telegraph,
     active: (r) => lit(r, "buzzer", telegraph),

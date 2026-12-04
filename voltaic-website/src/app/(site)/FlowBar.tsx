@@ -16,7 +16,7 @@ export function FlowBar() {
   const c = step.count(p);
   return (
     <div className="border-b border-line bg-surface-sunken">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-5 gap-y-2 px-(--page-edge) py-2">
         <ol className="flex items-center gap-1 overflow-x-auto" aria-label="배우는 순서">
           {STEPS.map((s, i) => {
             const done = isDone(s, p);

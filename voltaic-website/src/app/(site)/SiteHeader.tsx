@@ -14,7 +14,7 @@ export function SiteHeader() {
   const active = (href: string) => path === href || path.startsWith(href + "/");
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-5 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-5 px-(--page-edge)">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Volume. 1 처음 화면">
           <BrandLogo />
         </Link>

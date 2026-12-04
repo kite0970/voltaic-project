@@ -19,7 +19,7 @@ export default function ExamView() {
   const [zoom, setZoom] = useState<(typeof DRAWINGS)[number] | null>(null);
   return (
     <>
-      <SubSection id="run" no={1} title={`공개문제 ${no}번 / 회로 돌려 보기`} note="가상 시험판을 조작하면 회로도에서 전기가 흐르는 줄만 번개로 보여요. 누른 것과 붙은 것은 아래 동작 기록에 순서대로 남아요.">
+      <SubSection id="run" no={1} title={`공개문제 ${no}번 / 회로 돌려 보기`} note="가상 시험판을 조작하면 회로도에서 전기가 흐르는 줄만 번개로 보입니다. 누른 것과 붙은 것은 아래 동작 기록에 순서대로 남습니다.">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-caption font-semibold text-ink-3">공개문제</span>
           {PROBLEMS.map((p) => {
@@ -29,19 +29,19 @@ export default function ExamView() {
                 key={p}
                 disabled={!ready}
                 aria-current={p === no ? "true" : undefined}
-                title={ready ? `공개문제 ${p}번` : "준비 중이에요"}
+                title={ready ? `공개문제 ${p}번` : "준비 중입니다"}
                 className={`num h-8 w-10 rounded-sm border text-caption font-semibold ${p === no ? "border-primary bg-primary text-white" : ready ? "border-line-strong bg-surface text-ink-2 hover:border-primary-hover" : "border-line bg-surface-sunken text-ink-disabled"}`}
               >
                 {p}
               </button>
             );
           })}
-          <span className="ml-1 text-caption text-ink-3">02~18번은 같은 화면으로 준비 중이에요</span>
+          <span className="ml-1 text-caption text-ink-3">02~18번은 같은 화면으로 준비 중입니다</span>
         </div>
         <ExamParts timeline />
       </SubSection>
 
-      <SubSection id="drawings" no={2} title="원본 도면" note="시험지에 실린 도면 그대로예요. 위에서 돌려 본 회로와 나란히 놓고 읽어 보세요. 누르면 크게 볼 수 있어요.">
+      <SubSection id="drawings" no={2} title="원본 도면" note="시험지에 실린 도면 그대로입니다. 위에서 돌려 본 회로와 나란히 놓고 읽어 보십시오. 누르면 크게 볼 수 있습니다.">
         <div className="grid gap-4 lg:grid-cols-2">
           {DRAWINGS.map((d) => (
             <figure key={d.src} className="overflow-hidden rounded-md border border-line-strong bg-surface">
@@ -60,7 +60,7 @@ export default function ExamView() {
         </a>
       </SubSection>
 
-      <SubSection id="pins" no={3} title="소켓 핀 번호" note="시험장에서 가장 많이 틀리는 곳이 핀 번호예요. 기구를 누르면 소켓 그림과 핀마다 무엇을 잇는지 보여 줘요.">
+      <SubSection id="pins" no={3} title="소켓 핀 번호" note="시험장에서 가장 많이 틀리는 곳이 핀 번호입니다. 기구를 누르면 소켓 그림과 핀마다 무엇을 잇는지 보여 줍니다.">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SOCKETS.map((s) => (
             <li key={s.id}>

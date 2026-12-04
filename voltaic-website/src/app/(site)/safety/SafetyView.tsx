@@ -84,11 +84,11 @@ export default function SafetyView() {
 
   return (
     <>
-      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 고르면 그 안의 회로가 아래 작업판에 올라와요. 작업판에서 켜면 사물도 같이 움직여요.">
+      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 고르면 그 안의 회로가 아래 작업판에 올라옵니다. 작업판에서 켜면 사물도 같이 움직입니다.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="relative h-[380px] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
             <ObjectStage3D id={obj.id} on={active} />
-            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface/90 text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "작업판에서 켜면 움직여요"}</span>
+            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface/90 text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "작업판에서 켜면 움직입니다"}</span>
           </div>
           <div className="flex flex-col gap-3">
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -117,13 +117,13 @@ export default function SafetyView() {
         </div>
       </SubSection>
 
-      <SubSection id="board" no={2} title={`${obj.name} 작업판`} note="실물을 만들기 전에 회로를 켜 보고 점검해요. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나와요.">
+      <SubSection id="board" no={2} title={`${obj.name} 작업판`} note="실물을 만들기 전에 회로를 켜 보고 점검합니다. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나옵니다.">
         <div className="-mx-4 sm:-mx-6">
           <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
         </div>
       </SubSection>
 
-      <SubSection id="mistakes" no={3} title="점검 결과" note="작업판에서 위험한 연결이 생기면 여기에 원인, 위험도, 안전한 방법이 나와요.">
+      <SubSection id="mistakes" no={3} title="점검 결과" note="작업판에서 위험한 연결이 생기면 여기에 원인, 위험도, 안전한 방법이 나옵니다.">
         <div id="danger-now" className="scroll-mt-32">
           {caught && sc ? (
             <div key={caught.at} className="v-strip-in overflow-hidden rounded-md border-2 border-danger bg-surface">
@@ -137,7 +137,7 @@ export default function SafetyView() {
               </div>
               <div className="grid gap-6 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div>
-                  <p className="text-caption font-bold text-ink-3">얼마나 위험했나요</p>
+                  <p className="text-caption font-bold text-ink-3">얼마나 위험했습니까</p>
                   <div className="mt-3 max-w-[460px]">
                     <Gauge level={level} />
                   </div>
@@ -147,9 +147,9 @@ export default function SafetyView() {
                 </div>
                 <dl className="flex flex-col gap-3 text-body">
                   <div>
-                    <dt className="text-caption font-bold text-ink-3">왜 위험했나요</dt>
+                    <dt className="text-caption font-bold text-ink-3">왜 위험했습니까</dt>
                     <dd className="mt-0.5 text-ink">
-                      <Glossed text={caught.issue.title + " " + sc.how + "면 생기는 일이에요."} />
+                      <Glossed text={caught.issue.title + " " + sc.how + "면 생기는 일입니다."} />
                     </dd>
                   </div>
                   <div>
@@ -165,8 +165,8 @@ export default function SafetyView() {
             </div>
           ) : (
             <div className="rounded-md border-2 border-dashed border-line-strong bg-surface px-5 py-8 text-center">
-              <p className="text-lead font-bold">위험한 연결이 없어요</p>
-              <p className="mt-1 text-body text-ink-2">작업판 회로가 안전해요. 아래는 만들 때 자주 생기는 위험이에요.</p>
+              <p className="text-lead font-bold">위험한 연결이 없습니다</p>
+              <p className="mt-1 text-body text-ink-2">작업판 회로가 안전합니다. 아래는 만들 때 자주 생기는 위험입니다.</p>
             </div>
           )}
         </div>
@@ -192,7 +192,7 @@ export default function SafetyView() {
             );
           })}
         </ul>
-        <p className="mt-4 text-body font-semibold text-danger-ink">주의: 집의 220V 전기는 직접 만지지 않아요.</p>
+        <p className="mt-4 text-body font-semibold text-danger-ink">주의: 집의 220V 전기는 직접 만지지 않습니다.</p>
       </SubSection>
     </>
   );

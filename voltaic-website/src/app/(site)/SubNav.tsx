@@ -1,5 +1,6 @@
 "use client";
 
+import { WireBand } from "./WireBand";
 import { useEffect, useState } from "react";
 
 /** 한 페이지 안의 구역 탭. 누르면 그 구역으로 내려가고, 내리면 지금 구역에 밑줄이 따라온다. */
@@ -19,7 +20,7 @@ export function SubNav({ tabs }: { tabs: { id: string; label: string }[] }) {
   }, [tabs]);
   return (
     <nav aria-label="이 페이지 구역" className="sticky top-16 z-20 border-b border-line bg-surface/95 backdrop-blur">
-      <ul className="mx-auto flex h-12 max-w-[1440px] items-stretch gap-1 overflow-x-auto px-4 sm:px-6">
+      <ul className="mx-auto flex h-12 max-w-[1440px] items-stretch gap-1 overflow-x-auto px-(--page-edge)">
         {tabs.map((t, i) => (
           <li key={t.id} className="flex">
             <a
@@ -37,19 +38,21 @@ export function SubNav({ tabs }: { tabs: { id: string; label: string }[] }) {
   );
 }
 
-/** 구역: 번갈아 바탕색을 바꾸고 굵은 선으로 나눠, 내리면서도 어느 구역인지 바로 보이게 */
-export function SubSection({ id, no, title, note, children }: { id: string; no?: number; title: string; note: string; children: React.ReactNode }) {
+/** 구역: Volume. 1 spec-section 구성. 위에 전선 띠, 번호 칩과 제목, 설명, 넉넉한 간격 뒤에 내용 */
+export function SubSection({ id, no, title, note, spec, children }: { id: string; no?: number; title: string; note: string; spec?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-[112px] border-b-2 border-line-strong odd:bg-paper even:bg-surface">
-      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6">
-        <div className="mb-6 flex items-start gap-4">
-          {no !== undefined && <span className="num flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-ink text-[18px] font-extrabold text-white">{String(no).padStart(2, "0")}</span>}
-          <div>
-            <h2 className="text-[26px] font-extrabold tracking-[-0.02em]">{title}</h2>
-            <p className="mt-1 max-w-[760px] text-body text-ink-2">{note}</p>
+    <section id={id} className="scroll-mt-[112px] bg-surface bg-[image:var(--raster-tone)]">
+      <WireBand bus={no ?? 0} />
+      <div className="mx-auto max-w-[1440px] px-(--page-edge) pb-(--section-pad-y)">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+          <div className="flex items-center gap-4">
+            {no !== undefined && <span className="v1-chip">{String(no).padStart(2, "0")}</span>}
+            <h2 className="text-display font-bold">{title}</h2>
           </div>
+          {spec && <span className="num pt-1 text-[12px] text-ink-3">{spec}</span>}
         </div>
-        {children}
+        <p className="mt-(--gap-head-body) max-w-[640px] text-lead text-ink-2">{note}</p>
+        <div className="mt-(--gap-body-content)">{children}</div>
       </div>
     </section>
   );

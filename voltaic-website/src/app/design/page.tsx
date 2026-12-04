@@ -66,11 +66,11 @@ const COLORS: { group: string; items: { name: string; token: string; hex: string
 ];
 
 const TYPE = [
-  { name: "큰 제목", px: 28, weight: 700, sample: "회로를 만들면 불이 켜져요" },
+  { name: "큰 제목", px: 28, weight: 700, sample: "회로를 만들면 불이 켜집니다" },
   { name: "제목", px: 20, weight: 700, sample: "스위치로 켜고 끄는 손전등" },
-  { name: "강조 본문", px: 16, weight: 600, sample: "전압은 전기를 밀어 주는 힘이에요" },
-  { name: "본문", px: 14, weight: 400, sample: "건전지의 + 에서 나온 전기는 한 바퀴를 돌아 − 로 돌아와야 흘러요." },
-  { name: "작은 글자", px: 12, weight: 500, sample: "2번째 수업 / 3분이면 돼요" },
+  { name: "강조 본문", px: 16, weight: 600, sample: "전압은 전기를 밀어 주는 힘입니다" },
+  { name: "본문", px: 14, weight: 400, sample: "건전지의 + 에서 나온 전기는 한 바퀴를 돌아 − 로 돌아와야 흐릅니다." },
+  { name: "작은 글자", px: 12, weight: 500, sample: "2번째 수업 / 3분이면 됩니다" },
 ];
 
 /** 부품은 실물 3D 그림(public/parts/*.png). VR과 같은 모델을 같은 조명·각도로 찍었다. */
@@ -279,7 +279,7 @@ export default function DesignPage() {
           <Feedback />
         </Section>
 
-        <Section no="07" title="공통 컴포넌트" note="버튼, 숫자 칸, 건전지 고르기, 진단 카드. 진단 카드는 '무슨 일, 왜, 이렇게 해 보세요' 세 칸이고 모두 쉬운 말로 씁니다.">
+        <Section no="07" title="공통 컴포넌트" note="버튼, 숫자 칸, 건전지 고르기, 진단 카드. 진단 카드는 '무슨 일, 왜, 이렇게 해 보십시오' 세 칸이고 모두 쉬운 말로 씁니다.">
           <Components />
         </Section>
 
@@ -298,7 +298,7 @@ export default function DesignPage() {
         <Section
           no="08, 3"
           title="병목 보기 (미리보기)"
-          note="회로에서 전압을 가장 많이 쓰는 곳을 남색 띠로 조용히 감싸 주는 보기 모드입니다. 설명 없이도 '여기가 핵심 부하구나'를 짚게 합니다. 저항값을 바꿔 보면 주인공이 바뀌는 걸 볼 수 있어요."
+          note="회로에서 전압을 가장 많이 쓰는 곳을 남색 띠로 조용히 감싸 주는 보기 모드입니다. 설명 없이도 '여기가 핵심 부하구나'를 짚게 합니다. 저항값을 바꿔 보면 주인공이 바뀌는 걸 볼 수 있습니다."
         >
           <Bottleneck />
         </Section>
@@ -701,15 +701,15 @@ function Feedback() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-2">
         <Label>회로판 위쪽 상태 줄 (늘 한 줄, 누르지 않아도 됨)</Label>
-        <StatusStrip tone="ok" title="완성! 불이 켜졌어요." hint="전기가 한 바퀴를 돌고 있어요." />
-        <StatusStrip tone="warn" title="길이 한 군데 끊겼어요." hint="주황 점선이 비어 있는 곳이에요." />
-        <StatusStrip tone="danger" title="합선이에요! 건전지가 뜨거워져요." hint="빨간 전선을 빼 주세요." />
-        <StatusStrip tone="info" title="스위치가 꺼져 있어요." hint="켜면 전기가 지나가요." />
+        <StatusStrip tone="ok" title="완성. 불이 켜졌습니다." hint="전기가 한 바퀴를 돌고 있습니다." />
+        <StatusStrip tone="warn" title="길이 한 군데 끊겼습니다." hint="주황 점선이 비어 있는 곳입니다." />
+        <StatusStrip tone="danger" title="합선이 발생했습니다. 전원부 과열 위험이 있습니다." hint="빨간 전선을 빼 주십시오." />
+        <StatusStrip tone="info" title="스위치가 꺼져 있습니다." hint="켜면 전기가 지나갑니다." />
       </div>
       <div>
         <Label>문제 난 곳 옆 꼬리표 (고치면 저절로 사라짐)</Label>
         <div className="blueprint relative mt-2 overflow-hidden rounded-md border border-line-strong">
-          <div className="flex items-center gap-1.5 border-b border-warn bg-warn-soft/90 px-3 py-1.5 text-caption font-semibold text-warn-ink"><ToneIcon tone="warn" size={14} /> 길이 한 군데 끊겼어요.</div>
+          <div className="flex items-center gap-1.5 border-b border-warn bg-warn-soft/90 px-3 py-1.5 text-caption font-semibold text-warn-ink"><ToneIcon tone="warn" size={14} /> 길이 한 군데 끊겼습니다.</div>
           <svg viewBox="0 0 520 200" className="h-auto w-full">
             <path d="M120 150 V60 H220" fill="none" stroke={v("wire")} strokeWidth={3} strokeLinejoin="round" />
             <path d="M300 60 H380 V96" fill="none" stroke={v("warn")} strokeWidth={3} strokeDasharray="6 5" strokeLinecap="round" />
@@ -723,7 +723,7 @@ function Feedback() {
               <path d="M0 10 L10 4 V16 Z" fill={v("warn")} />
               <rect x={10} y={-4} width={108} height={28} rx={4} fill="#fff" stroke={v("warn")} strokeWidth={2} />
               <text x={64} y={14} textAnchor="middle" fontSize="12" fontWeight={700} fill={v("warn-ink")}>
-                여기가 비었어요
+                여기가 비었습니다
               </text>
             </g>
             <text x={120} y={196} textAnchor="middle" fontSize="12" fill={v("ink-2")}>
@@ -754,7 +754,7 @@ function Components() {
           <button className={btn.ghost}>도면으로 보기</button>
           <button className={btn.danger}>지우기</button>
           <button className={btn.disabled} disabled>
-            아직 못 눌러요
+            아직 못 누릅니다
           </button>
         </div>
         <p className="mt-3 text-caption text-ink-3">네이비 버튼은 한 화면에 하나, &lsquo;지금 할 일&rsquo;에만 씁니다.</p>
@@ -782,20 +782,20 @@ function Components() {
           <div className="grid gap-4 md:grid-cols-3">
             <Diagnostic
               tone="danger"
-              what="합선이에요"
-              why="건전지의 + 와 − 가 부품 없이 전선으로 바로 이어졌어요. 전기가 한꺼번에 몰려서 건전지가 뜨거워져요."
+              what="합선입니다"
+              why="건전지의 + 와 − 가 부품 없이 전선으로 바로 이어졌습니다. 전기가 한꺼번에 몰려서 건전지가 뜨거워집니다."
               todo="빨간 전선 빼기"
             />
             <Diagnostic
               tone="warn"
-              what="길이 한 군데 끊겼어요"
-              why="전기는 + 에서 나와 한 바퀴 돌아 − 로 돌아와야 흘러요. 스위치와 꼬마전구 사이가 비어 있어요."
+              what="길이 한 군데 끊겼습니다"
+              why="전기는 + 에서 나와 한 바퀴 돌아 − 로 돌아와야 흐릅니다. 스위치와 꼬마전구 사이가 비어 있습니다."
               todo="빈 곳 이어 보기"
             />
             <Diagnostic
               tone="ok"
-              what="완성! 불이 켜졌어요"
-              why="건전지 3V가 꼬마전구를 밀어서 0.3A가 흘러요. 꼬마전구에 딱 맞는 세기예요."
+              what="완성. 불이 켜졌습니다"
+              why="건전지 3V가 꼬마전구를 밀어서 0.3A가 흐릅니다. 꼬마전구에 딱 맞는 세기입니다."
               todo="다음 수업으로"
             />
           </div>
@@ -816,7 +816,7 @@ function BatteryPicker() {
   return (
     <div>
       <p className="mb-3 text-body text-ink-2">
-        🔋 건전지를 몇 개 이어 쓸지 골라요. 많을수록 <b className="text-ink">미는 힘(전압)</b>이 세져요.
+        🔋 건전지를 몇 개 이어 쓸지 고릅니다. 많을수록 <b className="text-ink">미는 힘(전압)</b>이 세집니다.
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {options.map((o, i) => (
@@ -845,7 +845,7 @@ function BatteryPicker() {
 
 function ViewPicker() {
   const options = [
-    { e: "🖐️", title: "만들기", sub: "부품을 놓고 이어요" },
+    { e: "🖐️", title: "만들기", sub: "부품을 놓고 잇습니다" },
     { e: "📐", title: "도면 보기", sub: "회로를 그림으로 정리" },
     { e: "🧾", title: "준비물", sub: "사야 할 부품 목록" },
   ];
@@ -1021,7 +1021,7 @@ function FreeBoard() {
       <aside className="flex flex-col rounded-md border border-line bg-surface">
         <div className="border-b border-line px-4 py-3">
           <span className="text-body font-bold">부품 놓기</span>
-          <p className="text-caption text-ink-3">눌러서 놓고, 끌어서 옮겨요</p>
+          <p className="text-caption text-ink-3">눌러서 놓고, 끌어서 옮깁니다</p>
         </div>
         <ul className="flex flex-col gap-1 p-2">
           {FREE_PALETTE.map((f) => (
@@ -1040,7 +1040,7 @@ function FreeBoard() {
         </ul>
         <div className="mt-auto border-t border-line p-3 text-caption text-ink-3">
           <p className="font-semibold text-ink-2">잇는 법</p>
-          <p className="mt-1">단자 동그라미에서 끌어 다른 단자에 놓으면 이어져요. 가까우면 착 붙고, 이을 수 있으면 초록 고리, 안 되면 빨강 고리예요.</p>
+          <p className="mt-1">단자 동그라미에서 끌어 다른 단자에 놓으면 이어집니다. 가까우면 착 붙고, 이을 수 있으면 초록 고리, 안 되면 빨강 고리입니다.</p>
         </div>
       </aside>
 
@@ -1204,7 +1204,7 @@ function FreeBoard() {
 
         {/* 고른 것 */}
         <div className="flex min-h-[56px] flex-wrap items-center gap-3 border-t border-line bg-surface-sunken px-4 py-2.5">
-          {!sel && <span className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있어요. 바꾸면 전원이 먼저 꺼져요.</span>}
+          {!sel && <span className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있습니다. 바꾸면 전원이 먼저 꺼집니다.</span>}
           {selPart && (
             <>
               <span className="flex items-center gap-2 text-body font-semibold">
@@ -1342,7 +1342,7 @@ function Bottleneck() {
               <g className="v-strip-in">
                 <rect x={main.x - 92} y={main.y + main.h / 2 + 10} width={184} height={28} rx={4} fill={v("primary")} />
                 <text x={main.x} y={main.y + main.h / 2 + 29} textAnchor="middle" fontSize="12" fontWeight={700} fill="#fff">
-                  여기서 <tspan className="num">{main.v.toFixed(1)}V</tspan>를 써요 / {share(main.v)}%
+                  여기서 <tspan className="num">{main.v.toFixed(1)}V</tspan>를 씁니다 / {share(main.v)}%
                 </text>
               </g>
             )}
@@ -1351,7 +1351,7 @@ function Bottleneck() {
         {/* 건전지 전압을 어디서 쓰는지 한 줄 막대 */}
         <div className="border-t border-line px-4 py-3">
           <div className="mb-1.5 flex items-center justify-between text-caption">
-            <span className="font-semibold text-ink-2">건전지 전압을 어디서 쓰나요</span>
+            <span className="font-semibold text-ink-2">건전지 전압을 어디서 씁니까</span>
             <span className="num text-ink-3">합계 {total.toFixed(2)} V</span>
           </div>
           <div className="flex h-6 overflow-hidden rounded-sm border border-line">
@@ -1368,7 +1368,7 @@ function Bottleneck() {
         </div>
       </div>
       <aside className="flex flex-col gap-3 text-body">
-        <Panel title="어떻게 보이나요">
+        <Panel title="어떻게 보입니까">
           <ul className="flex flex-col gap-2 text-caption text-ink-2">
             <li><b className="text-ink">진한 남색 띠</b> — 전압을 가장 많이 쓰는 부품 한 곳</li>
             <li><b className="text-ink">점선 띠</b> — 두 번째로 많이 쓰는 곳</li>
@@ -1378,10 +1378,10 @@ function Bottleneck() {
         </Panel>
         <Panel title="쓰는 규칙">
           <ul className="flex flex-col gap-2 text-caption text-ink-2">
-            <li>버튼으로 켜고 끄는 보기 모드예요. 기본은 꺼짐.</li>
-            <li>색은 네이비만 씁니다. 주황, 빨강은 경고, 위험 전용이라 쓰지 않아요.</li>
-            <li>저항값을 바꾸면 띠와 막대가 바로 따라 움직여요.</li>
-            <li>문제가 있을 때(경고, 위험)는 병목보다 원인 표시가 먼저예요.</li>
+            <li>버튼으로 켜고 끄는 보기 모드입니다. 기본은 꺼짐.</li>
+            <li>색은 네이비만 씁니다. 주황, 빨강은 경고, 위험 전용이라 쓰지 않습니다.</li>
+            <li>저항값을 바꾸면 띠와 막대가 바로 따라 움직입니다.</li>
+            <li>문제가 있을 때(경고, 위험)는 병목보다 원인 표시가 먼저입니다.</li>
           </ul>
         </Panel>
       </aside>

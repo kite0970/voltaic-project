@@ -18,14 +18,14 @@ function explain(d: Diagram, on: Record<string, boolean>, total: number, bright:
   if (total > 0 && lit.length)
     return {
       tone: "ok" as const,
-      title: `${lit.map((p) => p.code).join(", ")} 켜짐, 전기가 한 바퀴 돌고 있어요`,
-      hint: "노란 점이 전류예요. 건전지 + 에서 나와 − 로 돌아가요. 점이 빠를수록 많이 흘러요.",
+      title: `${lit.map((p) => p.code).join(", ")} 켜짐, 전기가 한 바퀴 돌고 있습니다`,
+      hint: "노란 점이 전류입니다. 건전지 + 에서 나와 − 로 돌아갑니다. 점이 빠를수록 많이 흐릅니다.",
     };
   const open = d.parts.filter((p) => (p.kind === "switch" || p.kind === "push") && !on[p.id]);
   return {
     tone: "info" as const,
-    title: open.length ? `${open.map((p) => p.code).join(", ")}이(가) 열려 있어 길이 끊겼어요` : "전기가 흐르지 않아요",
-    hint: open.some((p) => p.kind === "push") ? "누름 버튼은 꾹 누르고 있는 동안만 닫혀요." : "회로도의 스위치를 눌러 닫아 보세요. 키보드는 Tab으로 고르고 Space로 눌러요.",
+    title: open.length ? `${open.map((p) => p.code).join(", ")}이(가) 열려 있어 길이 끊겼습니다` : "전기가 흐르지 않습니다",
+    hint: open.some((p) => p.kind === "push") ? "누름 버튼은 꾹 누르고 있는 동안만 닫힙니다." : "회로도의 스위치를 눌러 닫아 보십시오. 키보드는 Tab으로 고르고 Space로 누릅니다.",
   };
 }
 
@@ -84,7 +84,7 @@ export default function LearnView() {
   const next = DIAGRAMS[idx + 1];
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px]">
+    <div className="mx-auto grid max-w-[1440px] gap-5 px-(--page-edge) py-6 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px]">
       {/* 회로도 목록 */}
       <nav aria-label="회로도 목록" className="h-fit min-w-0 rounded-md border border-line bg-surface lg:sticky lg:top-[136px]">
         <p className="border-b border-line px-4 py-2.5 text-body font-semibold">초보자 회로도</p>
@@ -130,7 +130,7 @@ export default function LearnView() {
             </div>
             <div className="flex gap-1.5">
               <button onClick={() => (sfx.click(), setTable(true))} className={btn.primary}>
-                기호가 기억이 안 나요
+                기호가 기억이 안 납니다
               </button>
               <button onClick={reset} className={btn.secondary}>
                 처음 상태로
@@ -169,7 +169,7 @@ export default function LearnView() {
 
         {allDone && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ok bg-ok-soft px-4 py-3">
-            <p className="text-body font-semibold text-ok-ink">회로도 {d.no}을 다 해 봤어요.</p>
+            <p className="text-body font-semibold text-ok-ink">회로도 {d.no}을 다 해 봤습니다.</p>
             {next ? (
               <button onClick={() => pick(idx + 1)} className={btn.primary}>
                 다음 회로도 {next.title} →
@@ -222,7 +222,7 @@ export default function LearnView() {
                   </div>
                   {pickd !== undefined && (
                     <p className={`mt-2 text-caption leading-5 ${right ? "text-ok-ink" : "text-danger-ink"}`}>
-                      <b>{right ? "맞아요." : "다시 골라 보세요."}</b> {right && <Glossed text={q.why} />}
+                      <b>{right ? "맞습니다." : "다시 골라 보십시오."}</b> {right && <Glossed text={q.why} />}
                     </p>
                   )}
                 </div>
@@ -235,7 +235,7 @@ export default function LearnView() {
                   {Math.min(done, d.tasks.length)}/{d.tasks.length}
                 </span>
               </p>
-              {!quizDone && <p className="mt-0.5 text-caption text-ink-3">위 문제를 먼저 풀면 체크가 시작돼요.</p>}
+              {!quizDone && <p className="mt-0.5 text-caption text-ink-3">위 문제를 먼저 풀면 체크가 시작됩니다.</p>}
               <ol className="mt-2 flex flex-col gap-2">
                 {d.tasks.map((t, i) => {
                   const ok = i < done;
@@ -280,7 +280,7 @@ export default function LearnView() {
             <Link href="/parts" className="font-semibold text-primary hover:underline">
               1단계 부품
             </Link>
-            에서 다시 봐요.
+            에서 다시 봅니다.
           </p>
         </div>
       </aside>
@@ -338,7 +338,7 @@ function SymbolTable({ onClose, first }: { onClose(): void; first: DKind[] }) {
             닫기 Esc
           </button>
         </div>
-        <p className="px-4 pt-3 text-caption text-ink-3">위쪽은 지금 회로도에 나온 부품이에요.</p>
+        <p className="px-4 pt-3 text-caption text-ink-3">위쪽은 지금 회로도에 나온 부품입니다.</p>
         <SymbolRows kinds={kinds} />
       </div>
     </div>
