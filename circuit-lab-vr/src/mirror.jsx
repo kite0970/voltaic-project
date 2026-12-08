@@ -77,7 +77,7 @@ export function MirrorRenderer({ enabled, host, output, onReady, onError }) {
     last.current = clock.elapsedTime;
     const xrCamera = gl.xr.isPresenting ? gl.xr.getCamera() : null;
     const eye = xrCamera?.cameras?.[0] || camera;
-    copySpectatorCamera(view.current, eye, 16 / 9);
+    if (!copySpectatorCamera(view.current, eye, 16 / 9)) return;
     const background = scene.background;
     if (background === null) scene.background = new THREE.Color('#101d26');
     r.render(scene, view.current);
