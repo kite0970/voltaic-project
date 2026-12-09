@@ -24,13 +24,14 @@ export function Part({part,selected,grabbed,result,pending,hovered,onSelect,onBo
 {(()=>{const meta=modelFor(part),modelW=meta?.size?.[0]||.6,modelH=meta?.size?.[1]||.45,expanded=selected||grabbed||['danger','critical'].includes(risk)||result?.failed;const fullTitle=`${part.name} · ${part.type==='pcb'?`${part.circuit.parts.length}개 부품`:part.type==='switch'?(part.value?'ON · 눌러서 끄기':'OFF · 눌러서 켜기'):part.value+part.unit}`;const title=expanded?fullTitle:formatCompactPartLabel(part);const sub=`${result?.failed?'고장 · 교체 필요 ':['danger','critical'].includes(risk)?'⚠ ':''}${Math.abs((result?.i||0)*1000).toFixed(1)} mA · ${Math.abs(result?.v||0).toFixed(2)} V`;const badgeStatus=result?.failed||risk==='critical'?'critical':risk==='danger'||risk==='caution'?'warn':risk==='normal'?'ok':'normal';return <ModelCalloutBadge title={title} subtitle={sub} anchorY={Math.max(.36,modelH)} clearance={.20} modelWidth={modelW} expanded={expanded} tone="light" status={badgeStatus} showLeader={modelW<.52||expanded}/>})()}
 </group>}
 export {WIRE_STYLES} from './wire-geometry.js';
-export function Wire({points,current=0,color,style='control',flowVisible=true,onDelete,active=false,interactionAction,hitWidth=12,straight=false,singleConnection=false,laneIndex=0,obstacles=[]}){
+export function Wire({points,current=0,color,style='control',flowVisible=true,onDelete,active=false,interactionAction,hitWidth=12,straight=false,singleConnection=false,laneIndex=0,obstacles=[],curveOverride}){
  const dots=useRef([]),arrows=useRef([]);
- const curve=useMemo(()=>createWireCurve(points,{style,straight,singleConnection:singleConnection||active,laneIndex,obstacles}),[JSON.stringify(points),style,straight,singleConnection,active,laneIndex,JSON.stringify(obstacles)]);
+ const curve=useMemo(()=>curveOverride===false?null:curveOverride||createWireCurve(points,{style,straight,singleConnection:singleConnection||active,laneIndex,obstacles}),[curveOverride,JSON.stringify(points),style,straight,singleConnection,active,laneIndex,JSON.stringify(obstacles)]);
  const spec=WIRE_STYLES[style]||WIRE_STYLES.control;
- const sampled=useMemo(()=>curve.getPoints(96),[curve]);
- const count=Math.min(12,Math.max(2,Math.ceil(Math.abs(current)*250))),moving=flowVisible&&Math.abs(current)>1e-7&&!active;
- useFrame(({clock})=>{const sign=current<0?-1:1,speed=Math.min(1.4,Math.max(.12,Math.abs(current)*10));dots.current.forEach((mesh,i)=>{if(mesh)mesh.position.copy(curve.getPoint(((sign*clock.elapsedTime*speed+i/count)%1+1)%1))});arrows.current.forEach((mesh,i)=>{if(!mesh)return;const t=((sign*clock.elapsedTime*speed+i/3+.1)%1+1)%1;mesh.position.copy(curve.getPoint(t));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curve.getTangent(t).multiplyScalar(sign))})});
+ const sampled=useMemo(()=>curve?.getPoints(96)||[],[curve]);
+ const count=Math.min(12,Math.max(2,Math.ceil(Math.abs(current)*250))),moving=!!curve&&flowVisible&&Math.abs(current)>1e-7&&!active;
+ useFrame(({clock})=>{if(!curve)return;const sign=current<0?-1:1,speed=Math.min(1.4,Math.max(.12,Math.abs(current)*10));dots.current.forEach((mesh,i)=>{if(mesh)mesh.position.copy(curve.getPoint(((sign*clock.elapsedTime*speed+i/count)%1+1)%1))});arrows.current.forEach((mesh,i)=>{if(!mesh)return;const t=((sign*clock.elapsedTime*speed+i/3+.1)%1+1)%1;mesh.position.copy(curve.getPoint(t));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curve.getTangent(t).multiplyScalar(sign))})});
+ if(!curve)return null;
  // Guides keep their existing colors; physical wires always use the fixed palette.
  return <group userData={{xrAction:!active&&onDelete?{kind:'wire',run:onDelete,...interactionAction}:undefined}} onClick={e=>{if(onDelete){e.stopPropagation();onDelete()}}}>
  {onDelete&&<Line points={sampled} lineWidth={Math.max(hitWidth,12)} transparent opacity={0} depthWrite={false} colorWrite={false}/>}

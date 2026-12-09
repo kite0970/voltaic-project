@@ -1,10 +1,8 @@
-import {wireObstacle} from './wire-geometry.js';
-import modelRegistry from './model-registry.json';
 import{lockErrorColor}from'./smart-lock-flow';
 import{BenchPowerSwitch}from'./smart-lock-hardware';
 import{SmartLockGLB}from'./smart-lock-model';
 import{SmartLockPointer}from'./smart-lock-pointer';
-import React,{Suspense,useRef,useState}from'react';
+import React,{Suspense,useMemo,useRef,useState}from'react';
 import{Text,Line,RoundedBox}from'@react-three/drei';
 import * as THREE from'three';
 import{SpatialButton}from'./xr';
@@ -12,6 +10,7 @@ import{Wire}from'./components';
 import{createPickupGesture}from'./pickup-gesture';
 import{lockModules,lockKeys,lockPinLocal,lockPoint,lockPinColor}from'./smart-lock-config';
 import assetSlots from'./smart-lock-assets.json';
+import{routeSmartLockWires,smartLockWireStyle}from'./smart-lock-routing.js';
 import{staggerPinHeights,VOLTAIC_TOKENS}from'./label-fit.js';
 const Box=({size,position=[0,0,0],color='#244f61',...props})=><mesh position={position} {...props}><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={.6}/></mesh>;
 const Button=props=><SpatialButton height={.14} fontSize={.065} {...props}/>;
@@ -27,7 +26,7 @@ function Placeholder({m,data,report,api,preview=false}){const s=report?.smartLoc
 {m.kind==='buzzer'&&<mesh position={[0,.15,0]}><cylinderGeometry args={[.19,.19,.26,24]}/><meshStandardMaterial color={v?.sounding?'#f2c875':'#252e39'}/></mesh>}
 </group>}
 function LockModel(props){const slot=assetSlots[props.m.kind];return slot?.url?<Suspense fallback={<Placeholder {...props}/>}><SmartLockGLB slot={slot} {...props}/></Suspense>:<Placeholder {...props}/>}
-export function SmartLockScene({api,world}){const d=api.current.data.smartLock,report=api.current.result,s=report.smartLock,p=s.progress,gesture=useRef(),pickup=useRef(createPickupGesture()),partPickup=useRef(createPickupGesture()),[preview,Preview]=useState(null);if(!d)return null;
+export function SmartLockScene({api,world}){const d=api.current.data.smartLock,report=api.current.result,s=report.smartLock,p=s.progress,gesture=useRef(),pickup=useRef(createPickupGesture()),partPickup=useRef(createPickupGesture()),[preview,Preview]=useState(null),routed=useMemo(()=>d?routeSmartLockWires(d):{routes:[],obstacles:[]},[JSON.stringify(d?.modules||[]),JSON.stringify(d?.wires||[])]);if(!d)return null;
  const point=t=>lockPoint(d,t),closest=pos=>{let best=null,dist=.22;for(const node of d.modules){const m=lockModules.find(m=>m.id===node.id);for(const pin of m.pins){const id=m.id+':'+pin,pt=point(id),distance=Math.hypot(...pt.map((v,i)=>v-pos[i]));if(distance<dist){dist=distance;best=id}}}return best};
 
  return <group><SmartLockPointer api={api} world={world} setPreview={Preview}/>
@@ -36,7 +35,7 @@ export function SmartLockScene({api,world}){const d=api.current.data.smartLock,r
  <Text position={[0,-.10,.35]} rotation={[-Math.PI/2,0,0]} fontSize={.068} maxWidth={.88} textAlign="center" overflowWrap="break-word" color={VOLTAIC_TOKENS.ink} outlineWidth={.003} outlineColor="#ffffff" raycast={()=>null}>{m.name} · {m.placeholder?"교육용 모델":"GLB"}</Text>
  {m.pins.map(pin=>{const t=m.id+':'+pin,isGuided=!!p.next?.includes(t),isActive=isGuided||d.pending===t||preview?.[2]===t||p.bad.has(t),pinY=pinYMap.get(pin)??.075;return <group key={pin} position={lockPinLocal(m,pin)} userData={{xrAction:{kind:'command',lockTerminal:t,run:()=>api.current.lockPin(t)}}} onPointerDown={e=>{e.stopPropagation();gesture.current={terminal:t,x:e.clientX,y:e.clientY,moved:false};e.target.setPointerCapture(e.pointerId)}} onPointerMove={e=>{const g=gesture.current;if(!g?.terminal||!e.buttons)return;e.stopPropagation();if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>6)g.moved=true;const hit=e.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(world.current.position.y+point(t)[1]*.32)),new THREE.Vector3());if(hit)Preview([t,world.current.worldToLocal(hit).toArray()])}} onPointerUp={e=>{e.stopPropagation();if(e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId);const g=gesture.current;if(g?.terminal&&g.moved){const hit=e.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(world.current.position.y+point(t)[1]*.32)),new THREE.Vector3());const to=hit&&closest(world.current.worldToLocal(hit).toArray());if(to&&to!==t)api.current.lockConnect(t,to);gesture.current={moved:true};}Preview(null)}} onClick={e=>{e.stopPropagation();if(!gesture.current?.moved)api.current.lockPin(t);gesture.current=null}}><mesh><sphereGeometry args={[m.placeholder?.07:.028,12,8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/></mesh><mesh><sphereGeometry args={[m.placeholder?.045:.018,12,8]}/><meshBasicMaterial color={p.bad.has(t)?lockErrorColor:preview?.[2]===t?VOLTAIC_TOKENS.ok:d.pending===t?VOLTAIC_TOKENS.flow:lockPinColor(pin)} toneMapped={false}/></mesh><Text position={[0,isActive?pinY+.032:pinY,0]} fontSize={isActive?.054:.036} maxWidth={.18} textAlign="center" color={p.bad.has(t)?VOLTAIC_TOKENS.dangerInk:isActive?VOLTAIC_TOKENS.primary:VOLTAIC_TOKENS.ink2} outlineWidth={.003} outlineColor="#ffffff" raycast={()=>null}>{pin}</Text></group>})}
  </group>})}
- {d.wires.map(([a,b],i)=>{const pa=point(a),pb=point(b),mid=pa.map((v,j)=>(v+pb[j])/2);mid[1]+=.17;return <Wire key={a+b} points={[pa,mid,pb]} color={p.bad.has(a)||p.bad.has(b)?lockErrorColor:a.endsWith('GND')||b.endsWith('GND')?'#242c36':lockPinColor(a.split(':')[1])} style={a.endsWith('GND')||b.endsWith('GND')?'dcNegative':/:(5V|3V3|VCC|VIN)$/.test(a)||/:(5V|3V3|VCC|VIN)$/.test(b)?'dcPositive':'control'} laneIndex={i%3} obstacles={d.modules.filter(m=>m.id!==a.split(':')[0]&&m.id!==b.split(':')[0]).map(m=>{const kind=lockModules.find(v=>v.id===m.id)?.kind,slot=assetSlots[kind],model=Object.values(modelRegistry).find(v=>v.url===slot?.url);const size=model?model.size.map(v=>v*(slot.scale/model.scale)):[.7,.5,.6];return wireObstacle(m.pos,size,m.rotation||0)})} current={report.wireStates[i]?.i||0} flowVisible={api.current.flowVisible} interactionAction={{lockWire:[a,b]}} hitWidth={14} onDelete={()=>api.current.lockRemoveWire(i)}/>})}
+ {d.wires.map(([a,b],i)=>{const pa=point(a),pb=point(b);return <Wire key={a+b} points={[pa,pb]} curveOverride={routed.routes[i]||false} color={p.bad.has(a)||p.bad.has(b)?lockErrorColor:lockPinColor(a.split(':')[1])} style={smartLockWireStyle(a,b)} laneIndex={i%3} obstacles={routed.obstacles.filter(o=>o.id!==a.split(':')[0]&&o.id!==b.split(':')[0])} current={report.wireStates[i]?.i||0} flowVisible={api.current.flowVisible} interactionAction={{lockWire:[a,b]}} hitWidth={14} onDelete={()=>api.current.lockRemoveWire(i)}/>})}
  {preview&&<Line points={[point(preview[0]),preview[1]]} color={preview[2]?"#55efa2":"#71cfff"} lineWidth={5} raycast={()=>null}/>}
  {p.next&&<><Line points={p.next.map(point)} color="#ffd400" lineWidth={4} opacity={1} transparent={false} depthTest={false} raycast={()=>null}/>{p.next.map(t=><mesh key={"marker-"+t} position={point(t)} renderOrder={100} raycast={()=>null}><sphereGeometry args={[.035,16,12]}/><meshBasicMaterial color={preview?.[2]===t?"#55efa2":"#ffd400"} opacity={1} transparent={false} depthTest={false} toneMapped={false}/></mesh>)}{p.next.map((t,i)=><Text key={t} position={point(t).map((v,j)=>v+(j===1?.14:0))} fontSize={.12} color="#a47700" raycast={()=>null}>{i+1}</Text>)}</>}
 
