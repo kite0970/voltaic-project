@@ -267,3 +267,318 @@
   border-color: #a9c2d1;
 }
 
+
+/* ==========================================================================
+ * Volume. 1 Daylight Cleanlab Web Shell Override (Modern Precision Lab)
+ * Local KIMM + EliceDigitalBaeum fonts, Carbon Ink #111110, Warm Lemon #F7F249
+ * ========================================================================== */
+@font-face {
+  font-family: "KIMM";
+  src: url("/fonts/KIMM_Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KIMM";
+  src: url("/fonts/KIMM_bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EliceDigitalBaeum";
+  src: url("/fonts/EliceDigitalBaeum_Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EliceDigitalBaeum";
+  src: url("/fonts/EliceDigitalBaeum_Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.lab-appearance {
+  --v1-ground: #ffffff;
+  --v1-paper: #f4f4f2;
+  --v1-sunken: #ecece8;
+  --v1-ink: #111110;
+  --v1-ink-2: #3a3a38;
+  --v1-ink-3: #656561;
+  --v1-hairline: #11111026;
+  --v1-border: #11111059;
+  --v1-accent: #f7f249;
+  --v1-accent-hover: #ebe52d;
+  --v1-ok: #12a150;
+  --v1-danger: #d93636;
+  --v1-shadow: 2px 2px 0 #111110;
+  font-family: "EliceDigitalBaeum", "DM Sans", "Noto Sans KR", sans-serif;
+  background: var(--v1-paper);
+  color: var(--v1-ink);
+  min-height: 100vh;
+}
+.lab-appearance h1,
+.lab-appearance h2,
+.lab-appearance h3,
+.lab-appearance .brand b {
+  font-family: "KIMM", "EliceDigitalBaeum", sans-serif;
+  color: var(--v1-ink);
+}
+.lab-appearance header {
+  background: var(--v1-ground);
+  border-bottom: 1px solid var(--v1-hairline);
+}
+.lab-appearance .brand {
+  color: var(--v1-ink);
+}
+.lab-appearance .brand b span,
+.lab-appearance .brand small,
+.lab-appearance .version,
+.lab-appearance .quiet {
+  color: var(--v1-ink-3);
+}
+.lab-appearance .icon-button {
+  border: 1px solid var(--v1-border);
+  border-radius: 4px;
+  color: var(--v1-ink);
+  background: var(--v1-ground);
+}
+.lab-appearance .intro h1 span {
+  color: var(--v1-ink);
+  background: var(--v1-accent);
+  padding: 0 3px;
+}
+.lab-appearance .eyebrow {
+  color: var(--v1-ink-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lab-appearance .launch .primary {
+  background: var(--v1-accent);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-ink);
+  border-radius: 4px;
+  box-shadow: var(--v1-shadow);
+  font-weight: 700;
+}
+.lab-appearance .launch .primary:hover {
+  background: var(--v1-accent-hover);
+  color: var(--v1-ink);
+  filter: none;
+}
+.lab-appearance .launch .secondary {
+  background: var(--v1-ground);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-border);
+  border-radius: 4px;
+}
+.lab-appearance .view-access {
+  background: var(--v1-ground);
+  border: 1px solid var(--v1-hairline);
+  border-radius: 6px;
+}
+.lab-appearance .view-access button {
+  background: var(--v1-paper);
+  color: var(--v1-ink-2);
+  border: 1px solid var(--v1-hairline);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 7px 12px;
+}
+.lab-appearance .view-access button:hover {
+  border-color: var(--v1-ink);
+  color: var(--v1-ink);
+  filter: none;
+}
+.lab-appearance .view-access button.selected {
+  background: var(--v1-accent);
+  color: var(--v1-ink);
+  border-color: var(--v1-ink);
+  box-shadow: 1px 1px 0 var(--v1-ink);
+  font-weight: 700;
+}
+.lab-appearance .view-access small {
+  color: var(--v1-ink-3);
+}
+.lab-appearance .workspace-modes button.selected {
+  background: var(--v1-ink);
+  color: var(--v1-accent);
+  border-color: var(--v1-ink);
+  border-radius: 4px;
+}
+.lab-appearance .workspace-modes > span {
+  color: var(--v1-ink-3);
+}
+.lab-appearance .workshop {
+  background: var(--v1-ground);
+  border: 1px solid var(--v1-border);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgb(17 17 16 / 0.06);
+}
+.lab-appearance .workshop-top {
+  background: var(--v1-ground);
+  border-bottom: 1px solid var(--v1-hairline);
+  color: var(--v1-ink);
+}
+.lab-appearance .workshop-top > span {
+  color: var(--v1-ink);
+  font-weight: 700;
+}
+.lab-appearance .workshop-top i {
+  background: var(--v1-ink);
+}
+.lab-appearance .workshop-top b,
+.lab-appearance .workshop-top .count {
+  color: var(--v1-ink-3);
+  border-color: var(--v1-hairline);
+}
+.lab-appearance .workshop-top button {
+  background: var(--v1-paper);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-border);
+  border-radius: 4px;
+}
+.lab-appearance .workshop-top button.power.active {
+  background: var(--v1-ok);
+  color: #ffffff;
+  border-color: var(--v1-ink);
+}
+.lab-appearance .scene {
+  background: #eceee9;
+}
+.lab-appearance .scene-tag > span {
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid var(--v1-ink);
+  color: var(--v1-ink);
+  border-radius: 2px;
+  font-weight: 700;
+}
+.lab-appearance .scene-tag small {
+  color: var(--v1-ink-2);
+  background: rgb(244 244 242 / 0.85);
+  padding: 3px 7px;
+  border-radius: 2px;
+}
+.lab-appearance .view-arrows button {
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid var(--v1-border);
+  color: var(--v1-ink);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+}
+.lab-appearance .view-arrows button:hover {
+  background: var(--v1-accent);
+  border-color: var(--v1-ink);
+  filter: none;
+}
+.lab-appearance .scene-tools {
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid var(--v1-ink);
+  border-radius: 6px;
+  box-shadow: var(--v1-shadow);
+  backdrop-filter: blur(10px);
+}
+.lab-appearance .scene-tools button {
+  color: var(--v1-ink-2);
+  border-radius: 3px;
+}
+.lab-appearance .scene-tools button:hover {
+  color: var(--v1-ink);
+  background: var(--v1-paper);
+  filter: none;
+}
+.lab-appearance .scene-tools button.selected {
+  background: var(--v1-accent);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-ink);
+  font-weight: 700;
+}
+.lab-appearance .scene-tools i {
+  background: var(--v1-hairline);
+}
+.lab-appearance .scene-hint {
+  color: var(--v1-ink-2);
+  background: rgb(255 255 255 / 0.82);
+  border: 1px solid var(--v1-hairline);
+  border-radius: 4px;
+  padding: 4px 10px;
+  width: fit-content;
+  margin: 0 auto;
+}
+.lab-appearance .statusbar {
+  background: var(--v1-paper);
+  border-top: 1px solid var(--v1-hairline);
+  color: var(--v1-ink);
+}
+.lab-appearance .statusbar.connect,
+.lab-appearance .statusbar.complete {
+  background: #e2f5e9;
+  color: #0b6b35;
+}
+.lab-appearance .statusbar.warning {
+  background: #ffeedd;
+  color: #8a3b00;
+}
+.lab-appearance .statusbar.fail {
+  background: #fde8e8;
+  color: #a11f1f;
+}
+.lab-appearance .statusbar button {
+  background: var(--v1-danger);
+  color: #ffffff;
+  border: 1px solid var(--v1-ink);
+  border-radius: 4px;
+}
+.lab-appearance .connection-coach,
+.lab-appearance .connection-coach.guide-welcome {
+  background: rgb(255 255 255 / 0.96);
+  border: 1px solid var(--v1-ink);
+  border-radius: 6px;
+  box-shadow: var(--v1-shadow);
+  color: var(--v1-ink);
+}
+.lab-appearance .connection-coach b {
+  color: var(--v1-ink);
+}
+.lab-appearance .connection-coach p,
+.lab-appearance .connection-coach small {
+  color: var(--v1-ink-2);
+}
+.lab-appearance .connection-coach .connection-count {
+  color: #0b6b35;
+  font-weight: 700;
+}
+.lab-appearance .connection-coach button {
+  background: var(--v1-accent);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-ink);
+  border-radius: 4px;
+  font-weight: 700;
+}
+.lab-appearance .analysis-metrics strong,
+.lab-appearance .numbers,
+.lab-appearance .meter output {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.lab-appearance .smart-door-test-toolbar {
+  background: var(--v1-ground) !important;
+  border: 1px solid var(--v1-border) !important;
+  border-radius: 6px !important;
+  color: var(--v1-ink) !important;
+}
+.lab-appearance .smart-door-test-toolbar button {
+  background: var(--v1-paper);
+  color: var(--v1-ink);
+  border: 1px solid var(--v1-border);
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+.lab-appearance .smart-door-test-toolbar button[aria-pressed="true"] {
+  background: var(--v1-accent);
+  border-color: var(--v1-ink);
+  font-weight: 700;
+}

@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { calibratePBRMaterial } from './lab-theme.js';
 
 const DRACO_PATH = '/draco/';
 
@@ -32,11 +33,42 @@ function LoadedVRProp({
       o.material = cloned.length === 1 ? cloned[0] : cloned;
       for (const m of cloned) {
         if (!m) continue;
+        calibratePBRMaterial(m);
         if (/Door_Leaf_Wood|Door_Leaf_Trim/i.test(o.name) || /Door_Leaf_Wood|Door_Leaf_Trim/i.test(m.name)) {
           xrayMats.push(m);
         }
         if (m.name === 'Power_Status_LED') {
           ledMats.push(m);
+        }
+        if (/PSU_Display|Display|LCD|Screen/i.test(m.name) && m.emissive) {
+          m.emissive.set('#0e241b');
+          m.emissiveIntensity = 0.25;
+        }
+        if (file === 'vr_trash_bin') {
+          if (m.name === 'Lid_Navy') {
+            m.color.set('#f0e83a');
+            m.roughness = 0.44;
+            m.metalness = 0.05;
+            m.envMapIntensity = 0.85;
+          } else if (m.name === 'Rim_Steel') {
+            m.color.set('#eef2f6');
+            m.metalness = 0.92;
+            m.roughness = 0.14;
+            m.envMapIntensity = 1.35;
+          } else if (m.name === 'Bin_Body') {
+            m.color.set('#f4f4f0');
+            m.roughness = 0.48;
+            m.metalness = 0.04;
+          } else if (m.name === 'Bin_Base' || m.name === 'Bin_Rib') {
+            m.color.set('#e6e6e0');
+            m.roughness = 0.54;
+            m.metalness = 0.06;
+          } else if (m.name === 'Slot_Dark' || m.name === 'Rubber_Dark') {
+            m.color.set('#1c1e22');
+            m.roughness = 0.68;
+            m.metalness = 0.08;
+          }
+          m.needsUpdate = true;
         }
       }
     });
@@ -58,7 +90,7 @@ function LoadedVRProp({
         currentKnob: root.getObjectByName('Knob_Current'),
       },
     };
-  }, [scene]);
+  }, [scene, file]);
 
   useEffect(() => {
     if (file === 'vr_smart_door_lifesize') {

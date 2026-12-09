@@ -42,7 +42,7 @@ export function MirrorRenderer({ enabled, host, output, onReady, onError }) {
     let r;
     let stream;
     try {
-      r = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+      r = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true });
       r.setSize(960, 540);
       r.setPixelRatio(1);
       r.outputColorSpace = THREE.SRGBColorSpace;
@@ -79,12 +79,18 @@ export function MirrorRenderer({ enabled, host, output, onReady, onError }) {
     const eye = xrCamera?.cameras?.[0] || camera;
     if (!copySpectatorCamera(view.current, eye, 16 / 9)) return;
     const background = scene.background;
-    if (background === null) scene.background = new THREE.Color('#101d26');
-    r.render(scene, view.current);
-    scene.background = background;
-    r.domElement.dataset.source = gl.xr.isPresenting ? 'xr-eye' : 'web-camera';
-    r.domElement.dataset.frames = String((Number(r.domElement.dataset.frames) || 0) + 1);
-    r.domElement.dataset.cameraPose = JSON.stringify([...view.current.matrixWorld.elements]);
+    try {
+      if (background === null) scene.background = new THREE.Color('#101d26');
+      r.render(scene, view.current);
+      r.domElement.dataset.source = gl.xr.isPresenting ? 'xr-eye' : 'web-camera';
+      r.domElement.dataset.frames = String((Number(r.domElement.dataset.frames) || 0) + 1);
+      r.domElement.dataset.cameraPose = JSON.stringify([...view.current.matrixWorld.elements]);
+    } catch (err) {
+      renderer.current = null;
+      onError?.('미러링 렌더링 중 오류가 발생해 송출을 중단했습니다: ' + (err?.message || 'WebGL error'));
+    } finally {
+      scene.background = background;
+    }
   }, 1);
 
   return null;

@@ -49,13 +49,21 @@ export function ModelCalloutBadge({
         />
       )}
       <Billboard position={[0, badgeY, 0]}>
-        <RoundedBox args={[pillW, pillH, 0.012]} radius={0.026} raycast={() => null}>
-          <meshBasicMaterial color={palette.bg} transparent opacity={0.93} depthWrite={false} />
+        <RoundedBox args={[pillW + 0.018, pillH + 0.018, 0.008]} position={[0, 0, -0.004]} radius={0.028} raycast={() => null}>
+          <meshBasicMaterial color={palette.border} transparent opacity={0.85} depthWrite={false} />
         </RoundedBox>
+        <RoundedBox args={[pillW, pillH, 0.012]} radius={0.024} raycast={() => null}>
+          <meshBasicMaterial color={palette.bg} transparent opacity={0.96} depthWrite={false} />
+        </RoundedBox>
+        {/* Volume. 1 status indicator dot */}
+        <mesh position={[-pillW * 0.5 + 0.045, subtitle ? pillH * 0.17 : 0, 0.011]} raycast={() => null}>
+          <circleGeometry args={[0.018, 14]} />
+          <meshBasicMaterial color={status === 'normal' ? '#111110' : palette.border} />
+        </mesh>
         <Text
-          position={[0, subtitle ? pillH * 0.17 : 0, 0.01]}
+          position={[0.02, subtitle ? pillH * 0.17 : 0, 0.01]}
           fontSize={fit.fontSize}
-          maxWidth={pillW - 0.08}
+          maxWidth={pillW - 0.11}
           textAlign="center"
           anchorX="center"
           anchorY="middle"
@@ -74,7 +82,7 @@ export function ModelCalloutBadge({
             anchorX="center"
             anchorY="middle"
             overflowWrap="break-word"
-            color={status === 'normal' ? '#3d4b62' : palette.text}
+            color={status === 'normal' ? '#656561' : palette.text}
             raycast={() => null}
           >
             {subtitle}

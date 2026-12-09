@@ -18,5 +18,13 @@ export function feedback(kind='connect'){
  }
  for(const input of session?.inputSources||[])for(const actuator of input.gamepad?.hapticActuators||[]){try{actuator.pulse(['fail','warning'].includes(kind)?.8:.25,kind==='complete'?180:70)?.catch?.(()=>{})}catch{}}
 }
+const lastTick=new WeakMap();
+export function hapticTick(source,intensity=.14,duration=18){
+ const now=performance.now();
+ if(source&&now-(lastTick.get(source)||0)<45)return;
+ if(source)lastTick.set(source,now);
+ const sources=source?[source]:(session?.inputSources||[]);
+ for(const input of sources)for(const actuator of input?.gamepad?.hapticActuators||[]){try{actuator.pulse(intensity,duration)?.catch?.(()=>{})}catch{}}
+}
 export function audioStatus(){return{enabled:!muted,unlocked:context?.state==='running'}}
 export function setBuzzerLevel(level=0){if(!context||context.state!=='running')return;if(!buzzerOscillator){buzzerOscillator=context.createOscillator();buzzerGain=context.createGain();buzzerOscillator.type='triangle';buzzerOscillator.frequency.value=620;buzzerGain.gain.value=0;buzzerOscillator.connect(buzzerGain).connect(bus);buzzerOscillator.start()}const safe=Number.isFinite(level)?Math.max(0,Math.min(1,level)):0;buzzerGain.gain.setTargetAtTime(muted?0:safe*.008,context.currentTime,.035);}

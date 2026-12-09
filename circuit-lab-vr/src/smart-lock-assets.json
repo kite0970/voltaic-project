@@ -425,5 +425,42 @@
     },
     "sourceCommit": "466749b"
   },
-  "power": null
+  "power": {
+    "url": "/models_vr_props/vr_power_supply_5v.glb",
+    "scale": 0.003125,
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "rawBounds": [
+      [
+        -114.0,
+        0.0,
+        -73.0
+      ],
+      [
+        114.0,
+        155.0,
+        98.0
+      ]
+    ],
+    "pins": {
+      "5V": [
+        -0.15,
+        0.22,
+        0.3
+      ],
+      "GND": [
+        0.15,
+        0.22,
+        0.3
+      ]
+    }
+  }
 }
