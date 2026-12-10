@@ -1000,12 +1000,12 @@ export function SpatialConnectionGuide({ api, learning }) {
         {g?.detail || '실습 선택 → 부품 꺼내기 → 색 단자 연결 → 전원 켜기'}
       </Text>
       <LabButton
-        label={learning.active ? '단계 가이드 켜기' : '가이드 실습 선택'}
+        label={g?.pair ? '다음 연결 자동 연결' : learning.active ? '단계 가이드 켜기' : '가이드 실습 선택'}
         position={[0, -0.25, 0.06]}
         width={1.45}
         color={LAB_THEME.accent}
         textColor={LAB_THEME.ink}
-        onClick={() => api.current.openGuide()}
+        onClick={() => g?.pair ? learning.autoConnectGuideStep?.() : api.current.openGuide()}
       />
     </group>
   );

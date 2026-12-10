@@ -1,4 +1,5 @@
 import { modelFor } from './model-config.js';
+import * as THREE from 'three';
 import {
   createWireCurve,
   inspectWireCurve,
@@ -70,6 +71,15 @@ export function circuitWireStyle(wireState) {
   return 'signal';
 }
 
+export function guidedFallbackCurve(pa, pb) {
+  if (!Array.isArray(pa) || !Array.isArray(pb) || [...pa, ...pb].some((value) => !Number.isFinite(value))) return null;
+  const start = new THREE.Vector3(...pa);
+  const end = new THREE.Vector3(...pb);
+  const middle = start.clone().add(end).multiplyScalar(0.5);
+  middle.y = Math.max(start.y, end.y, 0.07) + 0.025;
+  return new THREE.CatmullRomCurve3([start, middle, end], false, 'centripetal', 0.5);
+}
+
 function terminalOwnerId(terminalId) {
   if (!terminalId || typeof terminalId !== 'string') return '';
   if (terminalId.startsWith('bb-')) return '';
@@ -89,7 +99,7 @@ export function routeCircuitWires(
   wires = [],
   pointFn,
   wireStates = [],
-  { breadboard = true, dressed = true, equipment = null } = {}
+  { breadboard = true, dressed = true, equipment = null, guidedAuto = false } = {}
 ) {
   const obstacles = circuitObstacles(parts, equipment);
   // Real ESD mat top in workbench-local coords is 0.0391; breadboard top/labels sit at 0.055–0.070.
@@ -164,6 +174,10 @@ export function routeCircuitWires(
         break;
       }
     }
+
+    // A guided step is a canonical electrical connection. Keep the user moving when
+    // the obstacle router cannot find a lane, while anchoring the visible cable to both pins.
+    if (!curve && guidedAuto) curve = guidedFallbackCurve(pa, pb);
 
     if (!curve) {
       failedWire = [a, b];

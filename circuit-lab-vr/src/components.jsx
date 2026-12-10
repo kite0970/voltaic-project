@@ -249,7 +249,7 @@ export function ComponentModel({
   );
 }
 
-export function Terminal({ id, position, pending, hovered, guided = false, connected = true, onTerminal, compact = false }) {
+export function Terminal({ id, position, pending, hovered, guided = false, guideLock = false, enabled = true, connected = true, onTerminal, compact = false }) {
   const [localHover, LH] = useState(false);
   const active = pending === id;
   const near = hovered === id || localHover || guided;
@@ -261,21 +261,22 @@ export function Terminal({ id, position, pending, hovered, guided = false, conne
       onPointerUp={(e) => e.stopPropagation()}
       onPointerOver={(e) => {
         e.stopPropagation();
+        if (!enabled) return;
         LH(true);
       }}
       onPointerOut={() => LH(false)}
       userData={{ xrAction: { kind: 'terminal', id } }}
       onClick={(e) => {
         e.stopPropagation();
-        onTerminal(id);
+        if (enabled) onTerminal(id);
       }}
     >
-      <mesh renderOrder={compact ? 10 : 0}>
+      <mesh renderOrder={compact ? 10 : 0} raycast={enabled ? undefined : () => null}>
         <sphereGeometry args={[compact ? 0.03 : 0.065, 16, 12]} />
         <meshBasicMaterial color={color} toneMapped={false} depthTest={!compact} />
       </mesh>
       {(!compact || near || active) && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={enabled ? undefined : () => null}>
           <torusGeometry args={[compact ? 0.062 : near ? 0.13 : 0.09, 0.0085, 8, 24]} />
           <meshBasicMaterial
             color={active || near ? LAB_THEME.accent : connected ? LAB_THEME.ok : '#8997a6'}
@@ -283,8 +284,8 @@ export function Terminal({ id, position, pending, hovered, guided = false, conne
           />
         </mesh>
       )}
-      <mesh userData={{ terminalCollider: true }}>
-        <sphereGeometry args={[compact ? 0.055 : 0.115, 12, 10]} />
+      <mesh userData={{ terminalCollider: true }} raycast={enabled ? undefined : () => null}>
+        <sphereGeometry args={[guideLock && guided ? 0.09 : compact ? 0.055 : 0.115, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
     </group>
@@ -311,6 +312,7 @@ export function Part({
   flash,
   labelColor = '#dce8e9',
   guidedTerminals = [],
+  guidedOnly = false,
   connectedTerminals = [],
 }) {
   const overlay = useRef();
@@ -424,6 +426,8 @@ export function Part({
           position={pin.position}
           pending={pending}
           hovered={hovered}
+          guideLock={guidedOnly}
+          enabled={!guidedOnly || guidedTerminals.includes(part.id + ':' + i)}
           connected={connectedTerminals.includes(part.id + ':' + i)}
           guided={guidedTerminals.includes(part.id + ':' + i)}
           onTerminal={onTerminal}

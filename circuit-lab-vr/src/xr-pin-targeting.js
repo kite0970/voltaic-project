@@ -245,7 +245,7 @@ export function selectTerminalByRay({
   for (const c of candidates) {
     if (!c?.worldPos) continue;
     if (pendingId && c.id === pendingId) continue;
-    if (pendingId && isValidTarget && !isValidTarget(c.id)) continue;
+    if (isValidTarget && !isValidTarget(c.id)) continue;
 
     delta.subVectors(c.worldPos, origin);
     const t = delta.dot(dir);
@@ -264,6 +264,7 @@ export function selectTerminalByRay({
       const neighbor = Number.isFinite(c.minNeighborWorldDist) ? c.minNeighborWorldDist : 0.08;
       baseRadius = Math.min(0.032, Math.max(0.009, neighbor * 0.52));
     }
+    if (c.isGuided) baseRadius = Math.max(baseRadius, c.isProxy ? 0.055 : 0.045);
 
     const isPrev = !!previousId && c.id === previousId;
     const radiusLimit = isPrev ? baseRadius * 1.35 : baseRadius;

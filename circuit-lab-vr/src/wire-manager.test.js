@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeCircuitWires, routeProbeWires, circuitObstacles } from './wire-manager.js';
+import { routeCircuitWires, routeProbeWires, circuitObstacles, guidedFallbackCurve } from './wire-manager.js';
 import { inspectWireCurve, segmentHitsOBB3D } from './wire-geometry.js';
 import { terminalPosition } from './interaction.js';
 
@@ -11,6 +11,15 @@ function makePointFn(parts) {
     return p ? terminalPosition(p, Number(idx)).toArray() : [0, 0.12, 0];
   };
 }
+
+test('guided fallback wire remains anchored to the exact two requested terminals', () => {
+  const start = [-0.37, 0.12, 0.21];
+  const end = [0.84, 0.18, -0.42];
+  const curve = guidedFallbackCurve(start, end);
+  assert.ok(curve);
+  curve.getPoint(0).toArray().forEach((value, index) => assert.ok(Math.abs(value - start[index]) < 1e-9));
+  curve.getPoint(1).toArray().forEach((value, index) => assert.ok(Math.abs(value - end[index]) < 1e-9));
+});
 
 test('routeCircuitWires avoids intermediate component models with zero collisions', () => {
   const parts = [

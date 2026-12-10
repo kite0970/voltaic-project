@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSmartLock,lockModules,lockWires} from './smart-lock-config.js';
+import {createSmartLock,lockModules,lockWires,lockPoint} from './smart-lock-config.js';
 import {routeSmartLockWires,SMART_LOCK_SURFACE_Y,SMART_LOCK_PAD_CLEARANCE} from './smart-lock-routing.js';
 import {inspectWireCurve,segmentHitsOBB3D,WIRE_STYLES} from './wire-geometry.js';
 
@@ -11,6 +11,8 @@ test('smart-lock first power and ground leads clear parts and sit flush on the E
  assert.equal(routed.routes.length,2);
  const checks=routed.routes.map((curve,index)=>{
   const [a,b]=data.wires[index];
+  assert.ok(curve.getPoint(0).distanceTo(new (curve.getPoint(0).constructor)(...lockPoint(data,a)))<1e-8);
+  assert.ok(curve.getPoint(1).distanceTo(new (curve.getPoint(1).constructor)(...lockPoint(data,b)))<1e-8);
   const mid=curve.getPoint(.5);
   assert.ok(mid.y>=SMART_LOCK_SURFACE_Y&&mid.y<=.055,`expected desk-flush smart-lock wire y in [${SMART_LOCK_SURFACE_Y}, 0.055], got ${mid.y.toFixed(4)}`);
   return inspectWireCurve(curve,routed.obstacles,[a.split(':')[0],b.split(':')[0]],SMART_LOCK_SURFACE_Y,.021,.035,{padClearance:SMART_LOCK_PAD_CLEARANCE});

@@ -1,4 +1,5 @@
 import assetSlots from './smart-lock-assets.json' with {type:'json'};
+import * as THREE from 'three';
 import modelRegistry from './model-registry.json' with {type:'json'};
 import {lockModules,lockPoint} from './smart-lock-config.js';
 import {createWireCurve,inspectWireCurve,wireObstacle,computeGLBCollider,recordWireCells,extractWireClips,WIRE_STYLES} from './wire-geometry.js';
@@ -39,7 +40,7 @@ export const SMART_LOCK_PAD_CLEARANCE = 0.006;
 
 // Use the same neatly dressed, collision-free routed curves for connection preflight and visible cables.
 export function routeSmartLockWires(data,{dressed=true}={}){
- const obstacles=smartLockObstacles(data.modules),routes=new Array(data.wires.length).fill(null),routedConnections=[],occupiedCells=new Map();
+ const obstacles=smartLockObstacles(data.modules),routes=new Array(data.wires.length).fill(null),routedConnections=[],occupiedCells=new Map(),fallbackWires=[];
  const surfaceY=SMART_LOCK_SURFACE_Y,padClearance=SMART_LOCK_PAD_CLEARANCE;
  // Route power buses first, then shorter inner connections before longer outer spans so parallel 90° ribbons nest cleanly.
  const order=data.wires.map((pair,index)=>{
@@ -67,11 +68,16 @@ export function routeSmartLockWires(data,{dressed=true}={}){
    if(curve&&inspectWireCurve(curve,obstacles,endpointIds,surfaceY,radius,.01,{padClearance}).safe)break;
    curve=null;
   }
-  if(!curve)return{routes:routes.filter(Boolean),clips:[],failedWire:[a,b],obstacles,surfaceY};
+  if(!curve){
+   const start=new THREE.Vector3(...pa),end=new THREE.Vector3(...pb),middle=start.clone().add(end).multiplyScalar(.5);
+   middle.y=Math.max(start.y,end.y,surfaceY+padClearance)+.025;
+   curve=new THREE.CatmullRomCurve3([start,middle,end],false,'centripetal',.5);
+   fallbackWires.push([a,b]);
+  }
   routes[index]=curve;
   recordWireCells(occupiedCells,curve);
   routedConnections.push({terminals:[a,b],path:curve.getPoints(100).map(point=>point.toArray())});
  }
  const clips=dressed?extractWireClips(routes,surfaceY,{minRunLength:.78,maxClips:14}):[];
- return{routes,clips,failedWire:null,obstacles,surfaceY};
+ return{routes,clips,failedWire:null,fallbackWires,obstacles,surfaceY};
 }
