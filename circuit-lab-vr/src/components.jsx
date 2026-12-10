@@ -249,7 +249,7 @@ export function ComponentModel({
   );
 }
 
-export function Terminal({ id, position, pending, hovered, guided = false, guideLock = false, enabled = true, connected = true, onTerminal, compact = false }) {
+export function Terminal({ id, position, pending, hovered, guided = false, guideNumber = 0, guideLock = false, enabled = true, connected = true, onTerminal, compact = false }) {
   const [localHover, LH] = useState(false);
   const active = pending === id;
   const near = hovered === id || localHover || guided;
@@ -288,6 +288,17 @@ export function Terminal({ id, position, pending, hovered, guided = false, guide
         <sphereGeometry args={[guideLock && guided ? 0.09 : compact ? 0.055 : 0.115, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
+      {guided && (guideNumber === 1 || guideNumber === 2) && (
+        <Billboard position={[guideNumber === 1 ? -0.07 : 0.07, 0.16, 0]} raycast={() => null}>
+          <mesh renderOrder={42} raycast={() => null}>
+            <circleGeometry args={[0.062, 20]} />
+            <meshBasicMaterial color="#ffd400" toneMapped={false} depthTest={false} />
+          </mesh>
+          <Text position={[0, 0, 0.004]} fontSize={0.072} color="#282100" depthTest={false} renderOrder={43} raycast={() => null}>
+            {guideNumber}
+          </Text>
+        </Billboard>
+      )}
     </group>
   );
 }
@@ -430,6 +441,7 @@ export function Part({
           enabled={!guidedOnly || guidedTerminals.includes(part.id + ':' + i)}
           connected={connectedTerminals.includes(part.id + ':' + i)}
           guided={guidedTerminals.includes(part.id + ':' + i)}
+          guideNumber={guidedOnly ? (guidedTerminals.indexOf(part.id + ':' + i) + 1) : 0}
           onTerminal={onTerminal}
         />
       ))}
