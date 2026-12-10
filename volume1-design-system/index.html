@@ -181,11 +181,11 @@
                 <!-- DC- Wire (KEC Black #1E293B) -->
                 <path id="wire-dc-minus" d="M 490 148 L 490 192 L 154 192 L 154 176" fill="none" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="miter" />
 
-                <!-- Short-Circuit Fault Wire (Fluorescent Pink #FF2BD6) -->
-                <path id="wire-fault" class="fault-wire-blink" d="M 110 140 L 180 140 L 180 192" fill="none" stroke="#FF2BD6" stroke-width="4.5" opacity="0" />
+                <!-- Short-Circuit Fault Wire (Fluorescent Pink #FF33CC) -->
+                <path id="wire-fault" class="fault-wire-blink" d="M 110 140 L 180 140 L 180 192" fill="none" stroke="#FF33CC" stroke-width="4.5" opacity="0" />
 
-                <!-- Current Flow Amber Overlay (#F59E0B) -->
-                <path id="wire-current-flow" class="current-flow-path" d="M 110 176 L 110 68 L 490 68 L 490 192 L 154 192 L 154 176" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                <!-- Current Flow Amber Overlay (#FFCC33) -->
+                <path id="wire-current-flow" class="current-flow-path" d="M 110 176 L 110 68 L 490 68 L 490 192 L 154 192 L 154 176" fill="none" stroke="#FFCC33" stroke-width="3" stroke-linecap="round" />
 
                 <!-- Battery BT1 -->
                 <g transform="translate(96, 152)">
@@ -865,15 +865,15 @@
             </div>
             <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
               <div class="state-pill" data-state="ok" style="justify-content: center; padding: 6px;">
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#12A150" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#66CC66" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#66CC66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 성공
               </div>
               <div class="state-pill" data-state="warn" style="justify-content: center; padding: 6px;">
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#EE7A12" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" /></svg>
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#FF9933" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#FF9933" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#FF9933" /></svg>
                 경고
               </div>
               <div class="state-pill" data-state="danger" style="justify-content: center; padding: 6px;">
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" stroke-width="2" stroke-linecap="round" /></svg>
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#FF3333" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#FF3333" stroke-width="2" stroke-linecap="round" /></svg>
                 위험
               </div>
               <div class="state-pill" style="justify-content: center; padding: 6px;">
@@ -889,7 +889,7 @@
       <div class="diag-grid">
         <article class="diag-card" data-state="danger">
           <div class="diag-head">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" stroke-width="2" stroke-linecap="round" /></svg>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#FF3333" stroke-width="2" stroke-linejoin="round" /><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#FF3333" stroke-width="2" stroke-linecap="round" /></svg>
             합선이 발생했습니다.
           </div>
           <div class="diag-row">
@@ -905,7 +905,7 @@
 
         <article class="diag-card" data-state="warn">
           <div class="diag-head">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#EE7A12" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" /></svg>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#FF9933" stroke-width="2" stroke-linejoin="round" /><path d="M10 7.6V11.6" stroke="#FF9933" stroke-width="2" stroke-linecap="round" /><circle cx="10" cy="14.3" r="1.1" fill="#FF9933" /></svg>
             회로가 개방되어 있습니다.
           </div>
           <div class="diag-row">
@@ -921,7 +921,7 @@
 
         <article class="diag-card" data-state="ok">
           <div class="diag-head">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#12A150" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8.5" stroke="#66CC66" stroke-width="2" /><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#66CC66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             회로가 정상 동작합니다.
           </div>
           <div class="diag-row">

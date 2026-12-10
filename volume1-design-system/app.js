@@ -288,9 +288,9 @@
    * 4. Hero Interactive Circuit Workbench (Real Ohm's Law Simulation)
    * ------------------------------------------------------------------------ */
   const STATUS_ICONS = {
-    ok: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="#12A150" stroke-width="2"/><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    warn: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" stroke-width="2" stroke-linejoin="round"/><path d="M10 7.6V11.6" stroke="#EE7A12" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.1" fill="#EE7A12"/></svg>',
-    danger: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" stroke-width="2" stroke-linejoin="round"/><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" stroke-width="2" stroke-linecap="round"/></svg>',
+    ok: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="#66CC66" stroke-width="2"/><path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#66CC66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#FF9933" stroke-width="2" stroke-linejoin="round"/><path d="M10 7.6V11.6" stroke="#FF9933" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.3" r="1.1" fill="#FF9933"/></svg>',
+    danger: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#FF3333" stroke-width="2" stroke-linejoin="round"/><path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#FF3333" stroke-width="2" stroke-linecap="round"/></svg>',
     info: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="#111315" stroke-width="2"/><circle cx="10" cy="6.6" r="1.1" fill="#111315"/><path d="M10 9.4V14" stroke="#111315" stroke-width="2" stroke-linecap="round"/></svg>',
   };
 
@@ -619,12 +619,12 @@
   neutralSwatches.forEach((s) => neutralContainer.appendChild(makeSwatch(s)));
 
   const statusSwatches = [
-    { name: "Success", token: "--color-ok", hex: "#12A150", fg: "#FFFFFF", role: "회로 완성 (5.83:1)" },
-    { name: "Warning", token: "--color-warn", hex: "#EE7A12", fg: "#FFFFFF", role: "개방 및 주의 (6.85:1)" },
-    { name: "Danger", token: "--color-danger", hex: "#D93636", fg: "#FFFFFF", role: "합선 및 소손 (6.55:1)" },
+    { name: "Success", token: "--color-ok", hex: "#66CC66", fg: "#111214", role: "회로 완성 (9.28:1)" },
+    { name: "Warning", token: "--color-warn", hex: "#FF9933", fg: "#111214", role: "개방 및 주의 (8.80:1)" },
+    { name: "Danger", token: "--color-danger", hex: "#FF3333", fg: "#111214", role: "합선 및 소손 (5.15:1)" },
     { name: "Info", token: "--color-info", hex: "#111214", fg: "#FFFFFF", role: "전원 차단 (17.05:1)" },
-    { name: "Current Flow", token: "--color-flow", hex: "#F59E0B", fg: "#111214", role: "전류 입자 (H 38°)" },
-    { name: "Fault Wire", token: "--color-wire-fault", hex: "#FF2BD6", fg: "#FFFFFF", role: "합선 형광 점멸" },
+    { name: "Current Flow", token: "--color-flow", hex: "#FFCC33", fg: "#111214", role: "전류 입자 (H 45°)" },
+    { name: "Fault Wire", token: "--color-wire-fault", hex: "#FF33CC", fg: "#111214", role: "합선 형광 점멸 (5.89:1)" },
   ];
   const statusContainer = document.getElementById("status-swatches");
   statusSwatches.forEach((s) => statusContainer.appendChild(makeSwatch(s)));

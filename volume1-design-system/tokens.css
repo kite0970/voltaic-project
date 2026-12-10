@@ -67,24 +67,24 @@
 
   /* Electricity & Semantic Status Primitives */
   --raw-amber-100: #fef3c7;
-  --raw-amber-500: #f59e0b;
+  --raw-amber-500: #ffcc33;
   --raw-amber-900: #6b4400;
 
   --raw-green-100: #e2f5e9;
-  --raw-green-600: #12a150;
+  --raw-green-600: #66cc66;
   --raw-green-900: #0b6b35;
 
   --raw-orange-100: #ffeedd;
-  --raw-orange-600: #ee7a12;
+  --raw-orange-600: #ff9933;
   --raw-orange-900: #8a3b00;
 
   --raw-red-100: #fde8e8;
   --raw-red-200: #fcd5d5;
-  --raw-red-600: #d93636;
+  --raw-red-600: #ff3333;
   --raw-red-900: #a11f1f;
 
   --raw-pink-100: #fce7f3;
-  --raw-pink-500: #ff2bd6;
+  --raw-pink-500: #ff33cc;
   --raw-pink-900: #9d174d;
 
   /* === LAYER 2: SEMANTIC TOKENS (Koval White Ground + Micro Raster Tone) === */
