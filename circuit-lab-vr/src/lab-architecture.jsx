@@ -58,7 +58,7 @@ export function LabLighting({ isMR = false }) {
 }
 
 /** Minimalist white + vivid yellow floor teleport pad */
-export function TeleportPad({ label, position, onNavigate }) {
+export function TeleportPad({ label, position, target, onNavigate }) {
   const [hover, setHover] = React.useState(false);
   return (
     <group
@@ -71,7 +71,7 @@ export function TeleportPad({ label, position, onNavigate }) {
       onPointerOut={() => setHover(false)}
       onClick={(e) => {
         e.stopPropagation();
-        onNavigate([position[0], 0, position[2]]);
+        onNavigate([position[0], 0, position[2]], target);
       }}
     >
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -178,10 +178,12 @@ function SteelBackdropFrame() {
   );
 }
 
+export const GALLERY_DISPLAY_OFFSET = Object.freeze([1.4, 0, 0]);
+
 /** Open-plan gallery glass display table & sculptural white octagonal portal (GLB: /models_vr_props/lab_gallery_display.glb) */
 function OpenGalleryDisplayBays() {
   return (
-    <group>
+    <group position={GALLERY_DISPLAY_OFFSET}>
       <Suspense fallback={null}>
         <ArchitecturalGLB url={GALLERY_GLB_URL} castShadow />
       </Suspense>

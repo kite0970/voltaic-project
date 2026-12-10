@@ -1,7 +1,7 @@
 import { lockWidgetBanks } from './smart-lock-widget.js';
 import { SmartLockWidgetPreview } from './smart-lock-widget-preview';
 import { TrashBin } from './trash-bin';
-import { worktop, tableLayout, tableAnchor, guideDisplayPosition, guideTabletPosition, workspaceDropZone } from './workspace-config.js';
+import { worktop, tableLayout, tableAnchor, guideDisplayPosition, guideTabletPosition, guideTabletRotation, guidePromptPosition, partsWidgetPose, workspaceDropZone } from './workspace-config.js';
 import { useThree } from '@react-three/fiber';
 import { BasicPartSettings } from './basic-collection-ui';
 import { shelfBanks, shelfSlot, widgetPageSize } from './shelves';
@@ -125,11 +125,11 @@ export function LabRoom({ height = 0.82, hasSmartDoor = false, onNavigate }) {
 
       {/* Modern Volume. 1 Floor Teleport Pads */}
       {[
-        ['작업대', [0, 0, 0.95]],
+        ['작업대', [0, 0, 0.95], [tableAnchor('practice').x, 0.95, tableAnchor('practice').z]],
         ['부품 위젯', [1.6, 0, 0.95]],
-        ['테스트존', [1.55, 0, 0.15]],
-      ].map(([label, pos]) => (
-        <TeleportPad key={label} label={label} position={pos} onNavigate={onNavigate} />
+        ['테스트존', [tableAnchor('basic').x, 0, 0.15], [tableAnchor('basic').x, 0.95, tableAnchor('basic').z]],
+      ].map(([label, pos, target]) => (
+        <TeleportPad key={label} label={label} position={pos} target={target} onNavigate={onNavigate} />
       ))}
     </group>
   );
@@ -297,7 +297,7 @@ function FixedTablet({ position, rotation = [0, 0.34, 0], api, children }) {
     m.premultiply(g.parent.matrixWorld.clone().invert());
     m.decompose(g.position, g.quaternion, g.scale);
     g.updateMatrixWorld(true);
-  }, [expanded, camera]);
+  }, [expanded, camera, position[0], position[1], position[2], rotation[0], rotation[1], rotation[2]]);
   return (
     <group
       ref={ref}
@@ -422,7 +422,7 @@ export function LabStations({
     <group>
       {/* Modular Parts Widget */}
       <PartsWidget height={height} api={api} />
-      <TrashBin height={height} api={api} />
+      <TrashBin height={height} api={api} activeTable={activeTable} />
 
       {/* Bench DC Power Supply */}
       <group visible={!api.current.data.smartLock} position={supply.pos}>
@@ -503,69 +503,88 @@ export function LabStations({
             </Suspense>
             {/* Crisp Volume. 1 Paper Monitor Screen */}
             <Box size={[5.44, 1.94, 0.014]} pos={[0, 0, 0.024]} color={LAB_THEME.ground} roughness={0.55} metalness={0.02} />
-            {/* Status Header Bar */}
-            <Box size={[5.26, 0.24, 0.02]} pos={[0, 0.78, 0.036]} color={LAB_THEME.ink} roughness={0.5} />
-            {/* Status LED Indicator Pill on Header */}
-            <Box size={[0.14, 0.14, 0.026]} pos={[-2.46, 0.78, 0.04]} color={riskColors[result.risk]} roughness={0.3} />
-            <Text
-              position={[0, 0.78, 0.052]}
-              fontSize={0.125}
-              maxWidth={4.7}
-              textAlign="center"
-              overflowWrap="break-word"
-              color="#ffffff"
-            >
-              실시간 회로 분석 · {result.issues[0]?.title || '정상 동작'}
-            </Text>
-            {/* Primary Telemetry Readout */}
-            <Text position={[0, 0.38, 0.045]} fontSize={0.235} maxWidth={5.1} textAlign="center" color={LAB_THEME.ink}>
-              {result.voltage.toFixed(2)}V · {(result.current * 1000).toFixed(2)}mA · {result.power.toFixed(3)}W
-            </Text>
-            {/* Secondary Telemetry */}
-            <Text position={[0, 0.04, 0.045]} fontSize={0.125} maxWidth={5.1} textAlign="center" color={LAB_THEME.ink2}>
-              등가저항 {Number.isFinite(result.equivalentResistance) ? result.equivalentResistance.toFixed(1) : '—'}Ω · 예상{' '}
-              {Number.isFinite(result.runtime) ? result.runtime.toFixed(1) : '—'}h
-            </Text>
-            <Text
-              position={[0, -0.22, 0.045]}
-              fontSize={0.105}
-              maxWidth={5.1}
-              textAlign="center"
-              overflowWrap="break-word"
-              color={LAB_THEME.ink3}
-            >
-              {api.current.selected
-                ? catalog[api.current.data.parts.find((p) => p.id === api.current.selected)?.type]?.name +
-                  ' · ' +
-                  (result.values[api.current.selected]?.v || 0).toFixed(2) +
-                  'V · ' +
-                  ((result.values[api.current.selected]?.i || 0) * 1000).toFixed(2) +
-                  'mA'
-                : '부품을 선택하면 개별 전압·전류를 표시합니다'}
-            </Text>
-            {/* Light Monotone Current Plot Surface & Grid (no dark background) */}
-            <Box size={[5.16, 0.48, 0.01]} pos={[0, -0.64, 0.036]} color="#f2f2ee" roughness={0.62} />
-            <Line
-              points={[
-                [-2.58, -0.4, 0.043],
-                [2.58, -0.4, 0.043],
-                [2.58, -0.88, 0.043],
-                [-2.58, -0.88, 0.043],
-                [-2.58, -0.4, 0.043],
-              ]}
-              color="#c8c8c2"
-              lineWidth={1.0}
-            />
-            {[-0.78, -0.64, -0.5].map((y, idx) => (
-              <Line key={idx} points={[[-2.52, y, 0.044], [2.52, y, 0.044]]} color="#d8d8d2" lineWidth={0.8} />
-            ))}
-            {history.length > 1 && (
-              <Line
-                points={history.map((v, i) => [-2.45 + (i * 4.9) / 59, -0.82 + (v / Math.max(0.001, ...history)) * 0.34, 0.048])}
-                color="#8c6200"
-                lineWidth={2.2}
-              />
-            )}
+            {/* Assembly & Circuit Guide Content on Center Monitor */}
+            <group position={[0, 0, -0.05]} scale={[1.15, 1.15, 1]}>
+              {libraryOpen ? (
+                library
+              ) : basicContent ? (
+                basicContent
+              ) : showSchematic && page === 2 ? (
+                schematic
+              ) : (
+                <group position={[0, 0, 0.1]}>
+                  <Text position={[0, 0.67, 0]} fontSize={0.12} color={LAB_THEME.ink}>
+                    실습 가이드 · {page + 1}/5
+                  </Text>
+                  {page === 0 ? (
+                    <>
+                      <Text position={[0, 0.4, 0]} fontSize={0.1} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink}>
+                        {learning.active ? learning.definition.title : '회로 실습을 선택하세요'}
+                      </Text>
+                      <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                        {learning.active
+                          ? learning.guide?.detail || learning.definition.objective
+                          : '부품 위젯에서 종류를 선택해 꺼내고 정면에서 연결한 뒤 오른쪽 테스트존에서 동작을 관찰하세요.'}
+                      </Text>
+                      <LabButton
+                        label="실생활 실습 라이브러리"
+                        position={[0, -0.35, 0.02]}
+                        width={1.65}
+                        color={LAB_THEME.accent}
+                        textColor={LAB_THEME.ink}
+                        onClick={() => api.current.toggleLibrary()}
+                      />
+                    </>
+                  ) : page === 1 ? (
+                    <Text position={[0, 0.2, 0]} fontSize={0.085} maxWidth={1.95} textAlign="center" color={LAB_THEME.ink2}>
+                      {learning.mode === 'free'
+                        ? '자유 설계: 목표 기능을 직접 설계하세요.'
+                        : learning.definition.roles.map((p) => catalog[p.type]?.name + ' ' + p.value + (catalog[p.type]?.unit || '')).join('\n')}
+                    </Text>
+                  ) : page === 2 ? (
+                    <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                      회로도는 실습을 선택한 뒤 확인할 수 있습니다. 자유 설계에서는 정답 회로도를 숨깁니다.
+                    </Text>
+                  ) : page === 3 ? (
+                    <>
+                      {steps.map(([label, done], i) => (
+                        <Text
+                          key={i}
+                          position={[-0.92, 0.43 - i * 0.14, 0]}
+                          anchorX="left"
+                          fontSize={0.085}
+                          color={done ? LAB_THEME.okInk : LAB_THEME.ink3}
+                        >
+                          {done ? '✓' : '○'} {label}
+                        </Text>
+                      ))}
+                    </>
+                  ) : (
+                    <>
+                      <Text position={[0, 0.4, 0]} fontSize={0.105} color={LAB_THEME.ink}>
+                        {learning.success ? '실습 성공' : result.issues[0]?.title || '회로 상태 확인'}
+                      </Text>
+                      <Text position={[0, 0.12, 0]} fontSize={0.08} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                        {result.issues[0]?.fix || learning.definition.principle}
+                      </Text>
+                      <LabButton
+                        label="결과 기록"
+                        position={[0, -0.32, 0.02]}
+                        width={1.2}
+                        color={LAB_THEME.ink}
+                        onClick={learning.record}
+                      />
+                    </>
+                  )}
+                </group>
+              )}
+              {!libraryOpen && !basicContent && (
+                <group position={[0, 0, 0.1]}>
+                  <LabButton label="이전" position={[-0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 4) % 5)} />
+                  <LabButton label="다음" position={[0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 1) % 5)} />
+                </group>
+              )}
+            </group>
           </group>
         );
       })()}
@@ -626,95 +645,80 @@ export function LabStations({
         </Station>
       ))}
 
-      {/* Brushed Chrome & Satin White Guide Tablet */}
-      <FixedTablet position={guideTabletPosition(activeTable)} rotation={[0, 0.34, 0]} api={api}>
+      {/* Brushed Chrome & Satin White Current Waveform Tablet */}
+      <FixedTablet position={guideTabletPosition(activeTable)} rotation={guideTabletRotation(activeTable)} api={api}>
         <RoundedBox args={[2.12, 1.6, 0.09]} radius={0.06}>
           <meshStandardMaterial color="#dce1e6" roughness={0.24} metalness={0.78} />
         </RoundedBox>
         <Box size={[1.98, 1.46, 0.016]} pos={[0, 0, 0.058]} color="#ffffff" roughness={0.48} />
         {/* Top Vivid Yellow Accent Stripe */}
         <Box size={[1.98, 0.042, 0.02]} pos={[0, 0.71, 0.064]} color={LAB_THEME.accent} roughness={0.35} />
-        <group scale={[0.78, 0.78, 1]}>
-          {libraryOpen ? (
-            library
-          ) : basicContent ? (
-            basicContent
-          ) : showSchematic && page === 2 ? (
-            schematic
-          ) : (
-            <group position={[0, 0, 0.1]}>
-              <Text position={[0, 0.67, 0]} fontSize={0.12} color={LAB_THEME.ink}>
-                실습 가이드 태블릿 · {page + 1}/5
-              </Text>
-              {page === 0 ? (
-                <>
-                  <Text position={[0, 0.4, 0]} fontSize={0.1} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink}>
-                    {learning.active ? learning.definition.title : '회로 실습을 선택하세요'}
-                  </Text>
-                  <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
-                    {learning.active
-                      ? learning.guide?.detail || learning.definition.objective
-                      : '부품 위젯에서 종류를 선택해 꺼내고 정면에서 연결한 뒤 오른쪽 테스트존에서 동작을 관찰하세요.'}
-                  </Text>
-                  <LabButton
-                    label="실생활 실습 라이브러리"
-                    position={[0, -0.35, 0.02]}
-                    width={1.65}
-                    color={LAB_THEME.accent}
-                    textColor={LAB_THEME.ink}
-                    onClick={() => api.current.toggleLibrary()}
-                  />
-                </>
-              ) : page === 1 ? (
-                <Text position={[0, 0.2, 0]} fontSize={0.085} maxWidth={1.95} textAlign="center" color={LAB_THEME.ink2}>
-                  {learning.mode === 'free'
-                    ? '자유 설계: 목표 기능을 직접 설계하세요.'
-                    : learning.definition.roles.map((p) => catalog[p.type]?.name + ' ' + p.value + (catalog[p.type]?.unit || '')).join('\n')}
-                </Text>
-              ) : page === 2 ? (
-                <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
-                  회로도는 실습을 선택한 뒤 확인할 수 있습니다. 자유 설계에서는 정답 회로도를 숨깁니다.
-                </Text>
-              ) : page === 3 ? (
-                <>
-                  {steps.map(([label, done], i) => (
-                    <Text
-                      key={i}
-                      position={[-0.92, 0.43 - i * 0.14, 0]}
-                      anchorX="left"
-                      fontSize={0.085}
-                      color={done ? LAB_THEME.okInk : LAB_THEME.ink3}
-                    >
-                      {done ? '✓' : '○'} {label}
-                    </Text>
-                  ))}
-                </>
-              ) : (
-                <>
-                  <Text position={[0, 0.4, 0]} fontSize={0.105} color={LAB_THEME.ink}>
-                    {learning.success ? '실습 성공' : result.issues[0]?.title || '회로 상태 확인'}
-                  </Text>
-                  <Text position={[0, 0.12, 0]} fontSize={0.08} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
-                    {result.issues[0]?.fix || learning.definition.principle}
-                  </Text>
-                  <LabButton
-                    label="결과 기록"
-                    position={[0, -0.32, 0.02]}
-                    width={1.2}
-                    color={LAB_THEME.ink}
-                    onClick={learning.record}
-                  />
-                </>
-              )}
-            </group>
-          )}
-          {!libraryOpen && !basicContent && (
-            <group position={[0, 0, 0.1]}>
-              <LabButton label="이전" position={[-0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 4) % 5)} />
-              <LabButton label="다음" position={[0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 1) % 5)} />
-            </group>
-          )}
-        </group>
+        {/* Status Header Bar */}
+        <Box size={[1.82, 0.15, 0.012]} pos={[0, 0.55, 0.072]} color={LAB_THEME.ink} roughness={0.5} />
+        {/* Status LED Indicator Pill */}
+        <Box size={[0.08, 0.08, 0.016]} pos={[-0.81, 0.55, 0.076]} color={riskColors[result.risk]} roughness={0.3} />
+        <Text
+          position={[0.04, 0.55, 0.084]}
+          fontSize={0.076}
+          maxWidth={1.58}
+          textAlign="center"
+          overflowWrap="break-word"
+          color="#ffffff"
+        >
+          실시간 전류 파동 · {result.issues[0]?.title || '정상 동작'}
+        </Text>
+        {/* Primary Telemetry Readout */}
+        <Text position={[0, 0.34, 0.078]} fontSize={0.11} maxWidth={1.82} textAlign="center" color={LAB_THEME.ink}>
+          {result.voltage.toFixed(2)}V · {(result.current * 1000).toFixed(2)}mA · {result.power.toFixed(3)}W
+        </Text>
+        {/* Secondary Telemetry */}
+        <Text position={[0, 0.18, 0.078]} fontSize={0.068} maxWidth={1.82} textAlign="center" color={LAB_THEME.ink2}>
+          등가저항 {Number.isFinite(result.equivalentResistance) ? result.equivalentResistance.toFixed(1) : '—'}Ω · 예상{' '}
+          {Number.isFinite(result.runtime) ? result.runtime.toFixed(1) : '—'}h
+        </Text>
+        <Text
+          position={[0, 0.04, 0.078]}
+          fontSize={0.058}
+          maxWidth={1.82}
+          textAlign="center"
+          overflowWrap="break-word"
+          color={LAB_THEME.ink3}
+        >
+          {api.current.selected
+            ? catalog[api.current.data.parts.find((p) => p.id === api.current.selected)?.type]?.name +
+              ' · ' +
+              (result.values[api.current.selected]?.v || 0).toFixed(2) +
+              'V · ' +
+              ((result.values[api.current.selected]?.i || 0) * 1000).toFixed(2) +
+              'mA'
+            : '부품을 선택하면 개별 전압·전류를 표시합니다'}
+        </Text>
+        {/* Light Monotone Current Waveform Plot Surface & Grid */}
+        <Box size={[1.8, 0.46, 0.01]} pos={[0, -0.29, 0.072]} color="#f2f2ee" roughness={0.62} />
+        <Line
+          points={[
+            [-0.9, -0.06, 0.079],
+            [0.9, -0.06, 0.079],
+            [0.9, -0.52, 0.079],
+            [-0.9, -0.52, 0.079],
+            [-0.9, -0.06, 0.079],
+          ]}
+          color="#c8c8c2"
+          lineWidth={1.0}
+        />
+        {[-0.41, -0.29, -0.17].map((y, idx) => (
+          <Line key={idx} points={[[-0.86, y, 0.08], [0.86, y, 0.08]]} color="#d8d8d2" lineWidth={0.8} />
+        ))}
+        {history.length > 1 && (
+          <Line
+            points={history.map((v, i) => [-0.84 + (i * 1.68) / 59, -0.47 + (v / Math.max(0.001, ...history)) * 0.36, 0.084])}
+            color="#8c6200"
+            lineWidth={2.2}
+          />
+        )}
+        <Text position={[-0.88, -0.62, 0.078]} anchorX="left" fontSize={0.056} color={LAB_THEME.ink3}>
+          전류 파동 (mA)
+        </Text>
       </FixedTablet>
 
       {/* Bench Front Edge Quick Controls */}
@@ -839,14 +843,16 @@ function PartsWidget({ height, api }) {
     Open(true);
   }, [loc?.assetId, api.current.widgetRequest]);
   const bank = banks.find((b) => b.id === category) || banks[0];
+  const activeTable = api.current.activeTable || 'practice';
+  const widgetPose = lock ? { position: bank.position, yaw: bank.yaw } : partsWidgetPose(activeTable);
   const pages = Math.ceil(bank.items.length / widgetPageSize);
   const current = Math.min(page, pages - 1);
   const items = bank.items.slice(current * widgetPageSize, (current + 1) * widgetPageSize);
 
   return (
     <group
-      position={[bank.position[0] / 0.32, (bank.position[1] - height) / 0.32, (bank.position[2] + 1.25) / 0.32]}
-      rotation={[0, bank.yaw, 0]}
+      position={[widgetPose.position[0] / 0.32, (widgetPose.position[1] - height) / 0.32, (widgetPose.position[2] + 1.25) / 0.32]}
+      rotation={[0, widgetPose.yaw, 0]}
       scale={0.64}
       onPointerDown={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
@@ -980,8 +986,9 @@ function PartsWidget({ height, api }) {
 export function SpatialConnectionGuide({ api, learning }) {
   if (learning.active && !learning.open) return null;
   const g = learning.guide;
+  const activeTable = api.current.activeTable || 'practice';
   return (
-    <group position={[-4.15, 2.74, -1.55]} rotation={[0, 0.34, 0]}>
+    <group position={guidePromptPosition(activeTable)} rotation={guideTabletRotation(activeTable)}>
       <RoundedBox args={[2.12, 0.8, 0.055]} radius={0.03}>
         <meshStandardMaterial color="#ffffff" roughness={0.42} metalness={0.08} />
       </RoundedBox>
