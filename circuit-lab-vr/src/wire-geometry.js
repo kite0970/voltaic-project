@@ -81,6 +81,39 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const vec=p=>p?.isVector3?p.clone():new THREE.Vector3(...p);
 const XZ_STEP=.055;
+const ORTHO_DIRS=[[1,0,0],[-1,0,1],[0,1,2],[0,-1,3]];
+const DIAG_DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
+
+class MinHeap{
+ constructor(){this.items=[];}
+ get size(){return this.items.length;}
+ push(node){
+  const a=this.items;a.push(node);let i=a.length-1;
+  while(i>0){const p=(i-1)>>1;if(a[p].f<=a[i].f)break;[a[p],a[i]]=[a[i],a[p]];i=p;}
+ }
+ pop(){
+  const a=this.items,top=a[0],last=a.pop();
+  if(a.length){
+   a[0]=last;let i=0;
+   for(;;){
+    const l=2*i+1,r=l+1;let m=i;
+    if(l<a.length&&a[l].f<a[m].f)m=l;
+    if(r<a.length&&a[r].f<a[m].f)m=r;
+    if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m;
+   }
+  }
+  return top;
+ }
+}
+
+function worldCardinalDir(vx,vz){
+ if(Math.abs(vx)>=Math.abs(vz)){
+  if(Math.abs(vx)<1e-4)return null;
+  return vx>0?0:1;
+ }
+ if(Math.abs(vz)<1e-4)return null;
+ return vz>0?2:3;
+}
 
 function inflatedFootprint(o,margin){
  const c=Math.cos(o.rotation||0),s=Math.sin(o.rotation||0),halfX=(o.width||.7)/2+margin,halfZ=(o.depth||.5)/2+margin;
@@ -131,9 +164,24 @@ export function segmentHitsOBB3D(a,b,o,margin=0){
  *   exit straight outward along the nearest outer face normal (never stabbing upward through an LED dome or switch!),
  *   then descend cleanly down to deckY outside the footprint.
  */
-function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
+function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward,orthogonal=true){
  if(!obstacle){
-  // Free pin (e.g. breadboard hole or open terminal): brief horizontal strain-relief then smooth deck level.
+  // Free pin (e.g. breadboard hole or open terminal): brief horizontal strain-relief then drop to deck level.
+  // When orthogonal=true, keep the strain-relief strictly aligned to the dominant cardinal axis (±X or ±Z).
+  if(orthogonal){
+   const dx=toward.x-pin.x,dz=toward.z-pin.z;
+   const useX=Math.abs(dx)>=Math.abs(dz);
+   const domLen=useX?Math.abs(dx):Math.abs(dz);
+   const leadDist=Math.min(.06,domLen*.2);
+   if(domLen>1e-5&&Math.abs(pin.y-deckY)>.015&&leadDist>.01){
+    const sx=useX?Math.sign(dx):0,sz=useX?0:Math.sign(dz);
+    const lead=new THREE.Vector3(pin.x+sx*leadDist,pin.y,pin.z+sz*leadDist);
+    const drop=new THREE.Vector3(lead.x,deckY,lead.z);
+    return [{exitPoint:drop,chain:[pin.clone(),lead,drop],dirIdx:worldCardinalDir(sx,sz),axisAligned:true}];
+   }
+   const deckPt=new THREE.Vector3(pin.x,deckY,pin.z);
+   return [{exitPoint:deckPt,chain:Math.abs(pin.y-deckY)>.008?[pin.clone(),deckPt]:[pin.clone()],dirIdx:null,axisAligned:true}];
+  }
   const dir=new THREE.Vector3(toward.x-pin.x,0,toward.z-pin.z);
   const len=dir.length();
   const leadDist=Math.min(.06,len*.2);
@@ -141,13 +189,14 @@ function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
    dir.normalize();
    const lead=new THREE.Vector3(pin.x+dir.x*leadDist,pin.y,pin.z+dir.z*leadDist);
    const drop=new THREE.Vector3(lead.x,deckY,lead.z);
-   return [{exitPoint:drop,chain:[pin.clone(),lead,drop]}];
+   return [{exitPoint:drop,chain:[pin.clone(),lead,drop],dirIdx:null,axisAligned:false}];
   }
   const deckPt=new THREE.Vector3(pin.x,deckY,pin.z);
-  return [{exitPoint:deckPt,chain:Math.abs(pin.y-deckY)>.008?[pin.clone(),deckPt]:[pin.clone()]}];
+  return [{exitPoint:deckPt,chain:Math.abs(pin.y-deckY)>.008?[pin.clone(),deckPt]:[pin.clone()],dirIdx:null,axisAligned:true}];
  }
 
  const c=Math.cos(obstacle.rotation||0),s=Math.sin(obstacle.rotation||0);
+ const axisAligned=Math.abs(s)<1e-3||Math.abs(c)<1e-3;
  const hx=(obstacle.width||.7)/2,hy=(obstacle.height||.3)/2,hz=(obstacle.depth||.5)/2;
  const minY=obstacle.y-hy,topY=obstacle.y+hy;
  const dx=pin.x-obstacle.x,dz=pin.z-obstacle.z;
@@ -157,10 +206,10 @@ function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
  const outPad=gridMargin+XZ_STEP*.65;
  // Signed distances from pin to each of the 4 outer faces (negative = already outside that face)
  const faces=[
-  {id:'posX',dist:hx-lx,outX:hx+outPad,outZ:lz,inward:lx<-.02},
-  {id:'negX',dist:hx+lx,outX:-(hx+outPad),outZ:lz,inward:lx>.02},
-  {id:'posZ',dist:hz-lz,outX:lx,outZ:hz+outPad,inward:lz<-.02},
-  {id:'negZ',dist:hz+lz,outX:lx,outZ:-(hz+outPad),inward:lz>.02},
+  {id:'posX',dist:hx-lx,outX:hx+outPad,outZ:lz,inward:lx<-.02,wx:c,wz:-s},
+  {id:'negX',dist:hx+lx,outX:-(hx+outPad),outZ:lz,inward:lx>.02,wx:-c,wz:s},
+  {id:'posZ',dist:hz-lz,outX:lx,outZ:hz+outPad,inward:lz<-.02,wx:s,wz:c},
+  {id:'negZ',dist:hz+lz,outX:lx,outZ:-(hz+outPad),inward:lz>.02,wx:-s,wz:-c},
  ];
  // Sort by nearest outer face first (with mild tie-break toward destination ONLY among near-equal faces)
  const tdx=toward.x-obstacle.x,tdz=toward.z-obstacle.z;
@@ -177,9 +226,10 @@ function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
  const isTopHeaderPin=nearest.dist>.045&&pin.y>minY+.06&&(topY-pin.y)<=.22;
  // Tall body overhead (e.g. LED bulb, toggle switch, capacitor, buzzer) -> NEVER rise vertically through the dome!
  const hasTallBodyAbove=(topY-pin.y)>.24&&pin.y<topY-.02;
- const roofY=Math.max(pin.y+.05,topY+Math.max(.042,gridMargin*.55));
+ const roofY=Math.max(pin.y+.035,topY+Math.max(.026,gridMargin*.35));
 
  const results=[];
+ const faceDirIdx=face=>axisAligned?worldCardinalDir(face.wx,face.wz):null;
  const pushHorizontal=(face)=>{
   // Never shoot horizontally across the center of the body!
   if(face.inward&&face.dist>.04)return;
@@ -188,13 +238,13 @@ function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
   const chain=[pin.clone()];
   if(pin.distanceTo(outFlat)>.005)chain.push(outFlat);
   if(outFlat.distanceTo(outDeck)>.008)chain.push(outDeck);
-  results.push({exitPoint:outDeck,chain});
+  results.push({exitPoint:outDeck,chain,dirIdx:faceDirIdx(face),axisAligned});
  };
  const pushOverRoof=(face)=>{
   const risePt=toWorld(lx,roofY,lz);
   const overEdge=toWorld(face.outX,roofY,face.outZ);
   const dropDeck=toWorld(face.outX,deckY,face.outZ);
-  results.push({exitPoint:dropDeck,chain:[pin.clone(),risePt,overEdge,dropDeck]});
+  results.push({exitPoint:dropDeck,chain:[pin.clone(),risePt,overEdge,dropDeck],dirIdx:faceDirIdx(face),axisAligned});
  };
 
  if(isTopHeaderPin){
@@ -220,63 +270,299 @@ function buildEgressCandidates(pin,obstacle,gridMargin,deckY,toward){
   const chain=[pin.clone()];
   if(pin.distanceTo(outFlat)>.005)chain.push(outFlat);
   if(outFlat.distanceTo(outDeck)>.008)chain.push(outDeck);
-  results.push({exitPoint:outDeck,chain});
+  results.push({exitPoint:outDeck,chain,dirIdx:faceDirIdx(nearest),axisAligned});
  }
  return results;
 }
 
 /**
- * Orthogonal-first A* router on the flat bench dressing deck (deckY)
- * with turn penalty (for neat 90° dressed runs) and soft lane-occupation repulsion (combing).
+ * Connect an exact terminal exit point to a snapped grid node using ONLY pure 90° X/Z segments.
+ * Prefers continuing along the terminal's egress axis first so wires exit straight out of pins.
+ */
+function buildOrthogonalConnector(fromPt,gridPt,dirIdx,deckY,feet){
+ const dx=Math.abs(gridPt.x-fromPt.x),dz=Math.abs(gridPt.z-fromPt.z);
+ if(dx<1e-4||dz<1e-4){
+  const hit=feet.some(f=>segmentHitsFootprint({x:fromPt.x,z:fromPt.z},{x:gridPt.x,z:gridPt.z},f));
+  return hit?null:[];
+ }
+ // Prefer extending along the egress axis first (dirIdx 0/1 = X first, 2/3 = Z first)
+ const xFirst=new THREE.Vector3(gridPt.x,deckY,fromPt.z);
+ const zFirst=new THREE.Vector3(fromPt.x,deckY,gridPt.z);
+ const order=(dirIdx===0||dirIdx===1)?[xFirst,zFirst]:[zFirst,xFirst];
+ for(const mid of order){
+  const hit1=feet.some(f=>segmentHitsFootprint({x:fromPt.x,z:fromPt.z},{x:mid.x,z:mid.z},f));
+  if(hit1)continue;
+  const hit2=feet.some(f=>segmentHitsFootprint({x:mid.x,z:mid.z},{x:gridPt.x,z:gridPt.z},f));
+  if(hit2)continue;
+  return [mid];
+ }
+ return null;
+}
+
+/** Remove collinear or near-duplicate points along a flat bench-deck orthogonal polyline. */
+function simplifyOrthogonalDeck(pts){
+ const clean=[];
+ for(const p of pts){
+  if(!clean.length||p.distanceTo(clean.at(-1))>1e-4)clean.push(p.clone());
+ }
+ if(clean.length<=2)return clean;
+ const out=[clean[0]];
+ for(let i=1;i<clean.length-1;i++){
+  const a=out.at(-1),b=clean[i],c=clean[i+1];
+  const sameX=Math.abs(a.x-b.x)<1e-4&&Math.abs(b.x-c.x)<1e-4;
+  const sameZ=Math.abs(a.z-b.z)<1e-4&&Math.abs(b.z-c.z)<1e-4;
+  if(!sameX&&!sameZ)out.push(b);
+ }
+ out.push(clean.at(-1));
+ return out;
+}
+
+/**
+ * Eliminate tiny grid-snapping micro-doglegs right outside terminal exits when shifting
+ * the adjacent straight segment onto the exact pin coordinate is completely unobstructed.
+ */
+function alignTerminalMicroJogs(deckPts,feet){
+ let pts=simplifyOrthogonalDeck(deckPts);
+ if(pts.length<4)return pts;
+ const clearSeg=(a,b)=>!feet.some(f=>segmentHitsFootprint({x:a.x,z:a.z},{x:b.x,z:b.z},f));
+
+ // Start-side micro-jog cleanup: A -> B -> C -> D (shift C toward A's axis if B->C is tiny)
+ if(pts.length>=4){
+  const a=pts[0],b=pts[1],c=pts[2],d=pts[3];
+  const abZ=Math.abs(a.x-b.x)<1e-4&&Math.abs(b.z-c.z)<1e-4&&Math.abs(c.x-d.x)<1e-4;
+  const abX=Math.abs(a.z-b.z)<1e-4&&Math.abs(b.x-c.x)<1e-4&&Math.abs(c.z-d.z)<1e-4;
+  if(abZ&&Math.abs(c.x-b.x)<=XZ_STEP*1.15){
+   const shiftedD=new THREE.Vector3(a.x,d.y,d.z);
+   if(pts.length===4?clearSeg(a,shiftedD)&&clearSeg(shiftedD,d):clearSeg(a,shiftedD)&&clearSeg(shiftedD,pts[4])){
+    if(pts.length>4&&Math.abs(d.z-pts[4].z)<1e-4){
+     pts=[a,shiftedD,...pts.slice(4)];
+     pts=simplifyOrthogonalDeck(pts);
+    }
+   }
+  }else if(abX&&Math.abs(c.z-b.z)<=XZ_STEP*1.15){
+   const shiftedD=new THREE.Vector3(d.x,d.y,a.z);
+   if(pts.length>4&&Math.abs(d.x-pts[4].x)<1e-4&&clearSeg(a,shiftedD)&&clearSeg(shiftedD,pts[4])){
+    pts=[a,shiftedD,...pts.slice(4)];
+    pts=simplifyOrthogonalDeck(pts);
+   }
+  }
+ }
+
+ // End-side micro-jog cleanup (symmetric)
+ if(pts.length>=4){
+  const n=pts.length;
+  const a=pts[n-1],b=pts[n-2],c=pts[n-3],d=pts[n-4];
+  const abZ=Math.abs(a.x-b.x)<1e-4&&Math.abs(b.z-c.z)<1e-4&&Math.abs(c.x-d.x)<1e-4;
+  const abX=Math.abs(a.z-b.z)<1e-4&&Math.abs(b.x-c.x)<1e-4&&Math.abs(c.z-d.z)<1e-4;
+  if(abZ&&Math.abs(c.x-b.x)<=XZ_STEP*1.15&&n>4&&Math.abs(d.z-pts[n-5].z)<1e-4){
+   const shiftedD=new THREE.Vector3(a.x,d.y,d.z);
+   if(clearSeg(pts[n-5],shiftedD)&&clearSeg(shiftedD,a)){
+    pts=[...pts.slice(0,n-4),shiftedD,a];
+    pts=simplifyOrthogonalDeck(pts);
+   }
+  }else if(abX&&Math.abs(c.z-b.z)<=XZ_STEP*1.15&&n>4&&Math.abs(d.x-pts[n-5].x)<1e-4){
+   const shiftedD=new THREE.Vector3(d.x,d.y,a.z);
+   if(clearSeg(pts[n-5],shiftedD)&&clearSeg(shiftedD,a)){
+    pts=[...pts.slice(0,n-4),shiftedD,a];
+    pts=simplifyOrthogonalDeck(pts);
+   }
+  }
+ }
+ return pts;
+}
+
+/**
+ * Strict 4-direction, direction-aware A* orthogonal router on the flat bench dressing deck (deckY)
+ * modeled after electrical control-panel harness wiring:
+ * - Zero 45° diagonal moves when orthogonal=true
+ * - Direction-aware (x, z, dir) state space with high 90° bend penalty (minimal L/U/Z runs, zero staircasing)
+ * - Orientation-aware lane occupation: heavy same-axis overlap repulsion + parallel neighbor bundling affinity
+ * - Binary MinHeap + typed arrays for fast 32+ wire batch routing
  */
 function searchGridRoute(startEgress,endEgress,obstacles,margin,{orthogonal=true,occupiedCells=null,deckY=.13}={}){
  const from=startEgress.exitPoint,to=endEgress.exitPoint;
  const feet=obstacles.map(o=>inflatedFootprint(o,margin));
  const isBlocked=(x,z)=>feet.some(f=>insideFootprint(x,z,f));
  const boundsFor=range=>({minX:Math.floor((Math.min(from.x,to.x)-range)/XZ_STEP),maxX:Math.ceil((Math.max(from.x,to.x)+range)/XZ_STEP),minZ:Math.floor((Math.min(from.z,to.z)-range)/XZ_STEP),maxZ:Math.ceil((Math.max(from.z,to.z)+range)/XZ_STEP)});
- const dirs=orthogonal
-  ? [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.62],[1,-1,1.62],[-1,1,1.62],[-1,-1,1.62]]
-  : [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
- const turnPenalty=orthogonal?.28:0;
- const heuristic=(x,z,ex,ez)=>orthogonal?(Math.abs(x-ex)+Math.abs(z-ez)):Math.hypot(x-ex,z-ez);
 
  // If the exit point itself lands inside another component's inflated footprint, reject this egress quickly.
  if(isBlocked(from.x,from.z)||isBlocked(to.x,to.z))return null;
 
+ const startDir=startEgress.dirIdx??null;
+ const endInDir=endEgress.dirIdx!=null?(endEgress.dirIdx^1):null;
+
  for(const range of [1.15,2.3,4.6]){
-  const bounds=boundsFor(range),key=(x,z)=>`${x},${z}`,node=(x,z)=>({x,z,wx:x*XZ_STEP,wz:z*XZ_STEP});
-  const sx=Math.round(from.x/XZ_STEP),sz=Math.round(from.z/XZ_STEP),ex=Math.round(to.x/XZ_STEP),ez=Math.round(to.z/XZ_STEP);
-  const nearestFree=(x,z)=>{if(!isBlocked(x*XZ_STEP,z*XZ_STEP))return{x,z};for(let r=1;r<8;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.abs(dx)!==r&&Math.abs(dz)!==r)continue;const nx=x+dx,nz=z+dz;if(nx>=bounds.minX&&nx<=bounds.maxX&&nz>=bounds.minZ&&nz<=bounds.maxZ&&!isBlocked(nx*XZ_STEP,nz*XZ_STEP))return{x:nx,z:nz};}return null;};
+  const bounds=boundsFor(range);
+  const cols=bounds.maxX-bounds.minX+1,rows=bounds.maxZ-bounds.minZ+1;
+  const snapOut=(pt,dir)=>{
+   const rx=dir===0?Math.ceil(pt.x/XZ_STEP):dir===1?Math.floor(pt.x/XZ_STEP):Math.round(pt.x/XZ_STEP);
+   const rz=dir===2?Math.ceil(pt.z/XZ_STEP):dir===3?Math.floor(pt.z/XZ_STEP):Math.round(pt.z/XZ_STEP);
+   if(!isBlocked(rx*XZ_STEP,rz*XZ_STEP))return [rx,rz];
+   return [Math.round(pt.x/XZ_STEP),Math.round(pt.z/XZ_STEP)];
+  };
+  const [sx,sz]=orthogonal?snapOut(from,startDir):[Math.round(from.x/XZ_STEP),Math.round(from.z/XZ_STEP)];
+  const [ex,ez]=orthogonal?snapOut(to,endEgress.dirIdx??null):[Math.round(to.x/XZ_STEP),Math.round(to.z/XZ_STEP)];
+  const nearestFree=(x,z)=>{
+   if(!isBlocked(x*XZ_STEP,z*XZ_STEP))return{x,z};
+   for(let r=1;r<8;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){
+    if(Math.abs(dx)!==r&&Math.abs(dz)!==r)continue;
+    const nx=x+dx,nz=z+dz;
+    if(nx>=bounds.minX&&nx<=bounds.maxX&&nz>=bounds.minZ&&nz<=bounds.maxZ&&!isBlocked(nx*XZ_STEP,nz*XZ_STEP))return{x:nx,z:nz};
+   }
+   return null;
+  };
   const s0=nearestFree(sx,sz),e0=nearestFree(ex,ez);
   if(!s0||!e0)continue;
-  // Ensure connector from exact exitPoint to first snapped grid node is unobstructed
-  if(feet.some(f=>segmentHitsFootprint({x:from.x,z:from.z},{x:s0.x*XZ_STEP,z:s0.z*XZ_STEP},f)))continue;
-  if(feet.some(f=>segmentHitsFootprint({x:to.x,z:to.z},{x:e0.x*XZ_STEP,z:e0.z*XZ_STEP},f)))continue;
 
-  const sk=key(s0.x,s0.z),ek=key(e0.x,e0.z);
-  const open=[{...s0,wx:s0.x*XZ_STEP,wz:s0.z*XZ_STEP,dx:0,dz:0,g:0,f:heuristic(s0.x,s0.z,e0.x,e0.z)}],gScore=new Map([[sk,0]]),came=new Map(),closed=new Set();
-  let found=false,iterations=0;
-  while(open.length&&iterations++<40000){
-   let bestIdx=0;for(let i=1;i<open.length;i++)if(open[i].f<open[bestIdx].f)bestIdx=i;
-   const cur=open[bestIdx];open[bestIdx]=open[open.length-1];open.pop();
-   const ck=key(cur.x,cur.z);if(closed.has(ck))continue;if(ck===ek){found=true;break;}closed.add(ck);
-   for(const [dx,dz,baseStep] of dirs){
-    const nx=cur.x+dx,nz=cur.z+dz;
-    if(nx<bounds.minX||nx>bounds.maxX||nz<bounds.minZ||nz>bounds.maxZ)continue;
-    const p={x:cur.wx,z:cur.wz},q={x:nx*XZ_STEP,z:nz*XZ_STEP};
-    if(isBlocked(q.x,q.z)||feet.some(f=>segmentHitsFootprint(p,q,f)))continue;
-    const nk=key(nx,nz);
-    const turned=(cur.dx||cur.dz)&&(cur.dx!==dx||cur.dz!==dz)?turnPenalty:0;
-    const occ=occupiedCells?.get(nk)||0;
-    const ng=cur.g+baseStep+turned+occ*1.45;
-    if(ng>=(gScore.get(nk)??Infinity))continue;
-    came.set(nk,ck);gScore.set(nk,ng);
-    open.push({x:nx,z:nz,wx:q.x,wz:q.z,dx,dz,g:ng,f:ng+heuristic(nx,nz,e0.x,e0.z)});
-   }
+  const s0Pt=new THREE.Vector3(s0.x*XZ_STEP,deckY,s0.z*XZ_STEP);
+  const e0Pt=new THREE.Vector3(e0.x*XZ_STEP,deckY,e0.z*XZ_STEP);
+  let startConn=[],endConn=[];
+  if(orthogonal){
+   startConn=buildOrthogonalConnector(from,s0Pt,startDir,deckY,feet);
+   if(!startConn)continue;
+   endConn=buildOrthogonalConnector(to,e0Pt,endEgress.dirIdx??null,deckY,feet);
+   if(!endConn)continue;
+  }else{
+   if(feet.some(f=>segmentHitsFootprint({x:from.x,z:from.z},{x:s0Pt.x,z:s0Pt.z},f)))continue;
+   if(feet.some(f=>segmentHitsFootprint({x:to.x,z:to.z},{x:e0Pt.x,z:e0Pt.z},f)))continue;
   }
-  if(!found)continue;
 
-  const path=[];let k=ek;while(k){const [x,z]=k.split(',').map(Number);path.push(node(x,z));if(k===sk)break;k=came.get(k);}path.reverse();
+  let path=null;
+  if(orthogonal){
+   // Direction-aware 4-neighbor A* using typed arrays + Binary MinHeap
+   const TURN_COST=3.2;
+   const SAME_AXIS_COST=14.0;
+   const PERP_CROSS_COST=2.8;
+   const OPEN_STEP=1.12;
+   const BUNDLE_STEP=1.0;
+
+   const stateCount=cols*rows*4;
+   const gScore=new Float64Array(stateCount).fill(Infinity);
+   const prev=new Int32Array(stateCount).fill(-1);
+   const closed=new Uint8Array(stateCount);
+   const cellState=new Uint8Array(cols*rows); // 0=unknown, 1=free, 2=blocked
+   const cellBlocked=(gx,gz)=>{
+    const idx=(gz-bounds.minZ)*cols+(gx-bounds.minX);
+    let st=cellState[idx];
+    if(st===0){
+     st=isBlocked(gx*XZ_STEP,gz*XZ_STEP)?2:1;
+     cellState[idx]=st;
+    }
+    return st===2;
+   };
+   const encode=(gx,gz,d)=>(((gz-bounds.minZ)*cols+(gx-bounds.minX))<<2)|d;
+   const h=(gx,gz)=>Math.abs(gx-e0.x)+Math.abs(gz-e0.z);
+
+   const open=new MinHeap();
+   const initDirs=startDir!==null?[startDir]:[0,1,2,3];
+   for(const d of initDirs){
+    const s=encode(s0.x,s0.z,d);
+    gScore[s]=0;
+    open.push({s,x:s0.x,z:s0.z,d,g:0,f:h(s0.x,s0.z)});
+   }
+   // Also allow departing perpendicular from startDir at s0 with turn cost so wires can bend cleanly right at the bus line
+   if(startDir!==null){
+    for(let d=0;d<4;d++){
+     if(d===startDir||d===(startDir^1))continue;
+     const s=encode(s0.x,s0.z,d);
+     gScore[s]=TURN_COST;
+     open.push({s,x:s0.x,z:s0.z,d,g:TURN_COST,f:TURN_COST+h(s0.x,s0.z)});
+    }
+   }
+
+   let goalState=-1,iterations=0;
+   while(open.size&&iterations++<75000){
+    const cur=open.pop();
+    if(closed[cur.s])continue;
+    closed[cur.s]=1;
+    if(cur.x===e0.x&&cur.z===e0.z){goalState=cur.s;break;}
+    const cx=cur.x*XZ_STEP,cz=cur.z*XZ_STEP;
+    const isStartNode=prev[cur.s]===-1;
+
+    for(const [dx,dz,nd] of ORTHO_DIRS){
+     // No immediate 180° U-turn
+     if(!isStartNode&&nd===(cur.d^1))continue;
+     if(isStartNode&&startDir!==null&&nd===(startDir^1))continue;
+     const nx=cur.x+dx,nz=cur.z+dz;
+     if(nx<bounds.minX||nx>bounds.maxX||nz<bounds.minZ||nz>bounds.maxZ)continue;
+     if(cellBlocked(nx,nz))continue;
+     const qx=nx*XZ_STEP,qz=nz*XZ_STEP;
+     if(feet.some(f=>segmentHitsFootprint({x:cx,z:cz},{x:qx,z:qz},f)))continue;
+
+     const turn=(!isStartNode&&nd!==cur.d)?TURN_COST:0;
+     let stepCost=OPEN_STEP,occCost=0;
+     if(occupiedCells&&occupiedCells.size){
+      const axis=nd<2?'x':'z',perp=nd<2?'z':'x';
+      const sameOcc=occupiedCells.get(`${nx},${nz}:${axis}`)||0;
+      const perpOcc=occupiedCells.get(`${nx},${nz}:${perp}`)||0;
+      if(sameOcc>0||perpOcc>0){
+       occCost=sameOcc*SAME_AXIS_COST+perpOcc*PERP_CROSS_COST;
+      }else{
+       const adj1=nd<2?`${nx},${nz-1}:x`:`${nx-1},${nz}:z`;
+       const adj2=nd<2?`${nx},${nz+1}:x`:`${nx+1},${nz}:z`;
+       if((occupiedCells.get(adj1)||0)>0||(occupiedCells.get(adj2)||0)>0){
+        stepCost=BUNDLE_STEP;
+       }
+      }
+     }
+     const endAlign=(nx===e0.x&&nz===e0.z&&endInDir!==null&&nd!==endInDir)?1.8:0;
+     const ng=cur.g+stepCost+turn+occCost+endAlign;
+     const ns=encode(nx,nz,nd);
+     if(ng>=gScore[ns])continue;
+     gScore[ns]=ng;
+     prev[ns]=cur.s;
+     open.push({s:ns,x:nx,z:nz,d:nd,g:ng,f:ng+h(nx,nz)});
+    }
+   }
+   if(goalState===-1)continue;
+
+   path=[];
+   for(let st=goalState;st!==-1;st=prev[st]){
+    const cell=st>>2;
+    const gx=(cell%cols)+bounds.minX;
+    const gz=Math.floor(cell/cols)+bounds.minZ;
+    path.push({x:gx,z:gz,wx:gx*XZ_STEP,wz:gz*XZ_STEP});
+   }
+   path.reverse();
+  }else{
+   // Non-orthogonal (relaxed / wireDress OFF) 8-direction A* using Binary MinHeap
+   const key=(x,z)=>`${x},${z}`;
+   const sk=key(s0.x,s0.z),ek=key(e0.x,e0.z);
+   const open=new MinHeap();
+   open.push({x:s0.x,z:s0.z,wx:s0Pt.x,wz:s0Pt.z,g:0,f:Math.hypot(s0.x-e0.x,s0.z-e0.z)});
+   const gScore=new Map([[sk,0]]),came=new Map(),closed=new Set();
+   let found=false,iterations=0;
+   while(open.size&&iterations++<40000){
+    const cur=open.pop();
+    const ck=key(cur.x,cur.z);
+    if(closed.has(ck))continue;
+    if(ck===ek){found=true;break;}
+    closed.add(ck);
+    for(const [dx,dz,baseStep] of DIAG_DIRS){
+     const nx=cur.x+dx,nz=cur.z+dz;
+     if(nx<bounds.minX||nx>bounds.maxX||nz<bounds.minZ||nz>bounds.maxZ)continue;
+     const p={x:cur.wx,z:cur.wz},q={x:nx*XZ_STEP,z:nz*XZ_STEP};
+     if(isBlocked(q.x,q.z)||feet.some(f=>segmentHitsFootprint(p,q,f)))continue;
+     const nk=key(nx,nz);
+     const occ=occupiedCells?.get(nk)||0;
+     const ng=cur.g+baseStep+occ*1.45;
+     if(ng>=(gScore.get(nk)??Infinity))continue;
+     came.set(nk,ck);gScore.set(nk,ng);
+     open.push({x:nx,z:nz,wx:q.x,wz:q.z,g:ng,f:ng+Math.hypot(nx-e0.x,nz-e0.z)});
+    }
+   }
+   if(!found)continue;
+   path=[];
+   let k=ek;
+   while(k){
+    const [x,z]=k.split(',').map(Number);
+    path.push({x,z,wx:x*XZ_STEP,wz:z*XZ_STEP});
+    if(k===sk)break;
+    k=came.get(k);
+   }
+   path.reverse();
+  }
+
   const compressed=[];
   for(const p of path){
    compressed.push(p);
@@ -286,13 +572,20 @@ function searchGridRoute(startEgress,endEgress,obstacles,margin,{orthogonal=true
    }
   }
 
-  const benchPts=compressed.map(p=>new THREE.Vector3(p.wx,deckY,p.wz));
+  let benchPts=compressed.map(p=>new THREE.Vector3(p.wx,deckY,p.wz));
+  if(orthogonal){
+   const deckChain=[from.clone(),...startConn,...benchPts,...endConn.slice().reverse(),to.clone()];
+   benchPts=alignTerminalMicroJogs(deckChain,feet);
+  }
   const endChainReversed=[...endEgress.chain].reverse();
-  const rawRoute=[...startEgress.chain,...benchPts,...endChainReversed];
+  const startPrefix=orthogonal?startEgress.chain.slice(0,-1):startEgress.chain;
+  const endSuffix=orthogonal?endChainReversed.slice(1):endChainReversed;
+  const rawRoute=[...startPrefix,...benchPts,...endSuffix];
   const dedup=rawRoute.filter((p,i)=>i===0||p.distanceTo(rawRoute[i-1])>.004);
-  dedup.gridCells=path.map(p=>key(p.x,p.z));
-  dedup.benchStartIndex=startEgress.chain.length-1;
-  dedup.benchEndIndex=dedup.length-endChainReversed.length;
+  dedup.gridCells=path.map(p=>`${p.x},${p.z}`);
+  dedup.gridSteps=path.map(p=>[p.x,p.z]);
+  dedup.benchStartIndex=startPrefix.length;
+  dedup.benchEndIndex=dedup.length-endSuffix.length-1;
   return dedup;
  }
  return null;
@@ -302,18 +595,19 @@ export function gridRoute(start,end,obstacles,endpointIds,margin,endpointMargin=
  const startObstacle=obstacles.find(o=>o.id===endpointIds[0]),endObstacle=obstacles.find(o=>o.id===endpointIds[1]);
  const deckY=options.deckY??Math.min(start.y,end.y);
  const gridMargin=Math.max(margin,endpointMargin);
- const starts=buildEgressCandidates(start,startObstacle,gridMargin,deckY,end);
- const ends=buildEgressCandidates(end,endObstacle,gridMargin,deckY,start);
+ const orthogonal=options.orthogonal!==false;
+ const starts=buildEgressCandidates(start,startObstacle,gridMargin,deckY,end,orthogonal);
+ const ends=buildEgressCandidates(end,endObstacle,gridMargin,deckY,start,orthogonal);
 
  // Try best outward-only egress combinations first
  for(let i=0;i<starts.length;i++)for(let j=0;j<ends.length;j++){
   if(i>1&&j>1)continue;
-  const route=searchGridRoute(starts[i],ends[j],obstacles,margin,{...options,deckY});
+  const route=searchGridRoute(starts[i],ends[j],obstacles,margin,{...options,deckY,orthogonal});
   if(route)return route;
  }
  for(let i=0;i<starts.length;i++)for(let j=0;j<ends.length;j++){
   if(i<=1||j<=1)continue;
-  const route=searchGridRoute(starts[i],ends[j],obstacles,margin,{...options,deckY});
+  const route=searchGridRoute(starts[i],ends[j],obstacles,margin,{...options,deckY,orthogonal});
   if(route)return route;
  }
  return null;
@@ -327,8 +621,8 @@ function roundedPath(points,radius){
   if(inLen<1e-6||outLen<1e-6)continue;inDir.normalize();outDir.normalize();
   // Keep vertical riser/drop bends crisp & tight so over-roof fillets never clip component corners!
   const isVerticalTurn=Math.abs(inDir.y)>.45||Math.abs(outDir.y)>.45;
-  const maxR=isVerticalTurn?Math.min(radius,.022):radius;
-  const r=Math.min(maxR,inLen*.32,outLen*.32);
+  const maxR=isVerticalTurn?Math.min(radius,.018):radius;
+  const r=Math.min(maxR,inLen*.34,outLen*.34);
   if(r<.002){if(cursor.distanceTo(corner)>.001)path.add(new THREE.LineCurve3(cursor.clone(),corner.clone()));cursor=corner.clone();continue;}
   const entry=corner.clone().addScaledVector(inDir,-r),exit=corner.clone().addScaledVector(outDir,r);
   if(cursor.distanceTo(entry)>.001)path.add(new THREE.LineCurve3(cursor.clone(),entry.clone()));
@@ -375,13 +669,14 @@ function inOwnMonotonicEgress(p,pin,o){
  *   or narrow monotonic outward pin-egress channel (prevents body-slicing, dome-stabbing, and re-entry).
  * - Workbench pad: rejected if any interior point dips below surfaceY + wireRadius + clearance.
  */
-export function inspectWireCurve(curve,obstacles=[],endpointIds=[],surfaceY=.08,wireRadius=.02,clearance=.035,{samples=320,terminalRadius=.08,socketRadius=.036,crossingPaths=[]}={}){
+export function inspectWireCurve(curve,obstacles=[],endpointIds=[],surfaceY=.08,wireRadius=.02,clearance=.035,{samples=320,terminalRadius=.08,socketRadius=.036,crossingPaths=[],padClearance=null}={}){
  if(!curve)return{safe:false,collisions:[{kind:'route-unavailable'}],samples:0};
  const nonEndpointFeet=obstacles.filter(o=>o.id!==endpointIds[0]&&o.id!==endpointIds[1]).map(o=>inflatedFootprint(o,wireRadius+clearance));
  const endpointObs=obstacles.filter(o=>o.id===endpointIds[0]||o.id===endpointIds[1]);
  const collisions=[];
  const start=curve.getPoint(0),end=curve.getPoint(1);
  const exitedStart=new Set(),enteredEnd=new Set(),exitedEnd=new Set();
+ const padFloorY=padClearance!=null?surfaceY+padClearance-.002:surfaceY+wireRadius+clearance;
  let previous=start;
 
  for(let i=1;i<=samples;i++){
@@ -390,7 +685,7 @@ export function inspectWireCurve(curve,obstacles=[],endpointIds=[],surfaceY=.08,
   const startNearXZ=Math.hypot(p.x-start.x,p.z-start.z)<=terminalRadius;
   const endNearXZ=Math.hypot(p.x-end.x,p.z-end.z)<=terminalRadius;
 
-  if(p.y<surfaceY+wireRadius+clearance-1e-6&&!startNearXZ&&!endNearXZ){
+  if(p.y<padFloorY-1e-6&&!startNearXZ&&!endNearXZ){
    collisions.push({kind:'pad',t,from:previous.toArray(),to:p.toArray()});
   }
   for(const f of nonEndpointFeet){
@@ -427,9 +722,9 @@ export function inspectWireCurve(curve,obstacles=[],endpointIds=[],surfaceY=.08,
 }
 
 class RoutedCurve extends THREE.Curve{
- constructor(base,{start,end,surfaceY,crossingPaths=[],gridCells=[],waypoints=[],crossingClearance=.22,crossingZone=.22}){
+ constructor(base,{start,end,surfaceY,crossingPaths=[],gridCells=[],gridSteps=[],waypoints=[],crossingClearance=.22,crossingZone=.22}){
   super();
-  Object.assign(this,{base,start,end,surfaceY,crossingPaths:crossingPaths.map(path=>path.map(vec)),gridCells:[...gridCells],waypoints:waypoints.map(vec),crossingClearance,crossingZone});
+  Object.assign(this,{base,start,end,surfaceY,crossingPaths:crossingPaths.map(path=>path.map(vec)),gridCells:[...gridCells],gridSteps:gridSteps.map(s=>[s[0],s[1]]),waypoints:waypoints.map(vec),crossingClearance,crossingZone});
  }
  getPoint(t,target=new THREE.Vector3()){
   if(t<=0)return target.copy(this.start);
@@ -459,8 +754,8 @@ class RoutedCurve extends THREE.Curve{
 /**
  * Creates a zero-penetration, neatly dressed 3D wire curve:
  * - Outward-only or vertical-riser over-roof terminal egress (zero self-body slicing)
- * - Flat orthogonal 90° bench-hugging runs (zero mid-air spaghetti)
- * - Zero post-routing shift*s drift (parallel lanes handled purely by A* occupiedCells)
+ * - Strict 4-direction 90° control-panel bench-hugging runs (zero 45° diagonals or mid-air spaghetti)
+ * - Direction-aware parallel lane combing & harness bundling via occupiedCells
  * - Strict 3D OBB + 2D non-endpoint clearance verification on every candidate
  */
 export function createWireCurve(points,{
@@ -472,6 +767,7 @@ export function createWireCurve(points,{
  endpointIds=[],
  surfaceY=.08,
  clearance=.035,
+ padClearance=null,
  wireRadius,
  crossingPaths=[],
  crossingClearance=.22,
@@ -485,7 +781,7 @@ export function createWireCurve(points,{
  const a=vec(points?.[0]||[0,0,0]),b=vec(points?.at(-1)||points?.[0]||[0,0,0]),distance=a.distanceTo(b);
  if(straight||singleConnection||distance<1e-8)return new THREE.LineCurve3(a,b);
  const spec=WIRE_STYLES[style]||WIRE_STYLES.control,radius=wireRadius??Math.max(.018,spec.width/WIRE_PIXELS_PER_UNIT/2);
- const deckY=surfaceY+radius+Math.max(clearance,.035)+.004;
+ const deckY=padClearance!=null?(surfaceY+padClearance):(surfaceY+radius+clearance+.004);
 
  const route=gridRoute(a,b,obstacles,endpointIds,radius+clearance+Math.max(0,routePadding),radius+clearance,{
   orthogonal,
@@ -494,26 +790,47 @@ export function createWireCurve(points,{
  });
  if(!route)return null;
 
- const cornerRadii=dressed?[.048,.024,.01,0]:[.04,.02,0];
+ const cornerRadii=dressed&&orthogonal?[.026,.016,.009,0]:dressed?[.036,.02,.01,0]:[.04,.02,0];
  for(const r of cornerRadii){
   const baseCurve=roundedPath(route,r);
   const routed=new RoutedCurve(baseCurve,{
    start:a,end:b,surfaceY,crossingPaths,
-   gridCells:route.gridCells||[],waypoints:route,
+   gridCells:route.gridCells||[],gridSteps:route.gridSteps||[],waypoints:route,
    crossingClearance,crossingZone,
   });
   const check=inspectWireCurve(routed,obstacles,endpointIds,surfaceY,radius,clearance,{
    samples:200,
    crossingPaths:allowWireCrossings?[]:crossingPaths,
+   padClearance,
   });
   if(check.safe)return routed;
  }
  return null;
 }
 
-/** Register routed grid cells into a shared combing map so subsequent wires form neat parallel lanes. */
+/** Register routed grid cells and travel axes into a shared combing map so subsequent wires form neat parallel lanes. */
 export function recordWireCells(occupiedCells,curve){
- if(!occupiedCells||!curve?.gridCells?.length)return;
+ if(!occupiedCells||!curve)return;
+ const steps=curve.gridSteps;
+ if(steps&&steps.length){
+  for(let i=0;i<steps.length;i++){
+   const [x,z]=steps[i];
+   const k=`${x},${z}`;
+   occupiedCells.set(k,(occupiedCells.get(k)||0)+1);
+   if(i>0){
+    const [px,pz]=steps[i-1];
+    const axis=x!==px&&z===pz?'x':z!==pz&&x===px?'z':null;
+    if(axis){
+     const pk=`${px},${pz}:${axis}`;
+     const ck=`${x},${z}:${axis}`;
+     occupiedCells.set(pk,(occupiedCells.get(pk)||0)+1);
+     occupiedCells.set(ck,(occupiedCells.get(ck)||0)+1);
+    }
+   }
+  }
+  return;
+ }
+ if(!curve.gridCells?.length)return;
  for(const key of curve.gridCells){
   occupiedCells.set(key,(occupiedCells.get(key)||0)+1);
  }
@@ -522,7 +839,7 @@ export function recordWireCells(occupiedCells,curve){
 /**
  * Compute neat cable-dressing clip anchors along flat straight bench-deck runs.
  */
-export function extractWireClips(routes,surfaceY=.08,{minRunLength=.78,maxClips=14}={}){
+export function extractWireClips(routes,surfaceY=.04,{minRunLength=.78,maxClips=14}={}){
  const clips=[];
  const used=[];
  for(const curve of routes){
@@ -530,14 +847,14 @@ export function extractWireClips(routes,surfaceY=.08,{minRunLength=.78,maxClips=
   if(!pts||pts.length<3)continue;
   for(let i=1;i<pts.length-2;i++){
    const p=pts[i],q=pts[i+1];
-   // Only place clips on flat bench-level runs (not elevated over-roof risers)
-   if(Math.abs(p.y-q.y)>.02||p.y>surfaceY+.12)continue;
+   // Only place clips on flat desk-grounded runs (not elevated over-roof risers)
+   if(Math.abs(p.y-q.y)>.02||p.y>surfaceY+.06)continue;
    const len=Math.hypot(q.x-p.x,q.z-p.z);
    if(len<minRunLength)continue;
    const mx=(p.x+q.x)/2,mz=(p.z+q.z)/2;
    if(used.some(u=>Math.hypot(u.x-mx,u.z-mz)<.36))continue;
    const yaw=Math.atan2(q.x-p.x,q.z-p.z);
-   const clip={x:mx,y:surfaceY+.012,z:mz,yaw};
+   const clip={x:mx,y:surfaceY,z:mz,yaw};
    used.push(clip);
    clips.push(clip);
    if(clips.length>=maxClips)return clips;

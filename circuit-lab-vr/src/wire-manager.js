@@ -92,26 +92,29 @@ export function routeCircuitWires(
   { breadboard = true, dressed = true, equipment = null } = {}
 ) {
   const obstacles = circuitObstacles(parts, equipment);
-  const surfaceY = breadboard ? 0.08 : 0.026;
+  // Real ESD mat top in workbench-local coords is 0.0391; breadboard top/labels sit at 0.055–0.070.
+  const surfaceY = breadboard ? 0.07 : 0.04;
+  const padClearance = 0.006;
   const routes = new Array(wires.length).fill(null);
   const routedConnections = [];
   const occupiedCells = new Map();
 
-  // Route thicker power buses first so signal cables comb neatly around them.
+  // Route power buses first, then shorter inner connections before longer outer spans so parallel ribbons nest cleanly.
   const order = wires
     .map((pair, index) => {
       const style = circuitWireStyle(wireStates?.[index]);
       const priority = style === 'dcPositive' ? 0 : style === 'dcNegative' ? 1 : 2;
-      return { index, pair, style, priority };
+      const pa = pointFn(pair[0]);
+      const pb = pointFn(pair[1]);
+      const span = Math.abs((pa?.[0] || 0) - (pb?.[0] || 0)) + Math.abs((pa?.[2] || 0) - (pb?.[2] || 0));
+      return { index, pair, style, priority, pa, pb, span };
     })
-    .sort((a, b) => a.priority - b.priority || a.index - b.index);
+    .sort((a, b) => a.priority - b.priority || a.span - b.span || a.index - b.index);
 
   let failedWire = null;
 
-  for (const { index, pair, style } of order) {
+  for (const { index, pair, style, pa, pb } of order) {
     const [a, b] = pair;
-    const pa = pointFn(a);
-    const pb = pointFn(b);
     const endpointIds = [terminalOwnerId(a), terminalOwnerId(b)];
     const radius = Math.max(0.016, (WIRE_STYLES[style]?.width || 2.2) / 200);
     const sharedTerminalPaths = routedConnections
@@ -130,6 +133,7 @@ export function routeCircuitWires(
           { routePadding: 0.04, clearance: 0.022, orthogonal: true },
           { routePadding: 0.018, clearance: 0.015, orthogonal: true },
           { routePadding: 0.0, clearance: 0.01, orthogonal: true },
+          { routePadding: 0.0, clearance: 0.008, orthogonal: true },
           { routePadding: 0.0, clearance: 0.008, orthogonal: false },
         ]
       : [
@@ -146,15 +150,16 @@ export function routeCircuitWires(
         laneIndex: index % 3,
         crossingPaths: sharedTerminalPaths,
         clearance: cfg.clearance,
+        padClearance,
         routePadding: cfg.routePadding,
         allowWireCrossings: true,
-        crossingClearance: Math.max(0.055, radius * 2 + 0.014),
-        crossingZone: 0.12,
+        crossingClearance: 0.018,
+        crossingZone: 0.042,
         dressed,
         orthogonal: cfg.orthogonal,
         occupiedCells: dressed ? occupiedCells : null,
       });
-      if (candidate && inspectWireCurve(candidate, obstacles, endpointIds, surfaceY, radius, cfg.clearance).safe) {
+      if (candidate && inspectWireCurve(candidate, obstacles, endpointIds, surfaceY, radius, cfg.clearance, { padClearance }).safe) {
         curve = candidate;
         break;
       }
@@ -192,7 +197,8 @@ export function routeProbeWires(
   { breadboard = true, dressed = true } = {}
 ) {
   if (!equipment || !probes?.length) return [];
-  const surfaceY = breadboard ? 0.08 : 0.026;
+  const surfaceY = breadboard ? 0.07 : 0.04;
+  const padClearance = 0.006;
   const occupiedCells = new Map();
   return probes.map((terminalId, i) => {
     if (!terminalId) return null;
@@ -202,24 +208,35 @@ export function routeProbeWires(
     const endpointIds = ['', terminalOwnerId(terminalId)];
     const style = i ? 'dcNegative' : 'dcPositive';
     const radius = Math.max(0.018, (WIRE_STYLES[style]?.width || 4.2) / 200);
-    for (const [routePadding, orthogonal] of [
-      [0.035, dressed],
-      [0.015, dressed],
-      [0.0, false],
-    ]) {
+    const probeAttempts = dressed
+      ? [
+          [0.035, true],
+          [0.015, true],
+          [0.0, true],
+          [0.0, false],
+        ]
+      : [
+          [0.035, false],
+          [0.015, false],
+          [0.0, false],
+        ];
+    for (const [routePadding, orthogonal] of probeAttempts) {
       const candidate = createWireCurve([probePos, targetPos], {
         style,
         obstacles,
         endpointIds,
         surfaceY,
         clearance: 0.012,
+        padClearance,
         routePadding,
         allowWireCrossings: true,
+        crossingClearance: 0.018,
+        crossingZone: 0.042,
         dressed,
         orthogonal,
         occupiedCells: dressed ? occupiedCells : null,
       });
-      if (candidate && inspectWireCurve(candidate, obstacles, endpointIds, surfaceY, radius, 0.01).safe) {
+      if (candidate && inspectWireCurve(candidate, obstacles, endpointIds, surfaceY, radius, 0.01, { padClearance }).safe) {
         recordWireCells(occupiedCells, candidate);
         return candidate;
       }

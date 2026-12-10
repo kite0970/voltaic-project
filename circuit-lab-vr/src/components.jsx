@@ -525,7 +525,7 @@ export function Wire({
     [curveOverride, JSON.stringify(points), style, straight, singleConnection, active, laneIndex, JSON.stringify(obstacles)]
   );
   const spec = WIRE_STYLES[style] || WIRE_STYLES.control;
-  const sampled = useMemo(() => curve?.getPoints(160) || [], [curve]);
+  const sampled = useMemo(() => curve?.getPoints(200) || [], [curve]);
   const absCurrent = Math.abs(current);
   const count = Math.min(10, Math.max(2, Math.ceil(absCurrent * 220)));
   const moving = !!curve && flowVisible && absCurrent > 1e-7 && !active;

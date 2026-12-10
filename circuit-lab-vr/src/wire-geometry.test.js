@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {WIRE_STYLES,createWireCurve,wireObstacle,inspectWireCurve,orientedBoundsSize,computeGLBCollider,segmentHitsOBB3D} from './wire-geometry.js';
+import {WIRE_STYLES,createWireCurve,wireObstacle,inspectWireCurve,orientedBoundsSize,computeGLBCollider,segmentHitsOBB3D,recordWireCells} from './wire-geometry.js';
 
 function insideRotatedFootprint(p,o,margin=0){
  const c=Math.cos(o.rotation||0),s=Math.sin(o.rotation||0),dx=p.x-o.x,dz=p.z-o.z;
@@ -121,4 +121,30 @@ test('computeGLBCollider captures off-center rotated GLBs and keeps base flush w
  assert.ok(Math.abs(col.x-1)<1e-6);
  assert.ok(col.z>2.05,'slot offset in +Z should shift collider center in +Z');
  assert.ok(col.width>.08&&col.height>.38&&col.depth>.38);
+});
+
+test('orthogonal dressed routing produces strict 90-degree X/Z segments with zero diagonal runs',()=>{
+ const obstacle=wireObstacle([1,.12,0],[.72,.5,.62],0,'mid');
+ const curve=createWireCurve([[0,.22,-.4],[2,.22,.4]],{
+  style:'control',obstacles:[obstacle],surfaceY:.08,clearance:.035,dressed:true,orthogonal:true,
+ });
+ assert.ok(curve);
+ const wp=curve.waypoints;
+ assert.ok(wp.length>=3);
+ for(let i=1;i<wp.length;i++){
+  const dx=Math.abs(wp[i].x-wp[i-1].x),dy=Math.abs(wp[i].y-wp[i-1].y),dz=Math.abs(wp[i].z-wp[i-1].z);
+  if(dy>.01&&dx<.005&&dz<.005)continue;
+  assert.ok(dx<.005||dz<.005,`expected strict 90-degree segment, got dx=${dx.toFixed(4)} dz=${dz.toFixed(4)}`);
+ }
+});
+
+test('directional occupiedCells combs parallel orthogonal wires into adjacent side-by-side lanes',()=>{
+ const occupied=new Map();
+ const c1=createWireCurve([[-1.4,.18,0],[1.4,.18,0]],{style:'dcPositive',surfaceY:.08,clearance:.02,dressed:true,orthogonal:true,occupiedCells:occupied});
+ assert.ok(c1);
+ recordWireCells(occupied,c1);
+ const c2=createWireCurve([[-1.4,.18,.01],[1.4,.18,.01]],{style:'dcNegative',surfaceY:.08,clearance:.02,dressed:true,orthogonal:true,occupiedCells:occupied});
+ assert.ok(c2);
+ const sep=Math.abs(c1.getPoint(.5).z-c2.getPoint(.5).z);
+ assert.ok(sep>=.04&&sep<=.14,`expected adjacent parallel lane spacing (~0.055m), got ${sep.toFixed(4)}m`);
 });
