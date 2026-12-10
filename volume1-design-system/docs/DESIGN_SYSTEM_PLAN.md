@@ -5,7 +5,7 @@
 - **기반 레퍼런스**: [VOLTAIC Design System Guide v1.0](../../design-system-guide/README.md), [voltaic-tokens.css](../../design-system-guide/voltaic-tokens.css), `kovalseo.com` (순수 모노톤 배경), `starforge.energy` (구조적 섹션 구분 프레임)
 - **대상 스택**: Next.js 15, React 19, Tailwind CSS v4 (`@theme static`), Three.js (`@react-three/fiber`)
 - **기본 테마 및 포인트 컬러**: **Light Monotone Default** (`#F4F4F2` / `#FFFFFF` / `#111110` 단일 잉크 알파 계층) + **Warm Lemon (`#F7F249`)** + 하단 `#111110` 다크 반전 클로저
-- **문서 범위**: 디자인 시스템 기획서 v2.3 (`kovalseo.com` 5대 핵심 적용 포인트 전면 반영 및 독립형 테스트 페이지 검증 완료)
+- **문서 범위**: 디자인 시스템 기획서 v2.4 (전체화면 반응형, 전선 전용 섹션 구분, 모노톤 바탕 필수화, 섹션 거리 규정, 비대칭 그리드 실측 수치, 줄바꿈 2대 철칙 및 상태/전류색 토큰 동기화 완료)
 
 ---
 
@@ -17,11 +17,11 @@
 
 ### v1.0 대비 핵심 변경 사항
 
-| 항목 | VOLTAIC v1.0 (기존) | Volume. 1 v2.2 (확정 기획) | 전환 목적 |
+| 항목 | VOLTAIC v1.0 (기존) | Volume. 1 v2.4 (확정 기획) | 전환 목적 |
 | :--- | :--- | :--- | :--- |
 | **브랜드명 및 로고** | VOLTAIC | **Volume. 1** (축약형 **`vol.1`** 반응형 로고) | 전기 회로 기초의 첫 장(卷)을 여는 정체성 확립 |
-| **배경 및 분위기** | 쿨 블루 청사진 + 네이비 버튼 | **`kovalseo.com` 단일 잉크 알파 모노톤 (`#F4F4F2` / `#FFFFFF` / `#111110` 15%, 35%, 55%) + Warm Lemon** | 불투명 회색 난립 제거, 어떤 표면에서도 일관된 공학 대비 확보 |
-| **레이아웃 및 섹션 구분** | 카드 나열 및 여백 구분 | **비대칭 `content + rail` 그리드 + 좌우 수직 간선 + 풀와이드 전선 구분선 (`BUS-01`~`08`) + 하단 다크 반전 클로저** | 공학 문서 밀도, 시선 흐름, 페이지 완결감 동시 확보 |
+| **배경 및 분위기** | 쿨 블루 청사진 + 네이비 버튼 | **`kovalseo.com` 단일 잉크 알파 모노톤 (`#FFFFFF` / `#F4F4F2` / `#111110` 15%, 35%, 55%) + `4×4px` 미세 래스터 톤 필수 유지 + Warm Lemon** | 불투명 회색 난립 제거, 어떤 표면에서도 일관된 공학 대비 및 모노톤 질감 확보 |
+| **레이아웃 및 섹션 구분** | 카드 나열 및 여백 구분 | **전체화면 풀와이드 반응형 + 비대칭 `content + rail` 그리드(좌측 주요 콘텐츠, 우측 페이지/스크롤 이동 버튼) + 실선 없는 전선 전용 섹션 구분(`BUS-00`~`08`) + 하단 다크 반전 클로저** | 공학 문서 밀도, 시선 흐름, 이동 편의성, 페이지 완결감 동시 확보 |
 | **포인트 컬러** | Deep Navy (`#1E3A8A`) | **Warm Lemon (`#F7F249`)** + Carbon Ink (`#111110`, 15.92:1 AAA) | 통전 및 활성 상태를 직관적으로 각인 |
 | **서체 체계** | Pretendard + JetBrains Mono | **KIMM (제목) + EliceDigitalBaeum (본문, WOFF2 최적화 완료) + JetBrains Mono (수치, 코드)** | 기계공학 직선미, 학습 가독성, 수치 정밀도 결합 |
 | **말투 및 표기 규칙** | 쉬운 구어체 (`~요`), 중간점 다수 사용 | **전역 격식체 통일 (`~합니다`, `~입니다`, `~하십시오`) + 단어 사이 중간점 전면 금지** | 공학적 신뢰감 유지, 가독성 저해 기호 제거 |
@@ -46,17 +46,19 @@
 
 ### 2.2 `kovalseo.com` 모노톤 × `starforge.energy` 전선 섹션 구분 시스템
 
-1. **순백 섹션 바탕 + `kovalseo.com` 미세 래스터 톤 (`4×4px` 1px `#111110` 10%)**
-   - 각 섹션의 기본 배경은 순백(`#FFFFFF`)으로 두고, 그 위에 `kovalseo.com`과 동일한 **`4×4px` 1비트 미세 래스터 톤(`1×1px`, `#111110`, 투명도 10%, `crispEdges`)**을 깔아 공학 인쇄물 같은 미세한 질감을 부여합니다.
-   - 보조 함몰 면은 `#F4F4F2`, 본문 텍스트는 `#3A3A38`, 보조 텍스트는 `#656561`, 모든 구분선과 보더는 **`#111110` 단일 잉크의 알파 단계(`15% #11111026`, `35% #11111059`, `55% #1111108c`)**로 `kovalseo.com`과 완전히 동일한 모노톤 팔레트를 사용합니다.
-   - 20px / 80px 제도 모눈은 오직 **실제 2D 회로 작업판과 로고 제도 캔버스 내부에만** 한정 적용합니다.
-2. **비대칭 `content + rail` 그리드 및 제품 중심 히어로**
+1. **바탕 모노톤 및 `4×4px` 미세 래스터 톤 생략 금지 (`#FFFFFF` / `#F4F4F2` / `#111110`)**
+   - 페이지, 섹션, 헤더, 다크 클로저 등 모든 바탕 영역에서 **모노톤 배경 계층과 `kovalseo.com` `4×4px` 1비트 미세 래스터 톤(`--raster-tone`)을 절대 생략하지 않습니다.**
+   - 라이트 기본 바탕은 `--color-ground: #FFFFFF` 위에 **`4×4px` 미세 래스터 톤(`1×1px`, `#111110`, `fill-opacity: 0.10`, `shape-rendering: crispEdges`, `background-size: 4px 4px`)**을 적용하며, 보조 모노톤 면은 `#F4F4F2`, 함몰 면은 `#ECECE8`, 본문 텍스트는 `#3A3A38`, 보조 텍스트는 `#656561`, 모든 구조선과 보더는 **`#111110` 단일 잉크의 알파 단계(`15% #11111026`, `35% #11111059`, `55% #1111108C`)**를 사용합니다.
+   - 다크 반전 클로저(`.dark-closer`) 바탕 역시 `#111110` 위에 반전 미세 래스터 톤(`--raster-tone-inverse`: `#F4F4F2`, `fill-opacity: 0.08`, `4×4px`)을 필수 유지합니다.
+   - 질감 없는 순수 단색 흰 바탕(`#FFFFFF` 단독)으로 모노톤 시스템을 생략하는 것을 금지하며, 20px / 80px 제도 모눈은 오직 **실제 2D 회로 작업판과 로고 제도 캔버스 내부에만** 한정 적용합니다.
+2. **비대칭 `content + rail` 그리드 (좌측 주요 콘텐츠, 우측 페이지/스크롤 이동 버튼) 및 제품 중심 히어로**
    - 히어로 첫 화면부터 추상적 슬로건 대신 **실제 작동하는 실시간 DC LED 회로 테스트판**을 배치합니다(Product-as-Hero).
-   - 각 본문 섹션은 1:1 대칭 카드 나열을 피하고 **`좌측 핵심 본문(content-start / content-end)` + `우측 스티키 기술 레일(rail-start / rail-end, 236px)`** 비대칭 2영역 그리드로 구성해 공학 명세서 밀도와 스캔 속도를 높입니다.
-3. **무경계 연속 캔버스 + 저불투명도 배경 전선 레이어 (`BUS-00`~`08`) + 하단 다크 반전 클로저**
-   - 각 섹션을 물리적인 선이나 외곽 박스로 끊지 않고, 충분한 수직 여백(`--gap-section-rhythm: clamp(72px, 8vw, 128px)`)으로 자연스럽게 이어지는 **하나의 연속된 순백 캔버스**로 구성합니다.
-   - 기존 섹션 구분 전선은 **텍스트와 절대 겹치지 않는 독립 상단 여백 전용 배경 회로 영역(`.wire-ambient`, `height: clamp(84px, 8.5vw, 128px)`)**으로 배치합니다(주전선 `opacity: 0.14`, 귀환선 `0.08`, 회로 기호 및 배선 슬리브 `0.22`, 활성 시 Warm Lemon 통전 펄스 `0.55`). 모든 텍스트와 타이틀은 전선 여백 영역이 끝난 아래에서 시작하므로 어떤 해상도에서도 글자와 전선이 겹치지 않습니다.
-   - 페이지 최하단 **다크 반전 클로저(`.dark-closer`)**는 별도 다크 클래스 없이 Layer 2 시맨틱 변수만 재할당(`--color-ground: #111110`, `--color-ink: #ffffff`, `--color-hairline: #f4f4f233`, `--color-accent: #f7f249`)하여 강렬한 마무리를 제공합니다.
+   - 각 본문 섹션은 1:1 대칭 카드 나열을 피하고, 기존 디자인 스타일 가이드 페이지의 실측 비대칭 그리드인 **`좌측 주요 콘텐츠(content-start / content-end: minmax(0, 1fr))` + `간격(clamp(40px, 4.8vw, 88px))` + `우측 스티키 레일(rail-start / rail-end: clamp(220px, 18vw, 300px))`** 구조를 적용합니다.
+   - **주요 콘텐츠는 항상 좌측에 배치**하고, **우측 스티키 레일에는 페이지 이동 버튼(이전/다음 단계, 섹션 점프 목차) 및 스크롤 이동 버튼(최상단 이동, 이전/다음 섹션 이동)**과 기술 요약 메타를 고정 배치합니다.
+3. **섹션 간 실선 구분 금지 → 전선 전용 구분(`.wire-ambient`, `BUS-00`~`08`) + 섹션 거리 규정 준수 + 하단 다크 반전 클로저**
+   - **섹션과 섹션 사이를 일반 실선(`border-top`, `border-bottom`, `<hr>`)으로 구분하지 않습니다.** 모든 섹션 전환은 반드시 **배경 전선 레이어(`.wire-ambient`, `BUS-00`~`08`)**와 규정된 수직 거리(`--gap-section-rhythm: clamp(88px, 10vw, 144px)`)로만 구분합니다.
+   - 섹션 구분 전선은 **텍스트와 절대 겹치지 않는 독립 상단 여백 전용 영역(`.wire-ambient`, `height: var(--wire-zone-h)` = `clamp(84px, 8.5vw, 128px)`, 히어로 `clamp(48px, 4.5vw, 68px)`)**으로 배치합니다. SVG 높이 `76px`(히어로 `48px`), 주전선 `.wire-ambient-main`(`stroke-width: 1.5`, `opacity: 0.14`), 점선 귀환선 `.wire-ambient-return`(`stroke-width: 1`, `stroke-dasharray: 5 5`, `opacity: 0.077`), 회로 기호 및 배선 배지 `.wire-ambient-badge`(`opacity: 0.22`, 활성 시 `0.34`), 활성 시 Warm Lemon 통전 펄스 `.wire-ambient-pulse`(`#F7F249`, `stroke-width: 2.5`, `opacity: 0.55`, `stroke-dasharray: 42 360`, `5.5s linear infinite`)를 적용합니다. 모든 텍스트와 타이틀은 전선 여백 영역이 끝난 아래에서 시작하므로 어떤 해상도에서도 글자와 전선이 겹치지 않습니다.
+   - 페이지 최하단 **다크 반전 클로저(`.dark-closer`)**는 별도 다크 클래스 없이 Layer 2 시맨틱 변수만 재할당(`--color-ground: #111110`, `--color-ink: #ffffff`, `--color-hairline: #f4f4f233`, `--color-accent: #f7f249`, `--raster-tone: var(--raster-tone-inverse)`)하여 강렬한 마무리를 제공합니다.
 4. **도메인 격리 원칙**
    - UI 배선 및 단자 모티브는 레이아웃 외곽(헤더, 섹션 구분 전선, 스텝퍼, 우측 레일)에 단색(카본 + Warm Lemon)으로만 절제하여 적용합니다.
    - 실제 2D 회로 작업판과 기능사 시험 화면 내부에서는 **오직 KEC 121.2 규격 전선색과 실제 부품 단자만** 노출하여 학습 혼동을 차단합니다.
@@ -108,13 +110,13 @@
 
 | 역할 | 토큰 | Hex | Hue 및 형태 차별화 | 용도 |
 | :--- | :--- | :--- | :--- | :--- |
-| **UI 포인트** | `--color-accent` | `#F7F249` | **58.3° (Warm Lemon)** + `#111214` 프레임 | 버튼, 선택, UI 단자 및 버스바 |
-| **회로 전류** | `--color-flow` / `flow-ink` | `#F59E0B` / `#6B4400` | **37.7° (Amber Gold, 20.6° 분리)** + 이동 번개 | 전선 위 흐르는 전류 입자 |
-| **성공** | `--color-ok` / `ok-soft` / `ok-ink` | `#12A150` / `#E2F5E9` / `#0B6B35` | 원 + 체크 (**5.83:1 AA**) | 회로 완성, 점검 통과 |
-| **경고** | `--color-warn` / `warn-soft` / `warn-ink` | `#EE7A12` / `#FFEEDD` / `#8A3B00` | 삼각형 + 느낌표 (**6.85:1 AA**) | 개방 회로, 과밝기, 역방향 |
-| **위험** | `--color-danger` / `danger-soft` / `danger-ink` | `#D93636` / `#FDE8E8` / `#A11F1F` | 팔각형 + 엑스 (**6.55:1 AA**) | 합선, 부품 소손, 과열 |
-| **정보 및 대기** | `--color-info` / `info-soft` / `info-ink` | `#111214` / `#EBEBEE` / `#111214` | 원 + i (**17.05:1 AAA**) | 전원 차단, 대기 상태 |
-| **합선 전선** | `--color-wire-fault` | `#FF2BD6` | 형광 핑크 + 글로우 + 빠른 점멸 | 합선, 과전류, 역결선 전선 |
+| **UI 포인트** | `--color-accent` | `#F7F249` | **58.3° (Warm Lemon)** + `#111110` 프레임 | 버튼, 선택, UI 단자 및 버스바 |
+| **회로 전류** | `--color-flow` / `flow-ink` | `#FFCC33` / `#6B4400` | **45.0° (Amber Gold, 13.3° 분리)** + 이동 번개 | 전선 위 흐르는 전류 입자 |
+| **성공** | `--color-ok` / `ok-soft` / `ok-ink` | `#66CC66` / `#E2F5E9` / `#0B6B35` | 원 + 체크 (**9.28:1 AAA** vs `#111214`) | 회로 완성, 점검 통과 |
+| **경고** | `--color-warn` / `warn-soft` / `warn-ink` | `#FF9933` / `#FFEEDD` / `#8A3B00` | 삼각형 + 느낌표 (**8.80:1 AAA** vs `#111214`) | 개방 회로, 과밝기, 역방향 |
+| **위험** | `--color-danger` / `danger-soft` / `danger-ink` | `#FF3333` / `#FDE8E8` / `#A11F1F` | 팔각형 + 엑스 (**5.15:1 AA** vs `#111214`) | 합선, 부품 소손, 과열 |
+| **정보 및 대기** | `--color-info` / `info-soft` / `info-ink` | `#111110` / `#ECECE8` / `#111110` | 원 + i (**17.05:1 AAA**) | 전원 차단, 대기 상태 |
+| **합선 전선** | `--color-wire-fault` | `#FF33CC` | 형광 핑크 + 글로우 + 빠른 점멸 (**5.89:1 AA**) | 합선, 과전류, 역결선 전선 |
 | **KEC 10종** | `--color-kec-*` | v1.0 100% 동일 | L1 `#8B4513`, L2 `#1E293B`, L3 `#94A3B8`, N `#2563EB`, DC+ `#EF4444`, DC- `#1E293B`, PE 녹+황 줄무늬, FE `#EC4899`, 제어 `#EAB308`, 보조 `#10B981` | 2D 회로도 및 기능사 시험 배선 |
 
 ---
@@ -134,8 +136,10 @@
 
 ### 4.2 타입 스케일 및 계측 수치 표기 규격
 
-- **규칙**: `Inter` 및 범용 세리프 금지. 본문 줄 길이 최대 `65ch`. 모든 계측값, 좌표, 핀번호는 `JetBrains Mono` + `font-variant-numeric: tabular-nums` 강제.
-- **한글 줄바꿈 규칙 (`word-break: keep-all`)**: 한글 단어 중간에서 글자가 끊기지 않도록 전역 텍스트에 `word-break: keep-all; overflow-wrap: break-word;`를 적용하고, 제목에는 `text-wrap: balance`, 본문에는 `text-wrap: pretty`를 지정합니다. 긴 CSS 토큰명이나 코드 블록만 `overflow-wrap: anywhere`로 안전 줄바꿈을 허용합니다.
+- **기본 규칙**: `Inter` 및 범용 세리프 금지. 본문 줄 길이 최대 `65ch`. 모든 계측값, 좌표, 핀번호는 `JetBrains Mono` + `font-variant-numeric: tabular-nums` 강제.
+- **줄바꿈 2대 철칙 (필수 준수)**:
+  1. **단어 중간 끊김 금지 (`word-break: keep-all`)**: 한글 및 영문 단어가 중간 음절에서 잘려 줄바꿈되지 않도록 전역 텍스트(`html, body, h1~h4, p, li, td, th, span`)에 `word-break: keep-all; overflow-wrap: break-word;`를 적용합니다. 긴 CSS 토큰명, URL, 코드 블록(`code, pre, .swatch-token`)만 예외적으로 `word-break: normal; overflow-wrap: anywhere;`를 허용합니다.
+  2. **가용 공간 내 불필요한 줄바꿈 금지**: **한 문장이 끝까지 이어질 수 있는 가로 공간이 컨테이너에 충분히 있다면 줄바꿈하지 않습니다.** 문장 중간에 임의의 `<br>` 태그를 넣어 강제 개행하거나, 충분한 폭이 남아 있음에도 과도하게 좁은 `max-width`로 문장을 인위적으로 끊어 내리는 것을 금지합니다. 텍스트는 실제로 컨테이너 가용 폭을 초과하는 지점에서만 어절 단위(`word-break: keep-all`)로 자연스럽게 다음 줄로 넘깁니다.
 
 | 역할 | 토큰 | 서체 | 크기 / 행간 | 굵기 | 자간 | 용도 |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
@@ -201,9 +205,54 @@
 | :--- | :--- | :--- |
 | **Spacing Scale** | `4, 8, 12, 16, 24, 32, 48, 64px` | 4px 배수 준수. 셀 내부 `12~16px`, 패널 간 `16~24px`, 섹션 패딩 `32~48px` |
 | **Corner Radius** | `--radius-xs: 2px`, `--radius-sm: 4px`, `--radius-md: 6px` | 배지 및 칩 `2px`, 버튼 및 패널 `4px`, 도면 프레임 `6px` (단자 및 파일럿 램프만 `9999px`) |
-| **Border & Shadow** | 기본 `1px solid var(--color-line)`, 프레임 `2px solid var(--color-line-ink)` | 일반 카드 그림자 금지. Primary 버튼(`2px 2px 0 #111214`)과 플로팅 진단 태그에만 제한 적용 |
-| **Container Cap** | **전체화면 기준 풀와이드 (`100%`, 좌우 유체 여백 `clamp(12px, 2.2vw, 36px)`)** | 좌우 2px 수직 간선이 뷰포트 전체 폭을 감싸며, `1200px / 900px / 768px / 480px` 단계별 반응형 붕괴 및 모바일 목차 드로어 지원 (`overflow-x: clip`, `min-h-[100dvh]`) |
-| **Blueprint Grid** | 20px 미세 모눈(`#E2E2E6`) + 80px 굵은 모눈(`#D4D4D9`) | **2D 회로 작업판과 로고 제도판 내부에만 적용** (페이지 전체 바탕은 순수 모노톤 `#F4F4F5`) |
+| **Border & Shadow** | 기본 `1px solid var(--color-line)`, 프레임 `2px solid var(--color-line-ink)` | 일반 카드 그림자 금지. Primary 버튼(`2px 2px 0 #111110`)과 플로팅 진단 태그에만 제한 적용 |
+| **Full-Screen Canvas** | **전체화면 기준 풀와이드 (`width: 100%`, `overflow-x: clip`, `min-height: calc(100dvh - 64px)`)** | 고정된 좁은 박스 중앙 정렬을 금지하고 뷰포트 전체 폭을 기준으로 반응형 제작 (`--page-edge: clamp(16px, 3vw, 48px)`, `--section-pad-x: clamp(16px, 3.5vw, 56px)`, `--section-pad-y: clamp(48px, 6vw, 88px)`) |
+| **Monotone Ground** | **`#FFFFFF` + `--raster-tone` (`4×4px`, 1px `#111110` 10%) + `#F4F4F2` 계층** | **바탕 모노톤 및 미세 래스터 톤 생략 절대 금지** (다크 클로저는 `#111110` + `--raster-tone-inverse` 8% 적용) |
+| **Section Divider** | **전선 전용 구분 (`.wire-ambient`, `BUS-00`~`08`, `height: clamp(84px, 8.5vw, 128px)`)** | **섹션 사이 일반 실선(`border-top`, `border-bottom`, `<hr>`) 구분 전면 금지** |
+| **Blueprint Grid** | 20px 미세 모눈(`#11111014`) + 80px 굵은 모눈(`#11111026`) | **2D 회로 작업판과 로고 제도판 내부에만 적용** (페이지 전체 바탕은 순수 모노톤 + 미세 래스터 톤) |
+
+### 6.1 전체화면 기준 반응형 브레이크포인트 규격
+
+웹페이지는 반드시 **전체화면(`100%` 뷰포트 폭, `100dvh`)**을 기준으로 설계하고, 아래 4단계 반응형 브레이크포인트(`styles.css` 실측 기준)를 준수합니다.
+
+| 브레이크포인트 | 대상 뷰포트 | 레이아웃 전환 규칙 |
+| :--- | :--- | :--- |
+| **`> 1200px`** | 데스크톱 (기준) | 풀와이드 캔버스 + 비대칭 `content + rail` 그리드 유지, 상단 내비게이션 표시 |
+| **`<= 1200px`** | 태블릿 및 좁은 데스크톱 | 상단 메뉴 → 모바일 목차 드로어 전환, `.section-grid` / `.closer-body` / `.hero-grid` / `.logo-showcase-grid` / `.color-hero-row` → `1fr` 전환, 우측 레일은 하단 2열(`minmax(0, 1fr) minmax(0, 1fr)`) 배치, 5~6열 스와치 및 KEC 그리드 → 3열 |
+| **`<= 900px`** | 소형 태블릿 | 진단 카드 3열 및 사용 규칙 바 → `1fr`, 배선 스텝퍼 → 2열 |
+| **`<= 768px`** | 모바일 | 로고 Full Lockup(`Volume ● 1`) → Compact Mark(`vol●1`) 전환, 레일 / 컴포넌트 / 푸터 `1fr`, 스와치 및 리드아웃 2열, 전선 배지 및 좌측 스크롤 프로그레스 숨김 |
+| **`<= 480px`** | 소형 모바일 | 스텝퍼, 리드아웃, 모바일 드로어 모두 `1fr` 단일 열 |
+
+### 6.2 비대칭 그리드 규격 및 좌우 배치 역할 (기존 스타일 가이드 실측 수치)
+
+모든 페이지와 섹션은 1:1 대칭 분할을 지양하고, 기존 디자인 스타일 가이드 페이지([styles.css](../styles.css), [tokens.css](../tokens.css))에서 검증된 아래 비대칭 그리드 수치를 표준으로 사용합니다.
+
+```css
+/* 마스터 섹션 비대칭 그리드 (.section-grid, .closer-body) */
+.section-grid,
+.closer-body {
+  display: grid;
+  grid-template-columns:
+    [content-start] minmax(0, 1fr) [content-end]
+    var(--rail-gap)
+    [rail-start] var(--rail-width) [rail-end];
+  align-items: start;
+}
+```
+
+| 구분 / 그리드 | CSS 실측 규격 값 | 1440px 기준 실측 | 역할 및 배치 규정 |
+| :--- | :--- | :--- | :--- |
+| **좌측 주요 콘텐츠** (`content-start / content-end`) | `minmax(0, 1fr)` (`min-width: 0`) | 약 `1,000px` (가변 주 영역) | **모든 주요 콘텐츠 배치** (섹션 타이틀, 본문, 회로 작업판, 스펙 표, 인터랙티브 시트) |
+| **좌우 트랙 간격** (`--rail-gap`) | `clamp(40px, 4.8vw, 88px)` | 약 `69px` (`40px` ~ `88px`) | 좌측 주요 콘텐츠와 우측 이동 레일 간 L3 이상 명확한 시각 분리 |
+| **우측 이동 레일** (`rail-start / rail-end`, `--rail-width`) | `clamp(220px, 18vw, 300px)` | 약 `259px` (`220px` ~ `300px`) | `position: sticky; top: calc(var(--header-h) + 24px);` (`88px`), 좌측 `1px solid var(--color-hairline)`, `padding-left: 24px`. **페이지 이동 버튼(이전/다음 단계, 섹션 앵커 목차) 및 스크롤 이동 버튼(최상단 이동, 이전/다음 섹션 스크롤)**과 기술 요약 메타 고정 배치 |
+| **히어로 2열 비대칭** (`.hero-grid`) | `minmax(0, 5fr) minmax(0, 7fr)` | `5 : 7` 비율 (`gap: clamp(32px, 4vw, 64px)`) | 좌측 핵심 카피 및 CTA (`5fr`), 우측 실시간 인터랙티브 작업판 (`7fr`) |
+| **로고 쇼케이스 비대칭** (`.logo-showcase-grid`) | `minmax(0, 7fr) minmax(0, 5fr)` | `7 : 5` 비율 (`gap: 24px`) | 좌측 인터랙티브 프리뷰 시트 (`7fr`), 우측 설계 규칙 표 (`5fr`) |
+| **포인트 컬러 히어로 비대칭** (`.color-hero-row`) | `minmax(0, 5fr) minmax(0, 7fr)` | `5 : 7` 비율 (`gap: 16px`) | 좌측 포인트 컬러 카드 (`5fr`), 우측 파생 스와치 그리드 (`7fr`) |
+
+### 6.3 섹션 간 거리 규정 준수 (Section Spacing Mandate)
+
+- **섹션 전환 거리 (`L4`)**: 각 섹션 사이에는 반드시 `--gap-section-rhythm: clamp(88px, 10vw, 144px)` 호흡과 전선 전용 상단 여백 `--wire-zone-h: clamp(84px, 8.5vw, 128px)`를 확보합니다(`.spec-section { padding-top: 32px }`, `.section-body { padding: 16px var(--section-pad-x) 48px }`).
+- **근접성 불등식 필수 준수**: 전 구간에서 **`L0(6~8px) < L1(12~16px) < L2(20~24px) < L3(48~56px) < L4(상단 타이틀→본문 clamp(56~112px), 섹션 전환 clamp(88~144px))`** 순서가 역전되지 않아야 합니다. 임의로 섹션 간 거리를 축소하거나 인접 섹션을 밀착 배치하는 것을 금지합니다.
 
 ---
 
@@ -215,7 +264,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Primary (Breaker CTA)** | `bg: #F7F249`, `ink: #111214`, `border: 1px #111214`, `shadow: 2px 2px 0 #111214` | `bg: #EBE52D`, 좌측 단자 `●` 점등 | `bg: #DBD416`, `translate(2px, 2px)`, `shadow: none` (`80ms`) | `bg: #EBEBEE`, `ink: #9C9CA6`, `border: 1px dashed #D4D4D9` |
 | **Secondary (Sheet)** | `bg: #FFFFFF`, `ink: #111214`, `border: 1px #111214` | `bg: #FCF9C4` (Warm Lemon Wash) | `bg: #EBEBEE`, `translateY(1px)` | `bg: #F4F4F5`, `ink: #9C9CA6`, `border: 1px #D4D4D9` |
-| **Danger** | `bg: #FFFFFF`, `ink: #A11F1F`, `border: 1px #D93636` | `bg: #FDE8E8` | `bg: #FCD5D5`, `translateY(1px)` | 공통 비활성 |
+| **Danger** | `bg: #FFFFFF`, `ink: #A11F1F`, `border: 1px #FF3333` | `bg: #FDE8E8` | `bg: #FCD5D5`, `translateY(1px)` | 공통 비활성 |
 
 - **포커스 링 (`:focus-visible`)**: 트랜지션 없이 즉각(`0ms`) 표시 (`outline: 3px solid var(--color-ink); outline-offset: 2px`).
 
@@ -229,6 +278,11 @@
   4. **순수 `#000000`, `Inter`, 범용 세리프, AI 네온/보라 그라데이션 금지**
   5. **카드 안의 카드, 3열 동일 마케팅 카드, 가짜 통계 및 지표 금지**
   6. **색상 단독 의미 전달 금지** (흑백 토글 통과 필수) 및 **컴포넌트 내 raw hex 하드코딩 금지**
+  7. **섹션 사이 일반 실선(`border-top`, `border-bottom`, `<hr>`) 구분 금지** (전선 레이어 `.wire-ambient`으로만 구분)
+  8. **바탕 모노톤 계층 및 `4×4px` 미세 래스터 톤(`--raster-tone`) 생략 금지**
+  9. **섹션 간 거리 규정(`--gap-section-rhythm`, `L4 > L3` 불등식) 임의 축소 및 위반 금지**
+  10. **비대칭 그리드 위반 금지** (주요 콘텐츠는 좌측 `minmax(0, 1fr)`, 페이지/스크롤 이동 버튼은 우측 레일 `clamp(220px, 18vw, 300px)` 배치)
+  11. **줄바꿈 규칙 위반 금지** (단어 중간 끊김 금지, 한 문장이 끝까지 이어질 공간이 충분할 때 강제 줄바꿈 금지)
 
 ---
 
@@ -258,6 +312,22 @@
   --raw-lemon-600: #dbd416;
   --raw-lemon-700: #c9c10d;
   --raw-lemon-900: #5c5600;
+
+  /* Electricity & Semantic Status Primitives */
+  --raw-amber-500: #ffcc33;
+  --raw-green-600: #66cc66;
+  --raw-orange-600: #ff9933;
+  --raw-red-600: #ff3333;
+  --raw-pink-500: #ff33cc;
+
+  /* Asymmetric Layout & Section Rhythm Tokens */
+  --page-edge: clamp(16px, 3vw, 48px);
+  --section-pad-x: clamp(16px, 3.5vw, 56px);
+  --section-pad-y: clamp(48px, 6vw, 88px);
+  --rail-width: clamp(220px, 18vw, 300px);
+  --rail-gap: clamp(40px, 4.8vw, 88px);
+  --wire-zone-h: clamp(84px, 8.5vw, 128px);
+  --gap-section-rhythm: clamp(88px, 10vw, 144px);
 }
 
 .dark-closer {
