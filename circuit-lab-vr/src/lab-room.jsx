@@ -1,7 +1,7 @@
 import { lockWidgetBanks } from './smart-lock-widget.js';
 import { SmartLockWidgetPreview } from './smart-lock-widget-preview';
 import { TrashBin } from './trash-bin';
-import { worktop, workspaceDropZone } from './workspace-config.js';
+import { worktop, tableLayout, tableAnchor, guideDisplayPosition, guideTabletPosition, workspaceDropZone } from './workspace-config.js';
 import { useThree } from '@react-three/fiber';
 import { BasicPartSettings } from './basic-collection-ui';
 import { shelfBanks, shelfSlot, widgetPageSize } from './shelves';
@@ -66,22 +66,25 @@ const Box = ({ size, pos = [0, 0, 0], color = '#c5cdd0', roughness = 0.82, metal
   </mesh>
 );
 
-export const supplyPart = () => ({
+export const supplyPart = (activeTable = 'practice') => ({
   id: 'bench-supply',
   type: 'supply',
   value: 3,
   currentLimit: 0.1,
   internalResistance: 0.2,
   enabled: true,
-  pos: [0, 0.12, -1.8],
+  pos: [...tableLayout(activeTable).supply],
   rotation: 0,
 });
-export const equipmentDefaults = {
-  tablet: [-4.15, 1.48, -1.55],
-  meter: [2.35, 0.12, -1.5],
-  redProbe: [1.85, 0.12, 0.7],
-  blackProbe: [2.4, 0.12, 0.7],
-};
+export const equipmentDefaults = Object.freeze(Object.fromEntries(['practice', 'basic'].map((activeTable) => {
+  const layout = tableLayout(activeTable);
+  return [activeTable, {
+    tablet: guideTabletPosition(activeTable),
+    meter: [...layout.meter],
+    redProbe: [...layout.redProbe],
+    blackProbe: [...layout.blackProbe],
+  }];
+})));
 export const dropZone = workspaceDropZone;
 
 export function LabRoom({ height = 0.82, hasSmartDoor = false, onNavigate }) {
@@ -97,15 +100,15 @@ export function LabRoom({ height = 0.82, hasSmartDoor = false, onNavigate }) {
         <meshStandardMaterial map={esdTex} roughness={0.82} metalness={0.05} />
       </mesh>
 
-      {/* Right Product Verification Test Bench */}
-      <group position={[2.2, 0, -1.25]}>
+      {/* Existing small right bench is reserved for basic circuit lessons. */}
+      <group position={[tableAnchor('basic').x, 0, tableAnchor('basic').z]}>
         <VRPropModel file="vr_workbench_test" />
         <mesh position={[0, 0.827, 0]} receiveShadow raycast={() => null}>
           <boxGeometry args={[0.98, 0.003, 1.32]} />
           <meshStandardMaterial color="#e4e7ea" roughness={0.62} metalness={0.08} />
         </mesh>
         <SurfaceFittedText
-          text="제품 작동 테스트"
+          text="기초 회로 학습"
           position={[0, height + 0.055, 0.58]}
           rotation={[-Math.PI / 2, 0, 0]}
           modelWidth={0.96}
@@ -132,35 +135,44 @@ export function LabRoom({ height = 0.82, hasSmartDoor = false, onNavigate }) {
   );
 }
 
-export function Breadboard({ enabled, pending, hovered, onTerminal }) {
+export function Breadboard({ enabled, pending, hovered, onTerminal, activeTable = 'practice' }) {
   const ref = useRef();
+  const layout = tableLayout(activeTable);
+  const holes = useMemo(() => breadboardHoles.filter((h) => {
+    if (activeTable !== 'basic') return true;
+    const match = h.id.match(/-(\d+):/);
+    return match && Number(match[1]) >= layout.boardColumns[0] && Number(match[1]) <= layout.boardColumns[1];
+  }), [activeTable, layout]);
   useLayoutEffect(() => {
     if (!enabled || !ref.current) return;
     const dummy = new THREE.Object3D();
-    breadboardHoles.forEach((h, i) => {
+    holes.forEach((h, i) => {
       dummy.position.set(h.x, h.y, h.z);
       dummy.updateMatrix();
       ref.current.setMatrixAt(i, dummy.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
     ref.current.computeBoundingSphere();
-  }, [enabled]);
+  }, [enabled, holes]);
   if (!enabled) return null;
-  const highlight = breadboardHoles.find((h) => h.id === (hovered || pending));
+  const highlight = holes.find((h) => h.id === (hovered || pending));
+  const [firstCol, lastCol] = layout.boardColumns;
+  const firstX = (firstCol - 15.5) * 0.15;
+  const lastX = (lastCol - 15.5) * 0.15;
   return (
     <group>
       {/* Brushed aluminum base plate under breadboard */}
-      <RoundedBox args={[worktop.width - 0.55, 0.024, 3.36]} position={[0, -0.02, 0.35]} radius={0.012} receiveShadow>
+      <RoundedBox args={[layout.boardWidth + 0.1, 0.024, layout.boardDepth + 0.1]} position={[0, -0.02, 0.35]} radius={0.012} receiveShadow>
         <meshStandardMaterial color="#30363e" roughness={0.42} metalness={0.68} />
       </RoundedBox>
       {/* Matte warm-ivory ABS breadboard body */}
-      <RoundedBox args={[worktop.width - 0.65, 0.08, 3.25]} position={[0, 0.015, 0.35]} radius={0.024} receiveShadow>
+      <RoundedBox args={[layout.boardWidth, 0.08, layout.boardDepth]} position={[0, 0.015, 0.35]} radius={0.024} receiveShadow>
         <meshStandardMaterial color="#f3f2ec" roughness={0.78} metalness={0.02} />
       </RoundedBox>
       {/* Center DIP IC trench */}
-      <Box size={[worktop.width - 0.95, 0.016, 0.12]} pos={[0, 0.06, 0.35]} color="#d4d5cf" roughness={0.85} />
+      <Box size={[layout.boardWidth - 0.3, 0.016, 0.12]} pos={[0, 0.06, 0.35]} color="#d4d5cf" roughness={0.85} />
       {/* Instanced metallic spring-clip tie points */}
-      <instancedMesh ref={ref} args={[null, null, breadboardHoles.length]} raycast={() => null}>
+      <instancedMesh ref={ref} args={[null, null, holes.length]} raycast={() => null}>
         <cylinderGeometry args={[0.023, 0.023, 0.012, 8]} />
         <meshStandardMaterial color="#4b5563" metalness={0.75} roughness={0.35} />
       </instancedMesh>
@@ -169,30 +181,32 @@ export function Breadboard({ enabled, pending, hovered, onTerminal }) {
         <Line
           key={i}
           points={[
-            [-(worktop.width - 0.95) / 2, 0.066, z],
-            [(worktop.width - 0.95) / 2, 0.066, z],
+            [firstX, 0.066, z],
+            [lastX, 0.066, z],
           ]}
           color={i % 2 ? '#2563eb' : '#ef4444'}
           lineWidth={1.6}
         />
       ))}
-      {Array.from({ length: 30 }, (_, i) => (
+      {Array.from({ length: lastCol - firstCol + 1 }, (_, i) => {
+        const col = firstCol + i;
+        return (
         <Text
-          key={i}
+          key={col}
           raycast={() => null}
-          position={[(i - 14.5) * 0.15, 0.07, -0.65]}
+          position={[(col - 15.5) * 0.15, 0.07, -0.65]}
           rotation={[-Math.PI / 2, 0, 0]}
           fontSize={0.055}
           color={LAB_THEME.ink3}
         >
-          {i + 1}
+          {col}
         </Text>
-      ))}
+      )})}
       {'abcdefghij'.split('').map((l, i) => (
         <Text
           key={l}
           raycast={() => null}
-          position={[-2.35, 0.07, [-0.85, -0.7, -0.55, -0.4, -0.25, 0.25, 0.4, 0.55, 0.7, 0.85][i] + 0.35]}
+          position={[firstX - 0.08, 0.07, [-0.85, -0.7, -0.55, -0.4, -0.25, 0.25, 0.4, 0.55, 0.7, 0.85][i] + 0.35]}
           rotation={[-Math.PI / 2, 0, 0]}
           fontSize={0.07}
           color={LAB_THEME.ink3}
@@ -208,11 +222,11 @@ export function Breadboard({ enabled, pending, hovered, onTerminal }) {
         onClick={(e) => {
           e.stopPropagation();
           const local = e.object.parent.worldToLocal(e.point.clone());
-          const h = nearestBreadboardHole(local);
+          const h = nearestBreadboardHole(local, 0.095, holes);
           if (h) onTerminal(h.id);
         }}
       >
-        <planeGeometry args={[worktop.width - 0.85, 3.2]} />
+        <planeGeometry args={[layout.boardWidth - 0.04, layout.boardDepth - 0.04]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
       {highlight && (
@@ -387,10 +401,11 @@ export function LabStations({
   showSchematic,
 }) {
   const [page, Page] = useState(0);
+  const activeTable = api.current.activeTable || 'practice';
   useEffect(() => {
     if (learning.open) Page(0);
   }, [learning.active, learning.open]);
-  const supply = api.current.data.parts.find((p) => p.type === 'supply') || supplyPart();
+  const supply = api.current.data.parts.find((p) => p.type === 'supply') || supplyPart(activeTable);
   const s = result.supplyModes?.[supply.id];
   const mode = s?.mode || 'OFF';
   const steps = [
@@ -481,7 +496,7 @@ export function LabStations({
         const baseH = 0.04;
         const pillarH = Math.max(0.2, pillarTopY - (floorY + baseH));
         return (
-          <group visible={centerPanelVisible} position={[0, 2.58, -3.25]}>
+          <group visible={centerPanelVisible} position={guideDisplayPosition}>
             {/* Paper-thin dark anodized monitor chassis, bezel, VESA & floor stand (GLB: lab_monitor_slim.glb) */}
             <Suspense fallback={null}>
               <SlimMonitorFrameGLB floorY={floorY} baseH={baseH} pillarH={pillarH} />
@@ -612,7 +627,7 @@ export function LabStations({
       ))}
 
       {/* Brushed Chrome & Satin White Guide Tablet */}
-      <FixedTablet position={equipmentDefaults.tablet} rotation={[0, 0.34, 0]} api={api}>
+      <FixedTablet position={guideTabletPosition(activeTable)} rotation={[0, 0.34, 0]} api={api}>
         <RoundedBox args={[2.12, 1.6, 0.09]} radius={0.06}>
           <meshStandardMaterial color="#dce1e6" roughness={0.24} metalness={0.78} />
         </RoundedBox>
