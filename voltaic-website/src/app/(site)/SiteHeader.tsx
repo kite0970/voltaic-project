@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SoundToggle } from "../design/kit";
 import { BrandLogo } from "./BrandLogo";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { EXTRA, STEPS, isDone } from "./flow";
 import { useProgress } from "./progress";
 
@@ -15,13 +15,23 @@ export function SiteHeader() {
   const path = usePathname();
   const p = useProgress();
   const active = (href: string) => path === href || path.startsWith(href + "/");
+  const [compact, setCompact] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  // 내려가면 로고를 vol.1로 줄인다 (Volume. 1 Compact Mark)
+  useEffect(() => {
+    const on = () => setCompact(window.scrollY > 120);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  useEffect(() => setDrawer(false), [path]);
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-5 px-(--page-edge)">
+    <header className={`v1-ground sticky top-0 z-40 h-(--header-h) w-full border-b border-line ${compact ? "v1-compact" : ""}`}>
+      <div className="flex h-full w-full items-center gap-5 px-(--section-pad-x)">
         <Link href="/" className="flex shrink-0 items-center" aria-label="Volume. 1 처음 화면">
           <BrandLogo />
         </Link>
-        <nav aria-label="주요 메뉴" className="flex h-full min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none]">
+        <nav aria-label="주요 메뉴" className="v1-header-nav flex h-full min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none]">
           {STEPS.map((st, i) => {
             const state = active(st.href) ? "active" : isDone(st, p) ? "done" : "open";
             return (
@@ -44,7 +54,14 @@ export function SiteHeader() {
             </span>
           </Link>
         </nav>
+        <span className="flex-1 v1-drawer-btn" aria-hidden />
         <div className="flex shrink-0 items-center gap-2">
+          <button onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} aria-controls="v1-drawer" className={`v1-drawer-btn h-9 items-center gap-1.5 rounded-sm border px-3 text-caption font-bold ${drawer ? "border-ink bg-accent" : "border-line-strong bg-surface"}`}>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+            목차
+          </button>
           <span className="hidden sm:block">
             <SoundToggle iconOnly />
           </span>
@@ -59,6 +76,16 @@ export function SiteHeader() {
           </Link>
         </div>
       </div>
+      {drawer && (
+        <nav id="v1-drawer" aria-label="모바일 목차" className="v1-drawer fixed inset-x-0 top-(--header-h) z-39 grid grid-cols-2 gap-2 border-b border-line-strong bg-surface px-(--section-pad-x) pb-4 pt-3 shadow-[0_8px_24px_#11111014]">
+          {[...STEPS.map((st) => ({ href: st.href, label: st.label, no: String(st.no).padStart(2, "0"), state: active(st.href) ? "active" : isDone(st, p) ? "done" : "open" })), { href: EXTRA.href, label: EXTRA.label, no: "심화", state: active(EXTRA.href) ? "active" : "open" }, { href: "/me", label: "내 기록 보기", no: "ME", state: active("/me") ? "active" : "open" }].map((m) => (
+            <Link key={m.href} href={m.href} className="v1-hstep rounded-sm border border-line px-3 py-2" data-state={m.state} aria-current={m.state === "active" ? "page" : undefined}>
+              <span className="v1-step-circle text-[10px]">{m.no}</span>
+              <span className="v1-step-title">{m.label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

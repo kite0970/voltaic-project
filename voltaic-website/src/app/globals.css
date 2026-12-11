@@ -20,7 +20,7 @@
 @theme static {
   /* Volume. 1 (design-system 브랜치 tokens.css) 값을 그대로 쓴다 */
   /* 바탕: 모노톤 종이 */
-  --color-paper: #f4f4f2;
+  --color-paper: #ffffff;
   --color-paper-grid: #11111014;
   --color-paper-grid-major: #11111026;
   /* 면 */
@@ -47,19 +47,19 @@
   --color-accent-soft: #fcf9c4;
   --color-accent-ink: #5c5600;
   /* 상태 */
-  --color-ok: #12a150;
+  --color-ok: #66cc66;
   --color-ok-soft: #e2f5e9;
   --color-ok-ink: #0b6b35;
-  --color-warn: #ee7a12;
+  --color-warn: #ff9933;
   --color-warn-soft: #ffeedd;
   --color-warn-ink: #8a3b00;
-  --color-danger: #d93636;
+  --color-danger: #ff3333;
   --color-danger-soft: #fde8e8;
   --color-danger-ink: #a11f1f;
   /* 전선 */
   --color-wire: #272726;
-  --color-wire-done: #12a150;
-  --color-wire-fault: #ff2bd6;
+  --color-wire-done: #66cc66;
+  --color-wire-fault: #ff33cc;
   /* KEC 121.2 전선 식별 색 (2D) */
   --color-kec-l1: #8b4513;
   --color-kec-l2: #1e293b;
@@ -73,7 +73,7 @@
   --color-kec-control: #eab308;
   --color-kec-signal: #10b981;
   /* 전류 흐름 */
-  --color-flow: #f59e0b;
+  --color-flow: #ffcc33;
   --color-flow-ink: #6b4400;
 
   /* 글자 크기 (Volume. 1 기준) */
@@ -99,10 +99,27 @@
 
 /* 화면 양옆 여백과 구역 간격 (Volume. 1 레이아웃 토큰, 여백은 넉넉하게) */
 :root {
-  --page-edge: clamp(20px, 4vw, 64px);
-  --section-pad-y: clamp(56px, 6vw, 96px);
-  --gap-head-body: clamp(24px, 2.5vw, 36px);
-  --gap-body-content: clamp(40px, 4vw, 56px);
+  --page-edge: clamp(16px, 3vw, 48px);
+  --section-pad-x: clamp(16px, 3.5vw, 56px);
+  --rail-width: clamp(220px, 18vw, 300px);
+  --rail-gap: clamp(40px, 4.8vw, 88px);
+  --wire-zone-h: clamp(84px, 8.5vw, 128px);
+  --gap-section-rhythm: clamp(88px, 10vw, 144px);
+  --section-pad-y: clamp(48px, 6vw, 88px);
+  /* Volume. 1 v2.4 근접성 불등식 L0 < L1 < L2 < L3 < L4 (GROUPING_RULES.md) */
+  --header-h: 64px;
+  --group-atom: 8px;            /* L0 */
+  --group-sibling: 12px;        /* L1 */
+  --group-sibling-lg: 16px;     /* L1 */
+  --group-pair-tight: 20px;     /* L2 */
+  --group-pair: 24px;           /* L2 */
+  --group-block: 48px;          /* L3 */
+  --group-block-lg: 56px;       /* L3 */
+  --gap-kicker-head: 12px;                            /* L1: 태그 -> 제목 */
+  --gap-head-body-hero: clamp(64px, 7.5vw, 112px);    /* L4: 히어로, 클로저 제목 -> 본문 */
+  --gap-head-body: clamp(56px, 5.5vw, 84px);          /* L4: 구역 제목 -> 본문 */
+  --gap-body-action: 24px;                            /* L2: 본문 -> 버튼 */
+  --gap-body-content: 56px;                           /* L3: 설명 -> 첫 콘텐츠 */
 }
 
 /* Volume. 1 미세 망점(4px 격자 1px 점) */
@@ -417,7 +434,7 @@ body {
 
 /* 오류 전선: 형광핑크 + 빛 번짐 + 빠른 깜빡임 / 주의: 주황빛 천천히 */
 @keyframes v-blink-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-.v-fault { filter: drop-shadow(0 0 3px #ff2bd6) drop-shadow(0 0 8px rgb(255 43 214 / 0.6)); animation: v-blink-fast 0.9s ease-in-out infinite; }
+.v-fault { filter: drop-shadow(0 0 3px #ff33cc) drop-shadow(0 0 8px rgb(255 51 204 / 0.6)); animation: v-blink-fast 0.9s ease-in-out infinite; }
 @keyframes v-blink-slow { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.5; } }
 .v-caution { animation: v-blink-slow 1.8s ease-in-out infinite; }
 
@@ -540,3 +557,114 @@ body {
 .v1-htrace { flex: 0 1 36px; min-width: 16px; margin: 0 8px; border-top: 2px dashed var(--color-line-strong); }
 .v1-htrace[data-state="done"] { border-top: 2px solid var(--color-ink); }
 .v1-htrace[data-state="active"] { border-top: 3px solid #c9c10d; }
+
+/* Volume. 1 v2.4 줄바꿈 규칙: 단어 중간에서 끊지 않는다 */
+html, body, h1, h2, h3, h4, p, li, td, th, span, dt, dd, label, button, a { word-break: keep-all; overflow-wrap: break-word; }
+code, pre { word-break: normal; overflow-wrap: anywhere; }
+
+
+/* ===== Volume. 1 v2.4 레이아웃 (DESIGN_SYSTEM_PLAN 6장, styles.css 실측 값) ===== */
+/* 1. 전체화면 기준: 좁은 가운데 상자 없이 뷰포트 전체 폭 */
+html, body { overflow-x: clip; }
+.page-shell { position: relative; width: 100%; background-color: #ffffff; background-image: var(--raster-tone); background-size: 4px 4px; }
+
+/* 3. 모든 바탕에 모노톤 + 4x4 미세 래스터 톤 */
+.v1-ground { background-color: #ffffff; background-image: var(--raster-tone); background-size: 4px 4px; }
+.v1-ground-light { background-color: #f4f4f2; background-image: var(--raster-tone); background-size: 4px 4px; }
+
+/* 2, 4. 구역: 실선 없이 전선 여백(wire-zone)과 정해진 거리로만 나눈다 */
+.spec-section { position: relative; scroll-margin-top: calc(var(--header-h) + 8px); padding-top: 32px; }
+.section-body { position: relative; z-index: 1; padding: 16px var(--section-pad-x) 48px; }
+
+/* 5. 비대칭 그리드: 왼쪽 주요 콘텐츠 minmax(0,1fr) / 간격 clamp(40px,4.8vw,88px) / 오른쪽 레일 clamp(220px,18vw,300px) */
+.section-grid { display: grid; grid-template-columns: [content-start] minmax(0, 1fr) [content-end] var(--rail-gap) [rail-start] var(--rail-width) [rail-end]; align-items: start; }
+.section-content { grid-column: content-start / content-end; min-width: 0; }
+.section-rail { grid-column: rail-start / rail-end; position: sticky; top: calc(var(--header-h) + 24px); border-left: 1px solid var(--color-line); padding-left: 24px; display: flex; flex-direction: column; gap: var(--group-pair-tight); }
+.rail-card { display: flex; flex-direction: column; gap: var(--group-atom); padding-bottom: var(--group-pair-tight); border-bottom: 1px solid var(--color-line); }
+.rail-card:last-child { border-bottom: 0; padding-bottom: 0; }
+.rail-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: var(--color-ink); }
+.rail-copy { margin: 0; font-size: 13px; line-height: 1.6; color: var(--color-ink-2); }
+.rail-kv { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.rail-kv-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding-top: 6px; border-top: 1px solid var(--color-line); }
+.rail-kv-row dt { color: var(--color-ink-3); }
+.rail-kv-row dd { margin: 0; font-family: var(--font-mono); font-weight: 600; color: var(--color-ink); text-align: right; }
+.terminal-dot { width: 8px; height: 8px; border-radius: 9999px; border: 1.5px solid var(--color-ink); background: #ffffff; flex: none; }
+.terminal-dot.is-energized { background: var(--color-accent); }
+
+/* 레일 이동 버튼: 페이지 이동(이전/다음 단계, 구역 목차)과 스크롤 이동(맨 위, 이전/다음 구역) */
+.rail-moves { display: flex; flex-direction: column; gap: 8px; }
+.rail-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--color-ink); background: #ffffff; color: var(--color-ink); font-size: 13px; font-weight: 700; text-align: left; border-radius: 4px; }
+.rail-btn:hover:not(:disabled) { background: var(--color-accent-soft); }
+.rail-btn:active:not(:disabled) { transform: translateY(1px); }
+.rail-btn.is-primary { background: var(--color-accent); box-shadow: 2px 2px 0 #111110; }
+.rail-btn.is-primary:hover:not(:disabled) { background: #ebe52d; }
+.rail-btn:disabled { cursor: not-allowed; border: 1px dashed var(--color-line-strong); background: var(--color-surface-sunken); color: var(--color-ink-disabled); box-shadow: none; }
+.rail-btn small { display: block; font-size: 11px; font-weight: 400; color: var(--color-ink-3); }
+.rail-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rail-toc { display: flex; flex-direction: column; }
+.rail-toc-item { position: relative; display: flex; align-items: center; gap: 10px; min-height: 34px; padding-left: 0; font-size: 13px; color: var(--color-ink-2); text-align: left; }
+.rail-toc-item .v1-step-circle { width: 24px; height: 24px; font-size: 11px; }
+.rail-toc-item:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 29px; height: 10px; border-left: 1.5px dashed var(--color-line-strong); }
+.rail-toc-item[data-state="done"]:not(:last-child)::after { border-left-style: solid; border-color: var(--color-ink); }
+.rail-toc-item[data-state="active"] { color: var(--color-ink); font-weight: 700; }
+.rail-toc-item:disabled { cursor: not-allowed; color: var(--color-ink-disabled); }
+.rail-toc-item:hover:not(:disabled):not([data-state="active"]) { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 구역 제목, 설명: 제목은 위에 붙이고 본문과 L4 만큼 띄운다 */
+.section-heading-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: var(--gap-head-body); }
+.section-heading-left { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.section-lead { margin: 0 0 var(--gap-body-content); color: var(--color-ink-2); font-size: var(--text-lead); line-height: 1.6; }
+
+/* 히어로: 5 : 7 비대칭 */
+.hero-section { position: relative; min-height: calc(100dvh - var(--header-h)); padding-bottom: var(--section-pad-y); display: flex; flex-direction: column; }
+.hero-grid { position: relative; z-index: 1; width: 100%; padding: 0 var(--section-pad-x); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+
+/* 왼쪽 끝 스크롤 진행 전선 */
+.rail-wire-progress { position: fixed; top: var(--header-h); left: 0; bottom: 0; width: 2px; background-color: var(--color-accent); opacity: 0.7; z-index: 35; transform-origin: top; transform: scaleY(0); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-wire-progress { animation: rail-grow linear both; animation-timeline: scroll(root block); }
+  }
+}
+@keyframes rail-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* 포커스 링: 바로 보이게 */
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; transition: none; }
+
+/* 반응형 (styles.css 실측 브레이크포인트) */
+.v1-drawer-btn { display: none; }
+@media (max-width: 1200px) {
+  .v1-header-nav { display: none !important; }
+  .v1-drawer-btn { display: inline-flex; }
+  .hero-section { min-height: auto; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .section-grid { grid-template-columns: 1fr; gap: 24px; }
+  .section-content, .section-rail { grid-column: 1 / -1; }
+  .section-rail { position: static; border-left: 0; border-top: 1px solid var(--color-line); padding-left: 0; padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+  .rail-card { border-bottom: 0; padding-bottom: 0; }
+}
+@media (max-width: 768px) {
+  .logo-full { display: none !important; }
+  .logo-compact { display: inline-flex !important; }
+  .section-rail { grid-template-columns: 1fr; }
+  .rail-wire-progress { display: none; }
+}
+@media (max-width: 480px) {
+  .v1-drawer { grid-template-columns: 1fr !important; }
+}
+.logo-full { display: block; }
+.logo-compact { display: none; }
+.v1-compact .logo-full { display: none; }
+.v1-compact .logo-compact { display: block; }
+
+/* 다크 반전 클로저: #111110 + 반전 미세 래스터 톤 (모노톤 생략 금지) */
+.dark-closer {
+  --color-line: #f4f4f233;
+  background-color: #111110;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23f4f4f2' fill-opacity='0.08' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+  background-size: 4px 4px;
+  color: #f4f4f2;
+}
+.dark-closer .rail-head { color: #f4f4f2; }
+.closer-btn { background: transparent; color: #ffffff; border-color: #f4f4f259; }
+.closer-btn:hover:not(:disabled) { background: #f4f4f21a; }

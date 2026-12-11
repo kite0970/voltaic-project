@@ -56,9 +56,9 @@ const COLORS: { group: string; items: { name: string; token: string; hex: string
   {
     group: "상태 / 전선",
     items: [
-      { name: "성공 (초록)", token: "ok", hex: "#12A150", use: "회로 완성, 전선이 초록으로 바뀜" },
-      { name: "경고 (주황)", token: "warn", hex: "#EE7A12", use: "끊긴 곳, 덜 닫힌 회로, 주의" },
-      { name: "위험 (빨강)", token: "danger", hex: "#D93636", use: "합선, 부품이 망가질 때" },
+      { name: "성공 (초록)", token: "ok", hex: "#66cc66", use: "회로 완성, 전선이 초록으로 바뀜" },
+      { name: "경고 (주황)", token: "warn", hex: "#ff9933", use: "끊긴 곳, 덜 닫힌 회로, 주의" },
+      { name: "위험 (빨강)", token: "danger", hex: "#ff3333", use: "합선, 부품이 망가질 때" },
       { name: "기본 전선", token: "wire", hex: "#2B3A55", use: "아직 전기가 안 흐르는 전선" },
       { name: "전류 (노랑)", token: "flow", hex: "#F5B800", use: "전기가 흐를 때 전선 위를 달리는 번개" },
     ],

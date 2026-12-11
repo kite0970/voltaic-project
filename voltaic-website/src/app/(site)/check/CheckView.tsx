@@ -134,7 +134,7 @@ export default function CheckView() {
                           progress.answer(c.id, v2);
                         }}
                         className={`flex h-14 w-14 items-center justify-center rounded-md border-2 text-[26px] font-extrabold transition ${
-                          a === v2 ? (v2 === "o" ? "border-ok bg-ok text-white" : "border-danger bg-danger text-white") : "border-line-strong bg-surface text-ink-3 hover:border-ink-3"
+                          a === v2 ? (v2 === "o" ? "border-ok bg-ok text-ink" : "border-danger bg-danger text-ink") : "border-line-strong bg-surface text-ink-3 hover:border-ink-3"
                         }`}
                       >
                         {v2 === "o" ? "O" : "X"}

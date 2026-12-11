@@ -114,7 +114,7 @@ function Tag({ n, at, active, done }: { n: number; at: [number, number, number];
     <Html position={at} center zIndexRange={[10, 0]}>
       <span
         className={`grid size-6 place-items-center rounded-full border-2 text-caption font-bold tabular-nums shadow-sm transition ${
-          active ? "border-primary bg-primary text-white" : done ? "border-ok bg-ok text-white" : "border-line-strong bg-surface text-ink-2"
+          active ? "border-primary bg-primary text-white" : done ? "border-ok bg-ok text-ink" : "border-line-strong bg-surface text-ink-2"
         }`}
       >
         {done ? "✓" : n}
@@ -174,7 +174,7 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
   const flowing = done && f.brightness > 0.02 && !f.burned;
   const bad = f.short || f.burned || f.hotResistor;
   // KEC: 직류 + 적색, − 흑색. 잘못되면 형광핑크.
-  const wireColor = (polarity: "+" | "−") => (done && bad ? "#ff2bd6" : polarity === "+" ? "#ef4444" : "#1e293b");
+  const wireColor = (polarity: "+" | "−") => (done && bad ? "#ff33cc" : polarity === "+" ? "#ef4444" : "#1e293b");
   return (
     <>
       <group ref={trayRef}>
@@ -212,7 +212,7 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
 
       {/* 검사에서 걸린 실수 */}
       {!exploded && f.noResistor && <Wire points={WIRE_JUMPER} color="#8a93a3" show />}
-      {!exploded && f.short && <Wire points={WIRE_SHORT} color="#ff2bd6" show />}
+      {!exploded && f.short && <Wire points={WIRE_SHORT} color="#ff33cc" show />}
       {f.hotBattery && <Heat position={[BAT.x + 10, T + 22, BAT.z]} size={90} />}
       {f.hotResistor && <Heat position={[RES.x, T + 8, RES.z]} size={40} />}
       {done && f.short && <Warn at={[BAT.x, T + 30 + lift, BAT.z]} text="합선. 건전지가 뜨겁습니다" tone="danger" />}

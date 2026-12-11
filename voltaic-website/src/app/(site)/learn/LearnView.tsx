@@ -84,11 +84,11 @@ export default function LearnView() {
   const next = DIAGRAMS[idx + 1];
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-5 px-(--page-edge) py-6 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1fr)_300px]">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
       {/* 회로도 목록 */}
-      <nav aria-label="회로도 목록" className="h-fit min-w-0 rounded-md border border-line bg-surface lg:sticky lg:top-[136px]">
+      <nav aria-label="회로도 목록" className="h-fit min-w-0 rounded-md border border-line bg-surface lg:col-span-2">
         <p className="border-b border-line px-4 py-2.5 text-body font-semibold">초보자 회로도</p>
-        <ol className="flex gap-1 overflow-x-auto p-2 lg:flex-col">
+        <ol className="flex flex-wrap gap-1 p-2">
           {DIAGRAMS.map((x, i) => {
             const ok = prog.diagrams.includes(x.id);
             const cur = i === idx;
@@ -101,12 +101,12 @@ export default function LearnView() {
                 >
                   <span
                     className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                      ok ? "bg-ok text-white" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"
+                      ok ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"
                     }`}
                   >
                     {ok ? "✓" : x.no}
                   </span>
-                  <span className="whitespace-nowrap lg:whitespace-normal">{x.title}</span>
+                  <span className="whitespace-nowrap">{x.title}</span>
                 </button>
               </li>
             );
@@ -184,7 +184,7 @@ export default function LearnView() {
       </section>
 
       {/* 해 볼 일 · 알아 두기 · 기호 */}
-      <aside className="flex min-w-0 flex-col gap-4 lg:col-span-2 xl:col-span-1">
+      <aside className="flex min-w-0 flex-col gap-4">
         <div className="rounded-md border-2 border-primary bg-surface">
           <ol className="grid grid-cols-3 border-b border-line text-center text-caption font-bold">
             {["1 읽기, 예측", "2 눌러 확인", "3 정리"].map((t, i) => (
@@ -213,7 +213,7 @@ export default function LearnView() {
                           setAnswers((a) => ({ ...a, [qi]: oi }));
                         }}
                         className={`rounded-sm border px-3 py-1.5 text-body font-semibold transition ${
-                          pickd === oi ? (oi === q.answer ? "border-ok bg-ok text-white" : "border-danger bg-danger-soft text-danger-ink") : "border-line-strong bg-surface hover:border-primary-hover"
+                          pickd === oi ? (oi === q.answer ? "border-ok bg-ok text-ink" : "border-danger bg-danger-soft text-danger-ink") : "border-line-strong bg-surface hover:border-primary-hover"
                         }`}
                       >
                         {o}
@@ -242,7 +242,7 @@ export default function LearnView() {
                   const cur = quizDone && i === done;
                   return (
                     <li key={t.text} className={`flex items-start gap-2.5 text-body ${ok ? "text-ink-3" : cur ? "font-semibold text-ink" : "text-ink-3"}`}>
-                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-white" : cur ? "bg-primary text-primary-ink" : "ring-1 ring-line-strong"}`}>{ok ? "✓" : i + 1}</span>
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "ring-1 ring-line-strong"}`}>{ok ? "✓" : i + 1}</span>
                       <span className={ok ? "line-through decoration-ink-disabled" : ""}>{t.text}</span>
                     </li>
                   );

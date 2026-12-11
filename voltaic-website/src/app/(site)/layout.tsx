@@ -5,7 +5,8 @@ import { SiteHeader } from "./SiteHeader";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="page-shell flex min-h-screen flex-col text-ink">
+      <div className="rail-wire-progress" aria-hidden />
       <ResetGate />
       <SiteHeader />
       <FlowBar />

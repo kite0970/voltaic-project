@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SCENARIOS } from "../design/circuit";
 import { PartIcon, PartImg, btn, v } from "../design/kit";
 import { SYMBOLS, Sym } from "../design/sections";
@@ -14,6 +14,7 @@ import { OBJECTS } from "./objects";
 import { LiveDiagram } from "./learn/LiveDiagram";
 import { HeroBench } from "./HeroBench";
 import { WireBand } from "./WireBand";
+import { RailCard, RailKV, Section, SectionHead, toTop } from "./Frame";
 
 const PartStage3D = dynamic(() => import("./parts/PartStage3D"), {
   ssr: false,
@@ -58,7 +59,7 @@ function PartsPreview({ p }: { p: Progress }) {
             <PartIcon id={s.id} size={56} />
             <Sym kind={s.art} />
             <span className="flex items-center gap-1 text-caption font-semibold text-ink-2">
-              {seen && <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ok text-[9px] text-white">✓</span>}
+              {seen && <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ok text-[9px] text-ink">✓</span>}
               {s.name}
             </span>
           </li>
@@ -156,14 +157,14 @@ function CheckPreview({ p }: { p: Progress }) {
   return (
     <ul className="divide-y divide-line rounded-sm border border-line bg-surface">
       <li className="flex items-center gap-2.5 px-3 py-2.5 text-body">
-        <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${p.assembly ? "bg-ok text-white" : "ring-1 ring-line-strong"}`}>{p.assembly ? "✓" : ""}</span>
+        <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${p.assembly ? "bg-ok text-ink" : "ring-1 ring-line-strong"}`}>{p.assembly ? "✓" : ""}</span>
         받침판에 끼우는 순서를 끝까지 보기
       </li>
       {CHECK_ITEMS.slice(0, 4).map((c) => {
         const ok = p.answers[c.id] === "o";
         return (
           <li key={c.id} className="flex items-center gap-2.5 px-3 py-2.5 text-body">
-            <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-white" : "ring-1 ring-line-strong"}`}>{ok ? "✓" : ""}</span>
+            <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-ink" : "ring-1 ring-line-strong"}`}>{ok ? "✓" : ""}</span>
             {c.t}
           </li>
         );
@@ -196,7 +197,7 @@ function StepCard({ s, p, cur, here, onJump }: { s: FlowStep; p: Progress; cur: 
       <span className="flex items-center gap-2.5">
         <span
           className={`num flex h-9 w-9 items-center justify-center rounded-full text-[15px] font-bold ${
-            done ? "bg-ok text-white" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"
+            done ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"
           }`}
         >
           {done ? "✓" : s.no}
@@ -212,24 +213,88 @@ function StepCard({ s, p, cur, here, onJump }: { s: FlowStep; p: Progress; cur: 
   );
 }
 
+/** 홈 구역 오른쪽 레일: 단계 구역 목차, 이전/다음 구역 스크롤, 해당 단계 페이지 이동, 맨 위로, 요약 */
+function HomeRail({ no, here, p, onJump }: { no: number; here: number; p: Progress; onJump(n: number): void }) {
+  const s = STEPS.find((x) => x.no === no);
+  const c = s?.count(p);
+  return (
+    <>
+      <div className="rail-moves">
+        <span className="rail-head">SECTION / 단계 목차</span>
+        <nav className="rail-toc" aria-label="홈 단계 구역">
+          {STEPS.map((x) => (
+            <button key={x.no} onClick={() => onJump(x.no)} className="rail-toc-item" data-state={isDone(x, p) ? "done" : (here || no) === x.no ? "active" : "open"} aria-current={(here || no) === x.no ? "step" : undefined}>
+              <span className="v1-step-circle">{String(x.no).padStart(2, "0")}</span>
+              <span>{x.label}</span>
+            </button>
+          ))}
+          <button onClick={() => onJump(6)} className="rail-toc-item" data-state={no === 6 ? "active" : "open"}>
+            <span className="v1-step-circle">+</span>
+            <span>더 해 볼 것</span>
+          </button>
+        </nav>
+        <div className="rail-btn-row">
+          <button onClick={() => onJump(no - 1)} disabled={no <= 1} className="rail-btn">
+            <span>
+              <small>이전 구역</small>
+              {no > 1 ? STEPS[no - 2]?.label : "없음"}
+            </span>
+            ↑
+          </button>
+          <button onClick={() => onJump(no + 1)} disabled={no >= 6} className="rail-btn">
+            <span>
+              <small>다음 구역</small>
+              {no < 5 ? STEPS[no]?.label : no === 5 ? "더 해 볼 것" : "없음"}
+            </span>
+            ↓
+          </button>
+        </div>
+      </div>
+      <div className="rail-moves">
+        <span className="rail-head">PAGE / 페이지 이동</span>
+        {s ? (
+          <Link href={s.href} className="rail-btn" onClick={() => sfx.click()}>
+            <span>
+              <small>{s.no}단계 페이지</small>
+              {s.label}
+            </span>
+            →
+          </Link>
+        ) : (
+          <Link href="/me" className="rail-btn" onClick={() => sfx.click()}>
+            <span>
+              <small>기록</small>내 기록
+            </span>
+            →
+          </Link>
+        )}
+        <button onClick={toTop} className="rail-btn">
+          맨 위로 <span aria-hidden>↑</span>
+        </button>
+      </div>
+      {s && c ? (
+        <RailCard head={`RAIL 0${s.no} / STAGE ${c.done >= c.of ? "DONE" : "ENERGIZED"}`} on={c.done < c.of}>
+          <p className="rail-copy">{s.link.here}</p>
+          <RailKV rows={[["목표", s.goal], ["진행", `${c.done} / ${c.of}`], ["앞에서", s.link.from]]} />
+        </RailCard>
+      ) : (
+        <RailCard head="RAIL 06 / NEXT">
+          <p className="rail-copy">다섯 단계를 마친 뒤 이어서 볼 곳입니다.</p>
+        </RailCard>
+      )}
+    </>
+  );
+}
+
 export default function Home() {
   const p = useProgress();
   const next = nextStep(p);
   const [here, setHere] = useState(0);
-  const tilesRef = useRef<HTMLElement>(null);
-  const [tilesGone, setTilesGone] = useState(false);
-  useEffect(() => {
-    const el = tilesRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setTilesGone(!e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
   const doneCount = STEPS.filter((s) => isDone(s, p)).length;
 
-  // 지금 화면에 보이는 단계를 위쪽 안내에 표시
+  // 지금 화면에 보이는 단계를 레일 목차에 표시
   useEffect(() => {
-    const els = STEPS.map((s) => document.getElementById(`step-${s.no}`)).filter(Boolean) as HTMLElement[];
+    const els = [...STEPS.map((s) => `step-${s.no}`), "step-6"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
@@ -248,23 +313,19 @@ export default function Home() {
 
   return (
     <div>
-      {/* 맨 위: Volume. 1 히어로. 왼쪽 소개, 오른쪽 실시간 회로 테스트판 */}
-      <section className="border-b border-line bg-surface bg-[image:var(--raster-tone)]">
+      {/* 맨 위: Volume. 1 히어로. 왼쪽 5 소개, 오른쪽 7 실시간 회로 테스트판 */}
+      <section className="hero-section v1-ground">
         <WireBand bus={0} hero />
-        <div className="mx-auto grid max-w-[1440px] items-start gap-12 px-(--page-edge) pb-16 pt-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="flex flex-col">
+        <div className="hero-grid pt-4">
+          <div className="flex min-w-0 flex-col">
             <span className="v1-tag self-start">VOL1 / 처음 배우는 전기 회로</span>
-            <h1 className="mt-6 text-hero font-bold [text-wrap:balance]">
-              부품부터 실물까지
-              <br />
-              <mark className="bg-accent px-1.5 text-ink">다섯 단계</mark>로 배우는
-              <br />
-              전기 회로
+            <h1 className="mt-(--gap-kicker-head) text-hero font-bold [text-wrap:balance]">
+              부품부터 실물까지 <mark className="whitespace-nowrap bg-accent px-1.5 text-ink">다섯 단계</mark>로 배우는 전기 회로
             </h1>
-            <p className="mt-(--gap-head-body) max-w-[520px] text-lead text-ink-2">
+            <p className="mt-(--gap-head-body-hero) text-lead text-ink-2">
               Volume. 1은 전기 회로를 처음 배우는 사람을 위한 연습 사이트입니다. 부품을 익히고, 직접 이어 보고, 회로도를 읽은 뒤, 만들기 전에 안전하게 점검합니다.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-(--gap-body-action) flex flex-wrap gap-3">
               {next ? (
                 <Link href={next.href} className={btn.primary}>
                   <span className="h-2 w-2 rounded-full border-[1.5px] border-ink" />
@@ -279,7 +340,7 @@ export default function Home() {
                 회로 만들기 바로 가기
               </Link>
             </div>
-            <dl className="mt-12 grid grid-cols-3 border border-line bg-surface">
+            <dl className="mt-(--group-block) grid grid-cols-3 border border-line bg-surface">
               {[
                 ["진행 상황", `${doneCount}/5 단계`],
                 ["기록 저장", "이 브라우저"],
@@ -287,15 +348,17 @@ export default function Home() {
               ].map(([k, val]) => (
                 <div key={k} className="border-l border-line px-4 py-3 first:border-l-0">
                   <dt className="text-caption text-ink-3">{k}</dt>
-                  <dd className="num mt-1 text-body font-bold">{val}</dd>
+                  <dd className="num mt-1.5 text-body font-bold">{val}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <HeroBench />
+          <div className="min-w-0">
+            <HeroBench />
+          </div>
         </div>
-        <nav aria-label="단계 바로가기" ref={tilesRef}>
-          <ol className="mx-auto flex max-w-[1440px] gap-3 overflow-x-auto px-(--page-edge) pb-6">
+        <nav aria-label="단계 바로가기" className="mt-(--group-block) px-(--section-pad-x)">
+          <ol className="flex gap-3 overflow-x-auto">
             {STEPS.map((s) => (
               <li key={s.no} className="flex flex-1">
                 <StepCard s={s} p={p} cur={next?.no === s.no} here={here === s.no} onJump={() => jump(s.no)} />
@@ -305,98 +368,72 @@ export default function Home() {
         </nav>
       </section>
 
-      {/* 내려가면 위에 붙는 작은 단계 줄: 지금 어느 단계를 보고 있는지 */}
-      <div className={`sticky top-16 z-20 border-b border-line bg-surface/95 backdrop-blur transition-opacity ${tilesGone ? "opacity-100" : "pointer-events-none h-0 overflow-hidden border-0 opacity-0"}`} aria-hidden={!tilesGone}>
-        <ol className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-(--page-edge) py-2">
-          {STEPS.map((s, i) => (
-            <li key={s.no} className="flex items-center gap-1">
-              {i > 0 && <span className="h-px w-5 bg-line-strong" />}
-              <button onClick={() => jump(s.no)} className={`flex h-9 items-center gap-2 rounded-sm px-3 text-body font-semibold ${here === s.no ? "bg-primary text-primary-ink" : "text-ink-2 hover:bg-surface-sunken"}`}>
-                <span className="num font-bold">{String(s.no).padStart(2, "0")}</span>
-                {s.label}
-                {isDone(s, p) && <span className="text-ok">✓</span>}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {/* 단계마다 바로 아래에서 안내 */}
-      <div className="flex flex-col">
-        {STEPS.map((s, i) => {
-          const c = s.count(p);
-          const done = isDone(s, p);
-          const cur = next?.no === s.no;
-          return (
-            <section key={s.no} id={`step-${s.no}`} className={`scroll-mt-[120px] border-b-2 border-line-strong ${i % 2 ? "bg-paper" : "bg-surface"}`}>
-              <div className="mx-auto grid min-h-[620px] max-w-[1440px] items-center gap-10 px-(--page-edge) py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-4">
-                    <span className={`num flex h-16 w-16 items-center justify-center rounded-md text-[30px] font-extrabold ${done ? "bg-ok text-white" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line-strong"}`}>
-                      {String(s.no).padStart(2, "0")}
+      {/* 단계마다: 전선 여백으로 나누고, 왼쪽 안내와 미리보기, 오른쪽 레일 */}
+      {STEPS.map((s, i) => {
+        const c = s.count(p);
+        const done = isDone(s, p);
+        const cur = next?.no === s.no;
+        return (
+          <Section key={s.no} id={`step-${s.no}`} bus={s.no} label={`${s.no}단계 ${s.label}`} rail={<HomeRail no={s.no} here={here} p={p} onJump={jump} />}>
+            <SectionHead no={s.no} title={s.label} spec={`STAGE 0${s.no} / ${done ? "DONE" : cur ? "ENERGIZED" : "STANDBY"}`} lead={s.desc} />
+            <div className="grid items-start gap-(--group-pair) xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <div className="flex min-w-0 flex-col gap-(--group-pair)">
+                {(done || cur) && <span className={`self-start rounded-sm px-2.5 py-1 text-body font-bold ${done ? "bg-ok-soft text-ok-ink" : "bg-primary text-primary-ink"}`}>{done ? "✓ 끝냄" : "지금 할 차례"}</span>}
+                <ol className="flex flex-col overflow-hidden rounded-md border border-line bg-surface text-body">
+                  <li className="flex gap-3 border-b border-line px-4 py-2.5">
+                    <span className="w-12 shrink-0 text-caption font-bold text-ink-3">앞에서</span>
+                    <span className="text-ink-2">{s.link.from}</span>
+                  </li>
+                  <li className="flex gap-3 border-b border-line bg-primary-soft/50 px-4 py-2.5">
+                    <span className="w-12 shrink-0 text-caption font-bold text-primary">여기서</span>
+                    <span className="font-semibold text-ink">{s.link.here}</span>
+                  </li>
+                  <li className="flex gap-3 px-4 py-2.5">
+                    <span className="w-12 shrink-0 text-caption font-bold text-ink-3">다음에</span>
+                    <span className="text-ink-2">{s.link.to}</span>
+                  </li>
+                </ol>
+                <ul className="flex flex-col gap-(--group-sibling)">
+                  {DOES[s.no].map((t) => (
+                    <li key={t} className="flex items-start gap-2.5 text-lead text-ink-2">
+                      <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-primary" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <div>
+                  <p className="flex items-baseline justify-between gap-4 text-caption">
+                    <span className="font-semibold text-ink-2">목표 / {s.goal}</span>
+                    <span className={`num font-semibold ${done ? "text-ok-ink" : "text-primary"}`}>
+                      {c.done}/{c.of}
                     </span>
-                    <div>
-                      <p className="text-lead font-bold text-ink-2">{s.no}단계</p>
-                      {(done || cur) && (
-                        <span className={`mt-1 inline-block rounded-sm px-2.5 py-1 text-body font-bold ${done ? "bg-ok-soft text-ok-ink" : "bg-primary text-primary-ink"}`}>{done ? "✓ 끝냄" : "지금 할 차례"}</span>
-                      )}
-                    </div>
-                  </div>
-                  <h2 className="mt-6 text-[36px] font-extrabold leading-[1.15] tracking-[-0.03em]">{s.label}</h2>
-                  <p className="mt-2 text-[18px] text-ink-2">{s.desc}</p>
-                  <ol className="mt-5 flex flex-col gap-0 overflow-hidden rounded-md border border-line bg-surface text-body">
-                    <li className="flex gap-3 border-b border-line px-4 py-2.5">
-                      <span className="w-12 shrink-0 text-caption font-bold text-ink-3">앞에서</span>
-                      <span className="text-ink-2">{s.link.from}</span>
-                    </li>
-                    <li className="flex gap-3 border-b border-line bg-primary-soft/50 px-4 py-2.5">
-                      <span className="w-12 shrink-0 text-caption font-bold text-primary">여기서</span>
-                      <span className="font-semibold text-ink">{s.link.here}</span>
-                    </li>
-                    <li className="flex gap-3 px-4 py-2.5">
-                      <span className="w-12 shrink-0 text-caption font-bold text-ink-3">다음에</span>
-                      <span className="text-ink-2">{s.link.to}</span>
-                    </li>
-                  </ol>
-                  <ul className="mt-6 flex flex-col gap-3">
-                    {DOES[s.no].map((t) => (
-                      <li key={t} className="flex items-start gap-2.5 text-lead text-ink-2">
-                        <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-primary" />
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-5 max-w-[360px]">
-                    <p className="flex items-baseline justify-between text-caption">
-                      <span className="font-semibold text-ink-2">목표 / {s.goal}</span>
-                      <span className={`num font-semibold ${done ? "text-ok-ink" : "text-primary"}`}>
-                        {c.done}/{c.of}
-                      </span>
-                    </p>
-                    <div className="mt-1.5">
-                      <Bar done={c.done} of={c.of} />
-                    </div>
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <Link href={s.href} className={cur ? btn.primary : btn.secondary}>
-                      {done ? "다시 하러 가기" : cur ? "지금 하러 가기" : `${s.no}단계 하러 가기`} →
-                    </Link>
-                    {STEPS[i + 1] && (
-                      <button onClick={() => jump(s.no + 1)} className={btn.ghost}>
-                        다음 단계 보기 ↓
-                      </button>
-                    )}
+                  </p>
+                  <div className="mt-1.5">
+                    <Bar done={c.done} of={c.of} />
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <Preview no={s.no} p={p} />
+                <div className="flex flex-wrap gap-3">
+                  <Link href={s.href} className={cur ? btn.primary : btn.secondary}>
+                    {done ? "다시 하러 가기" : cur ? "지금 하러 가기" : `${s.no}단계 하러 가기`} →
+                  </Link>
+                  {STEPS[i + 1] && (
+                    <button onClick={() => jump(s.no + 1)} className={btn.ghost}>
+                      다음 단계 보기 ↓
+                    </button>
+                  )}
                 </div>
               </div>
-            </section>
-          );
-        })}
+              <div className="min-w-0">
+                <Preview no={s.no} p={p} />
+              </div>
+            </div>
+          </Section>
+        );
+      })}
 
-        <section className="mx-auto mb-12 mt-10 grid w-full max-w-[1440px] gap-4 px-(--page-edge) md:grid-cols-2">
+      <Section id="step-6" bus={6} label="더 해 볼 것" rail={<HomeRail no={6} here={here} p={p} onJump={jump} />}>
+        <SectionHead no={6} title="더 해 볼 것" spec="EXTRA / RECORD" lead="다섯 단계를 마쳤다면 실기 회로를 돌려 보거나, 지금까지 한 일을 확인합니다." />
+        <div className="grid gap-(--group-pair-tight) md:grid-cols-2">
           <Link href={EXTRA.href} className="group flex items-center justify-between gap-4 rounded-md border border-line bg-surface px-5 py-4 transition hover:border-primary-hover">
             <div>
               <p className="text-caption font-semibold text-ink-3">5단계를 다 마쳤다면</p>
@@ -413,8 +450,8 @@ export default function Home() {
             </div>
             <span className="text-primary">→</span>
           </Link>
-        </section>
-      </div>
+        </div>
+      </Section>
     </div>
   );
 }

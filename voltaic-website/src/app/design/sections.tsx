@@ -862,7 +862,7 @@ export function PrintBuild({ onDone, finalHint, real }: { onDone?: () => void; f
                 >
                   <span
                     className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
-                      state === "done" ? "bg-ok text-white" : state === "now" ? "bg-primary text-white" : "border border-line-strong text-ink-3"
+                      state === "done" ? "bg-ok text-ink" : state === "now" ? "bg-primary text-white" : "border border-line-strong text-ink-3"
                     }`}
                   >
                     {state === "done" ? "✓" : i + 1}
@@ -1022,7 +1022,7 @@ export function VrReady() {
               <li key={i.t}>
                 <div className="flex items-center justify-between text-body">
                   <span className={`flex items-center gap-2 ${ok ? "text-ink-2" : "font-semibold text-ink"}`}>
-                    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-white" : "border border-line-strong"}`}>{ok ? "✓" : ""}</span>
+                    <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-ink" : "border border-line-strong"}`}>{ok ? "✓" : ""}</span>
                     {i.t}
                   </span>
                   <span className="num text-caption text-ink-3">

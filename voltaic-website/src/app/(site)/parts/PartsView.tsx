@@ -166,7 +166,7 @@ export default function PartsView() {
             return (
               <li key={p.id}>
                 <button onClick={() => pick(p.id)} aria-pressed={on} className={`relative flex aspect-square w-full flex-col items-center justify-between rounded-md border-2 p-3 transition ${on ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
-                  {seen && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-[10px] font-bold text-white">✓</span>}
+                  {seen && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-[10px] font-bold text-ink">✓</span>}
                   <PartIcon id={p.id} size={76} />
                   {sy && <Glyph kind={sy.kind} size={64} />}
                   <span className={`text-body font-bold ${on ? "text-primary" : "text-ink"}`}>{p.name}</span>

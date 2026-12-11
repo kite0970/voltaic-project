@@ -46,7 +46,7 @@ export default function LessonsView() {
   );
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-6 px-(--page-edge) py-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       {/* 목차 */}
       <nav aria-label="강의 목차" className="self-start rounded-md border border-line bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto">
         {TRACKS.map((t) => {

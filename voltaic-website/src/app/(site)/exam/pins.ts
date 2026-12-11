@@ -6,9 +6,9 @@ export const ROLE: Record<PinRole, { name: string; color: string }> = {
   power: { name: "코일 전원", color: "#111110" },
   main: { name: "주회로 (모터 쪽)", color: "#8b4513" },
   com: { name: "공통 (COM)", color: "#3d4b62" },
-  a: { name: "a접점 (평소 열림)", color: "#12a150" },
-  b: { name: "b접점 (평소 닫힘)", color: "#d93636" },
-  sensor: { name: "수위 전극", color: "#ee7a12" },
+  a: { name: "a접점 (평소 열림)", color: "#66cc66" },
+  b: { name: "b접점 (평소 닫힘)", color: "#ff3333" },
+  sensor: { name: "수위 전극", color: "#ff9933" },
   spare: { name: "예비", color: "#a3aebd" },
 };
 

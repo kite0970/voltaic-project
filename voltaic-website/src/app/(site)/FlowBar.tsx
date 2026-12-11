@@ -15,9 +15,9 @@ export function FlowBar() {
   const next = STEPS[here + 1];
   const c = step.count(p);
   return (
-    <div className="border-b border-line">
-      <div className="bg-surface-sunken">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--page-edge) py-3">
+    <div>
+      <div className="v1-ground-light">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--section-pad-x) py-3">
           <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption">
             <span className="v1-badge">
               STAGE {String(step.no).padStart(2, "0")} / {c.done >= c.of ? "DONE" : "ENERGIZED"}

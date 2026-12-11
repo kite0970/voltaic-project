@@ -20,7 +20,7 @@ export const VOLTAIC_WIRE_ENGINE_V4 = Object.freeze({
     FE_PINK: "#EC4899", // 기능성 접지 분홍
     CONTROL_YELLOW: "#EAB308", // 제어/스위치/릴레이 신호선 황색
     SIGNAL_GREEN: "#10B981", // 보조 신호선 녹색
-    FAULT: "#FF2BD6", // 오류 전선 형광핑크 (디자인 시스템)
+    FAULT: "#ff33cc", // 오류 전선 형광핑크 (디자인 시스템)
   }),
 
   thickness: Object.freeze({

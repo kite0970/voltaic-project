@@ -171,7 +171,7 @@ export const btn = {
   primary: `${btnBase} border-[1.5px] border-ink bg-accent text-ink shadow-[2px_2px_0_#111110] hover:bg-accent-hover active:shadow-none`,
   secondary: `${btnBase} border-[1.5px] border-ink bg-surface text-ink hover:bg-surface-sunken`,
   ghost: `${btnBase} text-ink-2 hover:bg-primary-soft hover:text-primary`,
-  danger: `${btnBase} border border-danger bg-surface text-danger hover:bg-danger-soft`,
+  danger: `${btnBase} border border-danger bg-surface text-danger-ink hover:bg-danger-soft`,
   disabled: `${btnBase} bg-surface-sunken text-ink-disabled`,
 };
 
@@ -335,23 +335,23 @@ export function StatusIcon({ level, size = 18 }: { level: Level; size?: number }
   if (level === "ok")
     return (
       <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
-        <circle cx="10" cy="10" r="8.5" stroke="#12A150" strokeWidth="2" />
-        <path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#12A150" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="10" cy="10" r="8.5" stroke="#66CC66" strokeWidth="2" />
+        <path d="M6.2 10.3L8.8 12.9L14 7.5" stroke="#66CC66" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   if (level === "warn")
     return (
       <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
-        <path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#EE7A12" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M10 7.6V11.6" stroke="#EE7A12" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="10" cy="14.3" r="1.1" fill="#EE7A12" />
+        <path d="M10 2.5L18 16.8H2L10 2.5Z" stroke="#FF9933" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M10 7.6V11.6" stroke="#FF9933" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="10" cy="14.3" r="1.1" fill="#FF9933" />
       </svg>
     );
   if (level === "danger")
     return (
       <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden>
-        <polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#D93636" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#D93636" strokeWidth="2" strokeLinecap="round" />
+        <polygon points="6.4,2 13.6,2 18,6.4 18,13.6 13.6,18 6.4,18 2,13.6 2,6.4" stroke="#FF3333" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M7.2 7.2L12.8 12.8M12.8 7.2L7.2 12.8" stroke="#FF3333" strokeWidth="2" strokeLinecap="round" />
       </svg>
     );
   return (

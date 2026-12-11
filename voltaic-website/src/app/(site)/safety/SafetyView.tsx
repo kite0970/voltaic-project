@@ -87,7 +87,7 @@ export default function SafetyView() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="relative h-[380px] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
             <ObjectStage3D id={obj.id} on={active} />
-            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface/90 text-ink-2"}`}>{prog.object ? `${obj.name} 미리 보기` : "사물을 고르면 여기에 나옵니다"}</span>
+            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-ink" : "bg-surface/90 text-ink-2"}`}>{prog.object ? `${obj.name} 미리 보기` : "사물을 고르면 여기에 나옵니다"}</span>
           </div>
           <div className="flex flex-col gap-3">
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -124,7 +124,7 @@ export default function SafetyView() {
           <div>
             <p className="text-title font-bold">{obj.name}</p>
             <p className="mt-1 text-body text-ink-2">{obj.line}</p>
-            <p className={`mt-2 inline-block px-2 py-0.5 text-caption font-bold ${active ? "bg-ok text-white" : "bg-surface-sunken text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "PB1을 눌러 켜면 사물이 움직입니다"}</p>
+            <p className={`mt-2 inline-block px-2 py-0.5 text-caption font-bold ${active ? "bg-ok text-ink" : "bg-surface-sunken text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "PB1을 눌러 켜면 사물이 움직입니다"}</p>
           </div>
         </div>
         <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
@@ -140,7 +140,7 @@ export default function SafetyView() {
                   <p className={`text-caption font-bold ${caught.issue.level === "danger" ? "text-danger-ink" : "text-warn-ink"}`}>작업판에서 찾은 위험</p>
                   <p className="text-[22px] font-extrabold tracking-[-0.02em]">{sc.title}</p>
                 </div>
-                <span className={`rounded-sm px-3 py-1 text-body font-bold ${caught.issue.level === "danger" ? "bg-danger text-white" : "bg-warn text-white"}`}>{caught.issue.level === "danger" ? "위험" : "주의"}</span>
+                <span className={`rounded-sm px-3 py-1 text-body font-bold ${caught.issue.level === "danger" ? "bg-danger text-ink" : "bg-warn text-ink"}`}>{caught.issue.level === "danger" ? "위험" : "주의"}</span>
               </div>
               <div className="grid gap-6 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div>

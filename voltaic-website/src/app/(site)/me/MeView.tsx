@@ -32,7 +32,7 @@ export default function MeView() {
   const [ask, setAsk] = useState(false);
   const done = STEPS.filter((s) => isDone(s, p)).length;
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-(--page-edge) py-6">
+    <div className="flex flex-col gap-6">
       <ol className="grid gap-2 sm:grid-cols-5">
         {STEPS.map((s) => {
           const c = s.count(p);
@@ -41,7 +41,7 @@ export default function MeView() {
             <li key={s.no}>
               <Link href={s.href} className={`flex h-full flex-col gap-2 rounded-md border bg-surface px-3 py-3 transition hover:border-primary-hover ${ok ? "border-ok" : "border-line"}`}>
                 <span className="flex items-center gap-2 text-body font-bold">
-                  <span className={`num flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-ok text-white" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{ok ? "✓" : s.no}</span>
+                  <span className={`num flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-ok text-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{ok ? "✓" : s.no}</span>
                   {s.label}
                 </span>
                 <span className="text-caption text-ink-2">{s.goal}</span>

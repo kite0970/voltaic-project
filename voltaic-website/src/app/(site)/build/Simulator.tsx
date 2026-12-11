@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OHM_OPTIONS, flowSpeed, ohmLabel, type Ohms } from "../../design/circuit";
 import { FDEF, GRID, LEAD, SAMPLE, cleanLayout, runFree, termKey, termPos, unconnected, wirePaths, wirePoints, type FCircuit, type FIssue, type FPart, type FResult, type FType, type Term } from "../../design/freeCircuit";
@@ -170,6 +171,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag>(null);
   const [focus, setFocus] = useState(false);
+  const [popClosed, setPopClosed] = useState<string | null>(null); // 닫은 팝업 종류 (종류가 바뀌면 다시 뜬다)
   const [before, setBefore] = useState<Snap | null>(null);
   const [ghost, setGhost] = useState(false);
   const [help, setHelp] = useState(false);
@@ -534,6 +536,12 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const hl = new Set(top.ids);
   const focusOn = focus && problem && hl.size > 0;
   const op = (id: string) => (focusOn && !hl.has(id) ? 0.18 : 1);
+  // 도면 오른쪽 팝업: 합선, 회로 개방, 정상 동작 세 가지일 때만 띄운다 (Volume. 1 진단 카드)
+  const popKind: "short" | "open" | "ok" | null = !lab.power || !c.parts.length ? null : issues.some((i) => i.code === "short") ? "short" : top.code === "ok" ? "ok" : ["open", "switch-off", "unconnected"].includes(top.code) ? "open" : null;
+  const popIssue = popKind === "short" ? issues.find((i) => i.code === "short")! : top;
+  useEffect(() => {
+    if (popKind !== popClosed) setPopClosed(null);
+  }, [popKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const paths = wirePaths(c);
   const ghostPaths = useMemo(() => (before ? wirePaths(before.circuit) : {}), [before]);
   const open = unconnected(c);
@@ -592,9 +600,9 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const catalog = CATALOG.map((g) => ({ ...g, items: g.items.filter((e) => !qq || e.name.includes(qq) || g.cat.includes(qq)) })).filter((g) => g.items.length);
 
   return (
-    <div className="mx-auto grid max-w-[1600px] gap-4 px-(--page-edge) py-4 lg:grid-cols-[208px_minmax(0,1fr)]">
+    <div className="grid gap-4 lg:grid-cols-[208px_minmax(0,1fr)]">
       {/* ── 왼쪽: 부품 ── */}
-      <aside className="flex flex-col self-start rounded-md border border-line bg-surface lg:row-span-2">
+      <aside className="flex flex-col self-start rounded-md border border-line bg-surface ">
         <div className="border-b border-line px-4 py-3">
           <div className="flex items-baseline justify-between">
             <span className="text-body font-bold">부품</span>
@@ -707,6 +715,55 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                 <b className="text-ink">점검할 때 쓰는 도구입니다.</b> 두 단자에 빨강, 검정 리드를 대면 그 사이 전압이 나옵니다.{" "}
                 {!lab.power ? "PB1을 누른 뒤에 잽니다." : !probe.red ? "빨강 리드를 댈 단자를 누릅니다." : !probe.black ? "검정 리드를 댈 단자를 누릅니다." : `빨강 ${probe.red.replace(".", " ")}, 검정 ${probe.black.replace(".", " ")}`}
               </span>
+            </div>
+          )}
+
+          {/* 고른 것: 부품이나 전선을 누르면 여기서 바꾼다 (카드 대신 한 줄) */}
+          {sel && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line bg-surface-sunken px-4 py-2.5">
+              {selPart ? (
+                <>
+                  <span className="flex items-center gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-surface">
+                      <PartIcon id={imgOf(selPart, false)} size={30} />
+                    </span>
+                    <span>
+                      <span className="num block text-body font-bold leading-tight">{selPart.id}</span>
+                      <span className="block text-caption text-ink-3">{selPart.look === "toggleSwitch" ? "토글 스위치" : selPart.look === "potentiometer" ? "가변저항" : selPart.type === "battery" ? `건전지 ${selPart.volts ?? 9}V` : FDEF[selPart.type].name}</span>
+                    </span>
+                  </span>
+                  {selPart.type === "battery" && <Seg label="건전지 전압" value={selPart.volts ?? 9} options={[1.5, 3, 6, 9] as const} onChange={(x) => patchSel({ volts: x }, `${selPart.id} ${x}V`)} render={(x) => `${x}V`} />}
+                  {selPart.type === "resistor" && <Seg label="저항값" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
+                  {lab.power && r.ran && (
+                    <span className="num text-caption text-ink-2">
+                      {Math.abs(r.partV[selPart.id] ?? 0).toFixed(2)} V / {fmtI(Math.abs(r.partI[selPart.id] ?? 0))}
+                    </span>
+                  )}
+                  <span className="ml-auto flex flex-wrap gap-2">
+                    <button onClick={rotate} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+                      90° 돌리기 <kbd className="num text-ink-3">R</kbd>
+                    </button>
+                    <button onClick={() => copy() && paste()} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
+                      복제
+                    </button>
+                    {selPart.burned && (
+                      <button onClick={renew} className={`${btn.primary} v-press h-8 px-3 text-caption`}>
+                        새 부품으로 바꾸기
+                      </button>
+                    )}
+                    <button onClick={() => removeSel()} className={`${btn.danger} v-press h-8 px-3 text-caption`}>
+                      지우기
+                    </button>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-body font-semibold">전선 {sel}</span>
+                  <button onClick={() => removeSel()} className={`${btn.danger} v-press ml-auto h-8 px-3 text-caption`}>
+                    전선 지우기
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -906,6 +963,37 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               )}
             </svg>
 
+            {popKind && popClosed !== popKind && (
+              <div className="v-strip-in absolute right-3 top-3 z-10 w-[min(320px,calc(100%-24px))] shadow-[2px_2px_0_#111110]" role="alertdialog" aria-live="polite" aria-label="회로 진단">
+                <DiagCard
+                  level={popKind === "short" ? "danger" : popKind === "open" ? "warn" : "ok"}
+                  title={popKind === "short" ? "합선이 발생했습니다. 전원부 과열 위험이 있습니다." : popKind === "open" ? "회로가 개방되어 전류가 흐르지 않습니다." : "회로가 정상 동작합니다."}
+                  why={popKind === "ok" ? `현재 ${fmtI(Math.abs(nowSnap.batteryI))}가 안정적으로 흐르며, 밝기는 ${Math.round(nowSnap.bright * 100)}%입니다.` : popIssue.why}
+                  todo={popKind === "ok" ? undefined : popIssue.todo || (popKind === "open" ? (popIssue.code === "switch-off" ? "스위치를 닫으십시오" : "끊긴 단자를 이으십시오") : undefined)}
+                  action={
+                    <div className="flex gap-2">
+                      {popKind === "ok" ? (
+                        <Link href="/learn" className={`${btn.primary} h-9 flex-1`}>
+                          다음 단계로 이동
+                        </Link>
+                      ) : popKind === "open" && popIssue.code === "switch-off" && c.parts.some((p) => p.type === "switch" && popIssue.ids.includes(p.id)) ? (
+                        <button onClick={() => c.parts.filter((p) => p.type === "switch" && popIssue.ids.includes(p.id) && !p.on).forEach((p) => toggleSwitch(p.id))} className={`${btn.primary} h-9 flex-1`}>
+                          스위치 닫기
+                        </button>
+                      ) : (
+                        <button onClick={() => setFocus((f) => !f)} disabled={!popIssue.ids.length} className={`${popKind === "short" ? btn.danger : btn.secondary} h-9 flex-1 disabled:opacity-40`}>
+                          {focusOn ? "원인 표시 끄기" : "원인 부품 보기"}
+                        </button>
+                      )}
+                      <button onClick={() => setPopClosed(popKind)} className={`${btn.secondary} h-9 px-3`} aria-label="진단 닫기">
+                        닫기
+                      </button>
+                    </div>
+                  }
+                />
+              </div>
+            )}
+
             {toast && (
               <div key={toast.id} role="status" className="v-strip-in pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-sm bg-ink px-3 py-1.5 text-caption font-semibold text-white shadow-panel">
                 {toast.text}
@@ -948,102 +1036,13 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
             />
             <Readout name="밝기" unitName="빛" value={String(Math.round(nowSnap.bright * 100))} unit="%" tip="가장 밝은 부품 기준" />
           </div>
+
+          {/* 전 vs 후 비교: 위 측정값과 같은 3칸 */}
+          <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했습니다")) : say("PB1을 누른 뒤에 기억할 수 있습니다"))} fmtI={fmtI} />
         </div>
 
-        {/* 진단 카드: 작업판 바로 아래 (Volume. 1 진단 카드) */}
-        {issues.length > 0 && (
-          <section aria-label="진단" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {issues.slice(0, 3).map((i, n) => (
-              <DiagCard
-                key={i.code + n}
-                level={i.level}
-                title={i.title}
-                why={i.why}
-                todo={i.todo || undefined}
-                action={
-                  i.ids.length > 0 && i.level !== "ok" ? (
-                    <button onClick={() => setFocus((f) => !f)} className={`${i.level === "danger" ? btn.danger : btn.secondary} h-9 w-full`}>
-                      {focusOn ? "원인 표시 끄기" : "원인 부품 보기"}
-                    </button>
-                  ) : undefined
-                }
-              />
-            ))}
-          </section>
-        )}
-
-        {/* 전 vs 후 비교 */}
-        <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했습니다")) : say("PB1을 누른 뒤에 기억할 수 있습니다"))} fmtI={fmtI} />
       </main>
 
-      {/* ── 아래: 고른 것 · 진단 · 잇는 법 ── */}
-      <aside className="grid gap-4 lg:col-start-2 lg:grid-cols-3">
-        <div className="rounded-md border border-line bg-surface">
-          <div className="border-b border-line px-4 py-3 text-body font-bold">고른 것</div>
-          <div className="flex flex-col gap-3 p-4">
-            {!sel && <p className="text-caption text-ink-3">부품이나 전선을 누르면 여기서 바꿀 수 있습니다. 바꾸면 전원이 먼저 꺼지고, PB1을 다시 눌러야 흐릅니다.</p>}
-            {selPart && (
-              <>
-                <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-surface-sunken">
-                    <PartIcon id={imgOf(selPart, false)} size={40} />
-                  </span>
-                  <span>
-                    <span className="num block text-lead font-bold">{selPart.id}</span>
-                    <span className="block text-caption text-ink-3">{selPart.look === "toggleSwitch" ? "토글 스위치" : selPart.look === "potentiometer" ? "가변저항" : selPart.type === "battery" ? `건전지 ${selPart.volts ?? 9}V` : FDEF[selPart.type].name}</span>
-                  </span>
-                </div>
-                {selPart.type === "battery" && (
-                  <Seg label="건전지 전압" value={selPart.volts ?? 9} options={[1.5, 3, 6, 9] as const} onChange={(x) => patchSel({ volts: x }, `${selPart.id} ${x}V`)} render={(x) => `${x}V`} />
-                )}
-                {selPart.type === "resistor" && <Seg label="저항값" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
-                {lab.power && r.ran && (
-                  <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line text-caption">
-                    <div className="bg-surface-sunken px-2.5 py-1.5">
-                      <dt className="text-ink-3">걸린 전압</dt>
-                      <dd className="num font-semibold text-ink">{Math.abs(r.partV[selPart.id] ?? 0).toFixed(2)} V</dd>
-                    </div>
-                    <div className="bg-surface-sunken px-2.5 py-1.5">
-                      <dt className="text-ink-3">흐르는 전류</dt>
-                      <dd className="num font-semibold text-ink">{fmtI(Math.abs(r.partI[selPart.id] ?? 0))}</dd>
-                    </div>
-                  </dl>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <button onClick={rotate} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
-                    90° 돌리기 <kbd className="num text-ink-3">R</kbd>
-                  </button>
-                  <button onClick={() => copy() && paste()} className={`${btn.secondary} v-press h-8 px-3 text-caption`}>
-                    복제
-                  </button>
-                  {selPart.burned && (
-                    <button onClick={renew} className={`${btn.primary} v-press h-8 px-3 text-caption`}>
-                      새 부품으로 바꾸기
-                    </button>
-                  )}
-                  <button onClick={() => removeSel()} className={`${btn.danger} v-press h-8 px-3 text-caption`}>
-                    지우기
-                  </button>
-                </div>
-              </>
-            )}
-            {sel && !selPart && (
-              <>
-                <span className="text-body font-semibold">전선 {sel}</span>
-                <button onClick={() => removeSel()} className={`${btn.danger} v-press h-8 self-start px-3 text-caption`}>
-                  전선 지우기
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-md border border-line bg-surface px-4 py-3 text-caption text-ink-2">
-          <p className="font-semibold text-ink">잇는 법</p>
-          <p className="mt-1">단자 동그라미를 누르고, 이을 다른 단자를 누르면 전선이 부품을 피해 90°로 이어집니다. 끌어서 놓아도 됩니다. 잇는 중에는 점선이 마우스를 따라오고, 빈 곳을 누르거나 Esc를 누르면 취소됩니다.</p>
-          <p className="mt-2">빨강 동그라미 + 는 건전지에서 전기가 나가는 쪽, 검정 − 는 돌아오는 쪽입니다. 누름 버튼은 아래 파란 단추를 꾹 누르고 있는 동안만 이어집니다.</p>
-        </div>
-      </aside>
     </div>
   );
 }
@@ -1092,49 +1091,52 @@ function ToolButton({ label, keys, onClick, disabled, icon }: { label: string; k
   );
 }
 
-/* ── 전 vs 후 비교: 바꾸기 직전에 돌던 값과 지금 값을 나란히 ── */
+/* ── 전 vs 후 비교: 미는 힘, 흐르는 양, 밝기와 같은 3칸. 바꾸기 직전 값(아까)과 지금 값을 나란히 ── */
 function Compare({ before, now, ghost, onGhost, onPin, fmtI }: { before: Snap | null; now: Snap | null; ghost: boolean; onGhost(): void; onPin(): void; fmtI(a: number): string }) {
-  const rows: { name: string; unit: string; a: number | null; b: number | null; fmt(x: number): string }[] = [
-    { name: "미는 힘 / 전압", unit: "V", a: before?.batteryV ?? null, b: now?.batteryV ?? null, fmt: (x) => `${x.toFixed(2)} V` },
-    { name: "흐르는 양 / 전류", unit: "A", a: before?.batteryI ?? null, b: now?.batteryI ?? null, fmt: fmtI },
-    { name: "밝기 / 빛", unit: "%", a: before ? before.bright * 100 : null, b: now ? now.bright * 100 : null, fmt: (x) => `${Math.round(x)} %` },
+  const rows: { name: string; unitName: string; a: number | null; b: number | null; fmt(x: number): string }[] = [
+    { name: "미는 힘", unitName: "전압", a: before?.batteryV ?? null, b: now?.batteryV ?? null, fmt: (x) => `${x.toFixed(2)} V` },
+    { name: "흐르는 양", unitName: "전류", a: before?.batteryI ?? null, b: now?.batteryI ?? null, fmt: fmtI },
+    { name: "밝기", unitName: "빛", a: before ? before.bright * 100 : null, b: now ? now.bright * 100 : null, fmt: (x) => `${Math.round(x)} %` },
   ];
   return (
-    <section className="mt-4 rounded-md border border-line bg-surface" aria-labelledby="cmp-title">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <div>
-          <h2 id="cmp-title" className="text-body font-bold">
-            전 vs 후 비교
-          </h2>
-          <p className="text-caption text-ink-3">부품을 바꾸기 직전에 돌던 값이 ‘아까’로 남습니다. 바꾼 뒤 PB1을 누르면 ‘지금’과 나란히 비교됩니다.</p>
-        </div>
-        <div className="flex gap-1.5">
-          <button onClick={onGhost} disabled={!before} aria-pressed={ghost} className={`${ghost ? btn.primary : btn.secondary} v-press h-8 px-3 text-caption disabled:opacity-40`}>
+    <section className="border-t border-line" aria-labelledby="cmp-title">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-sunken px-3 py-2">
+        <p className="flex items-baseline gap-2">
+          <span id="cmp-title" className="text-caption font-bold text-ink">
+            전 vs 후
+          </span>
+          <span className="text-caption text-ink-3">부품을 바꾸기 직전 값이 ‘아까’로 남습니다.</span>
+        </p>
+        <span className="flex gap-1.5">
+          <button onClick={onGhost} disabled={!before} aria-pressed={ghost} className={`${ghost ? btn.primary : btn.secondary} v-press h-7 px-2.5 text-caption disabled:opacity-40`}>
             아까 전선 겹쳐 보기
           </button>
-          <button onClick={onPin} className={`${btn.ghost} h-8 px-3 text-caption`}>
+          <button onClick={onPin} className={`${btn.secondary} v-press h-7 px-2.5 text-caption`}>
             지금 값 기억하기
           </button>
-        </div>
+        </span>
       </div>
-      <div className="grid gap-px bg-line sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-px border-t border-line bg-line">
         {rows.map((row) => {
           const delta = row.a !== null && row.b !== null && row.a > 1e-6 ? ((row.b - row.a) / row.a) * 100 : null;
           return (
-            <div key={row.name} className="bg-surface px-4 py-3">
-              <p className="text-caption font-semibold text-ink-3">{row.name}</p>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="num text-body text-ink-3">{row.a !== null ? row.fmt(row.a) : "—"}</span>
+            <div key={row.name} className="bg-surface px-3 py-3">
+              <p className="flex items-baseline gap-1 text-caption">
+                <span className="font-semibold text-ink-2">{row.name}</span>
+                <span className="text-ink-3">{row.unitName}</span>
+              </p>
+              <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 leading-none">
+                <span className="num text-body text-ink-3">{row.a !== null ? row.fmt(row.a) : "--"}</span>
                 <span className="text-ink-3" aria-hidden>
                   →
                 </span>
-                <span className="num text-title font-semibold text-ink">{row.b !== null ? row.fmt(row.b) : "—"}</span>
-              </div>
-              <p className={`mt-1 text-caption font-semibold ${delta === null ? "text-ink-3" : Math.abs(delta) < 0.5 ? "text-ink-3" : delta > 0 ? "text-primary" : "text-ink-2"}`}>
+                <span className="num text-[26px] font-semibold tracking-tight tabular-nums text-ink">{row.b !== null ? row.fmt(row.b) : "--"}</span>
+              </p>
+              <p className="mt-1.5 text-caption leading-4 text-ink-3">
                 {delta === null ? (before ? "PB1을 누르면 비교됩니다" : "아직 ‘아까’ 값이 없습니다") : Math.abs(delta) < 0.5 ? "그대로입니다" : (
-                  <>
+                  <span className="font-semibold text-ink">
                     {delta > 0 ? "▲" : "▼"} <span className="num">{Math.abs(delta).toFixed(0)}%</span> {delta > 0 ? "늘었습니다" : "줄었습니다"}
-                  </>
+                  </span>
                 )}
               </p>
             </div>
