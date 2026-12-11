@@ -1,0 +1,94 @@
+{
+  "note": "생활 사물 외형 3D 모델의 원본 저장소와 라이선스 기록. 각 항목은 아래 커밋 시점의 공개 파일을 받아 변환한 것이다.",
+  "unit": "mm",
+  "upAxis": "Y",
+  "origin": "바닥 중심 (Y_min = 0)",
+  "models": [
+    {
+      "file": "flashlight.glb",
+      "object": "휴대용 손전등",
+      "nodes": ["Cylinder", "Sphere", "Cylinder.001"],
+      "size": [49.7, 49.7, 140.0],
+      "tris": 4017,
+      "source": {
+        "repo": "Bingus1235/Flashlight-3d",
+        "commit": "0f1a36bed668900b5f7195f4f57d83d8ddafe81a",
+        "file": "flashlight.zip (flashlight.gltf + flashlight.bin)",
+        "url": "https://github.com/Bingus1235/Flashlight-3d",
+        "original": "https://sketchfab.com/3d-models/flashlight-42e1adb5200a47fe9969ec81d95f53f9"
+      },
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/CC0-1.0.txt",
+      "author": "Bingus1235",
+      "edit": "glTF+bin → GLB 패키징, 1 unit = 100 mm 로 환산, 바닥 정렬"
+    },
+    {
+      "file": "deskLamp.glb",
+      "object": "2단 밝기 책상 스탠드",
+      "nodes": ["Base", "Core", "TopCover", "TwistedHull", "TwistedTop", "Button"],
+      "size": [80.0, 200.0, 80.0],
+      "tris": 15590,
+      "source": {
+        "repo": "stanoba/wifi-desk-lamp",
+        "commit": "9d881d4b477c7f42a795f362188f9d8cb5bd1f1a",
+        "file": "3D models/WiFi_Controlled_Desk_Lamp_{Base,Core,Top_Cover,Twisted_Hull,Twisted_Top,Button}.stl",
+        "url": "https://github.com/stanoba/wifi-desk-lamp"
+      },
+      "license": "CC0-1.0",
+      "licenseFile": "licenses/CC0-1.0.txt",
+      "author": "stanoba",
+      "edit": "출력용 파트 6개를 원본 좌표 그대로 합치고 Z-up → Y-up 회전, 바닥 정렬"
+    },
+    {
+      "file": "handFan.glb",
+      "object": "휴대용 미니 선풍기",
+      "nodes": ["BlowerCasing"],
+      "size": [70.5, 129.9, 175.0],
+      "tris": 58984,
+      "source": {
+        "repo": "Frapais/DIY-EDF-Handheld-Blower-Fan",
+        "commit": "3f1ee848efeb958634b0a1e5deca4729b98e4bf1",
+        "file": "3d_models/Blower casing.stl",
+        "url": "https://github.com/Frapais/DIY-EDF-Handheld-Blower-Fan"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-DIY-EDF-Handheld-Blower-Fan.txt",
+      "author": "Konstantinos Paraskevas",
+      "edit": "STL → GLB, Z-up → Y-up 회전, 바닥 정렬 (임펠러·모터는 원본 STEP 어셈블리에만 있음)"
+    },
+    {
+      "file": "doorbell.glb",
+      "object": "초인종 / 부저 버튼",
+      "nodes": ["BackPlate", "FrontCover"],
+      "size": [52.2, 97.2, 26.2],
+      "tris": 32510,
+      "source": {
+        "repo": "PricelessToolkit/ESPBell-MAX",
+        "commit": "aa7c00a1a9c0258da804cb250f2b5969e909dc88",
+        "file": "3D/STL/Basse_Inserts.STL, 3D/STL/Cover.STL",
+        "url": "https://github.com/PricelessToolkit/ESPBell-MAX"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-ESPBell-MAX.txt",
+      "author": "PricelessToolkit",
+      "edit": "케이스 2파트를 원본 좌표 그대로 합치고 Z-up → Y-up 회전, 바닥 정렬"
+    },
+    {
+      "file": "turntable.glb",
+      "object": "미니 회전 디스플레이 (턴테이블 받침)",
+      "nodes": ["PlatterBase"],
+      "size": [200.0, 35.0, 200.0],
+      "tris": 8054,
+      "source": {
+        "repo": "kexibq-official/photogrammetry-turntable",
+        "commit": "605fd67755920a33a75e20816bcf7413f3dd21e5",
+        "file": "hardware/BottomV2.stl",
+        "url": "https://github.com/kexibq-official/photogrammetry-turntable"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-photogrammetry-turntable.txt",
+      "author": "Vasiliy",
+      "edit": "회전판 겸 베이스 1파트만 STL → GLB (다른 한 판은 서보 브래킷·암 등 낱개 부품이라 제외)"
+    }
+  ]
+}
