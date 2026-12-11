@@ -668,3 +668,18 @@ html, body { overflow-x: clip; }
 .dark-closer .rail-head { color: #f4f4f2; }
 .closer-btn { background: transparent; color: #ffffff; border-color: #f4f4f259; }
 .closer-btn:hover:not(:disabled) { background: #f4f4f21a; }
+
+/* ===== 디자인 시스템 styles.css에서 그대로 가져온 것 ===== */
+/* 세그먼트 탭 (.segmented / .seg-btn): 완성품, 분해도, 회로도 보기 전환 */
+.segmented { display: inline-flex; border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); overflow: hidden; background-color: var(--color-surface); }
+.seg-btn { min-height: 36px; padding: 0 12px; border: 0; border-right: 1px solid var(--color-line); background-color: transparent; font-family: var(--font-mono); font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--color-ink-2); transition: background-color 120ms ease, color 120ms ease; }
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { background-color: var(--color-accent-soft); color: var(--color-ink); }
+.seg-btn[aria-pressed="true"] { background-color: var(--color-ink); color: var(--color-accent); }
+
+/* 상단 메뉴 (.header-nav / .nav-link): 번호 + 메뉴 이름, 지금 메뉴와 올린 메뉴는 연한 레몬 상자 */
+.v1-nav-link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--color-ink-2); text-decoration: none; border-radius: var(--radius-sm); transition: background-color 150ms ease, color 150ms ease; }
+.v1-nav-link:hover, .v1-nav-link[aria-current="page"] { background-color: var(--color-accent-soft); color: var(--color-ink); }
+.v1-nav-link .nav-idx { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
+.v1-nav-link[aria-current="page"] .nav-idx { color: var(--color-accent-ink); }
+.v1-nav-link .nav-done { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-ink); }

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SCENARIOS } from "../../design/circuit";
 import type { FIssue, FResult } from "../../design/freeCircuit";
-import { PartIcon, ToneIcon } from "../../design/kit";
+import { PartIcon, ToneIcon, btn } from "../../design/kit";
 import { Gauge } from "../../design/sections";
 import { sfx } from "../../design/sound";
 import Simulator from "../build/Simulator";
@@ -12,6 +12,20 @@ import { Glossed } from "../Glossary";
 import { OBJECTS, objectOf } from "../objects";
 import { progress, useProgress } from "../progress";
 import { SubSection } from "../SubNav";
+import { itemsOf } from "../objects";
+import { ObjectSchematic } from "./ObjectSchematic";
+
+const ObjectExplode3D = dynamic(() => import("./ObjectExplode3D"), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">분해도 불러오는 중…</div>,
+});
+
+const VIEWS = [
+  { id: "whole", label: "완성품" },
+  { id: "explode", label: "분해도" },
+  { id: "circuit", label: "회로도" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
 
 const ObjectStage3D = dynamic(() => import("./ObjectStage3D"), {
   ssr: false,
@@ -49,6 +63,11 @@ export default function SafetyView() {
   const [active, setActive] = useState(false);
   const [caught, setCaught] = useState<Caught | null>(null);
   const lastBurnSource = useRef<string | null>(null);
+  const [view, setView] = useState<View>("whole");
+  const [labels, setLabels] = useState(true);
+  const [focus, setFocus] = useState<string | null>(null);
+  const items = useMemo(() => itemsOf(obj), [obj]);
+  const elecCount = obj.circuit.parts.length;
   const preset = useMemo(() => ({ id: obj.id, name: obj.name, circuit: obj.circuit }), [obj]);
 
   const onState = useCallback(
@@ -75,6 +94,7 @@ export default function SafetyView() {
     progress.setObject(id);
     setCaught(null);
     setActive(false);
+    setFocus(null);
   };
 
   const sc = caught ? SCENARIOS.find((s) => s.id === caught.scenario) : null;
@@ -83,19 +103,74 @@ export default function SafetyView() {
 
   return (
     <>
-      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 하나 고르십시오. 고르면 다음 단계 작업판에 그 사물의 회로가 올라옵니다.">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className="relative h-[380px] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
-            <ObjectStage3D id={obj.id} on={active} />
-            <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active ? "bg-ok text-ink" : "bg-surface/90 text-ink-2"}`}>{prog.object ? `${obj.name} 미리 보기` : "사물을 고르면 여기에 나옵니다"}</span>
+      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 하나 고르십시오. 분해도와 회로도로 어떤 부품과 회로가 필요한지 미리 봅니다. 고르면 다음 단계 작업판에 그 사물의 회로가 올라옵니다.">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="segmented" role="group" aria-label="보기 방식">
+                {VIEWS.map((vw) => (
+                  <button key={vw.id} type="button" className="seg-btn" aria-pressed={view === vw.id} onClick={() => setView(vw.id)}>
+                    {vw.label}
+                  </button>
+                ))}
+              </div>
+              {view === "explode" && (
+                <label className="flex items-center gap-2 text-caption font-semibold text-ink-2">
+                  <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} className="h-4 w-4 accent-ink" />
+                  부품 이름 보기
+                </label>
+              )}
+            </div>
+            <div className="relative h-[clamp(320px,34vw,460px)] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
+              {view === "whole" && <ObjectStage3D id={obj.id} on={active} />}
+              {view === "explode" && <ObjectExplode3D obj={obj} open labels={labels} focus={focus} />}
+              {view === "circuit" && (
+                <div className="blueprint h-full p-4">
+                  <ObjectSchematic circuit={obj.circuit} />
+                </div>
+              )}
+              <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active && view === "whole" ? "bg-ok text-ink" : "bg-surface/90 text-ink-2"}`}>
+                {!prog.object ? "사물을 고르면 여기에 나옵니다" : view === "whole" ? `${obj.name} 완성품` : view === "explode" ? `${obj.name} 분해도` : `${obj.name} 회로도`}
+              </span>
+            </div>
+            <div>
+              <p className="flex items-baseline justify-between gap-3 text-caption font-semibold text-ink-3">
+                <span>부품 살펴보기</span>
+                <span>
+                  <span className="mr-1 inline-block h-2.5 w-2.5 bg-accent ring-1 ring-ink" aria-hidden /> 내가 넣을 전기 부품 {elecCount}가지 · <span className="mx-1 inline-block h-2.5 w-2.5 bg-surface-sunken ring-1 ring-line-strong" aria-hidden />
+                  사물에 원래 있는 부품
+                </span>
+              </p>
+              <ol className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                {items.map((it) => (
+                  <li key={it.key}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFocus(focus === it.key ? null : it.key);
+                        if (view !== "explode") setView("explode");
+                      }}
+                      aria-pressed={focus === it.key}
+                      className={`flex w-full items-center gap-2 rounded-sm border px-2.5 py-2 text-left transition ${focus === it.key ? "border-ink bg-accent-soft" : "border-line bg-surface hover:border-ink-3"}`}
+                    >
+                      <span className={`num shrink-0 rounded-sm px-1.5 text-[12px] font-bold ${it.kind === "elec" ? "bg-accent text-ink ring-1 ring-ink" : "bg-surface-sunken text-ink-2 ring-1 ring-line-strong"}`}>{String(it.no).padStart(2, "0")}</span>
+                      <span className="min-w-0">
+                        <span className="block text-body font-bold">{it.name}</span>
+                        <span className="block text-caption text-ink-3">{it.note}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
           <div className="flex flex-col gap-3">
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {OBJECTS.map((o) => (
                 <li key={o.id}>
                   <button onClick={() => choose(o.id)} aria-pressed={o.id === prog.object} className={`flex h-full w-full flex-col gap-1 rounded-md border-2 px-3 py-3 text-left transition ${o.id === prog.object ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
                     <span className={`text-lead font-bold ${o.id === prog.object ? "text-primary" : "text-ink"}`}>{o.name}</span>
-                    <span className="text-caption text-ink-3">{o.inside.length}가지 부품</span>
+                    <span className="text-caption text-ink-3">전기 부품 {o.circuit.parts.length}가지</span>
                   </button>
                 </li>
               ))}
@@ -103,7 +178,7 @@ export default function SafetyView() {
             <div className="rounded-md border border-line bg-surface p-4">
               <p className="text-title font-bold">{obj.name}</p>
               <p className="mt-1 text-body text-ink-2">{obj.line}</p>
-              <p className="mt-3 text-caption font-semibold text-ink-3">안에 든 부품</p>
+              <p className="mt-3 text-caption font-semibold text-ink-3">필요한 전기 부품</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {obj.inside.map((n) => (
                   <li key={n} className="rounded-sm bg-surface-sunken px-2 py-1 text-caption font-semibold text-ink-2 ring-1 ring-line">
@@ -111,6 +186,14 @@ export default function SafetyView() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className={btn.secondary} onClick={() => setView("explode")}>
+                  분해도 보기
+                </button>
+                <button type="button" className={btn.secondary} onClick={() => setView("circuit")}>
+                  회로도 보기
+                </button>
+              </div>
             </div>
           </div>
         </div>

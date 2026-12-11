@@ -7,7 +7,7 @@ export const BASIC_PARTS = ["battery_9v", "slideSwitch", "resistor", "led", "lam
 export const DIAGRAM_GOAL = 4;
 export const TRYABLE_DANGERS = SCENARIOS.filter((s) => s.setup).map((s) => s.id);
 
-/** 실물 제작 전 점검표. 받침판에 실제 부품을 끼우기 전에 스스로 확인한다. */
+/** 실물 제작 전 점검표. 사물에 실제 부품을 넣기 전에 스스로 확인한다. */
 export const CHECK_ITEMS = [
   { id: "power-off", t: "건전지를 빼고 시작합니다" },
   { id: "polarity", t: "+ 와 − 방향을 확인했습니다" },
@@ -31,7 +31,7 @@ export const STEPS: FlowStep[] = [
   {
     no: 1,
     href: "/parts",
-    label: "부품",
+    label: "부품 학습",
     desc: "생김새, 쓰임, 전기 기호 알기",
     goal: "기본 부품 5가지 살펴보기",
     link: { from: "처음 시작", here: "부품 생김새와 전기 기호를 익힙니다", to: "익힌 부품을 2단계에서 직접 잇습니다" },
@@ -40,7 +40,7 @@ export const STEPS: FlowStep[] = [
   {
     no: 2,
     href: "/build",
-    label: "회로 만들기",
+    label: "회로 연결",
     desc: "직접 놓고 이어서 켜 보기",
     goal: "직접 이은 회로로 불 켜기",
     link: { from: "1단계에서 익힌 부품으로", here: "직접 놓고 이어서 전기가 도는 길을 만듭니다", to: "이은 회로를 3단계에서 회로도로 읽습니다" },
@@ -49,7 +49,7 @@ export const STEPS: FlowStep[] = [
   {
     no: 3,
     href: "/learn",
-    label: "회로도 배우기",
+    label: "회로도 읽기",
     desc: "도면 읽고 동작 보기",
     goal: `회로도 ${DIAGRAM_GOAL}개 끝내기`,
     link: { from: "2단계에서 이어 본 회로를", here: "전기 기호로 된 회로도로 읽고 해석합니다", to: "읽는 법으로 4단계에서 만들 사물 회로를 점검합니다" },
@@ -58,24 +58,24 @@ export const STEPS: FlowStep[] = [
   {
     no: 4,
     href: "/safety",
-    label: "안전 실습",
+    label: "안전 점검",
     desc: "만들 사물 회로 안전 점검",
     goal: "사물을 골라 작업판에서 안전하게 켜 보기",
-    link: { from: "3단계에서 읽은 회로도로", here: "만들 사물 회로를 켜 보며 위험한 곳을 점검합니다", to: "점검한 회로를 5단계에서 받침판에 옮깁니다" },
+    link: { from: "3단계에서 읽은 회로도로", here: "만들 사물 회로를 켜 보며 위험한 곳을 점검합니다", to: "점검한 회로를 5단계에서 사물 안에 넣습니다" },
     count: (p) => ({ done: (p.object ? 1 : 0) + (p.objectRan ? 1 : 0), of: 2 }),
   },
   {
     no: 5,
     href: "/check",
-    label: "실물 제작 전 점검",
-    desc: "끼우기 전 마지막 확인",
-    goal: "결합 순서 보고 점검표 모두 O",
-    link: { from: "4단계에서 점검한 사물 회로를", here: "받침판에 끼우는 순서와 점검표로 마지막 확인합니다", to: "모두 O면 장바구니로 부품을 준비합니다" },
+    label: "제작 준비",
+    desc: "사물 열고 부품 넣기, 마지막 확인",
+    goal: "사물에 부품 넣고 점검표 모두 O",
+    link: { from: "4단계에서 점검한 사물 회로를", here: "사물을 열어 회로 부품을 넣고 점검표로 마지막 확인합니다", to: "모두 O면 장바구니로 부품을 준비합니다" },
     count: (p) => ({ done: (p.assembly ? 1 : 0) + CHECK_ITEMS.filter((c) => p.checks.includes(c.id)).length, of: CHECK_ITEMS.length + 1 }),
   },
 ];
 
-export const EXTRA = { href: "/exam", label: "전기기능사", desc: "실기 회로 돌려 보기" };
+export const EXTRA = { href: "/exam", label: "전기기능사 실기", desc: "실기 회로 돌려 보기" };
 
 export const isDone = (s: FlowStep, p: Progress) => {
   const c = s.count(p);

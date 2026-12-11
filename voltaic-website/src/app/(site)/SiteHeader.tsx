@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SoundToggle } from "../design/kit";
 import { BrandLogo } from "./BrandLogo";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { EXTRA, STEPS, isDone } from "./flow";
 import { useProgress } from "./progress";
 
@@ -31,27 +31,19 @@ export function SiteHeader() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Volume. 1 처음 화면">
           <BrandLogo />
         </Link>
-        <nav aria-label="주요 메뉴" className="v1-header-nav flex h-full min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none]">
-          {STEPS.map((st, i) => {
-            const state = active(st.href) ? "active" : isDone(st, p) ? "done" : "open";
-            return (
-              <Fragment key={st.href}>
-                {i > 0 && <span className="v1-htrace" data-state={isDone(STEPS[i - 1], p) ? "done" : active(STEPS[i - 1].href) ? "active" : "open"} aria-hidden />}
-                <Link href={st.href} className="v1-hstep" data-state={state} aria-current={state === "active" ? "page" : undefined}>
-                  <span className="v1-step-circle">{String(st.no).padStart(2, "0")}</span>
-                  <span className="flex flex-col">
-                    <span className="v1-step-title whitespace-nowrap">{st.label}</span>
-                  </span>
-                </Link>
-              </Fragment>
-            );
-          })}
-          <span className="mx-4 h-8 w-px shrink-0 bg-line" aria-hidden />
-          <Link href={EXTRA.href} className="v1-hstep" data-state={active(EXTRA.href) ? "active" : "open"} aria-current={active(EXTRA.href) ? "page" : undefined}>
-            <span className="v1-badge">심화</span>
-            <span className="flex flex-col">
-              <span className="v1-step-title whitespace-nowrap">{EXTRA.label}</span>
-            </span>
+        {/* 디자인 시스템 상단 메뉴(.header-nav / .nav-link): 번호 + 오늘 학습할 카테고리, 지금 메뉴는 연한 레몬 상자 */}
+        <nav aria-label="학습 카테고리" className="v1-header-nav flex h-full min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+          {STEPS.map((st) => (
+            <Link key={st.href} href={st.href} className="v1-nav-link" aria-current={active(st.href) ? "page" : undefined} title={st.desc}>
+              <span className="nav-idx">{String(st.no).padStart(2, "0")}</span>
+              {st.label}
+              {isDone(st, p) && <span className="nav-done" aria-label="끝냄" />}
+            </Link>
+          ))}
+          <span className="mx-2 h-6 w-px shrink-0 bg-line" aria-hidden />
+          <Link href={EXTRA.href} className="v1-nav-link" aria-current={active(EXTRA.href) ? "page" : undefined} title={EXTRA.desc}>
+            <span className="nav-idx">심화</span>
+            {EXTRA.label}
           </Link>
         </nav>
         <span className="flex-1 v1-drawer-btn" aria-hidden />

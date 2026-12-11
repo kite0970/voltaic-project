@@ -31,12 +31,24 @@ const FLASHLIGHT: FCircuit = {
   ],
 };
 
+const BATTERY_LINE: Record<number, { id: string; spec: string; price: number; q: string }> = {
+  1.5: { id: "battery_1_5v", spec: "AA 건전지 1개", price: 800, q: "AA 건전지" },
+  3: { id: "battery_3v", spec: "AA 건전지 2개 + 2구 홀더", price: 2000, q: "AA 건전지 2구 홀더" },
+  6: { id: "battery_6v", spec: "AA 건전지 4개 + 4구 홀더", price: 3500, q: "AA 건전지 4구 홀더" },
+  9: { id: "battery_9v", spec: "네모난 건전지 + 스냅 단자", price: 1500, q: "9V 건전지" },
+};
+
 const ohm = (n: number) => (n >= 1000 ? `${n / 1000}kΩ` : `${n}Ω`);
 
 function linesOf(c: FCircuit): Line[] {
   const count = (t: string) => c.parts.filter((p) => p.type === t).length;
   const out: Line[] = [];
-  if (count("battery")) out.push({ key: "bt", id: "battery_9v", name: "건전지 9V", spec: "네모난 건전지", need: count("battery"), price: 1500, q: "9V 건전지" });
+  const volts = [...new Set(c.parts.filter((p) => p.type === "battery").map((p) => p.volts ?? 9))].sort((a, b) => a - b);
+  for (const vv of volts) {
+    const n = c.parts.filter((p) => p.type === "battery" && (p.volts ?? 9) === vv).length;
+    const b = BATTERY_LINE[vv] ?? BATTERY_LINE[9];
+    out.push({ key: `bt${vv}`, id: b.id, name: `건전지 ${vv}V`, spec: b.spec, need: n, price: b.price, q: b.q });
+  }
   if (count("switch")) out.push({ key: "sw", id: "slideSwitch", name: "밀기 스위치", spec: "SS12D00, 밀어서 켜고 끄는 것", need: count("switch"), price: 300, q: "슬라이드 스위치 SS12D00" });
   const ohms = [...new Set(c.parts.filter((p) => p.type === "resistor").map((p) => p.ohms ?? 470))].sort((a, b) => a - b);
   for (const o of ohms)
@@ -88,10 +100,10 @@ export function Cart({ circuit, title }: { circuit?: FCircuit; title?: string } 
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <div>
         <p className={`mb-3 rounded-sm border-l-4 px-3 py-2 text-body ${mine ? "border-ok bg-ok-soft text-ok-ink" : "border-primary bg-primary-soft text-primary"}`}>
-          {title ? `${title}에 쓴 부품을 그대로 담았습니다. 수량을 고르고 쇼핑몰에서 찾습니다.` : mine === null ? "회로를 확인하는 중…" : mine ? "회로 만들기에서 만든 회로의 부품을 담았습니다. 회로를 고치면 여기도 바뀝니다." : "아직 만든 회로가 없어서 손전등(LED) 회로 준비물을 보여 줍니다."}{" "}
+          {title ? `${title}에 쓴 부품을 그대로 담았습니다. 수량을 고르고 쇼핑몰에서 찾습니다.` : mine === null ? "회로를 확인하는 중…" : mine ? "회로 연결에서 만든 회로의 부품을 담았습니다. 회로를 고치면 여기도 바뀝니다." : "아직 만든 회로가 없어서 손전등(LED) 회로 준비물을 보여 줍니다."}{" "}
           {!title && (
             <Link href="/build" className="font-semibold underline-offset-2 hover:underline">
-              회로 만들기로 →
+              회로 연결로 →
             </Link>
           )}
         </p>

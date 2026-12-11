@@ -166,9 +166,13 @@ export function StatusStrip({ tone, title, hint, action, pulse, onCause, causeOn
   );
 }
 
-export const btnBase = "inline-flex h-10 items-center justify-center gap-2 rounded-sm px-4 text-body font-semibold transition active:translate-y-px disabled:pointer-events-none";
+/* 디자인 시스템 .btn: 높이 44px, 14px 굵게. 작은 버튼(.btn-sm)은 36px. */
+export const btnBase = "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-body font-bold transition active:translate-y-px disabled:pointer-events-none";
+const primaryLook = "border-[1.5px] border-ink bg-accent text-ink shadow-[2px_2px_0_#111110] hover:bg-accent-hover active:shadow-none";
 export const btn = {
-  primary: `${btnBase} border-[1.5px] border-ink bg-accent text-ink shadow-[2px_2px_0_#111110] hover:bg-accent-hover active:shadow-none`,
+  primary: `${btnBase} ${primaryLook}`,
+  /** 학습 시작, 들어가기처럼 화면의 첫 행동 하나에만 쓰는 큰 버튼 (56px, 디자인 시스템 버튼에 크기만 더함) */
+  start: `inline-flex min-h-14 items-center justify-center gap-2.5 rounded-sm px-7 text-[17px] font-bold transition active:translate-y-px ${primaryLook}`,
   secondary: `${btnBase} border-[1.5px] border-ink bg-surface text-ink hover:bg-surface-sunken`,
   ghost: `${btnBase} text-ink-2 hover:bg-primary-soft hover:text-primary`,
   danger: `${btnBase} border border-danger bg-surface text-danger-ink hover:bg-danger-soft`,

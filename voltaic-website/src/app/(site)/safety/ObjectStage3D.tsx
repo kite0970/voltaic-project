@@ -52,8 +52,10 @@ function DoorLock({ on }: { on: boolean }) {
   return <primitive object={root} />;
 }
 
+type Kind = "flashlight" | "pulllamp" | "fan" | "telegraph" | "desklamp" | "doorbell" | "handfan" | "turntable";
+
 /** Poly Haven 모델 (CC0): 회로가 동작하면 날개가 돌고, 렌즈·전구가 빛나고, 전건이 눌린다 */
-function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: "flashlight" | "pulllamp" | "fan" | "telegraph" }) {
+function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: Kind }) {
   const { scene } = useGLTF(url);
   const root = useMemo(() => scene.clone(true), [scene]);
   const blades = useMemo(() => root.getObjectByName("ceiling_fan_blades"), [root]);
@@ -72,20 +74,44 @@ function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: "flashl
     });
     return list;
   }, [root, kind]);
+  const shade = useMemo(() => {
+    const list: THREE.MeshStandardMaterial[] = [];
+    if (kind !== "desklamp") return list;
+    root.getObjectByName("TwistedHull")?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const c = (m.material as THREE.MeshStandardMaterial).clone();
+      m.material = c;
+      list.push(c);
+    });
+    return list;
+  }, [root, kind]);
   const box = useMemo(() => new THREE.Box3().setFromObject(root), [root]);
   const speed = useRef(0);
+  const clock = useRef(0);
   const keyRot = useRef(key?.rotation.x ?? 0);
   useFrame((_, dt) => {
     speed.current += ((on ? 9 : 0) - speed.current) * Math.min(1, dt * 1.5);
     if (blades) blades.rotation.y += speed.current * dt;
     if (key) key.rotation.x = keyRot.current + (on ? 0.12 : 0);
+    clock.current += dt;
+    // 3d-only 생활 사물: 회전판은 돌고, 초인종·손풍기는 떤다
+    if (kind === "turntable") root.rotation.y += speed.current * 0.12 * dt;
+    if (kind === "doorbell" || kind === "handfan") {
+      const a = on ? (kind === "doorbell" ? 0.6 : 0.25) : 0;
+      root.position.x = Math.sin(clock.current * 70) * a;
+    }
   });
   useEffect(() => {
     for (const g of glass) {
       g.emissive = new THREE.Color(on ? "#fff1b8" : "#000");
       g.emissiveIntensity = on ? 3 : 0;
     }
-  }, [on, glass]);
+    for (const g of shade) {
+      g.emissive = new THREE.Color(on ? "#fff1b8" : "#000");
+      g.emissiveIntensity = on ? 1.6 : 0;
+    }
+  }, [on, glass, shade]);
   const c = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   return (
@@ -97,7 +123,7 @@ function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: "flashl
           <meshStandardMaterial color={on ? "#fff6d0" : "#e8ecf1"} emissive={on ? "#ffd75e" : "#000"} emissiveIntensity={on ? 2.6 : 0} transparent opacity={0.92} />
         </mesh>
       )}
-      {on && (kind === "pulllamp" || kind === "flashlight") && <pointLight position={[c.x, c.y, c.z + size.z]} intensity={4} distance={size.length() * 4} color="#ffe680" />}
+      {on && (kind === "pulllamp" || kind === "flashlight" || kind === "desklamp") && <pointLight position={[c.x, c.y, c.z + size.z]} intensity={4} distance={size.length() * 4} color="#ffe680" />}
       {on && kind === "telegraph" && (
         <mesh position={[box.max.x - size.x * 0.1, box.max.y, c.z]}>
           <sphereGeometry args={[size.x * 0.03, 16, 12]} />
@@ -108,11 +134,16 @@ function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: "flashl
   );
 }
 
-const MODEL: Record<string, { url: string; kind: "flashlight" | "pulllamp" | "fan" | "telegraph" }> = {
+const MODEL: Record<string, { url: string; kind: Kind }> = {
   flashlight: { url: "/models/objects/portable_searchlight/portable_searchlight.gltf", kind: "flashlight" },
   pulllamp: { url: "/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf", kind: "pulllamp" },
   fan: { url: "/models/objects/ceiling_fan/ceiling_fan.gltf", kind: "fan" },
   telegraph: { url: "/models/objects/vintage_radio_transceiver/vintage_radio_transceiver.gltf", kind: "telegraph" },
+  // 3d-only 브랜치 생활 사물 (출처: public/models_everyday/CREDITS.md)
+  desklamp: { url: "/models_everyday/deskLamp.glb", kind: "desklamp" },
+  doorbell: { url: "/models_everyday/doorbell.glb", kind: "doorbell" },
+  handfan: { url: "/models_everyday/handFan.glb", kind: "handfan" },
+  turntable: { url: "/models_everyday/turntable.glb", kind: "turntable" },
 };
 
 export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {

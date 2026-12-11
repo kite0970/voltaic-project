@@ -11,7 +11,7 @@ export type Progress = {
   builds: number; // 회로 만들기에서 불을 켠 횟수
   diagrams: string[]; // 다 해 본 회로도 id
   dangers: string[]; // 해 본 위험 실수 id
-  assembly: boolean; // 받침판 결합 순서를 끝까지 봤는지
+  assembly: boolean; // 5단계에서 사물을 열어 회로 부품을 다 넣고 닫았는지
   checks: string[]; // 실물 제작 전 점검표에서 O로 고른 것
   answers: Record<string, "o" | "x">; // 점검표 O·X
   mistakes: { code: string; title: string; why: string; n: number; at: number }[]; // 실수 노트

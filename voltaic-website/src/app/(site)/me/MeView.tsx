@@ -73,9 +73,9 @@ export default function MeView() {
             ))}
           </ul>
         </Box>
-        <Box title="회로 만들기" count={`${p.builds}번 켬`} href="/build" empty={!p.builds}>
+        <Box title="회로 연결" count={`${p.builds}번 켬`} href="/build" empty={!p.builds}>
           <p className="text-body text-ink-2">
-            직접 이은 회로로 불을 <b className="num text-ink">{p.builds}</b>번 켰습니다. 만든 회로는 이 브라우저에 저장돼 있어서 회로 만들기에 다시 가면 이어서 할 수 있습니다.
+            직접 이은 회로로 불을 <b className="num text-ink">{p.builds}</b>번 켰습니다. 만든 회로는 이 브라우저에 저장돼 있어서 회로 연결에 다시 가면 이어서 할 수 있습니다.
           </p>
         </Box>
         <Box title="끝낸 회로도" count={`${p.diagrams.length}/${DIAGRAMS.length}`} href="/learn" empty={!p.diagrams.length}>
@@ -130,7 +130,7 @@ export default function MeView() {
           <p className="px-4 py-6 text-body text-ink-3">
             아직 기록이 없습니다.{" "}
             <Link href="/safety#board" className="font-semibold text-primary hover:underline">
-              안전 실습 작업판
+              안전 점검 작업판
             </Link>
             에서 점검하다 위험한 연결이 생기면 여기에 모입니다.
           </p>
@@ -138,9 +138,9 @@ export default function MeView() {
       </section>
 
       <div className="rounded-md border border-line bg-surface px-4 py-3">
-        <p className="text-body font-semibold">실물 제작 전 점검</p>
+        <p className="text-body font-semibold">제작 준비</p>
         <p className="mt-1 text-body text-ink-2">
-          받침판 순서 {p.assembly ? "봤음" : "아직"} / 점검표 <span className="num">{CHECK_ITEMS.filter((c) => p.checks.includes(c.id)).length}/{CHECK_ITEMS.length}</span>
+          사물에 부품 넣기 {p.assembly ? "끝냄" : "아직"} / 점검표 <span className="num">{CHECK_ITEMS.filter((c) => p.checks.includes(c.id)).length}/{CHECK_ITEMS.length}</span>
         </p>
       </div>
 

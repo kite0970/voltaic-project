@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { wirePoints, termPos, type FCircuit } from "../../design/freeCircuit";
 import { PartIcon, PartImg, btn, imgOf, v } from "../../design/kit";
-import { PrintBuild } from "../../design/sections";
 import { sfx } from "../../design/sound";
 import { CHECK_ITEMS } from "../flow";
 import { objectOf } from "../objects";
 import { Cart } from "../parts/Cart";
 import { progress, useProgress } from "../progress";
 import { SubSection } from "../SubNav";
+import { ObjectOpen } from "./ObjectOpen";
 
 /** 실물 배선도: 고른 사물의 회로를 실제 부품 그림과 직각 전선으로. 인쇄해서 옆에 두고 만든다. */
 function WiringSheet({ circuit }: { circuit: FCircuit }) {
@@ -60,18 +60,11 @@ export default function CheckView() {
 
   return (
     <>
-      <SubSection
-        id="follow"
-        no={1}
-        title="예제 따라 끼우기"
-        note="3D 프린터로 뽑은 PLA 받침판에 부품을 끼우는 순서입니다. 한 단계씩 넘기며 어디에 무엇을 끼우는지 보고, 마지막 단계에서 잘못 끼웠을 때 받침판에서 무슨 일이 생기는지 확인합니다."
-      >
-        <div className="-mt-6">
-          <PrintBuild real onDone={done} finalHint="실수를 넣어 보고 위험한지 확인합니다. 통과하면 실제로 끼워도 좋습니다." />
-        </div>
+      <SubSection id="follow" no={1} title={`${obj.name} 열고 부품 넣기`} note="사물을 눕혀 결합 나사를 돌려 빼고 덮개를 엽니다. 회로와 상관없는 부품은 이미 제자리에 있습니다. 빈 칸에 내가 만든 회로 부품을 넣고 다시 닫습니다.">
+        <ObjectOpen obj={obj} onDone={done} />
       </SubSection>
 
-      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 실습에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았습니다. 배선도는 인쇄해서 옆에 두고 만듭니다.">
+      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 점검에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았습니다. 배선도는 인쇄해서 옆에 두고 만듭니다.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -100,7 +93,7 @@ export default function CheckView() {
             <li className="text-caption text-ink-3">
               다른 사물로 바꾸려면{" "}
               <Link href="/safety#object" className="font-semibold text-primary hover:underline">
-                안전 실습에서 사물 고르기
+                안전 점검에서 사물 고르기
               </Link>
             </li>
           </ul>

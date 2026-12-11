@@ -176,7 +176,7 @@ export default function LearnView() {
               </button>
             ) : (
               <Link href="/safety" className={btn.primary}>
-                4단계 안전 실습으로 →
+                4단계 안전 점검으로 →
               </Link>
             )}
           </div>

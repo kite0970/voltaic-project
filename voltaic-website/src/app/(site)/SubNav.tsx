@@ -19,7 +19,7 @@ export type Tab = { id: string; label: string; need?: Need };
 const NEED_TEXT: Record<Need, string> = {
   object: "사물을 먼저 고르십시오",
   objectRan: "작업판에서 한 번 켜 보십시오",
-  assembly: "예제를 끝까지 따라 하십시오",
+  assembly: "사물을 열어 회로 부품을 다 넣고 닫으십시오",
   allO: "점검표를 모두 O로 채우십시오",
 };
 

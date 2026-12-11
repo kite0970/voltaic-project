@@ -27,7 +27,7 @@ const DOES: Record<number, string[]> = {
   2: ["부품을 판 위에 놓고 단자끼리 전선으로 잇습니다", "PB1을 누르면 실제로 계산한 전류가 흐릅니다", "틀리면 왜 안 되는지, 어떻게 고치는지 바로 알려 줍니다"],
   3: ["부품 대신 기호로 그린 회로도를 읽습니다", "스위치를 누르면 접점이 닫히고 전류 점이 흐릅니다", "직렬, 병렬, 누름 버튼까지 하나씩 해 봅니다"],
   4: ["손전등, 도어락, 선풍기처럼 만들 사물을 먼저 고릅니다", "그 사물의 회로를 작업판에서 켜 보며 점검합니다", "위험한 연결이 생기면 원인과 위험도를 바로 알려 줍니다"],
-  5: ["PLA 받침판에 부품을 끼우는 순서를 3D로 봅니다", "고른 사물의 실물 배선도를 보고 인쇄합니다", "점검표를 모두 O로 채우면 장바구니가 열립니다"],
+  5: ["고른 사물의 나사를 풀어 열고 회로 부품을 넣습니다", "고른 사물의 실물 배선도를 보고 인쇄합니다", "점검표를 모두 O로 채우면 장바구니가 열립니다"],
 };
 
 function Bar({ done, of }: { done: number; of: number }) {
@@ -158,7 +158,7 @@ function CheckPreview({ p }: { p: Progress }) {
     <ul className="divide-y divide-line rounded-sm border border-line bg-surface">
       <li className="flex items-center gap-2.5 px-3 py-2.5 text-body">
         <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${p.assembly ? "bg-ok text-ink" : "ring-1 ring-line-strong"}`}>{p.assembly ? "✓" : ""}</span>
-        받침판에 끼우는 순서를 끝까지 보기
+        사물을 열어 회로 부품 넣기
       </li>
       {CHECK_ITEMS.slice(0, 4).map((c) => {
         const ok = p.answers[c.id] === "o";
@@ -327,17 +327,17 @@ export default function Home() {
             </p>
             <div className="mt-(--gap-body-action) flex flex-wrap gap-3">
               {next ? (
-                <Link href={next.href} className={btn.primary}>
-                  <span className="h-2 w-2 rounded-full border-[1.5px] border-ink" />
+                <Link href={next.href} className={btn.start}>
+                  <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-ink" />
                   {p.parts.length || p.builds || p.diagrams.length ? `${next.no}단계 ${next.label} 이어서 하기` : "1단계 부품부터 시작하기"}
                 </Link>
               ) : (
-                <Link href="/me" className={btn.primary}>
+                <Link href="/me" className={btn.start}>
                   내 기록 보기
                 </Link>
               )}
-              <Link href="/build" className={btn.secondary}>
-                회로 만들기 바로 가기
+              <Link href="/build" className={`${btn.secondary} min-h-14 px-6 text-[16px]`}>
+                회로 연결 바로 가기
               </Link>
             </div>
             <dl className="mt-(--group-block) grid grid-cols-3 border border-line bg-surface">
@@ -413,7 +413,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <Link href={s.href} className={cur ? btn.primary : btn.secondary}>
+                  <Link href={s.href} className={cur ? btn.start : btn.secondary}>
                     {done ? "다시 하러 가기" : cur ? "지금 하러 가기" : `${s.no}단계 하러 가기`} →
                   </Link>
                   {STEPS[i + 1] && (
@@ -437,7 +437,7 @@ export default function Home() {
           <Link href={EXTRA.href} className="group flex items-center justify-between gap-4 rounded-md border border-line bg-surface px-5 py-4 transition hover:border-primary-hover">
             <div>
               <p className="text-caption font-semibold text-ink-3">5단계를 다 마쳤다면</p>
-              <p className="text-lead font-bold group-hover:text-primary">{EXTRA.label} 실기 회로</p>
+              <p className="text-lead font-bold group-hover:text-primary">{EXTRA.label} 회로</p>
               <p className="text-body text-ink-2">시험판을 조작하면 시퀀스 회로도 위로 전류가 흐르고 접점이 붙습니다.</p>
             </div>
             <span className="text-primary">→</span>
