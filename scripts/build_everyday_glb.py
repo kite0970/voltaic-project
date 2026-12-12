@@ -151,10 +151,10 @@ def build_hand_fan() -> trimesh.Scene:
     parts = {}
 
     # 손잡이 (Y 0~104) — 둥근 사각 기둥
-    parts["Handle"] = paint(at(plate(36, 104, 25, 16, z0=-12.5), y=52), body)
+    parts["Handle"] = paint(at(plate(36, 96, 25, 15, z0=-12.5), y=48), body)
 
     # 손잡이에서 머리로 이어지는 목
-    parts["Neck"] = paint(at(plate(34, 46, 23, 14, z0=-11.5), y=117), body)
+    parts["Neck"] = paint(at(plate(36, 56, 25.0, 15, z0=-12.5), y=112), body)
 
     head_y = 162.0
     head_depth = 24.0
@@ -190,8 +190,8 @@ def build_hand_fan() -> trimesh.Scene:
     parts["MotorDrum"] = paint(at(cyl(13.5, 9.0, z0=-9.0, sections=96), y=head_y), accent)
 
     # 손잡이 앞면 슬라이드 스위치
-    parts["Switch"] = paint(at(plate(14, 22, 2.6, 4.0, z0=12.0), y=84), switch_m)
-    parts["SwitchKnob"] = paint(at(plate(10, 8, 2.4, 2.5, z0=14.2), y=79), accent)
+    parts["Switch"] = paint(at(plate(14, 22, 2.6, 4.0, z0=12.0), y=74), switch_m)
+    parts["SwitchKnob"] = paint(at(plate(10, 8, 2.4, 2.5, z0=14.2), y=69), accent)
 
     # 손잡이 아래 배터리 캡
     parts["BatteryCap"] = paint(at(plate(28, 20, 1.6, 5.0, z0=-12.5 - 1.2), y=16), accent)
