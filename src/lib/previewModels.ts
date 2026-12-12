@@ -1,4 +1,4 @@
-export type PreviewModelGroup = "parts" | "doorlock" | "vrProps" | "printables";
+export type PreviewModelGroup = "parts" | "doorlock" | "vrProps" | "printables" | "everyday";
 
 export interface PreviewModelItem {
   id: string;
@@ -18,6 +18,7 @@ export const PREVIEW_MODEL_GROUPS: { id: "all" | PreviewModelGroup; label: strin
   { id: "doorlock", label: "삼성 도어락" },
   { id: "vrProps", label: "VR 오브젝트" },
   { id: "printables", label: "3D 프린팅 모듈" },
+  { id: "everyday", label: "생활 사물" },
 ];
 
 export const PREVIEW_MODELS: PreviewModelItem[] = [
@@ -875,6 +876,32 @@ export const PREVIEW_MODELS: PreviewModelItem[] = [
     kb: 132.8,
     tris: 7390,
     dims: [153.94, 159.0, 103.5],
+    unit: "mm",
+  },
+
+  // ── 생활 사물 외형 (2종) ───────────────────────────────────────────
+  // public/models_everyday/ 의 GLB. 손전등은 CC0 외부 모델을 mm로 환산한 것이고,
+  // 손풍기는 scripts/build_everyday_glb.py로 직접 모델링한 완성품 형태입니다.
+  {
+    id: "flashlight",
+    name: "휴대용 손전등",
+    file: "flashlight.glb",
+    url: "/models_everyday/flashlight.glb",
+    group: "everyday",
+    kb: 140.1,
+    tris: 4017,
+    dims: [49.7, 49.7, 140.0],
+    unit: "mm",
+  },
+  {
+    id: "handFan",
+    name: "휴대용 미니 선풍기 (손풍기)",
+    file: "handFan.glb",
+    url: "/models_everyday/handFan.glb",
+    group: "everyday",
+    kb: 427.9,
+    tris: 7730,
+    dims: [82.0, 203.0, 32.4],
     unit: "mm",
   },
 ];
