@@ -1,0 +1,109 @@
+{
+  "note": "회로를 넣어 실제로 출력하는 3D 프린팅 모듈의 원본 저장소·라이선스 기록. 각 항목은 아래 커밋 시점의 공개 파일을 이름만 바꿔 그대로 받은 것이다(메시 수정 없음).",
+  "unit": "mm",
+  "models": [
+    {
+      "module": "모스키 (수동 키)",
+      "files": [
+        { "file": "morse-key/morse-key.stl", "original": "MorseKey.stl", "size": [60.5, 62.5, 21.0], "tris": 8870, "format": "STL (ASCII)" },
+        { "file": "morse-key/morse-key-arm.stl", "original": "MorseKeyArm.stl", "size": [30.0, 62.5, 9.3], "tris": 6346, "format": "STL (ASCII)" },
+        { "file": "morse-key/morse-key-base.stl", "original": "MorseKeyBase.stl", "size": [25.0, 60.0, 21.0], "tris": 2524, "format": "STL (ASCII)" }
+      ],
+      "circuit": "접점 스위치 하나. 키를 누르면 팔이 베이스의 접점에 닿아 회로가 닫히고, 이 두 선을 ESP32/Arduino의 키 입력 핀과 GND에 물리면 된다. 원본 저장소는 USB 키어 어댑터와 함께 쓰는 것을 전제로 한다.",
+      "source": {
+        "repo": "tskauli/MorseKey",
+        "commit": "721e9fd8018f562b12efbe9203aab050a5a80e4c",
+        "url": "https://github.com/tskauli/MorseKey"
+      },
+      "license": "GPL-3.0",
+      "licenseFile": "licenses/MorseKey-GPL-3.0.txt",
+      "author": "Torbjørn Skauli (LA4ZCA)",
+      "edit": "파일명만 변경"
+    },
+    {
+      "module": "USB-C 보조배터리 (셀 홀더 + 케이스)",
+      "files": [
+        { "file": "usb-powerbank/cell-holder-31mm.3mf", "original": "3D-Models/USB Board Type 1/30mm_cell/STL/Mk4 PCB 1 N&B 31mm Cell Holder.3mf", "size": [83.6, 31.0, 139.1], "tris": 500226, "format": "3MF" },
+        { "file": "usb-powerbank/enclosure-base.3mf", "original": "3D-Models/USB Board Type 1/30mm_cell/STL/Mk4 PCB 1 N&B 31mm Base Protector.3mf", "size": [91.6, 27.0, 165.9], "tris": 16614, "format": "3MF" },
+        { "file": "usb-powerbank/enclosure-top.3mf", "original": "3D-Models/USB Board Type 1/30mm_cell/STL/Mk4 PCB 1 N&B 31mm Top Protector .3mf", "size": [91.6, 33.4, 165.9], "tris": 14666, "format": "3MF" }
+      ],
+      "circuit": "폐기 일회용 베이프에서 회수한 리튬이온 셀 35개를 5S7P(5직렬 7병렬)로 묶은 팩. 원본의 밸런스 충전·보호 PCB와 100W USB-C PD 보드(Type 1)를 셀 홀더에 얹고 상·하부 케이스로 덮는다.",
+      "source": {
+        "repo": "chrisdoelcreates/vape-power-bank",
+        "commit": "10010d08d2c2f12f08161c0c5235be1e752c7d2f",
+        "url": "https://github.com/chrisdoelcreates/vape-power-bank"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-vape-power-bank.txt",
+      "author": "chrisdoelcreates",
+      "edit": "파일명만 변경. 원본에는 USB 보드 Type 1/2 × 30/35/40mm 셀 조합이 있고, 영상에서 쓴 Type 1 · 30mm 셀 세트만 가져옴"
+    },
+    {
+      "module": "전자종이 온습도 기록계 (Weathergotchi)",
+      "files": [
+        { "file": "epaper-climate-logger/case-front.3mf", "original": "CAD/V2/export/case_front.3mf", "size": [52.9, 34.6, 5.7], "tris": 3764, "format": "3MF" },
+        { "file": "epaper-climate-logger/case-back.3mf", "original": "CAD/V2/export/case_back.3mf", "size": [47.6, 34.6, 11.0], "tris": 5096, "format": "3MF" }
+      ],
+      "circuit": "ESP32-S3 + SHT45 온습도 센서 + EEPROM 로깅 + 1.54인치 e-paper + BQ24075 Li-Po 충전 + LTC2954 전원 버튼. 400mAh 단셀 Li-Po로 2주 이상 돌아가는 구성이다.",
+      "source": {
+        "repo": "Michael-Manning/E-Paper-Climate-Logger",
+        "commit": "3046d2938b167fea03018f6b81c5fc06e7aa321c",
+        "url": "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-e-paper-climate-logger.txt",
+      "author": "Michael Manning",
+      "edit": "파일명만 변경. V2(FreeCAD) 케이스 앞·뒤 판을 사용"
+    },
+    {
+      "module": "카운트다운 타이머 (스냅핏 케이스)",
+      "files": [
+        { "file": "countdown-timer/countdown-timer-case.3mf", "original": "case/Countdown Timer V1 - Case.3mf", "size": [86.0, 50.0, 28.5], "tris": 53758, "format": "3MF" }
+      ],
+      "circuit": "ESP32-WROOM-32 + LCD1602(16×2) + TP4056 USB-C 충전 모듈 + 1000mAh Li-Po(403450) + 택트 스위치 6개 + 배터리 전압 분배(10kΩ 2개). 케이스 앞면에 LCD 베젤과 조작 버튼 4개, 뒷면에 BOOT·RESET과 통풍 구멍이 있다.",
+      "source": {
+        "repo": "Work-KewalShah/Countdown-Timer-V1",
+        "commit": "cabdcd0023af39e9e754b78c73321a2ec36f14fd",
+        "url": "https://github.com/Work-KewalShah/Countdown-Timer-V1"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-countdown-timer.txt",
+      "author": "Kewal Shah",
+      "edit": "파일명만 변경"
+    },
+    {
+      "module": "우편함 센서 (LoRa)",
+      "files": [
+        { "file": "mailbox-sensor/front-cover-868-915.stl", "original": "3D/STL/MailBoxGuard_Full_Size_Front_868_915.STL", "size": [21.9, 16.9, 92.1], "tris": 19198, "format": "STL (binary)" },
+        { "file": "mailbox-sensor/back-plate.stl", "original": "3D/STL/MailBoxGuard_Full_Size_Back_433_868_915.STL", "size": [21.9, 21.0, 64.9], "tris": 8050, "format": "STL (binary)" }
+      ],
+      "circuit": "ATtiny1616 + LoRa 868/915MHz 모듈 + PIR(AM312) + 리드 스위치 + 14500 Li-Ion 배터리 홀더 + USB-C 충전. 우편함 문이 열리면 리드 스위치가 붙어 신호를 보내는 구조다.",
+      "source": {
+        "repo": "PricelessToolkit/MailBoxGuard",
+        "commit": "1b4a8fd4cdd922f937daa3e981c9a9652772cc34",
+        "url": "https://github.com/PricelessToolkit/MailBoxGuard"
+      },
+      "license": "BSD-3-Clause",
+      "licenseFile": "licenses/BSD-3-Clause-MailBoxGuard.txt",
+      "author": "PricelessToolkit",
+      "edit": "파일명만 변경. 원본에는 433/868/915 전면 커버와 자석·월마운트 변형이 있으며, 868/915 전면 + 공통 후면판만 가져옴"
+    },
+    {
+      "module": "점유 표시등 (Busy Light)",
+      "files": [
+        { "file": "busy-light/door-hook-enclosure.3mf", "original": "3d-print/busylight-door-hook.3mf", "size": [78.0, 103.5, 159.0], "tris": 2198, "format": "3MF" },
+        { "file": "busy-light/diffusers.3mf", "original": "3d-print/busylight-diffusers.3mf", "size": [40.0, 54.0, 50.0], "tris": 5192, "format": "3MF" }
+      ],
+      "circuit": "ESP32 개발보드 + WS2812B 12구 링(문 밖) + WS2812B 8구 스틱(문 안) + 인라인 스위치가 달린 USB 케이블 + 보조배터리. 링의 DO를 문 안쪽 스틱의 DI로 넘겨 두 번째 표시등이 신호를 확인해 주는 연결이다.",
+      "source": {
+        "repo": "Vixen-Labs/busylight-hardware",
+        "commit": "9efa1b03ee29bfab87c113fea378c49ccab3c641",
+        "url": "https://github.com/Vixen-Labs/busylight-hardware"
+      },
+      "license": "MIT",
+      "licenseFile": "licenses/MIT-busylight.txt",
+      "author": "Mark Boszko",
+      "edit": "파일명만 변경"
+    }
+  ]
+}
