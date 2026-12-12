@@ -18,6 +18,8 @@ export type ObjectDef = {
   shell: string;
   /** 전기 회로와 상관없이 원래 자리에 이미 들어 있는 부품 */
   fixed: FixedPart[];
+  /** 분해도에서 겉껍데기 조각이 떨어질 방향 (노드 이름 앞부분, 가장 긴 변 = 1). 모델에 extras.explode가 있으면 그쪽을 쓴다 */
+  explode?: [string, [number, number, number]][];
 };
 
 /** 회로 밖 부품의 모양. 3D에서는 단순한 형태로 그린다 */
@@ -254,7 +256,7 @@ export const OBJECTS: ObjectDef[] = [
     active: (r) => lit(r, "buzzer", doorbell),
     shell: "/models_everyday/doorbell.glb",
     fixed: [
-      { name: "무선 모듈 보드", shape: "board", note: "집 안으로 알림을 보냅니다. 이번 회로와 따로 동작합니다" },
+      { name: "무선 모듈 보드", shape: "board", note: "알림 신호를 전달하는 별도 모듈입니다. 현재 구성하는 주회로와는 독립적으로 동작합니다." },
       { name: "버튼 스프링", shape: "spring", note: "누른 버튼을 다시 올립니다" },
     ],
     final: [
@@ -271,6 +273,21 @@ export const OBJECTS: ObjectDef[] = [
     circuit: handFan,
     active: (r) => lit(r, "motor", handFan),
     shell: "/models_everyday/handFan.glb",
+    explode: [
+      ["GuardRingFront", [0, 0.06, 0.62]],
+      ["GuardMidFront", [0, 0.06, 0.62]],
+      ["GuardHubFront", [0, 0.06, 0.62]],
+      ["GuardSpokesFront", [0, 0.06, 0.62]],
+      ["Blades", [0, 0.06, 0.36]],
+      ["GuardRingRear", [0, 0.06, -0.5]],
+      ["GuardMidRear", [0, 0.06, -0.5]],
+      ["GuardHubRear", [0, 0.06, -0.5]],
+      ["GuardSpokesRear", [0, 0.06, -0.5]],
+      ["MotorHub", [0, 0.06, -0.26]],
+      ["MotorDrum", [0, 0.06, -0.26]],
+      ["Switch", [0.42, 0, 0.1]],
+      ["BatteryCap", [0, -0.3, 0]],
+    ],
     fixed: [
       { name: "바람개비", shape: "blade", note: "모터 축에 끼워 바람을 만듭니다" },
       { name: "건전지 홀더 틀", shape: "frame", note: "손잡이 안에서 건전지를 잡습니다" },
@@ -302,6 +319,9 @@ export const OBJECTS: ObjectDef[] = [
   },
 ];
 
+/** 겉껍데기(Shell)와 안쪽 회로(Inside)가 나뉜 모델: 완성품 보기에서 투시를 켤 수 있다 */
+export const XRAY_IDS = new Set(["doorbell", "desklamp", "turntable"]);
+
 export const objectOf = (id: string | null) => OBJECTS.find((o) => o.id === id) ?? OBJECTS[0];
 
 export const ELEC_NAME: Record<string, string> = {
@@ -324,7 +344,7 @@ export const elecLabel = (p: FPart) =>
 export type Item = { key: string; no: number; kind: "elec" | "fixed"; name: string; note: string; part?: FPart; fixed?: FixedPart };
 
 export function itemsOf(obj: ObjectDef): Item[] {
-  const elec: Item[] = obj.circuit.parts.map((p) => ({ key: p.id, no: 0, kind: "elec", name: `${p.id} ${elecLabel(p)}`, note: "이번에 직접 넣는 전기 부품", part: p }));
+  const elec: Item[] = obj.circuit.parts.map((p) => ({ key: p.id, no: 0, kind: "elec", name: `${p.id} ${elecLabel(p)}`, note: "직접 연결해 넣는 전기 부품", part: p }));
   const fixed: Item[] = obj.fixed.map((f, i) => ({ key: `fx${i}`, no: 0, kind: "fixed", name: f.name, note: f.note, fixed: f }));
   return [...elec, ...fixed].map((it, i) => ({ ...it, no: i + 1 }));
 }

@@ -42,6 +42,8 @@ export function useShell(url: string, flat = false): Shell {
   const { scene } = useGLTF(url);
   return useMemo(() => {
     const clone = scene.clone(true);
+    // 자체 모델링 사물은 안쪽 전기 부품을 Inside로 따로 묶었다. 분해도와 열기 화면은 실제 부품 모델을 따로 놓으므로 뺀다
+    clone.getObjectByName("Inside")?.removeFromParent();
     clone.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -89,6 +91,7 @@ export function setOpacity(o: THREE.Object3D, a: number) {
       sm.transparent = a < 0.999 || sm.userData.baseOpacity < 1;
       sm.opacity = sm.userData.baseOpacity * a;
       sm.depthWrite = a > 0.6;
+      sm.needsUpdate = true;
     }
   });
 }

@@ -7,6 +7,7 @@ import { LIBRARY, PartIcon, btn } from "../../design/kit";
 import { CHECK_ITEMS, STEPS, isDone } from "../flow";
 import { CIRCUIT_KEY, progress, useProgress } from "../progress";
 import { DIAGRAMS } from "../learn/diagrams";
+import { CheckMark } from "../CheckMark";
 
 const PART_NAME = Object.fromEntries(LIBRARY.flatMap((g) => g.items.map(([id, name]) => [id, name])));
 
@@ -41,7 +42,7 @@ export default function MeView() {
             <li key={s.no}>
               <Link href={s.href} className={`flex h-full flex-col gap-2 rounded-md border bg-surface px-3 py-3 transition hover:border-primary-hover ${ok ? "border-ok" : "border-line"}`}>
                 <span className="flex items-center gap-2 text-body font-bold">
-                  <span className={`num flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-ok text-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{ok ? "✓" : s.no}</span>
+                  <span className={`num flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-ok text-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{ok ? <CheckMark label="완료" /> : s.no}</span>
                   {s.label}
                 </span>
                 <span className="text-caption text-ink-2">{s.goal}</span>

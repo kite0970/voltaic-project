@@ -7,14 +7,15 @@ import * as THREE from "three";
 import { Canvas } from "../../design/SafeCanvas";
 import { StudioEnvironment } from "../../design/Studio";
 import { itemsOf, type ObjectDef } from "../objects";
+import type { Kit } from "../progress";
+import type { KitMode } from "./ObjectOpen";
 import { ItemModel, Tag, slotLayout, useShell } from "../safety/object3d";
 
 /**
- * 5단계: 사물을 눕혀 결합 나사를 돌려 빼고 덮개를 들어 연다 (자르거나 단면으로 보지 않는다).
- * 안에는 회로와 상관없는 부품이 원래 자리에 이미 들어 있고, 비어 있는 칸에 내가 만든 회로 부품을 넣는다.
+ * 4~5단계: 제품을 눕혀 결합 나사를 돌려 빼고 커버를 들어 분리한다 (자르거나 단면으로 보지 않는다).
+ * 안에는 회로와 상관없는 부품이 원래 자리에 이미 들어 있고, 비어 있는 칸에 회로 부품을 넣고 전선을 잇는다.
+ * 5단계에서는 배선을 정리하고 덮개를 닫아 나사를 조인다.
  */
-
-export type OpenState = { screws: boolean[]; open: boolean; placed: string[]; closed: boolean };
 
 /** 조상까지 모두 보이는지 */
 const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent));
@@ -36,7 +37,7 @@ function Screw({ at, out, cover, tray, onClick, hint }: { at: THREE.Vector3; out
     grp.position.lerpVectors(lifted, tray, q);
     grp.rotation.y = -k * Math.PI * 6;
   });
-  const hot = hint && !out;
+  const hot = hint;
   return (
     <group
       ref={g}
@@ -47,7 +48,7 @@ function Screw({ at, out, cover, tray, onClick, hint }: { at: THREE.Vector3; out
       onPointerOver={(e) => {
         e.stopPropagation();
         setHover(true);
-        document.body.style.cursor = out ? "" : "pointer";
+        document.body.style.cursor = hint ? "pointer" : "";
       }}
       onPointerOut={() => {
         setHover(false);
@@ -80,7 +81,7 @@ function Screw({ at, out, cover, tray, onClick, hint }: { at: THREE.Vector3; out
   );
 }
 
-function Slot({ at, size, onClick }: { at: THREE.Vector3; size: number; onClick: () => void }) {
+function Slot({ at, size, hot, onClick }: { at: THREE.Vector3; size: number; hot: boolean; onClick: () => void }) {
   const [hover, setHover] = useState(false);
   return (
     <group position={at}>
@@ -102,12 +103,18 @@ function Slot({ at, size, onClick }: { at: THREE.Vector3; size: number; onClick:
         }}
       >
         <planeGeometry args={[size, size]} />
-        <meshBasicMaterial color="#f7f249" transparent opacity={hover ? 0.75 : 0.35} />
+        <meshBasicMaterial color="#f7f249" transparent opacity={hot ? 0.9 : hover ? 0.7 : 0.35} />
       </mesh>
       <lineSegments rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.5, 0]}>
         <edgesGeometry args={[new THREE.PlaneGeometry(size, size)]} />
         <lineBasicMaterial color="#111110" />
       </lineSegments>
+      {hot && (
+        <lineSegments rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.6, 0]}>
+          <edgesGeometry args={[new THREE.PlaneGeometry(size * 1.12, size * 1.12)]} />
+          <lineBasicMaterial color="#111110" />
+        </lineSegments>
+      )}
     </group>
   );
 }
@@ -127,7 +134,9 @@ function Drop({ at, children }: { at: THREE.Vector3; children: React.ReactNode }
   );
 }
 
-function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenState; onScrew: (i: number) => void; onSlot: (key: string) => void }) {
+type Props = { obj: ObjectDef; kit: Kit; mode: KitMode; pick: string | null; onScrew: (i: number) => void; onSlot: (key: string) => void };
+
+function Scene({ obj, kit, mode, pick, onScrew, onSlot }: Props) {
   const cover = useShell(obj.shell, true);
   const base = useShell(obj.shell, true);
   const size = cover.size;
@@ -184,8 +193,8 @@ function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenSta
   const c = useRef(0);
   const coverG = useRef<THREE.Group>(null);
   const inside = useRef<THREE.Group>(null);
-  const allOut = state.screws.every(Boolean);
-  const openNow = state.open && !state.closed;
+  const allOut = kit.screws.every(Boolean);
+  const openNow = kit.open && !kit.closed;
   useFrame((_, dt) => {
     c.current = THREE.MathUtils.damp(c.current, openNow ? 1 : 0, 2.4, dt);
     const k = c.current;
@@ -197,7 +206,7 @@ function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenSta
     if (inside.current) inside.current.visible = k > 0.08 || split;
   });
 
-  const placedAll = items.filter((it) => it.kind === "elec").every((it) => state.placed.includes(it.key));
+  const placedAll = items.filter((it) => it.kind === "elec").every((it) => kit.placed.includes(it.key));
   const pos = (key: string) => slotAt(items.findIndex((it) => it.key === key));
   const plusWires = new Set(obj.circuit.wires.filter((w) => (w.a.p.startsWith("BT") && w.a.t === "b") || (w.b.p.startsWith("BT") && w.b.t === "b")).map((w) => w.id));
 
@@ -218,11 +227,11 @@ function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenSta
                 <ItemModel item={it} size={cell} />
               </group>
             );
-          if (!state.placed.includes(it.key))
+          if (!kit.placed.includes(it.key))
             return (
               <group key={it.key}>
-                <Slot at={at} size={cell} onClick={() => onSlot(it.key)} />
-                {allOut && openNow && <Tag no={it.no} name="" kind="elec" at={[at.x, 7, at.z]} />}
+                <Slot at={at} size={cell} hot={pick === it.key} onClick={() => onSlot(it.key)} />
+                {allOut && openNow && <Tag no={it.no} name="" kind="elec" strong={pick === it.key} at={[at.x, 7, at.z]} />}
               </group>
             );
           return (
@@ -232,20 +241,24 @@ function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenSta
           );
         })}
         {placedAll &&
-          obj.circuit.wires.map((w) => {
-            const a = pos(w.a.p);
-            const b = pos(w.b.p);
-            const h = 4;
-            const pa = a.clone().add(new THREE.Vector3((w.a.t === "a" ? -1 : 1) * cell * 0.3, h, 0));
-            const pb = b.clone().add(new THREE.Vector3((w.b.t === "a" ? -1 : 1) * cell * 0.3, h, 0));
-            return <Line key={w.id} points={[pa, new THREE.Vector3(pb.x, h, pa.z), pb]} color={plusWires.has(w.id) ? "#d92d20" : "#111110"} lineWidth={2.5} />;
-          })}
+          obj.circuit.wires
+            .filter((w) => kit.wired.includes(w.id))
+            .map((w, wi) => {
+              const a = pos(w.a.p);
+              const b = pos(w.b.p);
+              // 정리 전: 위로 붕 뜬 채 대각선으로 늘어진 선. 정리 후: 바닥에 붙어 직각으로 꺾인 선
+              const h = kit.tidy ? 2.6 : 4;
+              const pa = a.clone().add(new THREE.Vector3((w.a.t === "a" ? -1 : 1) * cell * 0.3, h, 0));
+              const pb = b.clone().add(new THREE.Vector3((w.b.t === "a" ? -1 : 1) * cell * 0.3, h, 0));
+              const pts = kit.tidy ? [pa, new THREE.Vector3(pb.x, h, pa.z), pb] : [pa, pa.clone().lerp(pb, 0.5).setY(16 + (wi % 3) * 5), pb];
+              return <Line key={w.id} points={pts} color={plusWires.has(w.id) ? "#ff3333" : "#111110"} lineWidth={2.5} />;
+            })}
       </group>
       <group ref={coverG}>
         <primitive object={cover.root} />
       </group>
       {screws.map((at, i) => (
-        <Screw key={i} at={at} out={state.screws[i] && !state.closed} cover={c} tray={trays[i]} hint={!state.closed} onClick={() => onScrew(i)} />
+        <Screw key={i} at={at} out={kit.screws[i] && !kit.tight[i]} cover={c} tray={trays[i]} hint={mode === "open" ? !kit.screws[i] && !kit.closed : mode === "close" && kit.closed && !kit.tight[i]} onClick={() => onScrew(i)} />
       ))}
       <OrbitControls makeDefault target={[tx, 6, 6]} enablePan={false} minDistance={90} maxDistance={480} maxPolarAngle={Math.PI * 0.47} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[size.x * 0.4, -0.1, 0]} receiveShadow>
@@ -256,7 +269,7 @@ function Scene({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenSta
   );
 }
 
-export default function ObjectOpen3D({ obj, state, onScrew, onSlot }: { obj: ObjectDef; state: OpenState; onScrew: (i: number) => void; onSlot: (key: string) => void }) {
+export default function ObjectOpen3D(props: Props) {
   return (
     <Canvas shadows camera={{ position: [44, 150, 165], fov: 36 }} dpr={[1, 2]}>
       <color attach="background" args={["#f4f4f2"]} />
@@ -265,7 +278,7 @@ export default function ObjectOpen3D({ obj, state, onScrew, onSlot }: { obj: Obj
       <directionalLight position={[120, 260, 120]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-220} shadow-camera-right={220} shadow-camera-top={220} shadow-camera-bottom={-220} />
       <directionalLight position={[-160, 80, -120]} intensity={0.4} />
       <Suspense fallback={null}>
-        <Scene key={obj.id} obj={obj} state={state} onScrew={onScrew} onSlot={onSlot} />
+        <Scene key={props.obj.id} {...props} />
       </Suspense>
     </Canvas>
   );

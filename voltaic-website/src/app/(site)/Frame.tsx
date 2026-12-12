@@ -8,26 +8,15 @@ import { useProgress } from "./progress";
 import { WireBand } from "./WireBand";
 
 /**
- * Volume. 1 v2.4 구역 틀 (DESIGN_SYSTEM_PLAN 6장).
- * 위에는 글자와 겹치지 않는 전선 여백(wire-zone), 아래는 왼쪽 주요 콘텐츠 + 오른쪽 스티키 레일의 비대칭 그리드.
- * 구역 사이에는 실선을 긋지 않고, 전선 여백과 정해진 거리로만 나눈다.
+ * Volume. 1 구역 틀 (DESIGN_SYSTEM_PLAN 6장).
+ * 위에는 글자와 겹치지 않는 전선 여백(wire-zone), 아래는 콘텐츠를 화면 폭 그대로 쓴다.
+ * 오른쪽 이동 레일(구역 목차, 단계 이동, 요약)은 쓰지 않는다. rail은 예전 호출을 위해 받기만 한다.
  */
-export function Section({ id, bus, rail, children, label }: { id?: string; bus: number; rail?: React.ReactNode; children: React.ReactNode; label?: string }) {
+export function Section({ id, bus, children, label }: { id?: string; bus: number; rail?: React.ReactNode; children: React.ReactNode; label?: string }) {
   return (
     <section id={id} className="spec-section v1-ground" aria-label={label}>
       <WireBand bus={bus} />
-      <div className="section-body">
-        {rail ? (
-          <div className="section-grid">
-            <div className="section-content">{children}</div>
-            <aside className="section-rail" aria-label="이동과 요약 레일">
-              {rail}
-            </aside>
-          </div>
-        ) : (
-          children
-        )}
-      </div>
+      <div className="section-body">{children}</div>
     </section>
   );
 }

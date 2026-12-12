@@ -10,7 +10,7 @@ import type { ObjectDef } from "../objects";
 import { ItemModel, SIZE, Tag, itemsOf, setOpacity, slotLayout, useShell, type Item } from "./object3d";
 
 /**
- * 사물 분해도. 껍데기 조각을 긴 축 방향으로 떼어 띄우고, 안에 든 부품을 앞으로 꺼내 번호와 이름을 붙인다.
+ * 사물 분해도. 껍데기 조각을 정해진 방향(없으면 긴 축)으로 떼어 띄우고, 안에 든 부품을 앞으로 꺼내 번호와 이름을 붙인다.
  * 전기 부품(레몬 번호)은 내가 넣을 것, 회색 번호는 사물에 원래 들어 있는 것.
  */
 
@@ -31,8 +31,13 @@ function Scene({ obj, open, labels, focus }: { obj: ObjectDef; open: boolean; la
     const sorted = [...pieces].sort((a, b) => a.box.getCenter(new THREE.Vector3()).getComponent(axis) - b.box.getCenter(new THREE.Vector3()).getComponent(axis));
     const base = new Map(pieces.map((p) => [p.node, p.node.position.clone()]));
     const parentInv = new Map(pieces.map((p) => [p.node, new THREE.Matrix4().copy(p.node.parent!.matrixWorld).invert()]));
-    return { axis, sorted, base, parentInv };
-  }, [pieces, size]);
+    // 모델(extras.explode)이나 사물 정의에 떨어질 방향이 적혀 있으면 그 방향으로만 벌린다
+    const hintOf = (node: THREE.Object3D): [number, number, number] | null =>
+      (node.userData.explode as [number, number, number] | undefined) ?? obj.explode?.find(([name]) => node.name.startsWith(name))?.[1] ?? null;
+    const hints = new Map(pieces.map((p) => [p.node, hintOf(p.node)]));
+    const hinted = [...hints.values()].some(Boolean);
+    return { axis, sorted, base, parentInv, hints, hinted };
+  }, [pieces, size, obj]);
 
   // 부품: 안쪽 자리 → 앞줄
   const inside = useMemo(() => {
@@ -58,7 +63,10 @@ function Scene({ obj, open, labels, focus }: { obj: ObjectDef; open: boolean; la
     const n = plan.sorted.length;
     plan.sorted.forEach((p, i) => {
       const world = new THREE.Vector3();
-      if (n > 1) {
+      const h = plan.hints.get(p.node);
+      if (plan.hinted) {
+        if (h) world.set(h[0], h[1], h[2]).multiplyScalar(SIZE * k);
+      } else if (n > 1) {
         const gap = n === 2 ? Math.max(size.getComponent(plan.axis) * 1.6, SIZE * 0.45) : Math.min((size.getComponent(plan.axis) * 0.55 * 3) / Math.max(3, n), (SIZE * 0.45) / (n - 1));
         world.setComponent(plan.axis, (i - (n - 1) / 2) * gap * k);
         world.y += Math.min(size.y * 0.35, 20) * k;
@@ -69,7 +77,7 @@ function Scene({ obj, open, labels, focus }: { obj: ObjectDef; open: boolean; la
       const origin = new THREE.Vector3().applyMatrix4(plan.parentInv.get(p.node)!);
       const moved = world.clone().applyMatrix4(plan.parentInv.get(p.node)!).sub(origin);
       p.node.position.copy(plan.base.get(p.node)!).add(moved);
-      setOpacity(p.node, n > 1 ? 1 - 0.15 * k : 1 - 0.55 * k);
+      setOpacity(p.node, n > 1 || plan.hinted ? 1 - 0.15 * k : 1 - 0.55 * k);
     });
     items.forEach((_, i) => {
       const g = groups.current[i];
@@ -99,8 +107,9 @@ function Scene({ obj, open, labels, focus }: { obj: ObjectDef; open: boolean; la
                 </mesh>
               )}
             </group>
-            {shown > 0 && <Line points={[inside[i], out[i]]} color={it.kind === "elec" ? "#5c5600" : "#9c9c96"} lineWidth={1} dashed dashSize={3} gapSize={3} transparent opacity={0.5} />}
-            {shown > 0 && (labels || strong) && <Tag no={it.no} name={it.name} kind={it.kind} strong={strong} at={[out[i].x, cell + 6 + (i % 2) * 16, out[i].z]} />}
+            {/* 인출선: 부품 바로 위에서 이름표까지 짧은 세로선 하나만 긋는다 (사물 가운데로 모이는 선은 겹쳐 보여 쓰지 않는다) */}
+            {shown > 0 && (labels || strong) && <Line points={[[out[i].x, cell * 0.95, out[i].z], [out[i].x, cell + 1 + (i % 3) * 20, out[i].z]]} color={strong ? "#111110" : "#656561"} lineWidth={1} />}
+            {shown > 0 && (labels || strong) && <Tag no={it.no} name={it.name} kind={it.kind} strong={strong} at={[out[i].x, cell + 6 + (i % 3) * 20, out[i].z]} />}
           </group>
         );
       })}

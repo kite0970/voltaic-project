@@ -8,6 +8,7 @@ import { useProgress, progress } from "../progress";
 import { DIAGRAMS, KIND_IMG, KIND_MEAN, KIND_NAME, initialOn, run, type DKind, type DState, type Diagram } from "./diagrams";
 import { Glyph, LiveDiagram } from "./LiveDiagram";
 import { Glossed } from "../Glossary";
+import { CheckMark } from "../CheckMark";
 
 const fmtI = (a: number) => (a < 0.001 ? "0" : a < 1 ? (a * 1000).toFixed(a < 0.01 ? 1 : 0) : a.toFixed(2));
 
@@ -18,14 +19,14 @@ function explain(d: Diagram, on: Record<string, boolean>, total: number, bright:
   if (total > 0 && lit.length)
     return {
       tone: "ok" as const,
-      title: `${lit.map((p) => p.code).join(", ")} 켜짐, 전기가 한 바퀴 돌고 있습니다`,
-      hint: "노란 점이 전류입니다. 건전지 + 에서 나와 − 로 돌아갑니다. 점이 빠를수록 많이 흐릅니다.",
+      title: `${lit.map((p) => p.code).join(", ")} 점등. 전류가 회로를 한 바퀴 돌고 있습니다.`,
+      hint: "전원 +극에서 나온 전류가 스위치와 저항, 부하를 거쳐 -극으로 돌아와야 회로가 정상 동작합니다. 전선 위 점이 빠를수록 전류가 큽니다.",
     };
   const open = d.parts.filter((p) => (p.kind === "switch" || p.kind === "push") && !on[p.id]);
   return {
     tone: "info" as const,
-    title: open.length ? `${open.map((p) => p.code).join(", ")}이(가) 열려 있어 길이 끊겼습니다` : "전기가 흐르지 않습니다",
-    hint: open.some((p) => p.kind === "push") ? "누름 버튼은 꾹 누르고 있는 동안만 닫힙니다." : "회로도의 스위치를 눌러 닫아 보십시오. 키보드는 Tab으로 고르고 Space로 누릅니다.",
+    title: open.length ? `${open.map((p) => p.code).join(", ")} 스위치가 열려 있어 전류가 흐르지 않습니다.` : "전류가 흐르지 않습니다.",
+    hint: open.some((p) => p.kind === "push") ? "누름 버튼은 누르고 있는 동안만 닫힙니다. 회로도 위의 버튼을 길게 누르십시오." : "회로도 위의 스위치를 눌러 닫으십시오. 키보드에서는 Tab 키로 선택하고 Space 키로 조작합니다.",
   };
 }
 
@@ -104,7 +105,7 @@ export default function LearnView() {
                       ok ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"
                     }`}
                   >
-                    {ok ? "✓" : x.no}
+                    {ok ? <CheckMark label="완료" /> : x.no}
                   </span>
                   <span className="whitespace-nowrap">{x.title}</span>
                 </button>
@@ -129,14 +130,30 @@ export default function LearnView() {
               <p className="mt-0.5 text-body text-ink-2">{d.line}</p>
             </div>
             <div className="flex gap-1.5">
-              <button onClick={() => (sfx.click(), setTable(true))} className={btn.primary}>
+              <button onClick={() => (sfx.click(), setTable(true))} className={btn.secondary}>
                 기호가 기억이 안 납니다
               </button>
-              <button onClick={reset} className={btn.secondary}>
+              <button onClick={reset} className={btn.ghost}>
                 처음 상태로
               </button>
             </div>
           </div>
+          {/* 기호 참고 띠: 지금 도면에 나온 기호만 차분한 잉크와 보더 톤으로. 접을 수 있다 */}
+          <details open className="group border-b border-line bg-surface">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2 text-caption font-semibold text-ink-2">
+              <span>기호 참고: 이 도면에 쓰인 기호 {kinds.length}종</span>
+              <span className="text-ink-3 group-open:hidden">펼치기</span>
+              <span className="hidden text-ink-3 group-open:inline">접기</span>
+            </summary>
+            <ul className="flex flex-wrap gap-2 px-4 pb-3">
+              {kinds.map((k) => (
+                <li key={k} className="flex items-center gap-2 rounded-sm border border-line bg-surface px-2 py-1">
+                  <Glyph kind={k} size={40} />
+                  <span className="text-caption font-semibold text-ink">{KIND_NAME[k]}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
           <div className="blueprint px-2 py-3 sm:px-6">
             <div className="mx-auto max-w-[720px]">
               <LiveDiagram d={d} r={r} on={on} onToggle={toggle} onPress={press} />
@@ -169,33 +186,41 @@ export default function LearnView() {
 
         {allDone && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ok bg-ok-soft px-4 py-3">
-            <p className="text-body font-semibold text-ok-ink">회로도 {d.no}을 다 해 봤습니다.</p>
+            <p className="text-body font-semibold text-ok-ink">회로도 {d.no} 확인을 완료했습니다.</p>
             {next ? (
               <button onClick={() => pick(idx + 1)} className={btn.primary}>
                 다음 회로도 {next.title} →
               </button>
             ) : (
               <Link href="/safety" className={btn.primary}>
-                4단계 안전 점검으로 →
+                4단계 제품 분리 및 회로 넣기로 →
               </Link>
             )}
           </div>
         )}
       </section>
 
-      {/* 해 볼 일 · 알아 두기 · 기호 */}
+      {/* 확인 항목, 알아 두기, 기호: 지금 진행할 카드 하나만 펼친다 */}
       <aside className="flex min-w-0 flex-col gap-4">
-        <div className="rounded-md border-2 border-primary bg-surface">
+        <div className="rounded-md border-2 border-ink bg-surface">
           <ol className="grid grid-cols-3 border-b border-line text-center text-caption font-bold">
-            {["1 읽기, 예측", "2 눌러 확인", "3 정리"].map((t, i) => (
-              <li key={t} className={`px-1 py-2.5 ${i === stage ? "bg-primary text-primary-ink" : i < stage ? "bg-ok-soft text-ok-ink" : "text-ink-3"}`}>
-                {i < stage ? "✓ " : ""}
+            {["1 읽기와 예측", "2 눌러 확인", "3 정리"].map((t, i) => (
+              <li key={t} className={`px-1 py-2.5 ${i === stage ? "bg-accent-soft text-ink" : i < stage ? "bg-ok-soft text-ok-ink" : "text-ink-3"}`}>
+                {i < stage ? <CheckMark label="완료" /> : null} 
                 {t}
               </li>
             ))}
           </ol>
           <div className="flex flex-col gap-3 p-4">
-            {d.quiz.map((q, qi) => {
+            {quizDone && (
+              <p className="flex items-center justify-between rounded-sm border border-line bg-surface px-3 py-2 text-caption font-semibold text-ink-2">
+                읽기와 예측 완료
+                <span className="num text-ok-ink">
+                  {d.quiz.length}/{d.quiz.length}
+                </span>
+              </p>
+            )}
+            {!quizDone && d.quiz.map((q, qi) => {
               const pickd = answers[qi];
               const right = pickd === q.answer;
               return (
@@ -228,26 +253,26 @@ export default function LearnView() {
                 </div>
               );
             })}
-            <div className={quizDone ? "" : "opacity-50"}>
+            <div className={quizDone ? "" : "rounded-sm border border-line px-3 py-2"}>
               <p className="flex items-baseline justify-between text-body font-semibold">
                 눌러서 확인하기
                 <span className="num text-caption text-ink-3">
                   {Math.min(done, d.tasks.length)}/{d.tasks.length}
                 </span>
               </p>
-              {!quizDone && <p className="mt-0.5 text-caption text-ink-3">위 문제를 먼저 풀면 체크가 시작됩니다.</p>}
-              <ol className="mt-2 flex flex-col gap-2">
+              {!quizDone && <p className="mt-0.5 text-caption text-ink-3">위 문제를 먼저 풀면 이 항목이 열립니다.</p>}
+              {quizDone && <ol className="mt-2 flex flex-col gap-2">
                 {d.tasks.map((t, i) => {
                   const ok = i < done;
                   const cur = quizDone && i === done;
                   return (
                     <li key={t.text} className={`flex items-start gap-2.5 text-body ${ok ? "text-ink-3" : cur ? "font-semibold text-ink" : "text-ink-3"}`}>
-                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "ring-1 ring-line-strong"}`}>{ok ? "✓" : i + 1}</span>
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${ok ? "bg-ok text-ink" : cur ? "bg-primary text-primary-ink" : "ring-1 ring-line-strong"}`}>{ok ? <CheckMark label="완료" /> : i + 1}</span>
                       <span className={ok ? "line-through decoration-ink-disabled" : ""}>{t.text}</span>
                     </li>
                   );
                 })}
-              </ol>
+              </ol>}
             </div>
             {allDone && (
               <div className="rounded-sm border-l-4 border-ok bg-ok-soft px-3 py-2.5">

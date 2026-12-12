@@ -454,17 +454,17 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
       level: "warn",
       code: "unconnected",
       title: `단자 ${open.length}개가 이어지지 않았습니다.`,
-      why: "회색 점선 고리가 비어 있는 단자입니다. 전기는 + 에서 나와 한 바퀴 돌아 − 로 와야 흐릅니다.",
+      why: "회색 점선 고리는 비어 있는 단자입니다. 전류는 +극에서 나와 한 바퀴 돌아 -극으로 돌아와야 흐릅니다.",
       todo: "",
       target: "load",
       ids: [...new Set(open.map((o) => o.p))],
     });
   if (!out.some((i) => i.level === "danger" || i.level === "warn")) {
-    if (!power) out.push({ level: "info", code: "stopped", title: "전원이 차단된 상태입니다.", why: "부품을 바꾸면 안전을 위해 먼저 차단됩니다. PB1을 눌러 투입하십시오.", todo: "PB1 누르기", target: "power", ids: [] });
+    if (!power) out.push({ level: "info", code: "stopped", title: "현재 전원이 차단된 상태입니다.", why: "부품을 변경하면 안전을 위해 전원이 자동으로 차단됩니다. 부품을 전선으로 연결한 뒤 PB1 실행 버튼을 누르고 스위치를 닫아 전류를 확인하십시오.", todo: "PB1 누르기", target: "power", ids: [] });
     else if (c.parts.some((p) => (p.type === "switch" || p.type === "push") && !p.on) && Math.abs(r.batteryI) < 1e-4)
-      out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치 손잡이를 누르거나, 누름 버튼을 꾹 눌러 보십시오.", todo: "", target: "switch", ids: c.parts.filter((p) => p.type === "switch" || p.type === "push").map((p) => p.id) });
+      out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치를 눌러 닫거나 누름 버튼을 길게 누르십시오.", todo: "", target: "switch", ids: c.parts.filter((p) => p.type === "switch" || p.type === "push").map((p) => p.id) });
     else if (r.ran && Math.abs(r.batteryI) < 1e-4)
-      out.push({ level: "warn", code: "open", title: "길이 끊겼습니다.", why: "전선이 한 바퀴로 이어지지 않아서 전기가 흐르지 않습니다.", todo: "", target: "load", ids: [] });
+      out.push({ level: "warn", code: "open", title: "회로가 끊겨 있습니다.", why: "전선이 한 바퀴로 이어지지 않아 전류가 흐르지 않습니다.", todo: "", target: "load", ids: [] });
     else {
       const lit = Object.values(r.brightness).filter((b) => b >= 0.25).length;
       if (lit) out.push({ level: "ok", code: "ok", title: c.parts.some((p) => (p.type === "lamp" || p.type === "led") && (r.brightness[p.id] ?? 0) >= 0.25) ? "완성. 불이 켜졌습니다." : "완성. 회로가 동작합니다.", why: `건전지에서 ${fmtmA(Math.abs(r.batteryI))}가 나와 한 바퀴를 돌고 있습니다.`, todo: "", target: "load", ids: [] });

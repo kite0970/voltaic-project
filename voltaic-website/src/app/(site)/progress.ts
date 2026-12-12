@@ -11,7 +11,10 @@ export type Progress = {
   builds: number; // 회로 만들기에서 불을 켠 횟수
   diagrams: string[]; // 다 해 본 회로도 id
   dangers: string[]; // 해 본 위험 실수 id
-  assembly: boolean; // 5단계에서 사물을 열어 회로 부품을 다 넣고 닫았는지
+  opened: boolean; // 4단계에서 고른 제품의 나사를 풀고 커버를 분리했는지
+  inserted: boolean; // 4단계에서 회로 부품과 전선을 하우징에 다 넣었는지
+  assembly: boolean; // 5단계에서 배선을 정리하고 덮개를 닫아 나사를 다 조였는지
+  kit: Kit | null; // 4~5단계 제품 분리와 조립 상태 (두 페이지가 함께 쓴다)
   checks: string[]; // 실물 제작 전 점검표에서 O로 고른 것
   answers: Record<string, "o" | "x">; // 점검표 O·X
   mistakes: { code: string; title: string; why: string; n: number; at: number }[]; // 실수 노트
@@ -19,11 +22,15 @@ export type Progress = {
   objectRan: boolean; // 고른 사물 회로를 작업판에서 안전하게 켜 봤는지
 };
 
+/** 4단계에서 연 제품 안의 상태: 나사, 커버, 넣은 부품, 이은 전선, 배선 정리, 덮개 닫음 */
+export type Kit = { obj: string; screws: boolean[]; open: boolean; placed: string[]; wired: string[]; tidy: boolean; closed: boolean; tight: boolean[] };
+export const freshKit = (obj: string): Kit => ({ obj, screws: [false, false, false, false], open: false, placed: [], wired: [], tidy: false, closed: false, tight: [false, false, false, false] });
+
 const KEY = "voltaic:progress";
 /** 회로 만들기에서 만든 회로 (부품 장바구니가 읽는다) */
 export const CIRCUIT_KEY = "voltaic:site:circuit";
 const EVENT = "voltaic:progress";
-const EMPTY: Progress = { parts: [], builds: 0, diagrams: [], dangers: [], assembly: false, checks: [], answers: {}, mistakes: [], object: null, objectRan: false };
+const EMPTY: Progress = { parts: [], builds: 0, diagrams: [], dangers: [], opened: false, inserted: false, assembly: false, kit: null, checks: [], answers: {}, mistakes: [], object: null, objectRan: false };
 
 let cache: Progress | null = null;
 let cacheRaw: string | null = null;
@@ -106,7 +113,21 @@ export const progress = {
     write({ ...p, mistakes });
   },
   clearMistakes: () => write({ ...read(), mistakes: [] }),
-  setObject: (id: string) => write({ ...read(), object: id }),
+  setObject: (id: string) => {
+    const p = read();
+    // 다른 제품을 고르면 분리와 조립을 처음부터 다시 한다
+    write(p.object === id ? { ...p, object: id } : { ...p, object: id, objectRan: false, opened: false, inserted: false, assembly: false, kit: freshKit(id) });
+  },
+  setKit: (kit: Kit) => {
+    const p = read();
+    const opened = kit.screws.every(Boolean) && (kit.open || kit.closed);
+    write({ ...p, kit, opened: p.opened || opened });
+  },
+  resetKit: (obj: string) => write({ ...read(), kit: freshKit(obj), opened: false, inserted: false, assembly: false }),
+  insertedDone: () => {
+    const p = read();
+    if (!p.inserted) write({ ...p, inserted: true });
+  },
   objectRan: () => {
     const p = read();
     if (!p.objectRan) write({ ...p, objectRan: true });

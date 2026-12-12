@@ -676,7 +676,7 @@ const TL_DOT: Record<TLKind, string> = {
   danger: "bg-danger",
 };
 
-export function Timeline({ events, onClear, empty = "아직 기록이 없습니다. 버튼을 누르거나 부품을 바꾸면 여기에 순서대로 쌓입니다." }: { events: TLEvent[]; onClear(): void; empty?: string }) {
+export function Timeline({ events, onClear, empty = "아직 동작 기록이 없습니다. 전선을 연결하거나 스위치를 조작하면 순서가 여기에 기록됩니다." }: { events: TLEvent[]; onClear(): void; empty?: string }) {
   const track = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const el = track.current;

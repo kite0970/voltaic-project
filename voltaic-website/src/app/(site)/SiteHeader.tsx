@@ -33,12 +33,21 @@ export function SiteHeader() {
         </Link>
         {/* 디자인 시스템 상단 메뉴(.header-nav / .nav-link): 번호 + 오늘 학습할 카테고리, 지금 메뉴는 연한 레몬 상자 */}
         <nav aria-label="학습 카테고리" className="v1-header-nav flex h-full min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-          {STEPS.map((st) => (
-            <Link key={st.href} href={st.href} className="v1-nav-link" aria-current={active(st.href) ? "page" : undefined} title={st.desc}>
-              <span className="nav-idx">{String(st.no).padStart(2, "0")}</span>
-              {st.label}
-              {isDone(st, p) && <span className="nav-done" aria-label="끝냄" />}
-            </Link>
+          {(["학습", "실전"] as const).map((g, gi) => (
+            <div key={g} role="group" aria-label={`${g} 구간`} className={`flex h-full shrink-0 items-center gap-1 ${gi ? "ml-2 border-l border-line pl-3" : ""}`}>
+              <span className="nav-group">{g}</span>
+              {STEPS.filter((st) => st.group === g).map((st) => (
+                <Link key={st.href} href={st.href} className="v1-nav-link" aria-current={active(st.href) ? "page" : undefined} title={st.desc}>
+                  <span className="nav-idx">{String(st.no).padStart(2, "0")}</span>
+                  {st.label}
+                  {isDone(st, p) && (
+                    <svg className="nav-done" viewBox="0 0 10 10" width="10" height="10" aria-label="완료">
+                      <path d="M1.5 5.2 L4 7.6 L8.5 2.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    </svg>
+                  )}
+                </Link>
+              ))}
+            </div>
           ))}
           <span className="mx-2 h-6 w-px shrink-0 bg-line" aria-hidden />
           <Link href={EXTRA.href} className="v1-nav-link" aria-current={active(EXTRA.href) ? "page" : undefined} title={EXTRA.desc}>

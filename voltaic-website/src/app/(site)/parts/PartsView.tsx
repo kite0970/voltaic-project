@@ -9,13 +9,14 @@ import { Glyph } from "../learn/LiveDiagram";
 import { KIND_MEAN, KIND_NAME } from "../learn/diagrams";
 import { progress, useProgress } from "../progress";
 import { BASIC_PARTS } from "../flow";
+import { CheckMark } from "../CheckMark";
 
 const PartStage3D = dynamic(() => import("./PartStage3D"), {
   ssr: false,
   loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">3D 부품 불러오는 중…</div>,
 });
 
-/** 규격 한 줄 · 쓰는 법 · 조심할 점 (디자인 시스템 11: 이름은 쉽게, 규격은 한 줄로) */
+/** 규격 한 줄, 쓰는 법, 조심할 점 (디자인 시스템 11: 이름은 쉽게, 규격은 한 줄로) */
 const INFO: Record<string, { spec: string; use: string; care: string; sim?: boolean }> = {
   battery_9v: { spec: "9V 사각 건전지 / 550mAh", use: "+ 단자(작은 원)에서 전기가 나가 − 단자로 돌아옵니다.", care: "+와 −를 전선으로 바로 이으면 합선입니다.", sim: true },
   battery_3v: { spec: "AA 1.5V × 2 = 3V", use: "건전지를 한 줄로 이으면 전압이 더해집니다.", care: "방향을 섞어 끼우면 전압이 줄어듭니다." },
@@ -46,13 +47,14 @@ export default function PartsView() {
     // 기본 부품 5가지를 맨 앞에
     return [...BASIC.map((b) => list.find((p) => p.id === b)!).filter(Boolean), ...list.filter((p) => !BASIC.includes(p.id))];
   }, []);
-  const groups = ["필수 5가지", "전체", ...[...new Set(LIBRARY.map((g) => GROUP_NAME[g.group] ?? g.group))]];
-  const [group, setGroup] = useState<string>("필수 5가지");
+  // 전체가 기본. 필수 5종은 카테고리로 따로 두지 않고 칸 색(연한 레몬)으로 구분한다
+  const groups = ["전체", ...[...new Set(LIBRARY.map((g) => GROUP_NAME[g.group] ?? g.group))]];
+  const [group, setGroup] = useState<string>("전체");
   const [id, setId] = useState(all[0].id);
   const [auto, setAuto] = useState(true);
   const [open, setOpen] = useState<string | null>(null);
   const prog = useProgress();
-  const list = group === "필수 5가지" ? all.filter((p) => BASIC.includes(p.id)) : group === "전체" ? all : all.filter((p) => p.group === group);
+  const list = group === "전체" ? all : all.filter((p) => p.group === group);
   const cur = all.find((p) => p.id === id)!;
   const info = INFO[cur.id];
   const sym = SYMBOL_OF[cur.id];
@@ -88,7 +90,7 @@ export default function PartsView() {
             <div>
               <p className="flex items-center gap-2 text-caption font-semibold text-ink-3">
                 {cur.group}
-                {BASIC.includes(cur.id) && <span className="rounded-[3px] bg-primary px-1.5 text-[11px] font-bold leading-4 text-white">필수</span>}
+                {BASIC.includes(cur.id) && <span className="rounded-sm bg-accent-soft px-1.5 text-[11px] font-bold leading-4 text-ink ring-1 ring-ink">필수</span>}
               </p>
               <h2 className="text-[24px] font-bold tracking-[-0.02em]">{cur.name}</h2>
             </div>
@@ -149,27 +151,32 @@ export default function PartsView() {
       {/* 부품 고르기: 네모 칸 */}
       <section aria-label="부품 고르기" className="rounded-md border border-line bg-surface p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="부품 종류">
+          <div className="segmented" role="group" aria-label="부품 종류">
             {groups.map((g) => (
-              <button key={g} role="tab" aria-selected={group === g} onClick={() => (sfx.click(), setGroup(g))} className={`h-9 rounded-sm border px-3 text-body font-semibold ${group === g ? "border-primary bg-primary text-white" : "border-line-strong text-ink-2 hover:border-primary-hover"}`}>
+              <button key={g} type="button" className="seg-btn" aria-pressed={group === g} onClick={() => (sfx.click(), setGroup(g))}>
                 {g}
               </button>
             ))}
           </div>
-          <span className={`num text-body font-semibold ${seenBasic >= 5 ? "text-ok-ink" : "text-primary"}`}>필수 {seenBasic}/5</span>
+          <span className="flex items-center gap-2 text-body font-semibold text-ink-2">
+            <span className="inline-block h-3.5 w-3.5 rounded-sm bg-accent-soft ring-1 ring-ink" aria-hidden />
+            필수 부품 5종
+            <span className={`num ${seenBasic >= 5 ? "text-ok-ink" : "text-ink"}`}>{seenBasic}/5</span>
+          </span>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {list.map((p) => {
             const on = p.id === id;
             const seen = prog.parts.includes(p.id);
             const sy = SYMBOL_OF[p.id];
+            const basic = BASIC.includes(p.id);
             return (
               <li key={p.id}>
-                <button onClick={() => pick(p.id)} aria-pressed={on} className={`relative flex aspect-square w-full flex-col items-center justify-between rounded-md border-2 p-3 transition ${on ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
-                  {seen && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-[10px] font-bold text-ink">✓</span>}
+                <button onClick={() => pick(p.id)} aria-pressed={on} aria-label={basic ? `${p.name} (필수 부품)` : p.name} className={`relative flex aspect-square w-full flex-col items-center justify-between rounded-md border-2 p-3 transition ${basic ? "bg-accent-soft" : "bg-surface"} ${on ? "border-ink" : basic ? "border-line-strong hover:border-ink" : "border-line hover:border-ink-3"}`}>
+                  {seen && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ok text-[10px] font-bold text-ink"><CheckMark size={9} label="확인함" /></span>}
                   <PartIcon id={p.id} size={76} />
                   {sy && <Glyph kind={sy.kind} size={64} />}
-                  <span className={`text-body font-bold ${on ? "text-primary" : "text-ink"}`}>{p.name}</span>
+                  <span className="text-body font-bold text-ink">{p.name}</span>
                 </button>
               </li>
             );

@@ -9,7 +9,8 @@ import { Gauge } from "../../design/sections";
 import { sfx } from "../../design/sound";
 import Simulator from "../build/Simulator";
 import { Glossed } from "../Glossary";
-import { OBJECTS, objectOf } from "../objects";
+import { OBJECTS, XRAY_IDS, objectOf } from "../objects";
+import { ObjectKit } from "../check/ObjectOpen";
 import { progress, useProgress } from "../progress";
 import { SubSection } from "../SubNav";
 import { itemsOf } from "../objects";
@@ -45,9 +46,9 @@ const CODE_TO_SCENARIO: Record<string, string> = {
   "led-bright": "led-bright",
 };
 
-/** 만들 때 이런 경우에 생겨요 */
+/** 제작 중 이런 경우에 발생합니다 */
 const HOW_TO: Record<string, string> = {
-  short: "+ 와 − 가 부품 없이 전선으로 바로 닿을 때",
+  short: "+극과 -극이 부품 없이 전선으로 바로 닿을 때",
   "no-resistor": "LED 앞 저항을 빼먹었을 때",
   "led-reverse": "LED 긴 다리를 − 쪽에 꽂았을 때",
   "lamp-over": "3V 전구에 더 센 건전지를 이었을 때",
@@ -65,6 +66,7 @@ export default function SafetyView() {
   const lastBurnSource = useRef<string | null>(null);
   const [view, setView] = useState<View>("whole");
   const [labels, setLabels] = useState(true);
+  const [xray, setXray] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const items = useMemo(() => itemsOf(obj), [obj]);
   const elecCount = obj.circuit.parts.length;
@@ -103,7 +105,7 @@ export default function SafetyView() {
 
   return (
     <>
-      <SubSection id="object" no={1} title="사물 고르기" note="만들 사물을 하나 고르십시오. 분해도와 회로도로 어떤 부품과 회로가 필요한지 미리 봅니다. 고르면 다음 단계 작업판에 그 사물의 회로가 올라옵니다.">
+      <SubSection id="object" no={1} title="생활 제품 속 회로 구조 살펴보기" note="일상 제품을 선택해 어떤 전기 부품이 들어가고 어떻게 연결되는지 확인하십시오. 분해도와 회로도로 내부 구조를 비교할 수 있습니다.">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -120,9 +122,15 @@ export default function SafetyView() {
                   부품 이름 보기
                 </label>
               )}
+              {view === "whole" && XRAY_IDS.has(obj.id) && (
+                <label className="flex items-center gap-2 text-caption font-semibold text-ink-2">
+                  <input type="checkbox" checked={xray} onChange={(e) => setXray(e.target.checked)} className="h-4 w-4 accent-ink" />
+                  투시 보기 (안쪽 회로)
+                </label>
+              )}
             </div>
             <div className="relative h-[clamp(320px,34vw,460px)] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
-              {view === "whole" && <ObjectStage3D id={obj.id} on={active} />}
+              {view === "whole" && <ObjectStage3D id={obj.id} on={active} xray={xray && XRAY_IDS.has(obj.id)} />}
               {view === "explode" && <ObjectExplode3D obj={obj} open labels={labels} focus={focus} />}
               {view === "circuit" && (
                 <div className="blueprint h-full p-4">
@@ -130,15 +138,15 @@ export default function SafetyView() {
                 </div>
               )}
               <span className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-caption font-bold ${active && view === "whole" ? "bg-ok text-ink" : "bg-surface/90 text-ink-2"}`}>
-                {!prog.object ? "사물을 고르면 여기에 나옵니다" : view === "whole" ? `${obj.name} 완성품` : view === "explode" ? `${obj.name} 분해도` : `${obj.name} 회로도`}
+                {!prog.object ? "제품을 선택하면 여기에 표시됩니다" : view === "whole" ? `${obj.name} 완성품` : view === "explode" ? `${obj.name} 분해도` : `${obj.name} 회로도`}
               </span>
             </div>
             <div>
               <p className="flex items-baseline justify-between gap-3 text-caption font-semibold text-ink-3">
                 <span>부품 살펴보기</span>
                 <span>
-                  <span className="mr-1 inline-block h-2.5 w-2.5 bg-accent ring-1 ring-ink" aria-hidden /> 내가 넣을 전기 부품 {elecCount}가지 · <span className="mx-1 inline-block h-2.5 w-2.5 bg-surface-sunken ring-1 ring-line-strong" aria-hidden />
-                  사물에 원래 있는 부품
+                  <span className="mr-1 inline-block h-2.5 w-2.5 bg-accent ring-1 ring-ink" aria-hidden /> 직접 연결해 넣을 전기 부품 {elecCount}종 / <span className="mx-1 inline-block h-2.5 w-2.5 bg-surface-sunken ring-1 ring-line-strong" aria-hidden />
+                  제품 기본 고정 부품
                 </span>
               </p>
               <ol className="mt-2 grid gap-1.5 sm:grid-cols-2">
@@ -170,7 +178,7 @@ export default function SafetyView() {
                 <li key={o.id}>
                   <button onClick={() => choose(o.id)} aria-pressed={o.id === prog.object} className={`flex h-full w-full flex-col gap-1 rounded-md border-2 px-3 py-3 text-left transition ${o.id === prog.object ? "border-primary bg-primary-soft" : "border-line bg-surface hover:border-primary-hover"}`}>
                     <span className={`text-lead font-bold ${o.id === prog.object ? "text-primary" : "text-ink"}`}>{o.name}</span>
-                    <span className="text-caption text-ink-3">전기 부품 {o.circuit.parts.length}가지</span>
+                    <span className="text-caption text-ink-3">전기 부품 {o.circuit.parts.length}종</span>
                   </button>
                 </li>
               ))}
@@ -199,7 +207,11 @@ export default function SafetyView() {
         </div>
       </SubSection>
 
-      <SubSection id="board" no={2} title={`${obj.name} 작업판`} note="실물을 만들기 전에 회로를 켜 보고 점검합니다. 위험한 연결이 생기면 바로 아래 점검 결과에 원인과 위험도가 나옵니다.">
+      <SubSection id="open" no={2} title={`${obj.name} 커버 분리`} note="제품을 눕혀 결합 나사를 돌려 빼고 외피 커버를 분리합니다. 제품을 자르거나 단면으로 보지 않습니다.">
+        <ObjectKit obj={obj} mode="open" />
+      </SubSection>
+
+      <SubSection id="board" no={3} title={`${obj.name} 회로 직접 연결`} note="부품만 놓인 작업판에서 이 제품의 회로를 전선으로 직접 연결하고 동작을 확인합니다. 위험한 연결이 생기면 아래 회로 점검 결과에 원인과 위험도가 표시됩니다.">
         <div className="mb-6 flex items-center gap-4 border border-line bg-surface p-3">
           <div className="relative h-[160px] w-[220px] shrink-0 overflow-hidden border border-line bg-surface-sunken">
             <ObjectStage3D id={obj.id} on={active} />
@@ -207,13 +219,13 @@ export default function SafetyView() {
           <div>
             <p className="text-title font-bold">{obj.name}</p>
             <p className="mt-1 text-body text-ink-2">{obj.line}</p>
-            <p className={`mt-2 inline-block px-2 py-0.5 text-caption font-bold ${active ? "bg-ok text-ink" : "bg-surface-sunken text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "PB1을 눌러 켜면 사물이 움직입니다"}</p>
+            <p className={`mt-2 inline-block px-2 py-0.5 text-caption font-bold ${active ? "bg-ok text-ink" : "bg-surface-sunken text-ink-2"}`}>{active ? `${obj.name} 동작 중` : "회로를 연결하고 PB1 실행 버튼을 누르면 제품이 동작합니다"}</p>
           </div>
         </div>
         <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
       </SubSection>
 
-      <SubSection id="mistakes" no={3} title="점검 결과" note="작업판에서 위험한 연결이 생기면 여기에 원인, 위험도, 안전한 방법이 나옵니다.">
+      <SubSection id="mistakes" no={4} title="회로 점검 결과" note="작업판에서 위험한 연결이 생기면 원인, 위험도, 안전한 방법이 여기에 표시됩니다.">
         <div id="danger-now" className="scroll-mt-32">
           {caught && sc ? (
             <div key={caught.at} className="v-strip-in overflow-hidden rounded-md border-2 border-danger bg-surface">
@@ -256,7 +268,7 @@ export default function SafetyView() {
           ) : (
             <div className="rounded-md border-2 border-dashed border-line-strong bg-surface px-5 py-8 text-center">
               <p className="text-lead font-bold">위험한 연결이 없습니다</p>
-              <p className="mt-1 text-body text-ink-2">작업판 회로가 안전합니다. 아래는 만들 때 자주 생기는 위험입니다.</p>
+              <p className="mt-1 text-body text-ink-2">작업판 회로가 안전합니다. 아래는 제작 중 자주 발생하는 위험입니다.</p>
             </div>
           )}
         </div>
@@ -272,7 +284,7 @@ export default function SafetyView() {
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-body font-bold">
                     {s.title}
-                    {tried && <span className="rounded-sm bg-ok-soft px-1.5 text-[11px] font-bold text-ok-ink">해 봄</span>}
+                    {tried && <span className="rounded-sm bg-ok-soft px-1.5 text-[11px] font-bold text-ok-ink">확인함</span>}
                   </p>
                   <p className="mt-0.5 text-caption text-ink-2">
                     {HOW_TO[s.id]}
@@ -282,7 +294,11 @@ export default function SafetyView() {
             );
           })}
         </ul>
-        <p className="mt-4 text-body font-semibold text-danger-ink">주의: 집의 220V 전기는 직접 만지지 않습니다.</p>
+        <p className="mt-4 text-body font-semibold text-danger-ink">주의: 가정용 220V 전기는 직접 만지지 않습니다.</p>
+      </SubSection>
+
+      <SubSection id="insert" no={5} title={`${obj.name} 하우징에 회로 넣기`} note="분리한 하우징 안에 회로 부품을 제자리에 배치하고 전선을 연결합니다. 제품 기본 고정 부품은 이미 제자리에 있습니다.">
+        <ObjectKit obj={obj} mode="insert" />
       </SubSection>
     </>
   );

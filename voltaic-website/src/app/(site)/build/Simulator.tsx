@@ -8,6 +8,7 @@ import { sfx } from "../../design/sound";
 import { CIRCUIT_KEY, progress } from "../progress";
 import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../../design/wire";
 import { HeatWaves } from "../../design/sections";
+import { WireGuide } from "./WireGuide";
 import { Bolts, DiagCard, PanelButton, PartIcon, PartImg, LedIndicator, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
 
 /**
@@ -160,7 +161,9 @@ type Props = {
 };
 
 export default function Simulator({ preset, persist = true, onIssues, onState }: Props = {}) {
-  const startCircuit = preset ? centered(preset.circuit) : EXAMPLES[0].circuit;
+  // 처음에는 부품만 놓고 전선은 비워 둔다. 연결 가이드가 목표 회로의 전선을 하나씩 안내한다
+  const guideTarget = useMemo(() => (preset ? centered(preset.circuit) : EXAMPLES[0].circuit), [preset]);
+  const startCircuit = { ...guideTarget, wires: [] };
   const [lab, setLab] = useState(() => ({ ...runFree(startCircuit, false), power: false, pulse: 0 }));
   const [pending, setPending] = useState<{ p: string; t: Term } | null>(null); // 단자 하나를 누른 뒤 다음 단자를 기다리는 중
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
@@ -176,7 +179,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const [ghost, setGhost] = useState(false);
   const [help, setHelp] = useState(false);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  const [example, setExample] = useState(preset ? "" : "flash");
+  const [example, setExample] = useState("");
   const touched = useRef(false); // 예제를 그대로 켠 것과 직접 고친 것을 나눈다
   const [query, setQuery] = useState("");
   const clip = useRef<FPart | null>(null);
@@ -358,7 +361,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const presetId = preset?.id;
   useEffect(() => {
     if (!preset) return;
-    setLab({ ...runFree(centered(preset.circuit), false), power: false, pulse: 0 });
+    setLab({ ...runFree({ ...centered(preset.circuit), wires: [] }, false), power: false, pulse: 0 });
     setPast([]);
     setFuture([]);
     setSel(null);
@@ -649,7 +652,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
           <p className="text-caption font-semibold text-ink-2">{preset ? "처음 상태로" : "예제 회로"}</p>
           <div className="mt-2 flex flex-col gap-1">
             {preset && (
-              <button onClick={() => (setSel(null), setBefore(null), tl.clear(), edit(centered(preset.circuit), `${preset.name} 처음 회로`))} className="v-press rounded-sm border border-line px-2.5 py-1.5 text-left hover:border-primary-hover">
+              <button onClick={() => (setSel(null), setBefore(null), tl.clear(), edit({ ...centered(preset.circuit), wires: [] }, `${preset.name} 처음 상태`))} className="v-press rounded-sm border border-line px-2.5 py-1.5 text-left hover:border-primary-hover">
                 <span className="block text-body font-semibold">{preset.name}</span>
                               </button>
             )}
@@ -668,6 +671,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
 
       {/* ── 가운데: 작업판 ── */}
       <main className="min-w-0">
+        <WireGuide target={guideTarget} circuit={c} power={lab.power} top={top} onReset={() => (setSel(null), setBefore(null), edit({ ...c, wires: [] }, "전선 모두 떼기"))} />
         <div className="overflow-hidden rounded-md border border-line-strong bg-surface shadow-panel">
           {/* 제어반 · 편집 도구 */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">

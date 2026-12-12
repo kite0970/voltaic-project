@@ -47,7 +47,7 @@ export function HeroBench() {
   const lit = power && (r.brightness.L1 ?? 0) > 0.25;
   const mA = Math.abs(r.batteryI) * 1000;
   const resW = Math.pow(r.partI.R1 ?? 0, 2) * OHM_OF[ohm];
-  const state = !power ? { t: "정지", cls: "border-line-strong bg-surface-sunken text-ink-2" } : short || top?.level === "danger" ? { t: "위험", cls: "border-danger bg-danger-soft text-danger-ink" } : { t: "운전 중", cls: "border-ok bg-ok-soft text-ok-ink" };
+  const state = !power ? { t: "차단", cls: "border-line-strong bg-surface-sunken text-ink-2" } : short || top?.level === "danger" ? { t: "위험", cls: "border-danger bg-danger-soft text-danger-ink" } : { t: "운전 중", cls: "border-ok bg-ok-soft text-ok-ink" };
 
   const fix = () => {
     sfx.click();
@@ -82,8 +82,8 @@ export function HeroBench() {
           <span className={`border px-2 py-0.5 text-caption font-bold ${state.cls}`}>{state.t}</span>
         </div>
         <div className="flex items-end gap-3">
-          <PanelButton code="PB1" label="실행" color="green" pressed={power} onClick={() => (sfx.click(), setPower(true))} />
-          <PanelButton code="PB2" label="정지" color="red" pressed={!power} onClick={() => (sfx.click(), setPower(false))} />
+          <PanelButton code="PB1" label="투입" color="green" pressed={power} onClick={() => (sfx.click(), setPower(true))} />
+          <PanelButton code="PB2" label="차단" color="red" pressed={!power} onClick={() => (sfx.click(), setPower(false))} />
           <span className="mx-1 h-12 w-px bg-line-strong" />
           <LedIndicator code="L1" on={lit} />
           <button onClick={reset} className={`${btn.secondary} ml-2 h-9 px-3`}>
@@ -97,10 +97,10 @@ export function HeroBench() {
         <StatusStrip
           tone={top.level}
           title={top.level === "ok" ? "회로가 정상 동작합니다." : top.title}
-          hint={top.level === "ok" ? `현재 ${mA.toFixed(1)} mA가 흐르며 LED가 켜졌습니다.` : top.why}
+          hint={top.level === "ok" ? `현재 ${mA.toFixed(1)} mA가 흐르며 L1이 점등되었습니다.` : top.code === "stopped" ? "PB1 투입 버튼을 누르면 전원이 다시 들어옵니다." : top.why}
           action={
             action ? (
-              <button onClick={fix} className={btn.primary}>
+              <button onClick={fix} className={btn.secondary}>
                 {action}
               </button>
             ) : undefined
@@ -110,7 +110,7 @@ export function HeroBench() {
 
       {/* 작업판 */}
       <div className="blueprint border-y border-line p-3">
-        <svg viewBox="40 40 700 300" className="block h-auto w-full" role="img" aria-label="손전등 회로">
+        <svg viewBox="40 40 700 300" className="block h-auto w-full overflow-visible" role="img" aria-label="손전등 회로. S1을 누르면 스위치가 열리고 닫힙니다">
           {circuit.wires.map((w) => {
             const pts = wirePoints(circuit, w)
               .map((pt) => `${pt.x},${pt.y}`)
@@ -119,16 +119,34 @@ export function HeroBench() {
             const col = w.id === "ws" ? v("wire-fault") : plus.has(w.id) || w.id === "w2" || w.id === "w3" ? v("kec-dc-plus") : v("kec-dc-minus");
             return (
               <g key={w.id}>
-                <polyline points={pts} fill="none" stroke={col} strokeWidth={4} strokeLinejoin="round" />
-                {on && <polyline points={pts} fill="none" stroke={v("flow")} strokeWidth={4} strokeDasharray="8 10" style={{ animation: "flow 0.5s linear infinite" }} />}
+                <polyline points={pts} fill="none" stroke={col} strokeWidth={4} strokeLinejoin="round" style={{ transition: "stroke 300ms ease" }} />
+                <polyline points={pts} fill="none" stroke={v("flow")} strokeWidth={4} strokeDasharray="8 10" style={{ animation: "flow 0.5s linear infinite", opacity: on ? 1 : 0, transition: "opacity 300ms ease" }} />
               </g>
             );
           })}
           {circuit.parts.map((p) => {
             const partLit = p.id === "L1" && lit;
+            const glow = p.id === "L1" && power ? Math.min(1, r.brightness.L1 ?? 0) : 0;
+            const isSw = p.type === "switch";
+            const toggleSw = () => (sfx.click(), setSw((x) => !x));
             return (
-              <g key={p.id}>
-                {partLit && <circle cx={p.x} cy={p.y - 8} r={34} fill="#ff4d4d" opacity={0.18} />}
+              <g
+                key={p.id}
+                {...(isSw
+                  ? {
+                      role: "button",
+                      tabIndex: 0,
+                      "aria-pressed": sw,
+                      "aria-label": `스위치 S1 ${sw ? "닫힘" : "열림"}. 눌러서 전환`,
+                      onClick: toggleSw,
+                      onKeyDown: (e: React.KeyboardEvent) => (e.key === " " || e.key === "Enter") && (e.preventDefault(), toggleSw()),
+                      style: { cursor: "pointer", outline: "none" },
+                      className: "hero-sw",
+                    }
+                  : {})}
+              >
+                {isSw && <rect x={p.x - 52} y={p.y - 44} width={104} height={80} rx={6} fill="transparent" stroke={v("ink")} strokeWidth={1.5} strokeDasharray="4 4" opacity={0.5} />}
+                {p.id === "L1" && <circle cx={p.x} cy={p.y - 8} r={20 + glow * 20} fill="#ff4d4d" opacity={glow * 0.22} style={{ transition: "r 300ms ease, opacity 300ms ease" }} />}
                 <g transform={`rotate(${p.type === "led" ? 0 : p.rot} ${p.x} ${p.y})`}>
                   <PartImg id={imgOf(p, partLit)} cx={p.x} cy={p.y} size={p.type === "resistor" ? 92 : 78} />
                 </g>
@@ -137,7 +155,7 @@ export function HeroBench() {
                   return <circle key={t} cx={tp.x} cy={tp.y} r={6} fill="#fff" stroke={v("ink")} strokeWidth={2} />;
                 })}
                 <text x={p.x + (p.type === "battery" || p.type === "led" ? 56 : 0)} y={p.type === "battery" || p.type === "led" ? p.y + 5 : p.y - 50} textAnchor="middle" className="num" fontSize={15} fontWeight={700} fill={v("ink")}>
-                  {p.id === "R1" ? `R1 ${ohm}` : p.id === "B1" ? `B1 ${volts}V` : p.id}
+                  {p.id === "R1" ? `R1 ${ohm}` : p.id === "B1" ? `B1 ${volts}V` : isSw ? `S1 ${sw ? "닫힘" : "열림"}` : p.id}
                   {p.id === "L1" && led.burned ? " 손상" : ""}
                 </text>
               </g>
@@ -166,16 +184,16 @@ export function HeroBench() {
       {/* 수치 4칸 */}
       <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
         {[
-          { k: "전압", u: "V", val: power ? r.batteryV.toFixed(2) : "0.00", note: "전기를 미는 힘" },
-          { k: "전류", u: "mA", val: power ? mA.toFixed(1) : "0.0", note: "LED 알맞은 값 20 mA", hot: true },
-          { k: "밝기", u: "%", val: String(Math.round((power ? r.brightness.L1 ?? 0 : 0) * 100)), note: "알맞은 전류 기준" },
+          { k: "전압", u: "V", val: power ? r.batteryV.toFixed(2) : "0.00", note: "전류를 미는 힘" },
+          { k: "전류", u: "mA", val: power ? mA.toFixed(1) : "0.0", note: "LED 적정 전류 20 mA", hot: true },
+          { k: "밝기", u: "%", val: String(Math.round((power ? r.brightness.L1 ?? 0 : 0) * 100)), note: "적정 전류 기준" },
           { k: "소비 전력", u: "W", val: power ? resW.toFixed(2) : "0.00", note: "저항 한계 0.25 W" },
         ].map((m) => (
           <div key={m.k} className={`px-4 py-4 ${m.hot ? "border-l-4 border-l-accent bg-accent-soft" : ""}`}>
             <p className="text-caption font-bold text-ink">
               {m.k} <span className="num font-normal text-ink-3">{m.u}</span>
             </p>
-            <p className="num mt-1 text-[30px] font-bold leading-none">
+            <p className="num mt-1 text-[30px] font-bold leading-none tabular-nums">
               {m.val}
               <span className="ml-1 text-caption font-normal text-ink-3">{m.u}</span>
             </p>

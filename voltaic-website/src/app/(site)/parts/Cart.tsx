@@ -6,6 +6,7 @@ import { PartIcon, btn } from "../../design/kit";
 import { won } from "../../design/sections";
 import type { FCircuit } from "../../design/freeCircuit";
 import { CIRCUIT_KEY as STORE_KEY } from "../progress";
+import { CheckMark } from "../CheckMark";
 
 /**
  * 부품 주문 (디자인 시스템 10): 회로 만들기에서 만든 회로의 부품을 그대로 장바구니로 옮긴다.
@@ -129,7 +130,7 @@ export function Cart({ circuit, title }: { circuit?: FCircuit; title?: string } 
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <p className="text-caption text-ok-ink">✓ 이 회로에 {p.need}개 필요</p>
+                  <p className="flex items-center gap-1 text-caption text-ok-ink"><CheckMark /> 이 회로에 {p.need}개 필요</p>
                   <a href={SHOP.search(p.q)} target="_blank" rel="noopener noreferrer" className="text-caption font-semibold text-primary hover:underline">
                     {SHOP.name}에서 찾기 ↗
                   </a>

@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useState } from "react";
 import { wirePoints, termPos, type FCircuit } from "../../design/freeCircuit";
 import { PartIcon, PartImg, btn, imgOf, v } from "../../design/kit";
 import { sfx } from "../../design/sound";
@@ -10,7 +11,12 @@ import { objectOf } from "../objects";
 import { Cart } from "../parts/Cart";
 import { progress, useProgress } from "../progress";
 import { SubSection } from "../SubNav";
-import { ObjectOpen } from "./ObjectOpen";
+import { ObjectKit } from "./ObjectOpen";
+
+const ObjectStage3D = dynamic(() => import("../safety/ObjectStage3D"), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center text-caption text-ink-3">3D 불러오는 중…</div>,
+});
 
 /** 실물 배선도: 고른 사물의 회로를 실제 부품 그림과 직각 전선으로. 인쇄해서 옆에 두고 만든다. */
 function WiringSheet({ circuit }: { circuit: FCircuit }) {
@@ -46,8 +52,8 @@ function WiringSheet({ circuit }: { circuit: FCircuit }) {
 }
 
 export default function CheckView() {
-  const done = useCallback(() => progress.assemblyDone(), []);
   const p = useProgress();
+  const [powered, setPowered] = useState(false);
   const obj = objectOf(p.object);
   const answered = CHECK_ITEMS.filter((c) => p.answers[c.id]).length;
   const allO = CHECK_ITEMS.every((c) => p.answers[c.id] === "o");
@@ -60,11 +66,11 @@ export default function CheckView() {
 
   return (
     <>
-      <SubSection id="follow" no={1} title={`${obj.name} 열고 부품 넣기`} note="사물을 눕혀 결합 나사를 돌려 빼고 덮개를 엽니다. 회로와 상관없는 부품은 이미 제자리에 있습니다. 빈 칸에 내가 만든 회로 부품을 넣고 다시 닫습니다.">
-        <ObjectOpen obj={obj} onDone={done} />
+      <SubSection id="follow" no={1} title={`${obj.name} 배선 정리와 덮개 결합`} note="분리한 하우징에 회로와 배선을 넣고 덮개를 닫습니다. 전선을 먼저 정리해 덮개에 끼이지 않게 한 뒤 나사를 하나씩 조입니다.">
+        <ObjectKit obj={obj} mode="close" />
       </SubSection>
 
-      <SubSection id="final" no={2} title={`${obj.name} 마지막 확인`} note="안전 점검에서 고른 사물을 실제로 만들 때 꼭 보는 곳만 모았습니다. 배선도는 인쇄해서 옆에 두고 만듭니다.">
+      <SubSection id="final" no={2} title={`${obj.name} 실물 배선 확인`} note="실제로 제작할 때 반드시 확인할 곳만 모았습니다. 배선도는 인쇄해 옆에 두고 작업합니다.">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="overflow-hidden rounded-md border border-line-strong bg-surface">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -76,7 +82,7 @@ export default function CheckView() {
             <div className="blueprint p-3">
               <WiringSheet circuit={obj.circuit} />
             </div>
-            <p className="border-t border-line px-4 py-2 text-caption text-ink-3">빨강 선은 건전지 + 에서, 검정 선은 − 로 돌아오는 선입니다.</p>
+            <p className="border-t border-line px-4 py-2 text-caption text-ink-3">빨강 선은 건전지 +극에서 나가는 선, 검정 선은 -극으로 돌아오는 선입니다.</p>
           </div>
           <ul className="flex flex-col gap-2">
             {obj.final.map((f) => (
@@ -91,18 +97,19 @@ export default function CheckView() {
               </li>
             ))}
             <li className="text-caption text-ink-3">
-              다른 사물로 바꾸려면{" "}
+              다른 제품으로 바꾸려면{" "}
               <Link href="/safety#object" className="font-semibold text-primary hover:underline">
-                안전 점검에서 사물 고르기
+                4단계 제품 선택
               </Link>
+              으로 돌아갑니다.
             </li>
           </ul>
         </div>
       </SubSection>
 
-      <SubSection id="ready" no={3} title="만들기 직전 점검표" note="하나씩 확인하고 O 또는 X를 누릅니다. 모두 O여야 장바구니로 넘어갈 수 있습니다.">
+      <SubSection id="ready" no={3} title="전원 투입 전 최종 점검" note="항목을 하나씩 확인하고 O 또는 X를 누르십시오. 모두 O이면 전원을 투입해 동작을 확인하고 장바구니로 넘어갈 수 있습니다.">
         <div id="sheet-print" className="max-w-[860px]">
-          <p className="mb-3 hidden text-title font-bold print:block">{obj.name} 만들기 직전 점검표</p>
+          <p className="mb-3 hidden text-title font-bold print:block">{obj.name} 전원 투입 전 점검표</p>
           <ol className="flex flex-col gap-3">
             {CHECK_ITEMS.map((c, i) => {
               const a = p.answers[c.id];
@@ -140,27 +147,44 @@ export default function CheckView() {
           </ol>
           <div className="mt-5 flex flex-wrap items-center gap-3 print:hidden">
             {allO ? (
-              <a href="#cart" className={btn.primary}>
-                장바구니로 ↓
-              </a>
+              <>
+                <button type="button" className={btn.primary} onClick={() => (sfx.ok(), setPowered(true))} disabled={powered}>
+                  {powered ? "전원 투입 완료" : "전원 투입"}
+                </button>
+                <a href="#cart" className={btn.secondary}>
+                  장바구니로 ↓
+                </a>
+              </>
             ) : (
               <button className={btn.disabled} disabled>
-                {anyX ? "X인 항목을 고친 뒤 O를 누릅니다" : `${CHECK_ITEMS.length - answered}개 남았습니다`}
+                {anyX ? "X인 항목을 고친 뒤 O를 누르십시오" : `${CHECK_ITEMS.length - answered}개 남았습니다`}
               </button>
             )}
           </div>
+          {allO && powered && (
+            <div className="mt-4 flex items-center gap-4 rounded-md border border-ok bg-ok-soft p-3 print:hidden">
+              <div className="relative h-[180px] w-[260px] shrink-0 overflow-hidden rounded-sm border border-line bg-surface-sunken">
+                <ObjectStage3D id={obj.id} on />
+              </div>
+              <div>
+                <p className="text-title font-bold">{obj.name} 동작 확인</p>
+                <p className="mt-1 text-body text-ink-2">{obj.line}</p>
+                <p className="mt-2 text-caption font-semibold text-ok-ink">처음에는 1초만 켜고 부품의 열을 확인하십시오.</p>
+              </div>
+            </div>
+          )}
           <div className="mt-6 hidden print:block">
             <WiringSheet circuit={obj.circuit} />
           </div>
         </div>
       </SubSection>
 
-      <SubSection id="cart" no={4} title="장바구니" note={`${obj.name}에 쓴 부품을 그대로 담았습니다. 살 것을 골라 쇼핑몰에서 찾습니다.`}>
+      <SubSection id="cart" no={4} title="장바구니" note={`${obj.name}에 쓴 부품을 그대로 담았습니다. 구입할 부품을 골라 쇼핑몰에서 찾으십시오.`}>
         {allO ? (
           <Cart circuit={obj.circuit} title={obj.name} />
         ) : (
           <div className="rounded-md border-2 border-dashed border-line-strong bg-surface px-5 py-8 text-center">
-            <p className="text-lead font-bold">점검표를 모두 O로 채우면 열립니다</p>
+            <p className="text-lead font-bold">점검표를 모두 O로 채우면 열립니다.</p>
             <a href="#ready" className={`${btn.secondary} mt-3`}>
               점검표로 ↑
             </a>

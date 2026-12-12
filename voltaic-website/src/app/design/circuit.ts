@@ -268,7 +268,7 @@ export function diagnose(s: Setup, r: Result): Issue[] {
     });
   }
   if (!out.length) {
-    if (!s.power) out.push({ level: "info", code: "stopped", title: "전원이 차단된 상태입니다.", why: "부품을 바꾸면 안전을 위해 먼저 차단됩니다. PB1을 눌러 투입하십시오.", todo: "PB1 누르기", target: "power" });
+    if (!s.power) out.push({ level: "info", code: "stopped", title: "현재 전원이 차단된 상태입니다.", why: "부품을 변경하면 안전을 위해 전원이 자동으로 차단됩니다. PB1 실행 버튼을 누르고 스위치를 닫아 전류를 확인하십시오.", todo: "PB1 누르기", target: "power" });
     else if (!s.switchOn) out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치가 길을 막고 있어서 전기가 못 지나갑니다.", todo: "스위치 켜기", target: "switch" });
     else if (s.load === "led" && r.iLoad < 0.0005)
       out.push({

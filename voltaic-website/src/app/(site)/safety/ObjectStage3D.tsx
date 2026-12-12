@@ -7,14 +7,23 @@ import { Refit } from "../../design/Refit";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { StudioEnvironment } from "../../design/Studio";
+import { setOpacity } from "./object3d";
 
-/** 회로가 동작하면 사물도 같이 움직인다: 손전등·스탠드등은 빛, 선풍기는 회전, 초인종은 떨림, 도어락은 문 열림 */
+/** 회로가 동작하면 사물도 같이 움직인다: 손전등과 스탠드는 빛, 선풍기와 손풍기는 날개 회전, 회전 진열대는 판 회전, 초인종은 버튼 눌림, 도어락은 문 열림 */
 
-
-
-
-
-
+/** 노드를 바운딩 박스 가운데를 축으로 돌릴 수 있게 감싼다 */
+function pivotOf(node: THREE.Object3D | undefined) {
+  if (!node || !node.parent) return null;
+  const parent = node.parent;
+  parent.updateMatrixWorld(true);
+  const c = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3());
+  const local = parent.worldToLocal(c.clone());
+  const pivot = new THREE.Group();
+  pivot.position.copy(local);
+  parent.add(pivot);
+  pivot.attach(node);
+  return pivot;
+}
 /** 도어락: 3d-only 브랜치의 시연 스탠드 모델. 문이 경첩을 따라 열리고 걸쇠가 들어간다 */
 function DoorLock({ on }: { on: boolean }) {
   const { scene } = useGLTF("/models/doorLockStand.glb");
@@ -55,9 +64,30 @@ function DoorLock({ on }: { on: boolean }) {
 type Kind = "flashlight" | "pulllamp" | "fan" | "telegraph" | "desklamp" | "doorbell" | "handfan" | "turntable";
 
 /** Poly Haven 모델 (CC0): 회로가 동작하면 날개가 돌고, 렌즈·전구가 빛나고, 전건이 눌린다 */
-function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: Kind }) {
+function GltfObject({ url, on, kind, xray }: { url: string; on: boolean; kind: Kind; xray: boolean }) {
   const { scene } = useGLTF(url);
-  const root = useMemo(() => scene.clone(true), [scene]);
+  const root = useMemo(() => {
+    const r = scene.clone(true);
+    r.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+    });
+    return r;
+  }, [scene]);
+  // 자체 모델링 사물: 겉껍데기(Shell)와 안쪽 회로(Inside)가 나뉘어 있다
+  const shellNode = useMemo(() => root.getObjectByName("Shell"), [root]);
+  const insideNode = useMemo(() => root.getObjectByName("Inside"), [root]);
+  const spin = useMemo(() => (kind === "handfan" ? pivotOf(root.getObjectByName("Blades")) : kind === "turntable" ? root.getObjectByName("Platter") ?? null : null), [root, kind]);
+  const push = useMemo(() => (kind === "doorbell" ? root.getObjectByName("PushButton") ?? null : null), [root, kind]);
+  const pushZ = useRef(push?.position.z ?? 0);
+  const leds = useMemo(() => {
+    const list: THREE.MeshStandardMaterial[] = [];
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.material as THREE.Material).name === "LedLens") list.push(m.material as THREE.MeshStandardMaterial);
+    });
+    return list;
+  }, [root]);
   const blades = useMemo(() => root.getObjectByName("ceiling_fan_blades"), [root]);
   const key = useMemo(() => root.getObjectByName("vintage_radio_transceiver_morse_key_arm"), [root]);
   const glass = useMemo(() => {
@@ -96,12 +126,25 @@ function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: Kind })
     if (key) key.rotation.x = keyRot.current + (on ? 0.12 : 0);
     clock.current += dt;
     // 3d-only 생활 사물: 회전판은 돌고, 초인종·손풍기는 떤다
-    if (kind === "turntable") root.rotation.y += speed.current * 0.12 * dt;
-    if (kind === "doorbell" || kind === "handfan") {
-      const a = on ? (kind === "doorbell" ? 0.6 : 0.25) : 0;
-      root.position.x = Math.sin(clock.current * 70) * a;
+    if (spin) {
+      if (kind === "handfan") spin.rotation.z += speed.current * 2.2 * dt;
+      else spin.rotation.y += speed.current * 0.12 * dt;
     }
+    if (push) push.position.z = THREE.MathUtils.damp(push.position.z, pushZ.current - (on ? 2.2 : 0), 12, dt);
+    if (kind === "doorbell") root.position.x = on ? Math.sin(clock.current * 70) * 0.25 : 0;
   });
+  // 투시: 겉껍데기를 반투명하게 해 안쪽 회로를 보인다
+  useEffect(() => {
+    if (shellNode) setOpacity(shellNode, xray ? 0.16 : 1);
+    // 안쪽 회로는 투시일 때만 보인다. 평소에는 완성품 겉모습만
+    if (insideNode) insideNode.visible = xray;
+  }, [xray, shellNode, insideNode]);
+  useEffect(() => {
+    for (const g of leds) {
+      g.emissive = new THREE.Color(on ? "#f7f249" : "#000");
+      g.emissiveIntensity = on ? 2.4 : 0;
+    }
+  }, [on, leds]);
   useEffect(() => {
     for (const g of glass) {
       g.emissive = new THREE.Color(on ? "#fff1b8" : "#000");
@@ -123,7 +166,8 @@ function GltfObject({ url, on, kind }: { url: string; on: boolean; kind: Kind })
           <meshStandardMaterial color={on ? "#fff6d0" : "#e8ecf1"} emissive={on ? "#ffd75e" : "#000"} emissiveIntensity={on ? 2.6 : 0} transparent opacity={0.92} />
         </mesh>
       )}
-      {on && (kind === "pulllamp" || kind === "flashlight" || kind === "desklamp") && <pointLight position={[c.x, c.y, c.z + size.z]} intensity={4} distance={size.length() * 4} color="#ffe680" />}
+      {on && kind === "desklamp" && <pointLight position={[box.max.x - size.x * 0.12, box.max.y - size.y * 0.3, c.z]} intensity={6} distance={size.length() * 3} color="#fcf9c4" />}
+      {on && (kind === "pulllamp" || kind === "flashlight") && <pointLight position={[c.x, c.y, c.z + size.z]} intensity={4} distance={size.length() * 4} color="#ffe680" />}
       {on && kind === "telegraph" && (
         <mesh position={[box.max.x - size.x * 0.1, box.max.y, c.z]}>
           <sphereGeometry args={[size.x * 0.03, 16, 12]} />
@@ -146,7 +190,7 @@ const MODEL: Record<string, { url: string; kind: Kind }> = {
   turntable: { url: "/models_everyday/turntable.glb", kind: "turntable" },
 };
 
-export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {
+export default function ObjectStage3D({ id, on, xray = false }: { id: string; on: boolean; xray?: boolean }) {
   const m = MODEL[id];
   return (
     <Canvas camera={{ position: [1.1, 0.7, 1.9], fov: 32 }} dpr={[1, 2]}>
@@ -159,7 +203,7 @@ export default function ObjectStage3D({ id, on }: { id: string; on: boolean }) {
         <Bounds key={id} fit clip observe margin={1.3}>
           <Refit />
           <Center>
-            {m ? <GltfObject url={m.url} on={on} kind={m.kind} /> : <DoorLock on={on} />}
+            {m ? <GltfObject url={m.url} on={on} kind={m.kind} xray={xray} /> : <DoorLock on={on} />}
           </Center>
         </Bounds>
       </Suspense>

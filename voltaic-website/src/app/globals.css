@@ -682,4 +682,10 @@ html, body { overflow-x: clip; }
 .v1-nav-link:hover, .v1-nav-link[aria-current="page"] { background-color: var(--color-accent-soft); color: var(--color-ink); }
 .v1-nav-link .nav-idx { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
 .v1-nav-link[aria-current="page"] .nav-idx { color: var(--color-accent-ink); }
-.v1-nav-link .nav-done { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-ink); }
+.v1-nav-link .nav-done { width: 10px; height: 10px; margin-left: 2px; color: var(--color-ink-3); flex: none; }
+/* 상단 메뉴 구간 라벨: 학습(01~03), 실전(04~05). 디자인 시스템 nav-idx와 같은 모노 11px */
+.nav-group { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--color-ink-3); padding: 2px 6px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); margin-right: 2px; white-space: nowrap; }
+
+/* 홈 테스트판: 캔버스 위 S1 스위치 */
+.hero-sw:hover rect,
+.hero-sw:focus-visible rect { opacity: 1; stroke-width: 2.5; }
