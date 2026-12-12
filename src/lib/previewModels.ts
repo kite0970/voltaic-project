@@ -1,4 +1,4 @@
-export type PreviewModelGroup = "parts" | "doorlock" | "vrProps";
+export type PreviewModelGroup = "parts" | "doorlock" | "vrProps" | "printables";
 
 export interface PreviewModelItem {
   id: string;
@@ -17,6 +17,7 @@ export const PREVIEW_MODEL_GROUPS: { id: "all" | PreviewModelGroup; label: strin
   { id: "parts", label: "전자·제어 부품" },
   { id: "doorlock", label: "삼성 도어락" },
   { id: "vrProps", label: "VR 오브젝트" },
+  { id: "printables", label: "3D 프린팅 모듈" },
 ];
 
 export const PREVIEW_MODELS: PreviewModelItem[] = [
@@ -815,6 +816,65 @@ export const PREVIEW_MODELS: PreviewModelItem[] = [
     kb: 124.6,
     tris: 514,
     dims: [740.0, 560.0, 45.8],
+    unit: "mm",
+  },
+
+  // ── 3D 프린팅 회로 모듈 (5종) ──────────────────────────────────────
+  // public/models_3dprint/ 의 출력용 STL/3MF를 변환한 GLB. 파트가 따로 뽑힌 모듈은
+  // 원본 좌표가 어긋나 있어 한 줄로 나열했고, 조립 좌표가 있는 카운트다운 타이머만 조립 상태입니다.
+  {
+    id: "printMorseKey",
+    name: "모스키 수동 키 (출력 모델)",
+    file: "printMorseKey.glb",
+    url: "/models_3dprint_glb/printMorseKey.glb",
+    group: "printables",
+    kb: 156.7,
+    tris: 8870,
+    dims: [60.48, 21.0, 62.48],
+    unit: "mm",
+  },
+  {
+    id: "printUsbPowerbank",
+    name: "USB-C 보조배터리 (셀 홀더·케이스)",
+    file: "printUsbPowerbank.glb",
+    url: "/models_3dprint_glb/printUsbPowerbank.glb",
+    group: "printables",
+    kb: 1404.5,
+    tris: 79956,
+    dims: [293.55, 165.95, 33.4],
+    unit: "mm",
+  },
+  {
+    id: "printEpaperLogger",
+    name: "전자종이 온습도 기록계 (케이스)",
+    file: "printEpaperLogger.glb",
+    url: "/models_3dprint_glb/printEpaperLogger.glb",
+    group: "printables",
+    kb: 157.5,
+    tris: 8860,
+    dims: [104.73, 11.0, 34.64],
+    unit: "mm",
+  },
+  {
+    id: "printCountdownTimer",
+    name: "카운트다운 타이머 (스냅핏 케이스)",
+    file: "printCountdownTimer.glb",
+    url: "/models_3dprint_glb/printCountdownTimer.glb",
+    group: "printables",
+    kb: 404.6,
+    tris: 22850,
+    dims: [87.64, 28.5, 50.0],
+    unit: "mm",
+  },
+  {
+    id: "printBusyLight",
+    name: "점유 표시등 (도어 클립·디퓨저)",
+    file: "printBusyLight.glb",
+    url: "/models_3dprint_glb/printBusyLight.glb",
+    group: "printables",
+    kb: 132.8,
+    tris: 7390,
+    dims: [153.94, 159.0, 103.5],
     unit: "mm",
   },
 ];

@@ -191,6 +191,7 @@ export default function ModelPreviewGallery() {
       parts: PREVIEW_MODELS.filter((m) => m.group === "parts").length,
       doorlock: PREVIEW_MODELS.filter((m) => m.group === "doorlock").length,
       vrProps: PREVIEW_MODELS.filter((m) => m.group === "vrProps").length,
+      printables: PREVIEW_MODELS.filter((m) => m.group === "printables").length,
     };
   }, []);
 

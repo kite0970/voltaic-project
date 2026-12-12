@@ -72,23 +72,6 @@
       "edit": "파일명만 변경"
     },
     {
-      "module": "우편함 센서 (LoRa)",
-      "files": [
-        { "file": "mailbox-sensor/front-cover-868-915.stl", "original": "3D/STL/MailBoxGuard_Full_Size_Front_868_915.STL", "size": [21.9, 16.9, 92.1], "tris": 19198, "format": "STL (binary)" },
-        { "file": "mailbox-sensor/back-plate.stl", "original": "3D/STL/MailBoxGuard_Full_Size_Back_433_868_915.STL", "size": [21.9, 21.0, 64.9], "tris": 8050, "format": "STL (binary)" }
-      ],
-      "circuit": "ATtiny1616 + LoRa 868/915MHz 모듈 + PIR(AM312) + 리드 스위치 + 14500 Li-Ion 배터리 홀더 + USB-C 충전. 우편함 문이 열리면 리드 스위치가 붙어 신호를 보내는 구조다.",
-      "source": {
-        "repo": "PricelessToolkit/MailBoxGuard",
-        "commit": "1b4a8fd4cdd922f937daa3e981c9a9652772cc34",
-        "url": "https://github.com/PricelessToolkit/MailBoxGuard"
-      },
-      "license": "BSD-3-Clause",
-      "licenseFile": "licenses/BSD-3-Clause-MailBoxGuard.txt",
-      "author": "PricelessToolkit",
-      "edit": "파일명만 변경. 원본에는 433/868/915 전면 커버와 자석·월마운트 변형이 있으며, 868/915 전면 + 공통 후면판만 가져옴"
-    },
-    {
       "module": "점유 표시등 (Busy Light)",
       "files": [
         { "file": "busy-light/door-hook-enclosure.3mf", "original": "3d-print/busylight-door-hook.3mf", "size": [78.0, 103.5, 159.0], "tris": 2198, "format": "3MF" },
