@@ -1,16 +1,15 @@
 # 생활 사물 3D 모델 출처
 
-VR 회로 실습에서 쓸 생활 사물 외형 모델 5종의 원본 출처와 라이선스입니다. 모두 공개 저장소에서
-내려받아 변환한 파일이며, 원본 저작자는 아래와 같습니다.
+VR 회로 실습에서 쓸 생활 사물 외형 모델 3종의 출처입니다. 공개 저장소에서 내려받아 변환한 파일과,
+이 저장소에서 직접 모델링한 파일을 구분해 적었습니다.
 
-| 파일 | 사물 | 원본 저장소 | 저작자 | 라이선스 |
+| 파일 | 사물 | 출처 | 저작자 | 라이선스 |
 |---|---|---|---|---|
 | `flashlight.glb` | 휴대용 손전등 | [Bingus1235/Flashlight-3d](https://github.com/Bingus1235/Flashlight-3d) | Bingus1235 | CC0-1.0 |
-| `deskLamp.glb` | 2단 밝기 책상 스탠드 | [stanoba/wifi-desk-lamp](https://github.com/stanoba/wifi-desk-lamp) | stanoba | CC0-1.0 |
-| `handFan.glb` | 휴대용 미니 선풍기 | [Frapais/DIY-EDF-Handheld-Blower-Fan](https://github.com/Frapais/DIY-EDF-Handheld-Blower-Fan) | Konstantinos Paraskevas | MIT |
-| `doorbell.glb` | 초인종 / 부저 버튼 | [PricelessToolkit/ESPBell-MAX](https://github.com/PricelessToolkit/ESPBell-MAX) | PricelessToolkit | MIT |
-| `turntable.glb` | 미니 회전 디스플레이 | [kexibq-official/photogrammetry-turntable](https://github.com/kexibq-official/photogrammetry-turntable) | Vasiliy | MIT |
+| `doorbell.glb` | 초인종 / 부저 버튼 | 자체 모델링 (`scripts/build_everyday_glb.py`) | 이 저장소 | 자체 제작 |
+| `handFan.glb` | 휴대용 미니 선풍기 | 자체 모델링 (`scripts/build_everyday_glb.py`) | 이 저장소 | 자체 제작 |
 
-- MIT 라이선스 원문은 `licenses/` 폴더에, CC0 1.0 원문은 `licenses/CC0-1.0.txt`에 있습니다.
-- 손전등 모델의 원제작물: [Sketchfab "Flashlight"](https://sketchfab.com/3d-models/flashlight-42e1adb5200a47fe9969ec81d95f53f9) (CC0-1.0).
+- 외부에서 받은 손전등 모델의 원제작물: [Sketchfab "Flashlight"](https://sketchfab.com/3d-models/flashlight-42e1adb5200a47fe9969ec81d95f53f9) (CC0-1.0). 원문은 `licenses/CC0-1.0.txt`에 있습니다.
+- 초인종·손풍기는 출력용 STL을 합치는 대신 화면에 보이는 완성품 형태로 직접 모델링했습니다. 생성 스크립트가
+  저장소에 있으니(`scripts/build_everyday_glb.py`) 수치를 고쳐 다시 뽑을 수 있습니다. 외부 라이선스가 붙지 않습니다.
 - 원본 커밋 해시와 변환 내역은 `source.json`에 정리했습니다.
