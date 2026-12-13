@@ -188,7 +188,7 @@
       const measured = results[part.id];
       if (!measured) continue;
       if (part.type === 'led' && measured.voltage < -0.1) result.diagnostics.push({ level: 'error', code: 'led-reversed', title: 'LED 극성이 반대로 연결됐어요.', message: `${part.id}의 애노드(A)를 양극 쪽, 캐소드(K)를 음극 쪽에 연결해 주세요.`, componentIds: [part.id] });
-      else if (part.type === 'diode' && measured.voltage < -0.1 && !mission.reverseBiasedDiodes?.includes(part.id)) result.diagnostics.push({ level: 'warning', code: 'diode-reversed', title: '다이오드 방향을 확인해 주세요.', message: `${part.id}는 애노드(A)에서 캐소드(K) 방향으로 전류가 흐릅니다.`, componentIds: [part.id] });
+      else if (part.type === 'diode' && measured.voltage < -0.1) result.diagnostics.push({ level: 'warning', code: 'diode-reversed', title: '다이오드 방향을 확인해 주세요.', message: `${part.id}는 애노드(A)에서 캐소드(K) 방향으로 전류가 흐릅니다.`, componentIds: [part.id] });
       if (part.type === 'led' && measured.current > 0.03) result.diagnostics.push({ level: 'error', code: 'led-overcurrent', title: 'LED에 전류가 너무 많이 흘러요.', message: `현재 ${(measured.current * 1000).toFixed(1)}mA입니다. 직렬 보호 저항을 추가하거나 저항값을 높여 주세요.`, componentIds: [part.id] });
       if (part.type === 'resistor' && measured.power > 0.25) result.diagnostics.push({ level: 'warning', code: 'over-power', title: '저항 정격을 넘을 수 있어요.', message: `${part.id}가 약 ${measured.power.toFixed(2)}W를 소비합니다. 전류를 줄이거나 정격이 높은 저항을 사용하세요.`, componentIds: [part.id] });
       if (part.type === 'motor' && Math.abs(measured.voltage) > 6) result.diagnostics.push({ level: 'warning', code: 'motor-overvoltage', title: '모터 정격 전압을 넘었어요.', message: '교육용 DC 모터에는 3–6V 범위의 전원을 사용해 주세요.', componentIds: [part.id] });

@@ -435,7 +435,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
       parts: [{ id: 'SW1', name: '슬라이드 스위치', spec: '모터 전원 제어', type: 'switch' }, { id: 'M1', name: 'DC 모터', spec: '3V 교육용 모터', type: 'motor' }, { id: 'D1', name: '보호 다이오드', spec: '1N4007 · 모터와 역방향', type: 'diode' }],
       edges: [['BAT+', 'SW1_L'], ['SW1_R', 'M1_L'], ['M1_R', 'BAT-'], ['M1_R', 'D1_A'], ['D1_K', 'M1_L']],
       steps: ['배터리 양극(+)을 스위치 입력에 연결해요.', '스위치 출력을 모터 양극 쪽 단자에 연결해요.', '모터 반대쪽 단자를 배터리 음극에 연결해요.', '다이오드 애노드(A)를 모터 음극 쪽에 연결해요.', '다이오드 캐소드(K)를 모터 양극 쪽에 연결해 모터와 병렬로 둬요.', 'PB1을 눌러 모터를 돌린 뒤 스위치를 열어 보호 경로를 확인해요.'],
-      resistor: null, leds: 0, loadKind: 'motor', ratedCurrent: 150, defaultVoltage: 3, voltageOptions: [3, 6], controls: 'switch', reverseBiasedDiodes: ['D1'], stepKinds: ['wire', 'wire', 'wire', 'wire', 'wire', 'run']
+      resistor: null, leds: 0, loadKind: 'motor', ratedCurrent: 150, defaultVoltage: 3, voltageOptions: [3, 6], controls: 'switch', stepKinds: ['wire', 'wire', 'wire', 'wire', 'wire', 'run']
     },
     {
       id: 'b23', title: '릴레이 자기유지 시작·정지 회로', subtitle: 'START 순간 접점으로 릴레이를 붙이고 STOP으로 해제해요', time: '30분', level: '상급', controls: 'latch',
@@ -751,7 +751,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
 
   function diagnoseWireAttempt(a, b) {
     const directBatteryShort = (a === 'BAT+' && b === 'BAT-') || (a === 'BAT-' && b === 'BAT+');
-    if (directBatteryShort) return { title: '이 연결은 회로 경로를 벗어났어요.', message: '전원 양극과 음극을 직접 잇는 대신, 회로도에 표시된 부품과 단자를 차례로 연결해 주세요.' };
+    if (directBatteryShort) return { title: '전원 양극과 음극이 바로 이어져요.', message: '단락을 막으려면 양극과 음극 사이에 부하와 보호 부품이 들어가야 해요. 이 두 단자를 직접 연결하지 마세요.' };
     for (const part of missions[activeIndex].parts) {
       if (part.type !== 'led' && part.type !== 'diode') continue;
       const anode = `${part.id}_A`, cathode = `${part.id}_K`;
