@@ -33,9 +33,27 @@ const INFO: Record<string, { spec: string; use: string; care: string; sim?: bool
   potentiometer: { spec: "B10k 선형 가변저항", use: "노브를 돌려 저항값을 바꿉니다. 밝기 조절에 씁니다.", care: "끝까지 돌리면 0Ω에 가까워질 수 있습니다." },
   fuse: { spec: "유리관 1A / 5×20mm", use: "너무 많이 흐르면 스스로 끊어져 회로를 지킵니다.", care: "끊어지면 같은 값으로 바꿉니다." },
   diode: { spec: "1N4007 / 1A 1000V", use: "한쪽으로만 전기를 보냅니다. 띠 쪽이 −입니다.", care: "거꾸로 이으면 흐르지 않습니다." },
-  voltmeter: { spec: "DC 전압 측정 / 병렬 연결", use: "재고 싶은 부품 양 끝에 나란히 댑니다.", care: "전압계는 길 중간에 끼우지 않습니다." },
-  ammeter: { spec: "DC 전류 측정 / 직렬 연결", use: "길 중간을 끊고 그 사이에 끼웁니다.", care: "건전지에 바로 대면 합선입니다." },
 };
+
+/** 멀티미터 한 대로 전압과 전류를 잰다. 모드마다 다이얼 위치, 빨간 리드 단자, 연결 방법이 다르다 */
+const METER = {
+  v: {
+    label: "전압 측정 (V)",
+    sym: "voltmeter",
+    mean: "전압을 측정하는 계측기입니다. 부품 양쪽 단자에 병렬로 연결해 전압 차이를 확인하십시오.",
+    spec: "다이얼 V⎓ / 빨간 리드 VΩ 단자, 검은 리드 COM 단자",
+    use: "전압계는 부품 양쪽에 연결하고, 전류계는 전선 길 중간에 연결하십시오.",
+    care: "전압 측정 중에는 리드를 전선 길 중간에 끼우지 않습니다.",
+  },
+  a: {
+    label: "전류 측정 (A)",
+    sym: "ammeter",
+    mean: "전류의 세기를 측정하는 계측기입니다. 전선 경로 중간에 직렬로 연결해 흐르는 전류를 확인하십시오.",
+    spec: "다이얼 A⎓ / 빨간 리드 10A 단자, 검은 리드 COM 단자",
+    use: "전압계는 부품 양쪽에 연결하고, 전류계는 전선 길 중간에 연결하십시오.",
+    care: "전류계를 부품 양쪽에 병렬로 연결하면 큰 전류가 흘러 위험할 수 있습니다.",
+  },
+} as const;
 
 /** 메뉴 이름은 쉬운 말로: 무엇을 하는 부품인지 바로 알게 */
 const GROUP_NAME: Record<string, string> = { "누르고 켜기": "스위치", "빛, 소리, 움직임": "전구와 부저", "지켜 주기": "저항과 보호", "재 보기": "측정기" };
@@ -43,7 +61,8 @@ const BASIC = BASIC_PARTS as readonly string[];
 
 export default function PartsView() {
   const all = useMemo(() => {
-    const list = LIBRARY.flatMap((g) => g.items.map(([id, name, desc]) => ({ id, name, desc, group: GROUP_NAME[g.group] ?? g.group })));
+    // 전압계와 전류계는 멀티미터 한 대로 합친다 (모드는 오른쪽 패널에서 바꾼다)
+    const list = LIBRARY.flatMap((g) => g.items.filter(([id]) => id !== "ammeter").map(([id, name, desc]) => (id === "voltmeter" ? { id: "multimeter", name: "멀티미터", desc: "전압과 전류를 잽니다", group: GROUP_NAME[g.group] ?? g.group } : { id, name, desc, group: GROUP_NAME[g.group] ?? g.group })));
     // 기본 부품 5가지를 맨 앞에
     return [...BASIC.map((b) => list.find((p) => p.id === b)!).filter(Boolean), ...list.filter((p) => !BASIC.includes(p.id))];
   }, []);
@@ -56,8 +75,11 @@ export default function PartsView() {
   const prog = useProgress();
   const list = group === "전체" ? all : all.filter((p) => p.group === group);
   const cur = all.find((p) => p.id === id)!;
-  const info = INFO[cur.id];
-  const sym = SYMBOL_OF[cur.id];
+  const [meter, setMeter] = useState<"v" | "a">("v");
+  const isMeter = cur.id === "multimeter";
+  const m = METER[meter];
+  const info = isMeter ? m : INFO[cur.id];
+  const sym = isMeter ? SYMBOL_OF[m.sym] : SYMBOL_OF[cur.id];
   const seenBasic = BASIC.filter((b) => prog.parts.includes(b)).length;
   useEffect(() => progress.seePart(id), [id]);
 
@@ -107,7 +129,7 @@ export default function PartsView() {
             </div>
           </div>
           <div className="relative h-[440px] bg-surface-sunken sm:h-[500px]">
-            <PartStage3D id={cur.id} autoRotate={auto} open={open} onOpen={(h) => (setOpen(h), h && setAuto(false))} onGrab={() => setAuto(false)} />
+            <PartStage3D id={cur.id} mode={meter} autoRotate={auto} open={open} onOpen={(h) => (setOpen(h), h && setAuto(false))} onGrab={() => setAuto(false)} />
             {auto && !open && (
               <span className="absolute inset-x-0 bottom-0 h-1 bg-line">
                 <span key={id} className="v-autobar block h-full bg-primary" />
@@ -119,9 +141,21 @@ export default function PartsView() {
         {/* 전기 기호: 크게 */}
         <aside className="flex flex-col overflow-hidden rounded-md border-2 border-ink bg-surface">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <span className="text-body font-bold">전기 기호</span>
+            <span className="text-body font-bold">{isMeter ? "측정 모드와 전기 기호" : "전기 기호"}</span>
             {sym && <span className="num rounded-sm bg-ink px-2 py-0.5 text-body font-bold text-white">{sym.code}</span>}
           </div>
+          {isMeter && (
+            <div className="border-b border-line px-4 py-3">
+              <div className="segmented w-full" role="group" aria-label="측정 모드">
+                {(["v", "a"] as const).map((k) => (
+                  <button key={k} type="button" className="seg-btn flex-1" aria-pressed={meter === k} onClick={() => (sfx.click(), setAuto(false), setMeter(k))}>
+                    {METER[k].label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-caption text-ink-2">모드를 바꾸면 다이얼이 {meter === "v" ? "V⎓" : "A⎓"} 위치로 돌아가고, 빨간 리드가 {meter === "v" ? "VΩ" : "10A"} 단자에 꽂힙니다. 검은 리드는 늘 COM 단자에 꽂습니다.</p>
+            </div>
+          )}
           {sym ? (
             <>
               <div className="flex flex-1 items-center justify-center bg-white px-4 py-6">
@@ -129,7 +163,7 @@ export default function PartsView() {
               </div>
               <div className="border-t border-line px-4 py-4">
                 <p className="text-title font-bold">{KIND_NAME[sym.kind]}</p>
-                <p className="mt-1 text-body text-ink-2">{KIND_MEAN[sym.kind]}</p>
+                <p className="mt-1 text-body text-ink-2">{isMeter ? m.mean : KIND_MEAN[sym.kind]}</p>
               </div>
             </>
           ) : (

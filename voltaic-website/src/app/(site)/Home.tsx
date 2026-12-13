@@ -27,8 +27,8 @@ const DOES: Record<number, string[]> = {
   1: ["전체 부품을 3D로 돌려 보며 생김새를 익힙니다", "점선 원을 누르면 단자와 다리의 역할을 알려 줍니다", "부품마다 회로도에서 쓰는 기호를 함께 익힙니다"],
   2: ["부품만 놓인 작업판에서 단자끼리 전선으로 직접 연결합니다", "연결 가이드가 단계마다 연결됨, 미연결, 과전류를 알려 줍니다", "PB1을 누르면 실제로 계산한 전류가 흐릅니다"],
   3: ["부품 대신 표준 기호로 그린 회로도를 읽습니다", "스위치를 누르면 접점이 닫히고 전류 경로가 표시됩니다", "직렬, 병렬, 누름 버튼까지 순서대로 확인합니다"],
-  4: ["초인종, 손풍기, 회전 진열대, 책상 스탠드 중 제품을 선택합니다", "나사를 풀어 커버를 분리하고 회로를 직접 연결합니다", "회로 부품과 전선을 하우징에 배치합니다"],
-  5: ["전선을 정리하고 덮개를 닫아 나사를 조입니다", "제품의 실물 배선도를 확인하고 인쇄합니다", "전원 투입 전 점검표를 모두 O로 채우면 장바구니가 열립니다"],
+  4: ["손전등, 초인종, 로봇청소기 같은 생활 제품을 고르고 실물 배선도를 확인합니다", "나사를 풀어 커버를 분리하고 전기 부품을 제자리에 끼워 넣습니다", "작업판에서 전선을 연결하고 동작을 확인합니다"],
+  5: ["전선을 정리하고 덮개를 닫아 나사를 조입니다", "전원 투입 전 점검표를 모두 O로 채우면 장바구니가 열립니다"],
 };
 
 function Bar({ done, of }: { done: number; of: number }) {
@@ -248,9 +248,9 @@ export default function Home() {
           <div className="flex min-w-0 flex-col">
             <span className="v1-tag self-start">vol.1 / 기초 회로 학습 시스템</span>
             <h1 className="mt-(--gap-kicker-head) text-hero font-bold [text-wrap:balance]">
-              <span className="whitespace-nowrap">부품부터</span> <span className="whitespace-nowrap"><mark className="bg-accent px-1.5 text-ink">실물 제품</mark>까지</span>
+              <span className="whitespace-nowrap">회로 연결부터</span> <span className="whitespace-nowrap"><mark className="bg-accent px-1.5 text-ink">제품 조립</mark>까지</span>
               <br />
-              <span className="whitespace-nowrap">단계별로 익히는</span> <span className="whitespace-nowrap">전기 회로</span>
+              <span className="whitespace-nowrap">직접 눌러 익히는</span> <span className="whitespace-nowrap">전기 실습</span>
             </h1>
             <p className="mt-(--gap-head-body-hero) text-lead text-ink-2">전원, 스위치, 저항의 역할부터 표준 회로도 읽기와 제품 조립 검증까지 한 화면에서 직접 조작하며 익힙니다.</p>
             <div className="mt-(--gap-body-action) flex flex-wrap gap-3">

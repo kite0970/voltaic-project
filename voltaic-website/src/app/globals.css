@@ -689,3 +689,16 @@ html, body { overflow-x: clip; }
 /* 홈 테스트판: 캔버스 위 S1 스위치 */
 .hero-sw:hover rect,
 .hero-sw:focus-visible rect { opacity: 1; stroke-width: 2.5; }
+
+/* 슬라이더 (.range): 홈 테스트판 전압과 저항 조절. 잉크 트랙, 레몬 손잡이 */
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; }
+.range:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.range::-webkit-slider-runnable-track { height: 4px; background-color: var(--color-ink); border-radius: 2px; }
+.range::-moz-range-track { height: 4px; background-color: var(--color-ink); border-radius: 2px; }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background-color: var(--color-accent); border: 2px solid var(--color-ink); }
+.range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background-color: var(--color-accent); border: 2px solid var(--color-ink); }
+
+/* 홈 테스트판: 과전류 불꽃이 세 번 번쩍인다 */
+.hero-spark { transform-box: fill-box; transform-origin: center; animation: hero-spark 0.5s steps(2) 3 forwards; }
+@keyframes hero-spark { 0% { opacity: 1; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-spark { animation: none; } }

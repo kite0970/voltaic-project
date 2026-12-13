@@ -9,7 +9,7 @@ import { CIRCUIT_KEY, progress, useProgress } from "../progress";
 import { DIAGRAMS } from "../learn/diagrams";
 import { CheckMark } from "../CheckMark";
 
-const PART_NAME = Object.fromEntries(LIBRARY.flatMap((g) => g.items.map(([id, name]) => [id, name])));
+const PART_NAME: Record<string, string> = { ...Object.fromEntries(LIBRARY.flatMap((g) => g.items.map(([id, name]) => [id, name]))), multimeter: "멀티미터" };
 
 function Box({ title, count, children, href, empty }: { title: string; count: string; children: React.ReactNode; href: string; empty: boolean }) {
   return (

@@ -76,3 +76,30 @@ export const sfx = {
     tone(990, 0.16, "sine", 0.05, undefined, 0.09);
   },
 };
+
+/** 제품이 동작하는 동안 반복해 나는 소리. 초인종은 딩동, 전신기는 삐 신호, 모터 제품은 윙 소리. 멈추는 함수를 돌려준다 */
+export function productSound(kind: "bell" | "beep" | "motor" | "none"): () => void {
+  if (kind === "none" || typeof window === "undefined") return () => {};
+  const timers: number[] = [];
+  if (kind === "bell") {
+    const ring = () => {
+      tone(784, 0.5, "sine", 0.07);
+      tone(622, 0.7, "sine", 0.07, undefined, 0.45);
+    };
+    ring();
+    timers.push(window.setInterval(ring, 1800));
+  } else if (kind === "beep") {
+    const code = () => {
+      tone(760, 0.12, "sine", 0.06);
+      tone(760, 0.32, "sine", 0.06, undefined, 0.22);
+      tone(760, 0.12, "sine", 0.06, undefined, 0.66);
+    };
+    code();
+    timers.push(window.setInterval(code, 1400));
+  } else {
+    const hum = () => tone(110, 0.62, "sawtooth", 0.012);
+    hum();
+    timers.push(window.setInterval(hum, 560));
+  }
+  return () => timers.forEach((t) => window.clearInterval(t));
+}

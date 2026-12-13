@@ -20,6 +20,8 @@ export type ObjectDef = {
   fixed: FixedPart[];
   /** 분해도에서 겉껍데기 조각이 떨어질 방향 (노드 이름 앞부분, 가장 긴 변 = 1). 모델에 extras.explode가 있으면 그쪽을 쓴다 */
   explode?: [string, [number, number, number]][];
+  /** 조각으로 나눌 수 없는 모델을 반으로 가르는 법: 눕히는 회전, 남길 높이 범위(전체 높이 비율), 가르는 높이 */
+  halve?: { turn: [number, number, number]; keep: [number, number]; cut: number };
 };
 
 /** 회로 밖 부품의 모양. 3D에서는 단순한 형태로 그린다 */
@@ -132,7 +134,7 @@ const handFan: FCircuit = {
   wires: [W("w1", ["BT1", "b"], ["SW1", "a"]), W("w2", ["SW1", "b"], ["M1", "a"]), W("w3", ["M1", "b"], ["BT1", "a"])],
 };
 
-const turntable: FCircuit = {
+const robotVac: FCircuit = {
   parts: [
     { id: "BT1", type: "battery", x: 140, y: 300, rot: 270, volts: 6 },
     { id: "SW1", type: "switch", x: 340, y: 140, rot: 0, on: false },
@@ -158,8 +160,8 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "밀기 스위치", "저항 470Ω", "LED"],
     circuit: flashlight,
     active: (r) => lit(r, "led", flashlight),
-    shell: "/models/objects/portable_searchlight/portable_searchlight.gltf",
-    fixed: [{ name: "반사판", shape: "reflector", note: "LED 빛을 앞으로 모읍니다" }, { name: "건전지 받침", shape: "frame", note: "건전지가 흔들리지 않게 잡습니다" }],
+    shell: "/models_everyday/flashlight.glb",
+    fixed: [{ name: "반사판", shape: "reflector", note: "LED 빛을 앞으로 모읍니다" }, { name: "건전지 받침 리브", shape: "frame", note: "아래 제품 케이스 안에서 건전지가 흔들리지 않게 잡습니다" }],
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
       { part: "LED", img: "led", check: "긴 다리가 저항 쪽" },
@@ -175,6 +177,8 @@ export const OBJECTS: ObjectDef[] = [
     circuit: doorlock,
     active: (r) => lit(r, "motor", doorlock),
     shell: "/models/samsungDoorLock.glb",
+    // 모델은 문 바깥 번호판 몸체와 안쪽 몸체 두 개다. 번호판이 위로 오게 눕히고, 바깥 몸체만 두께 가운데를 갈라 연다
+    halve: { turn: [-Math.PI / 2, 0, 0], keep: [0.6, 1], cut: 0.69 },
     fixed: [{ name: "제어 보드(CPU)", shape: "board", note: "번호를 확인합니다. 이번 회로와 따로 동작합니다" }, { name: "걸쇠 기어", shape: "gear", note: "모터 힘을 걸쇠로 전합니다" }, { name: "걸쇠", shape: "latch", note: "문틀에 걸리는 쇠막대" }],
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
@@ -200,7 +204,7 @@ export const OBJECTS: ObjectDef[] = [
   },
   {
     id: "fan",
-    name: "선풍기",
+    name: "실링팬",
     line: "스위치를 켜면 모터가 날개를 돌립니다. 퓨즈가 모터를 지킵니다.",
     inside: ["건전지 9V", "퓨즈 1A", "밀기 스위치", "DC 모터"],
     circuit: fan,
@@ -220,8 +224,12 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "누름 버튼", "부저", "저항 470Ω", "LED"],
     circuit: telegraph,
     active: (r) => lit(r, "buzzer", telegraph),
-    shell: "/models/objects/vintage_radio_transceiver/vintage_radio_transceiver.gltf",
-    fixed: [{ name: "전건 스프링", shape: "spring", note: "누른 전건을 다시 올립니다" }, { name: "무전 회로 보드", shape: "board", note: "무전기 본체 회로. 이번 회로와 따로 동작합니다" }, { name: "스피커", shape: "speaker", note: "무전기 소리를 냅니다" }],
+    shell: "/models_everyday/telegraph.glb",
+    fixed: [
+      { name: "전건 스프링", shape: "spring", note: "누른 전건을 다시 올립니다" },
+      { name: "전건 접점", shape: "latch", note: "전건을 누르면 아래 누름 버튼을 함께 누릅니다" },
+      { name: "스피커 그릴", shape: "speaker", note: "부저 소리가 덮개 밖으로 나오는 구멍입니다" },
+    ],
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
       { part: "부저", img: "buzzer", check: "+ 표시 다리가 버튼 쪽" },
@@ -299,20 +307,21 @@ export const OBJECTS: ObjectDef[] = [
     ],
   },
   {
-    id: "turntable",
-    name: "회전 진열대",
-    line: "스위치를 켜면 모터가 판을 천천히 돌리고 초록 불이 켜집니다.",
+    id: "robotvac",
+    name: "로봇청소기",
+    line: "스위치를 켜면 모터가 브러시를 돌리고 동작 표시등이 켜집니다.",
     inside: ["건전지 6V", "밀기 스위치", "DC 모터", "저항 220Ω", "LED"],
-    circuit: turntable,
-    active: (r) => lit(r, "motor", turntable),
-    shell: "/models_everyday/turntable.glb",
+    circuit: robotVac,
+    active: (r) => lit(r, "motor", robotVac),
+    shell: "/models_everyday/robotVacuum.glb",
     fixed: [
-      { name: "감속 기어", shape: "gear", note: "모터를 느리게 바꿔 판을 돌립니다" },
-      { name: "회전판 축", shape: "frame", note: "판이 흔들리지 않게 잡습니다" },
+      { name: "구동 바퀴", shape: "gear", note: "양쪽 바퀴가 본체를 움직입니다. 별도 구동부로 동작합니다." },
+      { name: "사이드 브러시", shape: "blade", note: "모서리 먼지를 안쪽으로 쓸어 모읍니다" },
+      { name: "먼지통", shape: "frame", note: "빨아들인 먼지를 모아 둡니다" },
     ],
     final: [
       { part: "건전지", img: "battery_6v", check: "홀더의 + 표시 방향대로" },
-      { part: "모터", img: "dcMotor", check: "기어와 맞물리게 고정" },
+      { part: "모터", img: "dcMotor", check: "브러시 기어와 맞물리게 고정" },
       { part: "저항", img: "resistor", check: "빨강, 빨강, 갈색 띠(220Ω)" },
       { part: "LED", img: "led", check: "긴 다리가 저항 쪽" },
     ],
@@ -320,7 +329,7 @@ export const OBJECTS: ObjectDef[] = [
 ];
 
 /** 겉껍데기(Shell)와 안쪽 회로(Inside)가 나뉜 모델: 완성품 보기에서 투시를 켤 수 있다 */
-export const XRAY_IDS = new Set(["doorbell", "desklamp", "turntable"]);
+export const XRAY_IDS = new Set(["flashlight", "telegraph", "doorbell", "desklamp", "robotvac"]);
 
 export const objectOf = (id: string | null) => OBJECTS.find((o) => o.id === id) ?? OBJECTS[0];
 

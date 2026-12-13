@@ -8,9 +8,10 @@ import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { Part, StudioEnvironment } from "../../design/Studio";
 import { HOTSPOTS, type Hotspot } from "./hotspots";
+import { Multimeter3D, type MeterMode } from "./Multimeter3D";
 
 /** 부품 모양에 맞춰 점선 동그라미를 놓는다. 위치는 부품 크기(상자)에 대한 비율이라 모델 크기와 상관없다. */
-function Spots({ id, open, onOpen }: { id: string; open: string | null; onOpen(id: string | null): void }) {
+function Spots({ id, open, onOpen, mode }: { id: string; open: string | null; onOpen(id: string | null): void; mode: MeterMode }) {
   const ref = useRef<THREE.Group>(null);
   const [box, setBox] = useState<{ c: THREE.Vector3; s: THREE.Vector3 } | null>(null);
   const tries = useRef(0);
@@ -26,7 +27,7 @@ function Spots({ id, open, onOpen }: { id: string; open: string | null; onOpen(i
   const spots = HOTSPOTS[id] ?? [];
   return (
     <group ref={ref}>
-      <Part id={id} />
+      {id === "multimeter" ? <Multimeter3D mode={mode} /> : <Part id={id} />}
       {box &&
         spots.map((h: Hotspot, i) => {
           const pos: [number, number, number] = [box.c.x + h.at[0] * box.s.x, box.c.y + h.at[1] * box.s.y, box.c.z + h.at[2] * box.s.z];
@@ -56,7 +57,7 @@ function Spots({ id, open, onOpen }: { id: string; open: string | null; onOpen(i
   );
 }
 
-export default function PartStage3D({ id, autoRotate, open, onOpen, onGrab }: { id: string; autoRotate: boolean; open: string | null; onOpen(id: string | null): void; onGrab(): void }) {
+export default function PartStage3D({ id, autoRotate, open, onOpen, onGrab, mode = "v" }: { id: string; autoRotate: boolean; open: string | null; onOpen(id: string | null): void; onGrab(): void; mode?: MeterMode }) {
   return (
     <Canvas camera={{ position: [0.9, 0.75, 1.4], fov: 30 }} dpr={[1, 2]} onPointerDown={onGrab} onPointerMissed={() => onOpen(null)}>
       <color attach="background" args={["#f4f4f2"]} />
@@ -68,7 +69,7 @@ export default function PartStage3D({ id, autoRotate, open, onOpen, onGrab }: { 
         <Bounds key={id} fit clip observe margin={1.5}>
           <Refit />
           <Center>
-            <Spots key={id} id={id} open={open} onOpen={onOpen} />
+            <Spots key={id} id={id} open={open} onOpen={onOpen} mode={mode} />
           </Center>
         </Bounds>
       </Suspense>

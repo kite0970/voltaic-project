@@ -15,21 +15,18 @@ const ObjectOpen3D = dynamic(() => import("./ObjectOpen3D"), {
 
 /**
  * 제품 분리와 조립. 4단계와 5단계가 같은 상태(progress.kit)를 나눠 쓴다.
- * - open (4단계): 결합 나사 4개를 풀고 커버를 분리한다. 자르거나 단면으로 보지 않는다.
- * - insert (4단계): 회로 부품을 골라 제자리 칸에 넣고, 전선을 하나씩 잇는다. 회로와 상관없는 부품은 이미 제자리에 있다.
+ * - open (4단계): 결합 나사 4개를 풀고 커버를 분리한 뒤, 트레이의 회로 부품을 끌어다 제품 안 제자리에 넣고 전선을 하나씩 잇는다.
+ *   제자리에 가까이 가져가면 자석처럼 붙는다. 회로와 상관없는 부품은 이미 제자리에 있다.
  * - close (5단계): 배선을 정리하고 덮개를 닫은 뒤 나사를 하나씩 조인다.
  */
-export type KitMode = "open" | "insert" | "close";
+export type KitMode = "open" | "close";
 
 const STEP_NAMES: Record<KitMode, string[]> = {
-  open: ["결합 나사 풀기", "커버 분리"],
-  insert: ["회로 부품 배치", "전선 연결"],
+  open: ["결합 나사 풀기", "커버 분리", "부품 끼워 넣기"],
   close: ["배선 정리", "덮개 닫기", "나사 조이기"],
 };
 
-const termName = (id: string, t: "a" | "b") => (id.startsWith("BT") ? (t === "b" ? " +극" : " -극") : "");
-
-export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
+export function ObjectKit({ obj, mode, next }: { obj: ObjectDef; mode: KitMode; next?: React.ReactNode }) {
   const prog = useProgress();
   const kit: Kit = prog.kit && prog.kit.obj === obj.id ? prog.kit : freshKit(obj.id);
   const save = (k: Kit) => progress.setKit(k);
@@ -47,7 +44,8 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
   const tight = kit.tight.filter(Boolean).length;
 
   // 단계: 모드마다 0부터
-  const step = mode === "open" ? (kit.open || kit.closed ? 2 : allOut ? 1 : 0) : mode === "insert" ? (allIn && allWired ? 2 : allIn ? 1 : 0) : kit.closed && tight === 4 ? 3 : kit.closed ? 2 : kit.tidy ? 1 : 0;
+  const opened = kit.open || kit.closed;
+  const step = mode === "open" ? (!allOut && !opened ? 0 : !opened ? 1 : !allIn ? 2 : 3) : kit.closed && tight === 4 ? 3 : kit.closed ? 2 : kit.tidy ? 1 : 0;
   const finished = step >= STEP_NAMES[mode].length;
 
   // 나사가 다 빠지면 커버를 분리한다
@@ -57,9 +55,11 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
     return () => clearTimeout(t);
   }, [mode, allOut, kit]);
   useEffect(() => {
-    if (mode === "insert" && allIn && allWired) progress.insertedDone();
+    // 부품을 모두 넣으면 전선 자리도 이어 둔다 (전선 배선은 다음 단계 작업판에서 직접 한다)
+    if (mode === "open" && allIn && !allWired) progress.setKit({ ...kit, wired: wires.map((w) => w.id) });
+    if (mode === "open" && allIn) progress.insertedDone();
     if (mode === "close" && kit.closed && tight === 4) progress.assemblyDone();
-  }, [mode, allIn, allWired, kit.closed, tight]);
+  }, [mode, allIn, allWired, kit, wires, tight]);
 
   const screw = (i: number) => {
     if (mode === "open" && !kit.screws[i] && !kit.closed) {
@@ -70,38 +70,56 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
       save({ ...kit, tight: kit.tight.map((v, k) => v || k === i) });
     }
   };
-  const slot = (key: string) => {
-    if (mode !== "insert" || !kit.open || kit.placed.includes(key)) return;
-    const it = items.find((x) => x.key === key)!;
-    if (!pick) {
-      sfx.warn();
-      setSay(`오른쪽 목록에서 넣을 부품을 먼저 고르십시오. 이 칸은 ${it.name} 자리입니다.`);
-      return;
-    }
-    if (pick !== key) {
-      sfx.warn();
-      setSay(`이 칸은 ${it.name} 자리입니다. 고른 부품과 번호가 같은 칸에 넣으십시오.`);
-      return;
-    }
+  const canPlace = mode === "open" && kit.open && !kit.closed;
+  const place = (key: string) => {
     sfx.ok();
     setSay(null);
     setPick(null);
     save({ ...kit, placed: [...kit.placed, key] });
   };
-  const connect = (id: string) => {
-    if (!allIn || kit.wired.includes(id)) return;
+  const nameOf = (key: string) => items.find((x) => x.key === key)!.name;
+  const noOf = (key: string) => String(items.find((x) => x.key === key)!.no).padStart(2, "0");
+  // 자리를 눌러 넣기 (끌기가 어려울 때): 부품을 먼저 고르고 같은 번호 자리를 누른다
+  const slot = (key: string) => {
+    if (!canPlace || kit.placed.includes(key)) return;
+    if (!pick) {
+      sfx.warn();
+      setSay(`이 자리는 ${nameOf(key)} 자리입니다. 트레이에서 부품을 끌어 오거나, 목록에서 부품을 먼저 고르십시오.`);
+      return;
+    }
+    if (pick !== key) {
+      sfx.warn();
+      setSay(`이 자리는 ${nameOf(key)} 자리입니다. 고른 부품은 ${noOf(pick)}번 자리에 넣으십시오.`);
+      return;
+    }
+    place(key);
+  };
+  // 끌어 놓기: 제자리면 붙고, 다른 자리나 빈 곳이면 트레이로 돌아간다
+  const drop = (key: string, at: string | null) => {
+    if (!canPlace || kit.placed.includes(key)) return;
+    if (at === key) return place(key);
+    sfx.warn();
+    setPick(key);
+    setSay(at ? `이 자리는 ${nameOf(at)} 자리입니다. ${nameOf(key)} 부품은 강조된 ${noOf(key)}번 자리에 넣으십시오.` : `${nameOf(key)} 부품을 강조된 ${noOf(key)}번 자리 가까이 가져가면 자석처럼 붙습니다.`);
+  };
+  const pickPart = (key: string) => {
+    if (!canPlace || kit.placed.includes(key)) return;
     sfx.click();
-    save({ ...kit, wired: [...kit.wired, id] });
+    setSay(null);
+    setPick(pick === key ? null : key);
   };
 
-  const locked = mode === "insert" ? !(kit.open || kit.closed) : mode === "close" ? !prog.inserted : false;
+  const locked = mode === "close" ? !prog.inserted : false;
   const steps = STEP_NAMES[mode];
   const todo =
     mode === "open"
-      ? ["결합 나사 4개를 눌러 풉니다", "커버를 들어 옆에 내려놓는 중입니다", "커버 분리를 완료했습니다. 아래 작업판에서 회로를 직접 연결하십시오"][step]
-      : mode === "insert"
-        ? [pick ? "고른 부품과 번호가 같은 노란 칸을 누르십시오" : "오른쪽 목록에서 넣을 부품을 고르십시오", "부품 사이 전선을 순서대로 연결하십시오", "회로 부품과 전선을 하우징에 모두 넣었습니다. 5단계에서 덮개를 닫습니다"][step]
-        : ["전선을 정리해 덮개에 끼이지 않게 합니다", "덮개를 닫습니다", "나사 4개를 눌러 조입니다", "덮개 닫기가 완료되었습니다. 아래 최종 점검 항목을 확인하십시오."][step];
+      ? [
+          "결합 나사 4개를 눌러 풉니다",
+          "커버를 들어 옆에 내려놓는 중입니다",
+          pick ? `${nameOf(pick)} 부품을 강조된 ${noOf(pick)}번 자리로 끌어 놓으십시오` : "트레이의 부품을 끌어다 제품 안 같은 번호 자리에 놓으십시오",
+          "부품을 모두 넣었습니다. 다음 5단계에서 덮개를 결합하고 동작을 확인하십시오",
+        ][step]
+      : ["전선을 정리해 덮개에 끼이지 않게 합니다", "덮개를 닫습니다", "나사 4개를 눌러 조입니다", "덮개 결합이 끝났습니다. 아래에서 PB1을 눌러 동작을 확인하십시오."][step];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -116,7 +134,7 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
           ))}
         </ol>
         <div className="relative h-[clamp(340px,36vw,500px)] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
-          <ObjectOpen3D obj={obj} kit={kit} mode={mode} pick={pick} onScrew={screw} onSlot={slot} />
+          <ObjectOpen3D obj={obj} kit={kit} mode={mode} pick={pick} onScrew={screw} onSlot={slot} onPick={pickPart} onDrop={drop} />
           <span className="absolute left-3 top-3 rounded-sm bg-surface/90 px-2.5 py-1 text-caption font-bold text-ink-2">
             {mode === "open" && step === 0 ? `나사를 눌러 풉니다 (${out}/4)` : mode === "close" && step === 2 ? `나사를 눌러 조입니다 (${tight}/4)` : `${obj.name} ${finished ? "완료" : steps[Math.min(step, steps.length - 1)]}`}
           </span>
@@ -127,7 +145,8 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
       <div className="flex flex-col gap-4">
         <div className="rounded-md border border-line bg-surface p-4">
           <p className="text-caption font-semibold text-ink-3">지금 할 일</p>
-          <p className="mt-1 text-title font-bold">{locked ? (mode === "insert" ? "위에서 커버를 먼저 분리하십시오" : "4단계에서 회로 부품과 전선을 먼저 넣으십시오") : todo}</p>
+          <p className="mt-1 text-title font-bold">{locked ? "4단계에서 회로 부품과 전선을 먼저 넣으십시오" : todo}</p>
+          {mode === "open" && step === 2 && <p className="mt-2 text-caption text-ink-2">제자리에 가까이 가져가면 자석처럼 붙습니다. 끌기가 어려우면 목록에서 부품을 고른 뒤 같은 번호 자리를 누르십시오.</p>}
           {!locked && (
             <div className="mt-4 flex flex-wrap gap-3">
               {mode === "open" && step === 0 && (
@@ -150,16 +169,17 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
                   나사 모두 조이기
                 </button>
               )}
+              {mode === "open" && finished && next}
               {mode === "close" && finished && (
-                <a href="#ready" className={btn.primary}>
-                  최종 점검으로 ↓
+                <a href="#run" className={btn.primary}>
+                  동작 확인으로 ↓
                 </a>
               )}
             </div>
           )}
         </div>
 
-        {mode === "insert" && !locked && (
+        {mode === "open" && step >= 2 && (
           <>
             <div>
               <p className="text-caption font-semibold text-ink-3">직접 연결해 넣을 전기 부품 {elec.length}종</p>
@@ -173,7 +193,7 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
                         type="button"
                         disabled={done}
                         aria-pressed={on}
-                        onClick={() => (sfx.click(), setSay(null), setPick(on ? null : it.key))}
+                        onClick={() => pickPart(it.key)}
                         className={`flex w-full items-center gap-3 rounded-sm border px-2.5 py-2 text-left transition ${done ? "border-ok bg-ok-soft" : on ? "border-ink bg-accent-soft" : "border-line-strong bg-surface hover:border-ink"}`}
                       >
                         <span className="num shrink-0 rounded-sm bg-accent px-1.5 text-[12px] font-bold text-ink ring-1 ring-ink">{String(it.no).padStart(2, "0")}</span>
@@ -181,40 +201,7 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
                           <PartIcon id={imgOf(it.part!, false)} size={32} />
                         </span>
                         <span className="flex-1 text-body font-bold">{it.name}</span>
-                        <span className="text-caption font-bold">{done ? "배치됨" : on ? "선택됨" : "선택"}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div className={allIn ? "" : "opacity-50"}>
-              <p className="text-caption font-semibold text-ink-3">
-                전선 연결{" "}
-                <span className="num">
-                  {kit.wired.length}/{wires.length}
-                </span>
-                {!allIn && " (부품을 모두 배치하면 열립니다)"}
-              </p>
-              <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                {wires.map((w, i) => {
-                  const done = kit.wired.includes(w.id);
-                  const plus = (w.a.p.startsWith("BT") && w.a.t === "b") || (w.b.p.startsWith("BT") && w.b.t === "b");
-                  return (
-                    <li key={w.id}>
-                      <button
-                        type="button"
-                        disabled={!allIn || done}
-                        onClick={() => connect(w.id)}
-                        className={`flex w-full items-center gap-2 rounded-sm border px-2.5 py-2 text-left text-caption font-semibold ${done ? "border-ok bg-ok-soft text-ink" : allIn ? "border-line-strong bg-surface hover:border-ink" : "border-line bg-surface text-ink-3"}`}
-                      >
-                        <span className={`h-2.5 w-6 shrink-0 rounded-sm ${plus ? "bg-danger" : "bg-ink"}`} aria-hidden />
-                        <span className="flex-1">
-                          {String(i + 1).padStart(2, "0")} {w.a.p}
-                          {termName(w.a.p, w.a.t)}에서 {w.b.p}
-                          {termName(w.b.p, w.b.t)}까지
-                        </span>
-                        <span className={done ? "text-ok-ink" : "text-ink-3"}>{done ? "연결됨" : "미연결"}</span>
+                        <span className="text-caption font-bold">{done ? "넣음" : on ? "선택됨" : "선택"}</span>
                       </button>
                     </li>
                   );
@@ -240,7 +227,7 @@ export function ObjectKit({ obj, mode }: { obj: ObjectDef; mode: KitMode }) {
             </ul>
           </div>
         )}
-        {(mode === "close" || (mode === "insert" && finished)) && (
+        {(mode === "close" || (mode === "open" && finished)) && (
           <button type="button" className={`${btn.ghost} self-start`} onClick={() => (sfx.click(), setPick(null), progress.resetKit(obj.id))}>
             분리부터 다시 하기
           </button>

@@ -1,206 +1,212 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { SAMPLE, runFree, termPos, wirePoints, type FCircuit } from "../design/freeCircuit";
-import { LedIndicator, PanelButton, PartImg, Seg, StatusStrip, btn, imgOf, v } from "../design/kit";
+import { useEffect, useRef, useState } from "react";
+import { btn } from "../design/kit";
 import { sfx } from "../design/sound";
+import { CheckMark } from "./CheckMark";
+import { Glossed, Term } from "./Glossary";
 
 /**
- * 홈 첫 화면 오른쪽: Volume. 1 '실시간 회로 테스트판' 자리에 회로 만들기의 손전등 회로를 그대로 올린 작은 작업판.
- * PB1, PB2로 켜고 끄고, 아래 설정으로 전압, 저항, 스위치, 합선을 바꿔 보면 진단과 수치가 바로 바뀐다.
+ * 홈 첫 화면 오른쪽: 밀고, 막고, 바로 보기.
+ * 건전지 앞에 저항(R1)이 있고, 그 뒤에 전구와 모터가 나란히 이어진 회로.
+ * 전압 슬라이더로 미는 힘을, 저항 슬라이더로 막는 정도를 바꾸면 전구 밝기와 모터 속도가 바로 바뀐다.
+ * 맨 위 미션(가장 밝게, 아주 천천히, 과전류 한 번)을 하나씩 해 본다.
  */
-const VOLTS = [3, 6, 9] as const;
-const OHMS = ["없음", "470Ω", "1kΩ"] as const;
-const OHM_OF: Record<(typeof OHMS)[number], number> = { 없음: 0.5, "470Ω": 470, "1kΩ": 1000 };
+const MISSIONS = [
+  { id: "bright", t: "전구를 가장 밝게 켜기" },
+  { id: "slow", t: "모터를 아주 천천히 돌리기" },
+  { id: "spark", t: "과전류를 한 번 일으켜 보기" },
+] as const;
+type MissionId = (typeof MISSIONS)[number]["id"];
 
-function build(volts: number, ohm: (typeof OHMS)[number], sw: boolean, short: boolean, burned: string[]): FCircuit {
-  const parts = SAMPLE.parts.map((p) => {
-    if (p.type === "battery") return { ...p, volts };
-    if (p.type === "resistor") return { ...p, ohms: OHM_OF[ohm] };
-    if (p.type === "switch") return { ...p, on: sw };
-    return { ...p, burned: burned.includes(p.id) };
-  });
-  const wires = short ? [...SAMPLE.wires, { id: "ws", a: { p: "B1", t: "b" as const }, b: { p: "B1", t: "a" as const }, routed: true }] : SAMPLE.wires;
-  return { parts, wires };
-}
+/** 전구 20Ω와 모터 30Ω가 나란히 이어져 합쳐서 12Ω. 그 앞에 저항 R1 */
+const LOAD = 12;
+/** 전구와 모터에 걸리는 전압이 이보다 크면 과전류 */
+const OVER = 9;
 
 export function HeroBench() {
-  const [power, setPower] = useState(true);
-  const [volts, setVolts] = useState<(typeof VOLTS)[number]>(9);
-  const [ohm, setOhm] = useState<(typeof OHMS)[number]>("470Ω");
-  const [sw, setSw] = useState(true);
-  const [short, setShort] = useState(false);
-  const [burned, setBurned] = useState<string[]>([]);
+  const [volts, setVolts] = useState(6);
+  const [ohm, setOhm] = useState(10);
+  const [done, setDone] = useState<MissionId[]>([]);
 
-  const c = useMemo(() => build(volts, ohm, sw, short, burned), [volts, ohm, sw, short, burned]);
-  const { circuit, result: r, issues } = useMemo(() => runFree(c, power), [c, power]);
-  const newlyBurned = circuit.parts.filter((p) => p.burned && !burned.includes(p.id)).map((p) => p.id);
+  const vp = (volts * LOAD) / (ohm + LOAD);
+  const over = vp > OVER;
+  const bright = Math.min(1, (vp / 6) ** 2);
+  const motor = Math.min(1, vp / 6);
+  const running = vp > 0.05;
+
+  // 미션: 조건을 한 번이라도 만족하면 완료로 남긴다
+  const hit: MissionId | null = over ? "spark" : bright >= 0.95 ? "bright" : motor > 0.02 && motor < 0.25 ? "slow" : null;
   useEffect(() => {
-    if (newlyBurned.length) {
-      sfx.danger();
-      setBurned((b) => [...b, ...newlyBurned]);
+    if (hit && !done.includes(hit)) {
+      if (hit === "spark") sfx.danger();
+      else sfx.ok();
+      setDone((d) => [...d, hit]);
     }
-  }, [newlyBurned.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hit, done]);
 
-  const top = issues[0];
-  const led = circuit.parts.find((p) => p.id === "L1")!;
-  const lit = power && (r.brightness.L1 ?? 0) > 0.25;
-  const mA = Math.abs(r.batteryI) * 1000;
-  const resW = Math.pow(r.partI.R1 ?? 0, 2) * OHM_OF[ohm];
-  const state = !power ? { t: "차단", cls: "border-line-strong bg-surface-sunken text-ink-2" } : short || top?.level === "danger" ? { t: "위험", cls: "border-danger bg-danger-soft text-danger-ink" } : { t: "운전 중", cls: "border-ok bg-ok-soft text-ok-ink" };
+  // 모터 날개: 속도만큼 돈다
+  const fan = useRef<SVGGElement>(null);
+  const speed = useRef(0);
+  speed.current = over ? 1 : motor;
+  useEffect(() => {
+    let ang = 0;
+    let last = performance.now();
+    let id = requestAnimationFrame(function step(t) {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      ang = (ang + speed.current * 1400 * dt) % 360;
+      fan.current?.setAttribute("transform", `rotate(${ang})`);
+      id = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
-  const fix = () => {
-    sfx.click();
-    if (short) return setShort(false);
-    if (top?.code === "led-burn" || top?.code === "burned") {
-      setOhm("470Ω");
-      setBurned([]);
-      return;
-    }
-    if (top?.code === "stopped") return setPower(true);
-    if (top?.code === "switch-off") return setSw(true);
-  };
-  const action =
-    short ? "합선 전선 제거" : top?.code === "led-burn" || top?.code === "burned" ? "보호 저항 추가" : top?.code === "stopped" ? "PB1 투입" : top?.code === "switch-off" ? "스위치 닫기" : "";
   const reset = () => {
     sfx.click();
-    setPower(true);
-    setVolts(9);
-    setOhm("470Ω");
-    setSw(true);
-    setShort(false);
-    setBurned([]);
+    setVolts(6);
+    setOhm(10);
+    setDone([]);
   };
 
-  const plus = new Set(["w1"]);
   return (
     <div className="overflow-hidden border-[1.5px] border-ink bg-surface">
-      {/* 제목, 상태, 제어반 */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="text-title font-bold">실시간 회로 테스트판</span>
-          <span className={`border px-2 py-0.5 text-caption font-bold ${state.cls}`}>{state.t}</span>
+      {/* 오늘의 실험: 맨 위 */}
+      <div className="border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="v1-badge">오늘의 실험</span>
+          <span className={`num text-body font-bold ${done.length === MISSIONS.length ? "text-ok-ink" : "text-ink"}`}>
+            {done.length}/{MISSIONS.length}
+          </span>
         </div>
-        <div className="flex items-end gap-3">
-          <PanelButton code="PB1" label="투입" color="green" pressed={power} onClick={() => (sfx.click(), setPower(true))} />
-          <PanelButton code="PB2" label="차단" color="red" pressed={!power} onClick={() => (sfx.click(), setPower(false))} />
-          <span className="mx-1 h-12 w-px bg-line-strong" />
-          <LedIndicator code="L1" on={lit} />
-          <button onClick={reset} className={`${btn.secondary} ml-2 h-9 px-3`}>
-            초기화
-          </button>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+          {MISSIONS.map((m) => {
+            const ok = done.includes(m.id);
+            return (
+              <li key={m.id} className={`flex items-center gap-2 border px-3 py-2 ${ok ? "border-ok bg-ok-soft" : "border-line-strong bg-surface"}`}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${ok ? "bg-ok text-ink" : "border border-line-strong"}`}>{ok && <CheckMark size={10} label="완료" />}</span>
+                <span className={`text-caption font-bold ${ok ? "line-through decoration-ok" : ""}`}>
+                  <Glossed text={m.t} />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="px-5 pt-4">
+        <p className="text-title font-bold">밀고, 막고, 바로 보기</p>
+        <p className="mt-1 text-body text-ink-2">
+          <Term word="전압" />을 올리면 빨라지고, <Term word="저항" />을 올리면 느려집니다. 슬라이더를 끌어 보십시오.
+        </p>
+      </div>
+
+      {/* 왼쪽 회로, 오른쪽 조절 */}
+      <div className="mt-4 grid border-y border-line sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="blueprint border-b border-line p-3 sm:border-b-0 sm:border-r">
+          <svg viewBox="0 0 560 320" className="block h-auto w-full" role="img" aria-label="건전지, 저항, 전구, 모터가 이어진 회로">
+            <path d="M90 250 V70 H260 M340 70 H470 V120 M470 200 V250 H90 M470 120 H380 V150 M380 196 V250" fill="none" stroke="var(--color-kec-dc-minus)" strokeWidth={4} />
+            <path d="M90 160 V70 H260" fill="none" stroke="var(--color-kec-dc-plus)" strokeWidth={4} />
+            <path
+              d="M90 250 V70 H260 M340 70 H470 V250 H90"
+              fill="none"
+              stroke="var(--color-flow)"
+              strokeWidth={4}
+              strokeDasharray="6 14"
+              style={{ opacity: running ? 1 : 0, animation: running ? `flow ${Math.max(0.12, 1.2 - vp * 0.1)}s linear infinite` : "none" }}
+            />
+            <image href="/parts/battery_9v.png" x={50} y={150} width={80} height={80} />
+            <image href="/parts/resistor.png" x={256} y={40} width={88} height={60} />
+            <circle cx={470} cy={150} r={30 + bright * 26} fill="var(--color-accent)" opacity={bright * 0.8} style={{ transition: "r 200ms ease, opacity 200ms ease" }} />
+            <image href={bright > 0.15 ? "/parts/lamp-on.png" : "/parts/lamp.png"} x={436} y={112} width={68} height={88} />
+            <image href="/parts/dcMotor.png" x={340} y={140} width={80} height={60} />
+            <g transform="translate(330 172)">
+              <g ref={fan}>
+                <path
+                  d="M0 0 C-4 -16 8 -22 10 -14 C12 -8 6 -2 0 0z M0 0 C16 -4 22 8 14 10 C8 12 2 6 0 0z M0 0 C4 16 -8 22 -10 14 C-12 8 -6 2 0 0z M0 0 C-16 4 -22 -8 -14 -10 C-8 -12 -2 -6 0 0z"
+                  fill="var(--color-kec-n)"
+                />
+                <circle r={3} fill="var(--color-ink)" />
+              </g>
+            </g>
+            {over && (
+              <path key={`${volts}-${ohm}`} className="hero-spark" d="M440 96 l12 -8 -4 12 14 -4 -10 12" fill="none" stroke="var(--color-danger)" strokeWidth={4} />
+            )}
+            <g className="num" fontSize={14} fontWeight={700} fill="var(--color-ink)">
+              <text x={40} y={146}>
+                BT1 {volts.toFixed(1)}V
+              </text>
+              <text x={276} y={34}>
+                R1 {ohm}Ω
+              </text>
+              <text x={452} y={222}>
+                전구
+              </text>
+              <text x={352} y={222}>
+                모터
+              </text>
+            </g>
+          </svg>
+        </div>
+        <div className="flex flex-col gap-5 px-4 py-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-caption font-bold">
+              상태
+              <span className={`border px-2 py-0.5 ${over ? "border-danger bg-danger-soft text-danger-ink" : running ? "border-ok bg-ok-soft text-ok-ink" : "border-line-strong bg-surface-sunken text-ink-2"}`}>
+                {over ? "위험" : running ? "동작 중" : "멈춤"}
+              </span>
+            </span>
+            <button type="button" onClick={reset} className={`${btn.secondary} h-9 px-3`}>
+              초기화
+            </button>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="flex items-baseline justify-between text-body font-bold">
+              <span>
+                <Term word="전압" /> (미는 힘)
+              </span>
+              <output className="num text-lead font-bold tabular-nums">{volts.toFixed(1)} V</output>
+            </span>
+            <input type="range" className="range" min={0} max={12} step={0.5} value={volts} onChange={(e) => setVolts(Number(e.target.value))} aria-label="전압" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="flex items-baseline justify-between text-body font-bold">
+              <span>
+                <Term word="저항" /> (막는 정도)
+              </span>
+              <output className="num text-lead font-bold tabular-nums">{ohm} Ω</output>
+            </span>
+            <input type="range" className="range" min={0} max={60} step={1} value={ohm} onChange={(e) => setOhm(Number(e.target.value))} aria-label="저항" />
+          </label>
         </div>
       </div>
 
-      {/* 진단 한 줄 */}
-      {top && (
-        <StatusStrip
-          tone={top.level}
-          title={top.level === "ok" ? "회로가 정상 동작합니다." : top.title}
-          hint={top.level === "ok" ? `현재 ${mA.toFixed(1)} mA가 흐르며 L1이 점등되었습니다.` : top.code === "stopped" ? "PB1 투입 버튼을 누르면 전원이 다시 들어옵니다." : top.why}
-          action={
-            action ? (
-              <button onClick={fix} className={btn.secondary}>
-                {action}
-              </button>
-            ) : undefined
-          }
-        />
+      {over && (
+        <p role="status" className="flex items-center gap-2 border-b border-danger bg-danger-soft px-5 py-3 text-body font-bold text-danger-ink">
+          <Term word="과전류" />
+          입니다. 저항이 너무 작아 전구가 견딜 수 있는 것보다 전기가 많이 흐릅니다. 저항을 올리십시오.
+        </p>
       )}
 
-      {/* 작업판 */}
-      <div className="blueprint border-y border-line p-3">
-        <svg viewBox="40 40 700 300" className="block h-auto w-full overflow-visible" role="img" aria-label="손전등 회로. S1을 누르면 스위치가 열리고 닫힙니다">
-          {circuit.wires.map((w) => {
-            const pts = wirePoints(circuit, w)
-              .map((pt) => `${pt.x},${pt.y}`)
-              .join(" ");
-            const on = power && Math.abs(r.wireI[w.id] ?? 0) > 0.001;
-            const col = w.id === "ws" ? v("wire-fault") : plus.has(w.id) || w.id === "w2" || w.id === "w3" ? v("kec-dc-plus") : v("kec-dc-minus");
-            return (
-              <g key={w.id}>
-                <polyline points={pts} fill="none" stroke={col} strokeWidth={4} strokeLinejoin="round" style={{ transition: "stroke 300ms ease" }} />
-                <polyline points={pts} fill="none" stroke={v("flow")} strokeWidth={4} strokeDasharray="8 10" style={{ animation: "flow 0.5s linear infinite", opacity: on ? 1 : 0, transition: "opacity 300ms ease" }} />
-              </g>
-            );
-          })}
-          {circuit.parts.map((p) => {
-            const partLit = p.id === "L1" && lit;
-            const glow = p.id === "L1" && power ? Math.min(1, r.brightness.L1 ?? 0) : 0;
-            const isSw = p.type === "switch";
-            const toggleSw = () => (sfx.click(), setSw((x) => !x));
-            return (
-              <g
-                key={p.id}
-                {...(isSw
-                  ? {
-                      role: "button",
-                      tabIndex: 0,
-                      "aria-pressed": sw,
-                      "aria-label": `스위치 S1 ${sw ? "닫힘" : "열림"}. 눌러서 전환`,
-                      onClick: toggleSw,
-                      onKeyDown: (e: React.KeyboardEvent) => (e.key === " " || e.key === "Enter") && (e.preventDefault(), toggleSw()),
-                      style: { cursor: "pointer", outline: "none" },
-                      className: "hero-sw",
-                    }
-                  : {})}
-              >
-                {isSw && <rect x={p.x - 52} y={p.y - 44} width={104} height={80} rx={6} fill="transparent" stroke={v("ink")} strokeWidth={1.5} strokeDasharray="4 4" opacity={0.5} />}
-                {p.id === "L1" && <circle cx={p.x} cy={p.y - 8} r={20 + glow * 20} fill="#ff4d4d" opacity={glow * 0.22} style={{ transition: "r 300ms ease, opacity 300ms ease" }} />}
-                <g transform={`rotate(${p.type === "led" ? 0 : p.rot} ${p.x} ${p.y})`}>
-                  <PartImg id={imgOf(p, partLit)} cx={p.x} cy={p.y} size={p.type === "resistor" ? 92 : 78} />
-                </g>
-                {(["a", "b"] as const).map((t) => {
-                  const tp = termPos(p, t);
-                  return <circle key={t} cx={tp.x} cy={tp.y} r={6} fill="#fff" stroke={v("ink")} strokeWidth={2} />;
-                })}
-                <text x={p.x + (p.type === "battery" || p.type === "led" ? 56 : 0)} y={p.type === "battery" || p.type === "led" ? p.y + 5 : p.y - 50} textAnchor="middle" className="num" fontSize={15} fontWeight={700} fill={v("ink")}>
-                  {p.id === "R1" ? `R1 ${ohm}` : p.id === "B1" ? `B1 ${volts}V` : isSw ? `S1 ${sw ? "닫힘" : "열림"}` : p.id}
-                  {p.id === "L1" && led.burned ? " 손상" : ""}
-                </text>
-              </g>
-            );
-          })}
-          <g transform="translate(566 300)">
-            <rect width={170} height={30} fill={v("ink")} />
-            <text x={14} y={20} className="num" fontSize={13} fontWeight={700} fill="#F7F249">
-              vol.1
-            </text>
-            <text x={62} y={20} className="num" fontSize={12} fill="#fff">
-              손전등 / DC LED
-            </text>
-          </g>
-        </svg>
+      {/* 결과 막대: 슬라이더와 간격을 두고 맨 아래에 */}
+      <div className="mt-8 grid gap-3 border-t border-line px-5 py-5">
+        <Meter label="전구 밝기" value={bright} fill="var(--color-accent)" />
+        <Meter label="모터 속도" value={motor} fill="var(--color-kec-n)" />
       </div>
+    </div>
+  );
+}
 
-      {/* 설정 */}
-      <div className="flex flex-wrap gap-5 border-b border-line px-5 py-4">
-        <Seg label="전압 (B1)" value={volts} options={VOLTS} onChange={(x) => (sfx.click(), setVolts(x))} render={(x) => `${x}V`} />
-        <Seg label="저항 (R1)" value={ohm} options={OHMS} onChange={(x) => (sfx.click(), setOhm(x))} />
-        <Seg label="스위치 (S1)" value={sw ? "닫힘" : "열림"} options={["닫힘", "열림"] as const} onChange={(x) => (sfx.click(), setSw(x === "닫힘"))} />
-        <Seg label="합선 테스트" value={short ? "합선" : "정상"} options={["정상", "합선"] as const} onChange={(x) => (sfx.click(), setShort(x === "합선"))} />
+/** 결과 막대: 채운 색만 다르고 모양은 같다 */
+function Meter({ label, value, fill }: { label: string; value: number; fill: string }) {
+  const pct = Math.round(value * 100);
+  return (
+    <div className="grid grid-cols-[84px_minmax(0,1fr)_48px] items-center gap-3 text-body font-bold">
+      <span>{label}</span>
+      <div className="h-3.5 overflow-hidden rounded-full border-[1.5px] border-ink bg-surface-sunken" role="meter" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full" style={{ width: `${pct}%`, background: fill, transition: "width 200ms ease" }} />
       </div>
-
-      {/* 수치 4칸 */}
-      <div className="grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
-        {[
-          { k: "전압", u: "V", val: power ? r.batteryV.toFixed(2) : "0.00", note: "전류를 미는 힘" },
-          { k: "전류", u: "mA", val: power ? mA.toFixed(1) : "0.0", note: "LED 적정 전류 20 mA", hot: true },
-          { k: "밝기", u: "%", val: String(Math.round((power ? r.brightness.L1 ?? 0 : 0) * 100)), note: "적정 전류 기준" },
-          { k: "소비 전력", u: "W", val: power ? resW.toFixed(2) : "0.00", note: "저항 한계 0.25 W" },
-        ].map((m) => (
-          <div key={m.k} className={`px-4 py-4 ${m.hot ? "border-l-4 border-l-accent bg-accent-soft" : ""}`}>
-            <p className="text-caption font-bold text-ink">
-              {m.k} <span className="num font-normal text-ink-3">{m.u}</span>
-            </p>
-            <p className="num mt-1 text-[30px] font-bold leading-none tabular-nums">
-              {m.val}
-              <span className="ml-1 text-caption font-normal text-ink-3">{m.u}</span>
-            </p>
-            <p className="mt-2 text-caption text-ink-3">{m.note}</p>
-          </div>
-        ))}
-      </div>
+      <span className="num text-right tabular-nums">{pct}%</span>
     </div>
   );
 }

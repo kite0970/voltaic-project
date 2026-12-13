@@ -13,7 +13,15 @@ export { itemsOf } from "../objects";
 export const SIZE = 100;
 
 export type Piece = { node: THREE.Object3D; box: THREE.Box3 };
-export type Shell = { root: THREE.Group; size: THREE.Vector3; pieces: Piece[] };
+/** 모델 Inside에 들어 있던 회로 부품 자리 (이름 = 회로 부품 번호). at은 바닥 가운데, size는 가장 긴 변 */
+/** 부품 자리: 바닥 가운데, 가장 긴 변, 상자 크기(x,y,z) */
+export type SlotSpot = { at: THREE.Vector3; size: number; dims: THREE.Vector3 };
+export type Shell = {
+  root: THREE.Group;
+  size: THREE.Vector3;
+  pieces: Piece[];
+  slots: Map<string, SlotSpot>;
+};
 
 /** 메시가 하나라도 들어 있는지 */
 const hasMesh = (o: THREE.Object3D) => {
@@ -38,12 +46,17 @@ function piecesOf(root: THREE.Object3D): THREE.Object3D[] {
  * 겉껍데기를 불러와 크기를 SIZE에 맞추고, 바닥 가운데를 원점에 둔다.
  * flat이면 가장 얇은 쪽이 위를 보게 눕힌다 (뚜껑을 위로 여는 자세).
  */
-export function useShell(url: string, flat = false): Shell {
+export function useShell(url: string, flat = false, turnTo?: [number, number, number]): Shell {
   const { scene } = useGLTF(url);
   return useMemo(() => {
     const clone = scene.clone(true);
-    // 자체 모델링 사물은 안쪽 전기 부품을 Inside로 따로 묶었다. 분해도와 열기 화면은 실제 부품 모델을 따로 놓으므로 뺀다
-    clone.getObjectByName("Inside")?.removeFromParent();
+    // 자체 모델링 사물은 안쪽 전기 부품을 Inside로 따로 묶었다. 분해도와 열기 화면은 실제 부품 모델을 따로 놓으므로
+    // 자리만 읽어 두고 뺀다 (아래에서 크기를 맞춘 뒤)
+    const insideNode = clone.getObjectByName("Inside");
+    let keepUp = false;
+    clone.traverse((o) => {
+      if (o.userData?.keepUp) keepUp = true;
+    });
     clone.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -55,7 +68,8 @@ export function useShell(url: string, flat = false): Shell {
     });
     const turn = new THREE.Group();
     turn.add(clone);
-    if (flat) {
+    if (turnTo) turn.rotation.set(...turnTo);
+    else if (flat && !keepUp) {
       const s0 = new THREE.Box3().setFromObject(clone).getSize(new THREE.Vector3());
       const thin = s0.x <= s0.y && s0.x <= s0.z ? "x" : s0.z <= s0.y ? "z" : "y";
       if (thin === "x") turn.rotation.z = Math.PI / 2;
@@ -74,10 +88,27 @@ export function useShell(url: string, flat = false): Shell {
     const c = b1.getCenter(new THREE.Vector3());
     scale.position.set(-c.x, -b1.min.y, -c.z);
     root.updateMatrixWorld(true);
+    const slots = new Map<string, SlotSpot>();
+    insideNode?.children.forEach((k) => {
+      if (!/^(BT|SW|PB|R|LED|BZ|M|F|LP|D)\d+$/.test(k.name)) return;
+      const b = new THREE.Box3().setFromObject(k);
+      const c = b.getCenter(new THREE.Vector3());
+      const sz = b.getSize(new THREE.Vector3());
+      slots.set(k.name, {
+        at: new THREE.Vector3(c.x, b.min.y, c.z),
+        size: Math.max(sz.x, sz.y, sz.z),
+        dims: sz.clone(),
+      });
+    });
+    insideNode?.removeFromParent();
+    root.updateMatrixWorld(true);
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
-    const pieces = piecesOf(clone).map((node) => ({ node, box: new THREE.Box3().setFromObject(node) }));
-    return { root, size, pieces };
-  }, [scene, flat]);
+    const pieces = piecesOf(clone).map((node) => ({
+      node,
+      box: new THREE.Box3().setFromObject(node),
+    }));
+    return { root, size, pieces, slots };
+  }, [scene, flat, turnTo]);
 }
 
 /** 껍데기 메시의 투명도를 바꾼다 */
@@ -96,25 +127,42 @@ export function setOpacity(o: THREE.Object3D, a: number) {
   });
 }
 
+/** 모델이 늦게 불러와져도 맞출 수 있게, 성공할 때까지 다음 화면마다 다시 시도한다 (최대 약 4초) */
+function untilLoaded(fit: () => boolean) {
+  if (fit()) return;
+  let n = 0;
+  let id = requestAnimationFrame(function again() {
+    if (fit() || ++n > 240) return;
+    id = requestAnimationFrame(again);
+  });
+  return () => cancelAnimationFrame(id);
+}
+
 /** 안에 든 것을 가장 긴 변이 size가 되게 맞추고 바닥 가운데를 원점에 둔다 */
 export function Fit({ size, children }: { size: number; children: ReactNode }) {
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
-  useLayoutEffect(() => {
-    const o = outer.current;
-    const i = inner.current;
-    if (!o || !i) return;
-    o.scale.setScalar(1);
-    i.position.set(0, 0, 0);
-    o.updateMatrixWorld(true);
-    const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
-    const b = new THREE.Box3().setFromObject(i).applyMatrix4(inv);
-    if (b.isEmpty()) return;
-    const sz = b.getSize(new THREE.Vector3());
-    const c = b.getCenter(new THREE.Vector3());
-    i.position.set(-c.x, -b.min.y, -c.z);
-    o.scale.setScalar(size / Math.max(sz.x, sz.y, sz.z, 1e-6));
-  });
+  useLayoutEffect(
+    () =>
+      untilLoaded(() => {
+        const o = outer.current;
+        const i = inner.current;
+        if (!o || !i) return false;
+        o.scale.setScalar(1);
+        i.position.set(0, 0, 0);
+        o.updateMatrixWorld(true);
+        const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+        const b = new THREE.Box3().setFromObject(i).applyMatrix4(inv);
+        if (b.isEmpty()) return false;
+        const sz = b.getSize(new THREE.Vector3());
+        const c = b.getCenter(new THREE.Vector3());
+        i.position.set(-c.x, -b.min.y, -c.z);
+        o.scale.setScalar(size / Math.max(sz.x, sz.y, sz.z, 1e-6));
+        return true;
+      }),
+    // 크기가 바뀔 때만 다시 맞춘다. 화면이 다시 그려질 때마다 맞추면 끄는 동안 다른 부품까지 흔들린다
+    [size],
+  );
   return (
     <group ref={outer}>
       <group ref={inner}>{children}</group>
@@ -126,7 +174,16 @@ export function Fit({ size, children }: { size: number; children: ReactNode }) {
 export function modelOf(p: FPart): string {
   switch (p.type) {
     case "battery":
-      return ({ 1.5: "battery_1_5v", 3: "battery_3v", 6: "battery_6v", 9: "battery_9v" } as Record<number, string>)[p.volts ?? 9] ?? "battery_9v";
+      return (
+        (
+          {
+            1.5: "battery_1_5v",
+            3: "battery_3v",
+            6: "battery_6v",
+            9: "battery_9v",
+          } as Record<number, string>
+        )[p.volts ?? 9] ?? "battery_9v"
+      );
     case "switch":
       return "slideSwitch";
     case "push":
@@ -291,7 +348,69 @@ export function FixedMesh({ shape }: { shape: FixedShape }) {
 }
 
 /** 부품 하나: 전기 부품은 실제 모델, 회로 밖 부품은 단순한 형태 */
-export function ItemModel({ item, size }: { item: Item; size: number }) {
+/**
+ * 자리 상자(dims)에 맞춰 넣는다: 부품의 긴 변을 자리의 긴 변 방향으로 돌리고, 자리 안에 들어가게 줄인다.
+ * scale을 주면 같은 방향 그대로 크기만 바꾼다 (트레이에서 작게 보일 때).
+ */
+export function FitTo({ dims, scale = 1, children }: { dims: THREE.Vector3; scale?: number; children: ReactNode }) {
+  const outer = useRef<THREE.Group>(null);
+  const turn = useRef<THREE.Group>(null);
+  const inner = useRef<THREE.Group>(null);
+  useLayoutEffect(
+    () =>
+      untilLoaded(() => {
+        const o = outer.current;
+        const t = turn.current;
+        const i = inner.current;
+        if (!o || !t || !i) return false;
+        o.scale.setScalar(1);
+        t.rotation.set(0, 0, 0);
+        t.position.set(0, 0, 0);
+        i.position.set(0, 0, 0);
+        o.updateMatrixWorld(true);
+        const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+        const b = new THREE.Box3().setFromObject(i).applyMatrix4(inv);
+        if (b.isEmpty()) return false;
+        const c = b.getCenter(new THREE.Vector3());
+        i.position.set(-c.x, -c.y, -c.z);
+        // 부품 축과 자리 축을 길이 순으로 짝짓는다
+        const ps = b.getSize(new THREE.Vector3()).toArray();
+        const ds = dims.toArray();
+        const po = [0, 1, 2].sort((a, b2) => ps[b2] - ps[a]);
+        const dor = [0, 1, 2].sort((a, b2) => ds[b2] - ds[a]);
+        const cols = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+        po.forEach((pa, k) => cols[pa].setComponent(dor[k], 1));
+        const m = new THREE.Matrix4().makeBasis(cols[0], cols[1], cols[2]);
+        if (m.determinant() < 0) cols[po[2]].multiplyScalar(-1);
+        m.makeBasis(cols[0], cols[1], cols[2]);
+        t.quaternion.setFromRotationMatrix(m);
+        t.updateMatrixWorld(true);
+        o.updateMatrixWorld(true);
+        const b2 = new THREE.Box3().setFromObject(t).applyMatrix4(inv);
+        const s2 = b2.getSize(new THREE.Vector3());
+        t.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
+        const k = Math.min(ds[0] / Math.max(s2.x, 1e-6), ds[1] / Math.max(s2.y, 1e-6), ds[2] / Math.max(s2.z, 1e-6));
+        o.scale.setScalar(k * scale);
+        return true;
+      }),
+    [dims, scale],
+  );
+  return (
+    <group ref={outer}>
+      <group ref={turn}>
+        <group ref={inner}>{children}</group>
+      </group>
+    </group>
+  );
+}
+
+export function ItemModel({ item, size, dims, scale }: { item: Item; size: number; dims?: THREE.Vector3; scale?: number }) {
+  if (dims)
+    return (
+      <FitTo dims={dims} scale={scale}>
+        {item.part ? <Part id={modelOf(item.part)} /> : <FixedMesh shape={item.fixed!.shape} />}
+      </FitTo>
+    );
   return <Fit size={size}>{item.part ? <Part id={modelOf(item.part)} /> : <FixedMesh shape={item.fixed!.shape} />}</Fit>;
 }
 

@@ -6,6 +6,7 @@ import { sfx } from "../design/sound";
 import { STEPS, EXTRA } from "./flow";
 import { useProgress } from "./progress";
 import { WireBand } from "./WireBand";
+import { Glossed } from "./Glossary";
 
 /**
  * Volume. 1 구역 틀 (DESIGN_SYSTEM_PLAN 6장).
@@ -32,7 +33,11 @@ export function SectionHead({ no, title, spec, lead }: { no?: number; title: str
         </div>
         {spec && <span className="num text-[12px] text-ink-3">{spec}</span>}
       </div>
-      {lead && <p className="section-lead">{lead}</p>}
+      {lead && (
+        <p className="section-lead">
+          <Glossed text={lead} />
+        </p>
+      )}
     </>
   );
 }
