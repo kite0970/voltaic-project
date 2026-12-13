@@ -186,6 +186,8 @@ body{min-width:320px;overflow-x:hidden;word-break:keep-all;overflow-wrap:normal;
 }
 @media(max-width:380px){.section-rail a>span:last-child{font-size:9px}}
 @media(max-width:380px){.topbar{gap:8px}.nav-cta{padding:8px 10px;font-size:11px}.sound{padding-inline:8px;font-size:11px}}
+.drawing-frame.blue-led-mission .led-lens{fill:#4b83ff!important;stroke:#244ab5!important}
+.drawing-frame.blue-led-mission .part-illustration[data-kind="led"] path:first-child{fill:#4b83ff!important;stroke:#244ab5!important}
 </style>
 </head>
 <body>
@@ -243,7 +245,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
 </div><div id="voltaicMission" style="display:none">
   <header class="mission-header"><a class="brand" href="#" data-back-to-home="true" aria-label="VOLTAIC 미션 목록으로 돌아가기"><span class="bolt" aria-hidden="true">ϟ</span> VOLTAIC</a><nav aria-label="미션 내비게이션"><a class="back-link" href="#" data-back-to-home="true">← 미션 목록</a><span class="header-label mono">STEP LEARN / CIRCUITS</span></nav></header>
   <main class="mission-shell">
-    <section class="mission-intro"><div><p class="eyebrow">짧은 회로 미션 · 18개</p><h1>직접 연결해서<br><span>전류의 길을 배워요.</span></h1></div><p class="intro-copy">초급 회로부터 센서, 보호 부품, 계측, 액추에이터를 사용하는 중급·상급 회로까지 직접 연결하며 배워요.</p></section>
+    <section class="mission-intro"><div><p class="eyebrow">짧은 회로 미션 · 21개</p><h1>직접 연결해서<br><span>전류의 길을 배워요.</span></h1></div><p class="intro-copy">초급 회로부터 센서, 보호 부품, 계측, 액추에이터를 사용하는 중급·상급 회로까지 직접 연결하며 배워요.</p></section>
     <nav class="mission-tabs" id="missionTabs" aria-label="짧은 미션 선택"></nav>
     <section class="board-layout" aria-label="미션 회로 작업판">
       <div class="board-column"><section class="board-panel" aria-label="회로도와 실행 제어">
@@ -410,6 +412,30 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
       edges: [['BAT+', 'SV1_V'], ['BAT-', 'SV1_G'], ['BAT+', 'PB1_L'], ['PB1_R', 'SV1_SIG']],
       steps: ['5V 전원 양극(+)을 서보 VCC 단자에 연결해요.', '전원 음극(−)을 서보 GND 단자에 연결해요.', '양극에서 푸시 버튼 입력으로 신호를 가져와요.', '버튼 출력을 서보 SIG 단자에 연결해요.', 'PB1을 눌러 서보 위치가 바뀌는지 확인해요.'],
       resistor: null, leds: 0, loadKind: 'servo', ratedCurrent: 180, defaultVoltage: 5, voltageOptions: [5], controls: 'button', stepKinds: ['wire', 'wire', 'wire', 'wire', 'run']
+    },
+    {
+      id: 'b20', title: '파란 LED 안전하게 켜기', subtitle: 'LED 색에 따라 필요한 전압과 저항을 살펴봐요', time: '15분', level: '초급',
+      principle: '파란 LED는 초록 LED보다 켜지는 데 필요한 전압이 높아요. 보호 저항을 직렬로 연결하고 전압을 바꾸며 안전한 동작 범위를 확인해요.',
+      parts: [{ id: 'R1', name: '보호 저항', spec: '470Ω 1/4W', type: 'resistor' }, { id: 'LED1', name: '파란 LED', spec: '5mm · 순방향 약 3V', type: 'led' }],
+      edges: [['BAT+', 'R1_L'], ['R1_R', 'LED1_A'], ['LED1_K', 'BAT-']],
+      steps: ['배터리 양극(+)을 470Ω 보호 저항에 연결해요.', '저항 출력을 파란 LED 애노드(+)에 연결해요.', 'LED 캐소드(−)를 배터리 음극에 연결해 폐회로를 만들어요.', '6V 또는 9V로 실행해 전류가 흐르는지 확인해요.'],
+      resistor: 470, leds: 1, ledDrop: 3, defaultVoltage: 6, voltageOptions: [6, 9], controls: 'switch', stepKinds: ['wire', 'wire', 'wire', 'run']
+    },
+    {
+      id: 'b21', title: '전압계로 LED 전압 측정하기', subtitle: '전압계를 LED와 나란히 연결해 값을 읽어요', time: '20분', level: '중급',
+      principle: '전압계는 전압을 확인할 부품의 양쪽에 병렬로 연결해요. LED를 지나는 전압과 회로 전체 전압을 비교해요.',
+      parts: [{ id: 'R1', name: '보호 저항', spec: '470Ω 1/4W', type: 'resistor' }, { id: 'LED1', name: 'LED', spec: '5mm 초록 LED', type: 'led' }, { id: 'SW1', name: '슬라이드 스위치', spec: '회로 ON/OFF', type: 'switch' }, { id: 'VM1', name: '전압계', spec: 'LED 양단 병렬 측정', type: 'voltmeter' }],
+      edges: [['BAT+', 'R1_L'], ['R1_R', 'LED1_A'], ['LED1_K', 'SW1_L'], ['SW1_R', 'BAT-'], ['LED1_A', 'VM1_L'], ['LED1_K', 'VM1_R']],
+      steps: ['배터리 양극(+)을 보호 저항에 연결해요.', '저항 출력을 LED 애노드(+)에 연결해요.', 'LED 캐소드(−)와 스위치 입력을 연결해요.', '스위치 출력을 배터리 음극에 연결해 기본 회로를 완성해요.', '전압계 + 단자를 LED 애노드 쪽에 연결해요.', '전압계 − 단자를 LED 캐소드 쪽에 연결해 병렬 회로를 만들어요.', 'PB1을 눌러 전압계의 LED 전압 표시를 읽어요.'],
+      resistor: 470, leds: 1, defaultVoltage: 6, voltageOptions: [3, 6, 9], controls: 'switch', voltmeterReading: 2.2, stepKinds: ['wire', 'wire', 'wire', 'wire', 'wire', 'wire', 'run']
+    },
+    {
+      id: 'b22', title: '모터 보호 다이오드 연결하기', subtitle: '모터 양단에 역방향 다이오드 경로를 구성해요', time: '25분', level: '상급',
+      principle: '모터를 끌 때 코일에서 순간적인 역전압이 생길 수 있어요. 다이오드를 모터와 반대 극성으로 병렬 연결해 전압이 돌아갈 경로를 만들어요.',
+      parts: [{ id: 'SW1', name: '슬라이드 스위치', spec: '모터 전원 제어', type: 'switch' }, { id: 'M1', name: 'DC 모터', spec: '3V 교육용 모터', type: 'motor' }, { id: 'D1', name: '보호 다이오드', spec: '1N4007 · 모터와 역방향', type: 'diode' }],
+      edges: [['BAT+', 'SW1_L'], ['SW1_R', 'M1_L'], ['M1_R', 'BAT-'], ['M1_R', 'D1_A'], ['D1_K', 'M1_L']],
+      steps: ['배터리 양극(+)을 스위치 입력에 연결해요.', '스위치 출력을 모터 양극 쪽 단자에 연결해요.', '모터 반대쪽 단자를 배터리 음극에 연결해요.', '다이오드 애노드(A)를 모터 음극 쪽에 연결해요.', '다이오드 캐소드(K)를 모터 양극 쪽에 연결해 모터와 병렬로 둬요.', 'PB1을 눌러 모터를 돌린 뒤 스위치를 열어 보호 경로를 확인해요.'],
+      resistor: null, leds: 0, loadKind: 'motor', ratedCurrent: 150, defaultVoltage: 3, voltageOptions: [3, 6], controls: 'switch', stepKinds: ['wire', 'wire', 'wire', 'wire', 'wire', 'run']
     }
   ];
 
@@ -460,6 +486,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
   function legacyComponentMarkup(part, x) {
     const leftId = `${part.id}_L`, rightId = `${part.id}_R`, y = 170;
     const designator = `<text class="component-designator" x="${x}" y="94">${escapeText(part.id)}</text>`;
+    if (part.type === 'voltmeter') return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 24}" y2="${y}"/><circle class="component-body component-fill" cx="${x}" cy="${y}" r="24"/><text class="component-mark" x="${x}" y="${y + 5}" text-anchor="middle" style="font-size:18px">V</text><text class="meter-reading" data-meter-voltage="${part.id}" x="${x}" y="${y + 44}">0.00 V</text><line class="component-mark" x1="${x + 24}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 60}">${escapeText(part.name)}</text>${terminalGroup(leftId, x - 58, y, '+')}${terminalGroup(rightId, x + 58, y, '−')}</g>`;
     if (part.type === 'resistor') { const ohms = missions[activeIndex].compareResistance ? resistance : part.spec.match(/[\d,]+(?=Ω)/)?.[0] || resistance; return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 34}" y2="${y}"/><rect class="component-body component-fill" x="${x - 34}" y="${y - 14}" width="68" height="28" rx="8"/><path class="resistor-band" d="M${x - 18} ${y - 13}v26m12-26v26m12-26v26"/><line class="component-mark" x1="${x + 34}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 42}">저항 · ${ohms}Ω</text>${terminalGroup(leftId, x - 58, y, '입력')}${terminalGroup(rightId, x + 58, y, '출력')}</g>`; }
     if (part.type === 'led') return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 22}" y2="${y}"/><circle class="component-body component-fill led-lens" cx="${x}" cy="${y}" r="22"/><path class="component-mark" d="M${x - 8} ${y - 10}v20m0-10h18m0-12v24"/><path class="component-mark" d="M${x + 2} ${y - 30}l10-10m-3 1h4v4M${x + 14} ${y - 23}l10-10m-3 1h4v4"/><line class="component-mark" x1="${x + 22}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 48}">${escapeText(part.name)}</text>${terminalGroup(`${part.id}_A`, x - 58, y, 'A · +')}${terminalGroup(`${part.id}_K`, x + 58, y, 'K · −')}</g>`;
     if (part.type === 'diode') return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 18}" y2="${y}"/><path class="component-body component-fill" d="M${x - 18} ${y - 18}L${x + 12} ${y}L${x - 18} ${y + 18}Z"/><line class="component-mark" x1="${x + 15}" y1="${y - 20}" x2="${x + 15}" y2="${y + 20}"/><line class="component-mark" x1="${x + 15}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 44}">다이오드 · 1N4007</text>${terminalGroup(`${part.id}_A`, x - 58, y, 'A · +')}${terminalGroup(`${part.id}_K`, x + 58, y, 'K · −')}</g>`;
@@ -515,7 +542,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
   function componentMarkup(part, x) {
     const y = 170;
     let markup = legacyComponentMarkup(part, x);
-    if (part.type === 'servo') return markup;
+    if (part.type === 'servo' || part.type === 'voltmeter') return markup;
     const icon = catalogIllustration(part, x, y, 64);
     const additions = `<line class="catalog-terminal-lead" x1="${x - 58}" y1="${y}" x2="${x - 32}" y2="${y}"/><line class="catalog-terminal-lead" x1="${x + 32}" y1="${y}" x2="${x + 58}" y2="${y}"/>${icon}`;
     return markup.replace(/<\/g>$/, `${additions}</g>`);
@@ -523,6 +550,14 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
 
   function wirePath(edge) {
     const [a, b] = edge, p1 = points[a], p2 = points[b];
+    if (missions[activeIndex].id === 'b21' && (a.startsWith('VM1_') || b.startsWith('VM1_'))) {
+      const railY = edge.includes('LED1_A') ? 112 : 132;
+      return `M${p1.x} ${p1.y}V${railY}H${p2.x}V${p2.y}`;
+    }
+    if (missions[activeIndex].id === 'b22' && (a.startsWith('D1_') || b.startsWith('D1_'))) {
+      const railY = edge.includes('D1_A') ? 112 : 132;
+      return `M${p1.x} ${p1.y}V${railY}H${p2.x}V${p2.y}`;
+    }
     if (a === 'BAT+' || b === 'BAT+') {
       const source = a === 'BAT+' ? p1 : p2, target = a === 'BAT+' ? p2 : p1, railY = 76;
       return `M${source.x} ${source.y}V${railY}H${target.x}V${target.y}`;
@@ -536,6 +571,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
 
   function renderBoard() {
     const mission = missions[activeIndex], count = mission.parts.length;
+    boardFrame.classList.toggle('blue-led-mission', mission.id === 'b20');
     points = { 'BAT+': { x: 100, y: 170, label: 'BT1 양극 +' }, 'BAT-': { x: 100, y: 270, label: 'BT1 음극 −' } };
     const partMarkup = mission.parts.map((part, i) => componentMarkup(part, partCenter(i, count))).join('');
     const battery = `<g class="component-group" data-component="BT1"><text class="component-designator" x="100" y="120">BT1</text><rect class="component-body component-fill" x="66" y="190" width="68" height="66" rx="5"/><line x1="78" y1="206" x2="122" y2="206" stroke="var(--primary)" stroke-width="4"/><line x1="88" y1="218" x2="112" y2="218" stroke="var(--primary)" stroke-width="2"/><text class="component-text" x="100" y="242">${voltage}V</text><text class="component-text" x="100" y="288">배터리</text>${terminalGroup('BAT+', 100, 170, '양극 +')}${terminalGroup('BAT-', 100, 270, '음극 −')}</g>`;
@@ -597,7 +633,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
     const closedPath = mission.controls === 'button' ? buttonPressed : mission.controls === 'sensor' ? true : switchClosed;
     const sensorResistance = mission.controls === 'sensor' ? 120 + (100 - sensorLight) * 8 : 0;
     const totalResistance = (resistance + (mission.fixedResistance || 0) + sensorResistance) * (mission.seriesResistors || 1) / (mission.parallelBranches || 1);
-    const baseCurrent = mission.ratedCurrent ?? Math.max(0, (voltage - (mission.seriesLeds ?? mission.leds ?? 0) * 2.2 - (mission.diodeDrop || 0)) / totalResistance * 1000);
+    const baseCurrent = mission.ratedCurrent ?? Math.max(0, (voltage - (mission.seriesLeds ?? mission.leds ?? 0) * (mission.ledDrop || 2.2) - (mission.diodeDrop || 0)) / totalResistance * 1000);
     const current = powered && allConnected() && closedPath
       ? baseCurrent
       : 0;
@@ -612,6 +648,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
     svg.querySelectorAll('.part-illustration').forEach((part) => part.classList.toggle('is-active', live && ['led', 'lamp', 'motor', 'buzzer', 'relay', 'servo'].includes(part.dataset.kind)));
     svg.querySelectorAll('.servo-angle').forEach((label) => { label.textContent = buttonPressed && powered ? '90°' : '0°'; });
     svg.querySelectorAll('[data-meter-face]').forEach((meter) => { meter.textContent = live ? `${displayedCurrent.toFixed(1)} mA` : '0.0 mA'; });
+    svg.querySelectorAll('[data-meter-voltage]').forEach((meter) => { meter.textContent = live ? `${(mission.voltmeterReading || 0).toFixed(2)} V` : '0.00 V'; });
     svg.querySelectorAll('[data-switch-toggle]').forEach((node) => node.classList.toggle('problem', powered && !closedPath && node.dataset.switchToggle === (mission.controls === 'button' ? 'PB1' : 'SW1')));
     svg.querySelectorAll('[data-component]').forEach((node) => {
       if (node.matches('[data-switch-toggle]')) return;
@@ -777,7 +814,7 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
     updateConnectionMarks();
     updateCurrentVisuals();
     if (!closedPath) setStatus('warning', mission.controls === 'button' ? '버튼 접점이 열려 있어요.' : '스위치가 열려 있어요.', mission.controls === 'button' ? 'PB1을 눌러 접점을 닫아 보세요.' : 'SW1을 닫으면 전류가 흐르기 시작해요.');
-    else if (mission.leds && (mission.ratedCurrent ?? (voltage - (mission.seriesLeds ?? mission.leds) * 2.2 - (mission.diodeDrop || 0)) / ((resistance + (mission.fixedResistance || 0)) * (mission.seriesResistors || 1) / (mission.parallelBranches || 1)) * 1000) < 5) setStatus('warning', 'LED에 흐르는 전류가 적어요.', '전압과 저항 조건을 바꾸고 PB1으로 다시 실행해 보세요.');
+    else if (mission.leds && (mission.ratedCurrent ?? (voltage - (mission.seriesLeds ?? mission.leds) * (mission.ledDrop || 2.2) - (mission.diodeDrop || 0)) / ((resistance + (mission.fixedResistance || 0)) * (mission.seriesResistors || 1) / (mission.parallelBranches || 1)) * 1000) < 5) setStatus('warning', 'LED에 흐르는 전류가 적어요.', '전압과 저항 조건을 바꾸고 PB1으로 다시 실행해 보세요.');
     else if (mission.compareResistance && lessonProgress.comparisonComplete) setStatus('success', '저항값 비교가 끝났어요.', `저항 ${resistance}Ω에서 전류는 ${$('#readCurrent').textContent}mA예요.`);
     else if (mission.loadKind === 'lamp') setStatus('success', '미니 램프가 켜졌어요.', `전류 ${$('#readCurrent').textContent}mA가 흐르고 있어요. 스위치를 열어 꺼지는지 확인해요.`);
     else if (mission.loadKind === 'motor') setStatus('success', 'DC 모터가 회전하고 있어요.', `전류 ${$('#readCurrent').textContent}mA가 흐르고 있어요. 스위치를 열어 멈춰요.`);
@@ -809,9 +846,16 @@ document.querySelectorAll('[data-open-mission]').forEach(function(a){a.addEventL
 </script>
 <script id="complete-mission-picker-logic">
 document.getElementById('standaloneMissionCards').addEventListener('click',function(event){var button=event.target.closest('[data-complete-mission]');if(button)window.openVoltaicMission(button.dataset.completeMission)});
+var additionalMissionCards=[
+  {id:'b20',number:'19',time:'15분',level:'초급',title:'파란 LED 안전하게 켜기',description:'LED 색에 맞는 전압과 보호 저항을 확인해요',tags:['파란 LED','470Ω 저항']},
+  {id:'b21',number:'20',time:'20분',level:'중급',title:'전압계로 LED 전압 측정하기',description:'LED 양쪽에 전압계를 병렬로 연결해요',tags:['전압계','병렬 측정']},
+  {id:'b22',number:'21',time:'25분',level:'상급',title:'모터 보호 다이오드 연결하기',description:'모터와 역방향 다이오드의 우회 경로를 만들어요',tags:['DC 모터','보호 다이오드']}
+];
+document.getElementById('standaloneMissionCards').insertAdjacentHTML('beforeend',additionalMissionCards.map(function(m){return '<article class="mission-card"><div class="mission-meta"><span class="mono">'+m.number+' / '+m.time+'</span><span class="stars">'+m.level+'</span></div><h3>'+m.title+'</h3><p>'+m.description+'</p><div class="tags">'+m.tags.map(function(tag){return '<span class="tag">'+tag+'</span>'}).join('')+'</div><button class="open-mission" type="button" data-complete-mission="'+m.id+'">미션 회로 열기 →</button></article>'}).join(''));
 var levelButtons=Array.from(document.querySelectorAll('[data-level-filter]'));
 var missionCards=Array.from(document.querySelectorAll('#standaloneMissionCards .mission-card'));
 missionCards.forEach(function(card){card.dataset.missionLevel=card.querySelector('.stars').textContent.trim()});
+levelButtons.forEach(function(button){var count=missionCards.filter(function(card){return card.dataset.missionLevel===button.dataset.levelFilter}).length;button.querySelector('span').textContent=count+'개'});
 var missionFilterStatus=document.getElementById('missionFilterStatus');
 function showMissionLevel(level){var visibleCount=0;missionCards.forEach(function(card){var visible=card.dataset.missionLevel===level;card.hidden=!visible;card.style.display=visible?'':'none';if(visible)visibleCount++});levelButtons.forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.levelFilter===level))});missionFilterStatus.textContent=level+' 미션 '+visibleCount+'개를 보여주고 있어요.'}
 levelButtons.forEach(function(button){button.addEventListener('click',function(event){event.preventDefault();event.stopImmediatePropagation();showMissionLevel(button.dataset.levelFilter);document.getElementById('standaloneMissionCards').scrollIntoView({behavior:'smooth',block:'start'})},true)});
