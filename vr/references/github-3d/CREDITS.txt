@@ -1,0 +1,6 @@
+Models imported from kite0970/voltaic-project, branch 3d-only, commit 466749b.
+Arduino Uno by kakaeka, CC-BY-4.0: https://sketchfab.com/3d-models/arduino-uno-775a2bf901a74fd190f175f5f0dcf2d0
+Breadboard Arduino by syukurmanhia3, CC-BY-4.0: https://sketchfab.com/3d-models/breadboard-arduino-e98f8d8a0e284b818f7540f118fb2ab5
+Electronics Components by Aficionado, CC-BY-4.0: https://sketchfab.com/3d-models/electronics-components-2d438fc3577a46f3ab7ad0bf88ab9f32
+License: https://creativecommons.org/licenses/by/4.0/
+Models scaled and pin overlays added for the VR workbench. Other original generated models: VOLTAIC pipeline, as documented in 3D_HANDOFF.md.
