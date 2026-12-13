@@ -169,8 +169,9 @@ function makeCanvas(w, h) {
  * Seamless 2048x2048 architectural schematic circuit floor texture on satin warm-gray concrete.
  * Text-free, fine-line, softly translucent schematic layer composited over concrete grain.
  */
-export function getEpoxyFloorTexture() {
-  if (archTexCache.has('floor')) return archTexCache.get('floor');
+export function getEpoxyFloorTexture(repeatX = 5, repeatY = 5) {
+  const cacheKey = `floor:${repeatX}x${repeatY}`;
+  if (archTexCache.has(cacheKey)) return archTexCache.get(cacheKey);
   const S = 2048;
   const canvas = makeCanvas(S, S);
   if (!canvas) return null;
@@ -572,10 +573,10 @@ export function getEpoxyFloorTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(5, 5);
+  tex.repeat.set(repeatX, repeatY);
   tex.anisotropy = 8;
   tex.needsUpdate = true;
-  archTexCache.set('floor', tex);
+  archTexCache.set(cacheKey, tex);
   return tex;
 }
 
@@ -799,4 +800,48 @@ export function getChairMeshTextures() {
   const pair = { map, bumpMap };
   archTexCache.set('chairMesh', pair);
   return pair;
+}
+
+/**
+ * Seamless Volume. 1 Infinity Cyclorama Studio dome texture (vertical studio light gradient).
+ * Horizon band matches LAB_THEME.fog.color (#f2f1ed) exactly so the fogged concrete floor blends
+ * invisibly into a smooth, wall-free enclosed studio dome in 360° with zero sky/void seams.
+ */
+export function getStudioCycloramaTexture() {
+  if (archTexCache.has('studioCyclorama')) return archTexCache.get('studioCyclorama');
+  const W = 512;
+  const H = 1024;
+  const canvas = makeCanvas(W, H);
+  if (!canvas) return null;
+  const ctx = canvas.getContext('2d');
+
+  // Sphere UV v=0 (top of canvas, y=0) is zenith (+Y); v=0.5 (y=H/2) is horizon (Y=0); v=1 (y=H) is nadir (-Y).
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0.0, '#f9f8f5');  // Soft diffused studio zenith overhead
+  grad.addColorStop(0.18, '#f5f4f0'); // Gentle overhead studio falloff
+  grad.addColorStop(0.34, '#eeede7'); // Subtle mid-dome studio tonal curve for spatial depth
+  grad.addColorStop(0.45, '#f0efeb'); // Soft transition into infinity horizon
+  grad.addColorStop(0.50, '#f2f1ed'); // Exact LAB_THEME.fog.color (#f2f1ed) at horizon
+  grad.addColorStop(0.56, '#f2f1ed'); // Match fog color cleanly just below horizon
+  grad.addColorStop(1.0, '#e8e6e0');  // Grounded underside below floor plane
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle deterministic micro-dither to prevent 8-bit gradient banding on large VR displays
+  let seed = 7919;
+  const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 4500; i++) {
+    const x = rand() * W;
+    const y = rand() * H;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(17,17,16,0.014)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  archTexCache.set('studioCyclorama', tex);
+  return tex;
 }

@@ -71,6 +71,11 @@ export function MirrorRenderer({ enabled, host, output, onReady, onError }) {
 
   // Take over the final render only, so XR eye matrices are up to date before sampling.
   useFrame(({ clock }) => {
+    if (gl.xr.isPresenting && gl.xr.getSession?.()?.renderState?.layers?.length) {
+      const rt = gl.getRenderTarget();
+      gl.resetState();
+      if (rt) gl.setRenderTarget(rt);
+    }
     gl.render(scene, camera);
     const r = renderer.current;
     if (!r || clock.elapsedTime - last.current < 1 / 24) return;

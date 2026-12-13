@@ -2,8 +2,8 @@ import React, { Suspense, useMemo } from 'react';
 import { Environment, Lightformer, Text, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { LAB_THEME, calibratePBRMaterial } from './lab-theme.js';
-import { getEpoxyFloorTexture } from './lab-textures.js';
-import { LabPanoramaEnvironment, PANORAMA_LAB_CONFIG } from './lab-panorama.jsx';
+import { getEpoxyFloorTexture, getStudioCycloramaTexture } from './lab-textures.js';
+import { LAB_ROOM_CONFIG } from './lab-enclosure-config.js';
 
 const YELLOW_FLOOR = '#f2dc18';
 const CANOPY_GLB_URL = '/models_vr_props/lab_canopy_ring.glb';
@@ -212,22 +212,52 @@ function OpenGalleryDisplayBays() {
 }
 
 /**
- * MCM LAB × Volume. 1 Open-Plan Contemporary Laboratory Environment.
- * Bright satin concrete floor with seamless circuit schematic, floating circular glass/chrome canopy,
- * pure-white continuous backdrop frame, and open gallery display bays — zero dark wall clutter, 360° open feel.
+ * Seamless 360° Photographic Infinity Cyclorama Studio Dome.
+ * Encloses the lab completely without flat walls, corners, pillars, or ceiling light fixtures,
+ * blending smoothly into the #f2f1ed distance fog for a vast, bright, wall-free studio feel.
+ */
+function InfinityCycloramaDome() {
+  const cycloramaTex = useMemo(() => getStudioCycloramaTexture(), []);
+  const { center, domeRadius, domeHeight } = LAB_ROOM_CONFIG;
+  const verticalScale = domeHeight / domeRadius;
+
+  return (
+    <mesh
+      position={[center[0], 0, center[2]]}
+      scale={[1, verticalScale, 1]}
+      renderOrder={-10}
+      raycast={() => null}
+    >
+      <sphereGeometry args={[domeRadius, 64, 40]} />
+      <meshBasicMaterial
+        map={cycloramaTex || undefined}
+        color={cycloramaTex ? '#ffffff' : LAB_THEME.bg}
+        side={THREE.BackSide}
+        fog={false}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+/**
+ * MCM LAB × Volume. 1 Seamless Infinity Cyclorama Laboratory Environment.
+ * Preserves the wide, wall-free pre-panorama Volume. 1 Cleanlab look (satin concrete schematic floor,
+ * floating glass/chrome canopy, pure-white steel backdrop frame, and gallery display bays) enclosed
+ * inside a seamless 360° studio cyclorama dome with smooth distance fog.
  */
 export const LabArchitecture = React.memo(function LabArchitecture() {
-  const floorTex = useMemo(() => getEpoxyFloorTexture(), []);
-  const [cx, , cz] = PANORAMA_LAB_CONFIG.center;
+  const floorTex = useMemo(() => getEpoxyFloorTexture(8.6, 8.6), []);
+  const [cx, , cz] = LAB_ROOM_CONFIG.center;
 
   return (
     <group raycast={() => null}>
-      {/* 360° sunlit sky panorama + warm oak & glass studio-lab atrium */}
-      <LabPanoramaEnvironment />
+      {/* Seamless 360° infinity cyclorama studio dome (no walls, no corners, no ceiling lights) */}
+      <InfinityCycloramaDome />
 
-      {/* Circular satin polished concrete floor fitted cleanly inside the 360° glass atrium */}
+      {/* Wide circular satin polished concrete floor extending past fog.far so no edge ever shows */}
       <mesh position={[cx, -0.02, cz]} receiveShadow>
-        <cylinderGeometry args={[PANORAMA_LAB_CONFIG.roomRadius + 0.2, PANORAMA_LAB_CONFIG.roomRadius + 0.2, 0.04, 64]} />
+        <cylinderGeometry args={[LAB_ROOM_CONFIG.floorRadius, LAB_ROOM_CONFIG.floorRadius, 0.04, 96]} />
         <meshStandardMaterial
           map={floorTex}
           color="#ffffff"

@@ -5,8 +5,8 @@ export const LAB_THEME = Object.freeze({
   label: 'Volume. 1 클린랩',
 
   // Scene atmosphere (disabled automatically in immersive-ar / MR mode)
-  bg: '#ece8df',
-  fog: { color: '#efeae0', near: 18, far: 44 },
+  bg: '#f2f1ed',
+  fog: { color: '#f2f1ed', near: 11.5, far: 25 },
 
   // Architectural palette (MCM LAB Open Gallery × Volume. 1 Light Monotone + Brushed Chrome + Vivid Yellow)
   floor: '#e2e0d9',
