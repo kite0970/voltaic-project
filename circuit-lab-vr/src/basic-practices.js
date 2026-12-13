@@ -1,10 +1,11 @@
+import{withBase}from'./base-url.js';
 import{collectBasicParts,emptyBasicSession}from'./basic-collection.js';
 import{createNets}from'./circuit-graph.js';import{terminalIds,terminalSpecs}from'./model-config.js';import{breadboardWires}from'./breadboard.js';
 const p=(id,type,value,x,z,extra={})=>({id,type,value,pos:[x,.12,z],...extra});
 const b=(v=3)=>p('b','battery',v,-1.6,.5,{modelId:v===1.5?'battery_1_5v':v===6?'battery_6v':'battery_3v'});
 const sw=()=>p('s','switch',1,-.5,-.65);
 const lamp=(v=6)=>p('l','lamp',v===1.5?15:60,1.1,.4,{ratedVoltage:v,maxVoltage:v*1.2,ratedCurrent:.15,ratedPower:1.2});
-const make=(id,title,roles,wires,goal,region,note='')=>({id:'basic-'+id,title,roles,wires,objective:goal,principle:goal,goal,category:'기초 실습',basic:true,image:'/references/basic-circuits-original.png',region,note:note||'첨부 원본의 회로 구조 · 수치와 정격은 교육용 설정'});
+const make=(id,title,roles,wires,goal,region,note='')=>({id:'basic-'+id,title,roles,wires,objective:goal,principle:goal,goal,category:'기초 실습',basic:true,image:withBase('/references/basic-circuits-original.png'),region,note:note||'첨부 원본의 회로 구조 · 수치와 정격은 교육용 설정'});
 export const basicPractices=[
 make('bulb','배터리와 전구',[b(1.5),lamp(1.5)],[['b:0','l:0'],['l:1','b:1']],'닫힌 전류 경로를 만들고 1.5V 전구를 켜 보세요.',[.027,.034,.456,.327]),
 make('switch','스위치와 램프',[b(6),sw(),lamp(6)],[['b:0','s:0'],['s:1','l:0'],['l:1','b:1']],'배선 후 스위치 본체를 눌러 램프의 점등과 소등을 비교하세요.',[.027,.034,.456,.327],'첨부 배터리·전구 회로에 스위치를 추가한 교육용 6V 회로'),

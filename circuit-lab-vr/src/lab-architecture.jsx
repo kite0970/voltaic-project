@@ -3,6 +3,7 @@ import { Environment, Lightformer, Text, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { LAB_THEME, calibratePBRMaterial } from './lab-theme.js';
 import { getEpoxyFloorTexture } from './lab-textures.js';
+import { LabPanoramaEnvironment, PANORAMA_LAB_CONFIG } from './lab-panorama.jsx';
 
 const YELLOW_FLOOR = '#f2dc18';
 const CANOPY_GLB_URL = '/models_vr_props/lab_canopy_ring.glb';
@@ -17,7 +18,7 @@ useGLTF.preload(GALLERY_GLB_URL, '/draco/');
  * Gallery-grade bright studio lighting & zero-network PMREM IBL Environment.
  * Tuned for brushed stainless steel, clear tempered glass, satin concrete, and 60 GLB PBR parts.
  */
-export function LabLighting({ isMR = false }) {
+export const LabLighting = React.memo(function LabLighting({ isMR = false }) {
   const k = LAB_THEME.keyLight;
   const f = LAB_THEME.fillLight;
   return (
@@ -55,7 +56,7 @@ export function LabLighting({ isMR = false }) {
       {!isMR && <directionalLight position={f.position} intensity={0.48} color="#eef3ff" />}
     </>
   );
-}
+});
 
 /** Minimalist white + vivid yellow floor teleport pad */
 export function TeleportPad({ label, position, target, onNavigate }) {
@@ -81,15 +82,18 @@ export function TeleportPad({ label, position, target, onNavigate }) {
           transparent
           opacity={hover ? 0.95 : 0.88}
           roughness={0.45}
+          polygonOffset
+          polygonOffsetFactor={-1}
+          polygonOffsetUnits={-1}
         />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
         <ringGeometry args={[0.18, 0.215, 32]} />
-        <meshBasicMaterial color={hover ? LAB_THEME.ink : YELLOW_FLOOR} />
+        <meshBasicMaterial color={hover ? LAB_THEME.ink : YELLOW_FLOOR} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
         <ringGeometry args={[0.13, 0.142, 32]} />
-        <meshBasicMaterial color={hover ? LAB_THEME.ink : '#9c9c96'} />
+        <meshBasicMaterial color={hover ? LAB_THEME.ink : '#9c9c96'} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <Text
         position={[0, 0.005, 0]}
@@ -212,14 +216,18 @@ function OpenGalleryDisplayBays() {
  * Bright satin concrete floor with seamless circuit schematic, floating circular glass/chrome canopy,
  * pure-white continuous backdrop frame, and open gallery display bays — zero dark wall clutter, 360° open feel.
  */
-export function LabArchitecture() {
+export const LabArchitecture = React.memo(function LabArchitecture() {
   const floorTex = useMemo(() => getEpoxyFloorTexture(), []);
+  const [cx, , cz] = PANORAMA_LAB_CONFIG.center;
 
   return (
     <group raycast={() => null}>
-      {/* Wide satin polished concrete floor with seamless full-floor fictional circuit schematic */}
-      <mesh position={[0, -0.02, -0.5]} receiveShadow>
-        <boxGeometry args={[30, 0.04, 30]} />
+      {/* 360° sunlit sky panorama + warm oak & glass studio-lab atrium */}
+      <LabPanoramaEnvironment />
+
+      {/* Circular satin polished concrete floor fitted cleanly inside the 360° glass atrium */}
+      <mesh position={[cx, -0.02, cz]} receiveShadow>
+        <cylinderGeometry args={[PANORAMA_LAB_CONFIG.roomRadius + 0.2, PANORAMA_LAB_CONFIG.roomRadius + 0.2, 0.04, 64]} />
         <meshStandardMaterial
           map={floorTex}
           color="#ffffff"
@@ -239,4 +247,4 @@ export function LabArchitecture() {
       <OpenGalleryDisplayBays />
     </group>
   );
-}
+});

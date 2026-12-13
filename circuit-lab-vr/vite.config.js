@@ -13,7 +13,10 @@ export default defineConfig(({ command }) => {
   const httpsConfig = tls ? { key: tls.key, cert: tls.cert } : undefined;
   const ips = tls ? tls.ips : getLanIPv4Addresses();
 
+  const base = process.env.VITE_BASE || '/';
+
   return {
+    base,
     plugins: [mirrorSignalingPlugin({ https: enableHttps, ips })],
     server: {
       https: httpsConfig,

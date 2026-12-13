@@ -1,3 +1,5 @@
+export const GUIDED_TOUCH_RADIUS = 0.065;
+
 export function guidedPairMatches(pair, a, b) {
   return Array.isArray(pair)
     && pair.length === 2
@@ -9,7 +11,7 @@ export function guidedEndpointAllowed(pair, pending, candidate) {
   return pending ? guidedPairMatches(pair, pending, candidate) : candidate === pair[0];
 }
 
-export function guidedSnapTarget(pair, pending, handPosition, candidates, radius = 0.17) {
+export function guidedSnapTarget(pair, pending, handPosition, candidates, radius = GUIDED_TOUCH_RADIUS) {
   if (!Array.isArray(pair) || pair.length !== 2 || pending !== pair[0] || !handPosition || !Array.isArray(candidates)) return null;
   const target = pair[1];
   const candidate = candidates.find((item) => item.id === target);
@@ -22,4 +24,23 @@ export function guidedSnapTarget(pair, pending, handPosition, candidates, radius
     handPosition[2] - position[2]
   );
   return distance <= radius ? candidate : null;
+}
+
+export function resolveGuidedWireRelease({
+  pair,
+  startId,
+  pendingId,
+  handPosition,
+  candidates,
+  radius = GUIDED_TOUCH_RADIUS,
+  canceled = false,
+}) {
+  if (canceled || !startId || pendingId !== startId) {
+    return { action: 'cancel', target: null };
+  }
+  const target = guidedSnapTarget(pair, pendingId, handPosition, candidates, radius);
+  if (!target) {
+    return { action: 'cancel', target: null };
+  }
+  return { action: 'connect', target };
 }

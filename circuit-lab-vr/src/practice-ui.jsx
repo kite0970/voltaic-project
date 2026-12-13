@@ -1,3 +1,4 @@
+import{withBase}from'./base-url.js';
 import{terminalSpecs,terminalColors}from'./model-config';
 import React,{Suspense,useEffect,useMemo,useRef,useState}from'react';
 import{Canvas,useFrame}from'@react-three/fiber';
@@ -5,7 +6,7 @@ import{OrbitControls,Text,Line,RoundedBox,useGLTF}from'@react-three/drei';
 import{calibratePBRMaterial}from'./lab-theme.js';
 import{practiceSources as baseSources,validatePractice as validateDCPractice,modelRoadmap}from'./practices';
 import{productPractices as practices}from'./smart-lock-library';
-const practiceSources={...baseSources,smartLock:{title:'제공된 Smart Door Lock System · MIT',url:'/references/smart-door-lock/README.md',note:'원본 인증 로직과 핀 배치 참고 · 임시 3D 모델과 교육용 DC 등가부하'}};
+const practiceSources={...baseSources,smartLock:{title:'제공된 Smart Door Lock System · MIT',url:withBase('/references/smart-door-lock/README.md'),note:'원본 인증 로직과 핀 배치 참고 · 임시 3D 모델과 교육용 DC 등가부하'}};
 const validatePractice=p=>p.special==='smart-lock'?{ready:true,reason:'핀 연결·인증·시간 제어 교육 모델 / GitHub GLB 부품'}:validateDCPractice(p);
 const componentList=p=>p.special==='smart-lock'?p.requires:p.roles.map(r=>catalog[r.type].name).join(' · ');
 import{symbolPaths,buildSchematic,schematicPin}from'./schematic';
