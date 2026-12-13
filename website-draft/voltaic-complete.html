@@ -118,6 +118,75 @@ h1,h2,h3,h4,.hero h1,.mission-intro h1{font-family:var(--font-display),"Pretenda
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--color-accent-ink);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="voltaic-layout-rules">
+:root{
+  /* Volume 1 asymmetric grid and spacing values */
+  --page-edge:clamp(16px,3vw,48px);
+  --section-pad-x:clamp(16px,3.5vw,56px);
+  --section-pad-y:clamp(48px,6vw,88px);
+  --rail-width:clamp(220px,18vw,300px);
+  --rail-gap:clamp(40px,4.8vw,88px);
+  --gap-section-rhythm:clamp(88px,10vw,144px);
+  --header-h:64px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 20px)}
+body{min-width:320px;overflow-x:hidden;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+.topbar{height:var(--header-h);padding-inline:var(--page-edge)}
+#site{width:100%;max-width:none;margin:0;padding:0 var(--page-edge);display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);column-gap:var(--rail-gap);align-items:start}
+#site>.wrap{grid-column:1;grid-row:1;width:100%;max-width:none;margin:0;padding:0 var(--section-pad-x);display:flex;flex-direction:column;gap:var(--gap-section-rhythm)}
+#site>.wrap>.hero{padding:var(--section-pad-y) 0 0;scroll-margin-top:calc(var(--header-h) + 20px)}
+#site>.wrap>.section,#site>.wrap>.lab{padding:0;scroll-margin-top:calc(var(--header-h) + 20px)}
+#site>.wrap>.footer{margin:0}
+#site>.wrap>.hero h1 br{display:none}
+#site>.wrap>:not(.hero){position:relative}
+#site>.wrap>:not(.hero)::before{
+  content:"";position:absolute;z-index:0;top:clamp(-72px,-5vw,-44px);left:0;width:min(100%,460px);height:20px;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='20' viewBox='0 0 460 20'%3E%3Cpath d='M0 10H28V4H52V16H82V10H438' fill='none' stroke='%23272726' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='10' r='3' fill='%23ffffff' stroke='%23272726' stroke-width='2'/%3E%3Ccircle cx='82' cy='10' r='4' fill='%23EBE52D' stroke='%23272726' stroke-width='2'/%3E%3Ccircle cx='438' cy='10' r='3' fill='%23ffffff' stroke='%23272726' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 20px
+}
+.section-rail{grid-column:2;grid-row:1;position:sticky;top:calc(var(--header-h) + 24px);align-self:start;padding:24px 0 24px 20px;border-left:0}
+.section-rail-title{margin:0 0 14px;color:var(--ink3);font:600 11px/1 var(--font-mono);letter-spacing:.08em}
+.section-rail nav{position:relative;display:grid;gap:8px}
+.section-rail nav::before{content:"";position:absolute;left:13px;top:18px;bottom:18px;width:2px;background:repeating-linear-gradient(180deg,var(--ink) 0 7px,transparent 7px 13px);pointer-events:none}
+.section-rail a{position:relative;z-index:1;min-height:44px;display:grid;grid-template-columns:28px 1fr;align-items:center;gap:8px;padding:6px 10px 6px 0;color:var(--ink2);font-size:13px}
+.section-rail a .mono{width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);font-size:11px}
+.section-rail a:hover,.section-rail a:focus-visible{color:var(--ink);font-weight:700}
+.section-rail a:hover .mono,.section-rail a:focus-visible .mono{background:var(--primary-soft)}
+#guide,#voltaicMission{word-break:keep-all;overflow-wrap:normal;hyphens:none}
+#guide>.wrap{width:100%;max-width:none;margin:0;padding:var(--section-pad-y) var(--page-edge)}
+#guide .guide-layout{grid-template-columns:minmax(0,1fr) var(--rail-width);gap:var(--rail-gap)}
+#voltaicMission .mission-shell{width:100%;max-width:none;margin:0;padding:0 var(--page-edge) var(--section-pad-y)}
+#voltaicMission .mission-intro{gap:var(--rail-gap);padding:var(--section-pad-y) var(--section-pad-x) var(--space-8)}
+#voltaicMission .mission-intro h1 br{display:none}
+#voltaicMission .board-layout{grid-template-columns:minmax(0,1fr) var(--rail-width);gap:var(--rail-gap)}
+@media(max-width:900px){.topbar{gap:16px}.topbar .nav{display:none}}
+@media(max-width:1100px){
+  #site{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  #site>.wrap{grid-column:1;grid-row:2}
+  #guide .guide-layout,#voltaicMission .board-layout{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
+  .section-rail{grid-column:1;grid-row:1;position:sticky;z-index:10;top:var(--header-h);padding:8px 0;background:var(--paper)}
+  .section-rail-title{display:none}
+  .section-rail nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .section-rail nav::before{left:8%;right:8%;top:15px;bottom:auto;width:auto;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 7px,transparent 7px 13px)}
+  .section-rail a{min-height:42px;grid-template-columns:1fr;justify-items:center;gap:3px;padding:0;font-size:11px}
+  .section-rail a .mono{width:26px;height:26px;background:var(--paper)}
+}
+@media(max-width:640px){
+  :root{--header-h:56px;--section-pad-x:0px;--gap-section-rhythm:clamp(72px,16vw,88px)}
+  #site{padding-inline:var(--page-edge)}
+  #site>.wrap>.hero{align-items:flex-start;flex-direction:column;gap:12px;padding-top:var(--section-pad-y)}
+  #site>.wrap>.hero h1{font-size:clamp(25px,7vw,32px)}
+  #site>.wrap>.hero .lead{max-width:38em}
+  #guide>.wrap{padding:var(--section-pad-y) var(--page-edge)}
+  #voltaicMission .mission-intro{padding:var(--space-8) 0 var(--space-6)}
+  #site>.wrap>.section-head{align-items:flex-start;flex-direction:column;gap:8px}
+  #site>.wrap>:not(.hero)::before{top:clamp(-44px,-8vw,-36px);width:min(100%,300px)}
+  .section-rail{padding:6px 0}
+  .section-rail nav{gap:2px}
+  .section-rail a{font-size:10px}
+}
+@media(max-width:380px){.section-rail a>span:last-child{font-size:9px}}
+@media(max-width:380px){.topbar{gap:8px}.nav-cta{padding:8px 10px;font-size:11px}.sound{padding-inline:8px;font-size:11px}}
+</style>
 </head>
 <body>
 <div id="voltaicHome">
@@ -135,7 +204,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <section class="section" id="step-learn"><div class="section-head"><div><p class="eyebrow">STEP LEARN</p><h2>짧은 미션으로 회로를 배워요.</h2></div><p>난이도를 선택하면 해당 미션만 모아 볼 수 있어요.</p></div><div class="difficulty-picker" role="group" aria-label="미션 난이도 선택"><button class="difficulty-button" type="button" data-level-filter="초급" aria-pressed="true">초급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="중급" aria-pressed="false">중급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="상급" aria-pressed="false">상급 미션하기 <span>4개</span></button></div><p class="mission-filter-status" id="missionFilterStatus" aria-live="polite">초급 미션 7개를 보여주고 있어요.</p><div class="mission-grid" id="missionCards" style="display:none"></div><div class="mission-grid standalone-mission-grid" id="standaloneMissionCards"><article class="mission-card"><div class="mission-meta"><span class="mono">01 / 10분</span><span class="stars">초급</span></div><h3>LED 조명 만들기</h3><p>저항과 LED로 기본 폐회로를 완성해요</p><div class="tags"><span class="tag">배터리</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b1">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">02 / 15분</span><span class="stars">초급</span></div><h3>버튼으로 LED 켜기</h3><p>푸시 버튼을 누르는 동안 LED를 켜요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b2">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">03 / 15분</span><span class="stars">초급</span></div><h3>직렬 회로 이해하기</h3><p>두 LED가 하나의 경로로 연결되는 구조를 살펴봐요</p><div class="tags"><span class="tag">직렬</span><span class="tag">LED 2개</span></div><button class="open-mission" type="button" data-complete-mission="b3">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">04 / 10분</span><span class="stars">초급</span></div><h3>저항과 전류 비교하기</h3><p>전류계를 연결하고 저항값에 따른 차이를 봐요</p><div class="tags"><span class="tag">저항</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b4">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">05 / 10분</span><span class="stars">초급</span></div><h3>미니 램프 켜기</h3><p>저전압 램프를 스위치로 제어해요</p><div class="tags"><span class="tag">램프</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b6">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">06 / 10분</span><span class="stars">초급</span></div><h3>DC 모터 돌리기</h3><p>스위치를 열고 닫으며 모터를 제어해요</p><div class="tags"><span class="tag">모터</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b7">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">07 / 10분</span><span class="stars">초급</span></div><h3>다이오드 방향 확인하기</h3><p>다이오드의 애노드와 캐소드 방향을 익혀요</p><div class="tags"><span class="tag">다이오드</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b8">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">08 / 15분</span><span class="stars">중급</span></div><h3>가변 저항으로 LED 밝기 조절</h3><p>저항값을 바꾸며 전류와 밝기를 비교해요</p><div class="tags"><span class="tag">가변 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b9">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">09 / 20분</span><span class="stars">중급</span></div><h3>CDS 센서 저항과 전류 비교</h3><p>주변 밝기에 따른 센서 저항과 전류를 봐요</p><div class="tags"><span class="tag">CDS 센서</span><span class="tag">저항</span></div><button class="open-mission" type="button" data-complete-mission="b10">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">10 / 15분</span><span class="stars">중급</span></div><h3>버튼으로 피에조 부저 울리기</h3><p>버튼을 눌러 부저 회로를 작동해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">부저</span></div><button class="open-mission" type="button" data-complete-mission="b11">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">11 / 20분</span><span class="stars">중급</span></div><h3>퓨즈로 DC 모터 보호하기</h3><p>퓨즈와 스위치를 모터 전원에 연결해요</p><div class="tags"><span class="tag">퓨즈</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b12">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">12 / 20분</span><span class="stars">중급</span></div><h3>콘덴서 충전과 LED 잔상</h3><p>RC 충전으로 전류와 LED 밝기가 변해요</p><div class="tags"><span class="tag">콘덴서</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b13">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">13 / 20분</span><span class="stars">중급</span></div><h3>두 갈래 병렬 LED 만들기</h3><p>두 개의 독립된 전류 경로를 구성해요</p><div class="tags"><span class="tag">병렬</span><span class="tag">저항 2개</span></div><button class="open-mission" type="button" data-complete-mission="b14">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">14 / 20분</span><span class="stars">중급</span></div><h3>전류계로 미니 램프 측정하기</h3><p>램프와 직렬로 전류계를 연결해 값을 읽어요</p><div class="tags"><span class="tag">램프</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b15">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">15 / 20분</span><span class="stars">상급</span></div><h3>저항 두 개와 LED 직렬 회로</h3><p>직렬 저항의 합과 전류 변화를 확인해요</p><div class="tags"><span class="tag">직렬 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b16">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">16 / 20분</span><span class="stars">상급</span></div><h3>버튼 모터와 전류계 연결하기</h3><p>버튼 모터 회로에서 전류를 측정해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b17">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">17 / 20분</span><span class="stars">상급</span></div><h3>릴레이 코일 작동 확인하기</h3><p>스위치로 코일을 동작시키고 전류를 읽어요</p><div class="tags"><span class="tag">릴레이</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b18">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">18 / 25분</span><span class="stars">상급</span></div><h3>버튼으로 서보 위치 바꾸기</h3><p>VCC·GND·신호선을 구분하고 위치를 바꿔요</p><div class="tags"><span class="tag">서보</span><span class="tag">신호 제어</span></div><button class="open-mission" type="button" data-complete-mission="b19">미션 회로 열기 →</button></article></div></section>
   <section class="section" id="parts"><div class="section-head"><div><p class="eyebrow">PART LIBRARY · 55 PARTS</p><h2>회로에 쓰는 부품</h2></div><p>프로젝트 부품 라이브러리 전체 55종을 찾아보고 역할과 사양을 확인해요.</p></div><div class="catalog-toolbar"><label class="catalog-search"><span aria-hidden="true">⌕</span><input id="partSearch" type="search" placeholder="부품 이름이나 기능 검색" aria-label="부품 검색"></label><span class="catalog-count mono" id="partCount"></span></div><div class="catalog-filters" id="partFilters" aria-label="부품 분류"></div><div class="catalog-layout"><div class="parts-grid catalog-grid" id="partGrid" aria-live="polite"></div><aside class="part-detail panel" id="partDetail" aria-live="polite"><p class="eyebrow">PART DETAILS</p><div id="partDetailContent"></div></aside></div></section>
   <footer class="footer"><span class="brand">VOLTAIC</span><span>전기를 이해하고, 직접 연결해요.</span><span class="mono">DESIGN SYSTEM · 2D FIRST</span></footer>
-</div></main>
+</div>
+<aside class="section-rail" aria-label="페이지 구간 이동">
+  <p class="section-rail-title">PAGE / 05</p>
+  <nav aria-label="섹션 바로가기">
+    <a href="#home"><span class="mono">01</span><span>처음</span></a>
+    <a href="#lab"><span class="mono">02</span><span>회로 실험</span></a>
+    <a href="#simulation"><span class="mono">03</span><span>시뮬레이션</span></a>
+    <a href="#step-learn"><span class="mono">04</span><span>미션 학습</span></a>
+    <a href="#parts"><span class="mono">05</span><span>부품 도감</span></a>
+  </nav>
+</aside>
+</main>
 <main class="guide hidden" id="guide"><div class="wrap"><div class="guide-head"><button class="back" id="guideBack">← STEP LEARN으로</button><span class="mono" id="guideCount"></span></div><p class="eyebrow">STEP LEARN / BEGINNER</p><h1 class="guide-title" id="guideTitle"></h1><p class="guide-subtitle" id="guideSubtitle"></p><div class="guide-layout" style="margin-top:20px"><section class="guide-panel panel"><div class="guide-toolbar"><div class="buttons"><span class="lamp" id="guideLamp"></span><strong>미션 회로 작업판</strong></div><div class="buttons"><button class="push" id="guideRun"><span class="cap">I</span>PB1 실행</button><button class="push stop" id="guideStop"><span class="cap">II</span>PB2 정지</button></div></div><div class="status" id="guideStatus" role="status" aria-live="polite"><span class="status-icon" id="guideStatusIcon">✓</span><span><strong id="guideStatusTitle"></strong> <span id="guideStatusText"></span></span></div><div class="board-area"><div class="guide-board blueprint" id="guideBoard"><svg class="guide-svg" id="guideSvg" viewBox="0 0 760 330" role="img"></svg><div class="board-hint" id="guideHint"></div><div class="board-label"><b>VOLTAIC</b> · STEP LEARN · NTS</div></div></div><div class="guide-controls"><button class="secondary" id="guideToggle"></button><span class="control-label" id="guideControlHint"></span></div><div class="readouts guide-readouts"><div class="readout focus"><label>미는 힘 · 전압</label><strong><span id="gVoltage">0.00</span><small> V</small></strong><em>전원이 보내는 힘이에요</em></div><div class="readout"><label>흐르는 양 · 전류</label><strong><span id="gCurrent">0.0</span><small> mA</small></strong><em>회로를 흐르는 전류예요</em></div><div class="readout"><label>저항이 쓰는 힘</label><strong><span id="gPower">0.00</span><small> W</small></strong><em>저항의 전력 사용량이에요</em></div></div></section><aside class="lesson panel"><div class="lesson-head">이번 회로에서 해볼 일</div><div class="principle" id="guidePrinciple"></div><ol class="steps" id="guideSteps"></ol><div class="needs"><h3>필요한 부품</h3><div class="need-list" id="guideParts"></div></div><div class="guide-nav"><button class="secondary" id="guidePrev">이전 회로</button><button class="primary" id="guideNext">다음 회로</button></div></aside></div></div></main>
 <script>
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let soundEnabled=false;try{soundEnabled=localStorage.getItem('voltaicDraftSound')==='true'}catch{}const soundButton=$('#soundToggle');soundButton.setAttribute('aria-pressed',String(soundEnabled));soundButton.textContent=`소리 ${soundEnabled?'켜짐':'켜기'}`;soundButton.onclick=()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('voltaicDraftSound',String(soundEnabled))}catch{}soundButton.setAttribute('aria-pressed',String(soundEnabled));soundButton.textContent=`소리 ${soundEnabled?'켜짐':'켜기'}`};const missions=[
