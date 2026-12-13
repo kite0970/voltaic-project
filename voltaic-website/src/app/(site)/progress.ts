@@ -128,6 +128,12 @@ export const progress = {
     write({ ...p, kit, opened: p.opened || opened });
   },
   resetKit: (obj: string) => write({ ...read(), kit: freshKit(obj), opened: false, inserted: false, assembly: false, answers: {}, checks: [] }),
+  /** 5단계: 넣은 부품은 그대로 두고 배선 정리, 덮개 닫기, 나사 조이기를 처음부터 다시 한다 */
+  redoAssembly: () => {
+    const p = read();
+    if (!p.kit) return;
+    write({ ...p, kit: { ...p.kit, tidy: false, closed: false, open: true, tight: [false, false, false, false] }, assembly: false, answers: {}, checks: [] });
+  },
   insertedDone: () => {
     const p = read();
     if (!p.inserted) write({ ...p, inserted: true });

@@ -2,7 +2,7 @@
 
 import { Html, Line, OrbitControls } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas } from "../../design/SafeCanvas";
 import { StudioEnvironment } from "../../design/Studio";
@@ -205,6 +205,13 @@ function DragPart({
     if (placed) settle.current = 1;
   }, [placed]);
 
+  // 처음 한 번만 트레이 자리에 둔다. position을 JSX로 넘기면 다시 그려질 때마다(가까워짐, 잡기 등)
+  // 새 좌표가 들어가 끌던 부품이 트레이 쪽으로 튀었다 돌아오며 흔들린다
+  useLayoutEffect(() => {
+    g.current?.position.copy(placed ? target : home);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useFrame((_, dt) => {
     const grp = g.current;
     if (!grp) return;
@@ -248,7 +255,6 @@ function DragPart({
   return (
     <group
       ref={g}
-      position={home}
       onPointerDown={(e: ThreeEvent<PointerEvent>) => {
         if (!enabled || placed) return;
         e.stopPropagation();

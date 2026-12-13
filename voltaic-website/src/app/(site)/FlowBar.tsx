@@ -12,6 +12,8 @@ export function FlowBar() {
   const here = STEPS.findIndex((s) => path === s.href || path.startsWith(s.href + "/"));
   if (here < 0) return null;
   const step = STEPS[here];
+  // 학습(01~03) 페이지에만 보인다. 실전(04, 05)은 단계 안 진행 표시가 따로 있다
+  if (step.group === "실전") return null;
   const next = STEPS[here + 1];
   const c = step.count(p);
   return (

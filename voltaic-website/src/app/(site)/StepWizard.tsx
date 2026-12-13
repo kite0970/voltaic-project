@@ -8,7 +8,7 @@ import { useProgress } from "./progress";
 
 /**
  * 한 페이지 안의 구역을 한 번에 하나씩 보여 준다 (스크롤로 이어 보지 않는다).
- * 맨 위에는 Volume. 1 선과 접점 스텝퍼(점과 전선)로 순서를 알리고, 아래에는 이전 단계와 다음 단계 버튼.
+ * 작업 화면 아래에 Volume. 1 선과 접점 스텝퍼(점과 전선)로 순서를 알리고, 그 아래에 이전 단계와 다음 단계 버튼.
  * 앞 단계의 할 일을 마쳐야 다음 단계가 열린다. 다음으로 넘어가면 스크롤 없이 바로 작업 화면이 보인다.
  */
 export function StepWizard({ steps, step, onStep, finish, children }: { steps: Tab[]; step: number; onStep(i: number): void; finish?: { href: string; label: string }; children: React.ReactNode }) {
@@ -25,7 +25,8 @@ export function StepWizard({ steps, step, onStep, finish, children }: { steps: T
   const blocker = (i: number) => steps.slice(0, i + 1).find((t) => !met(t.need, p))?.need;
   return (
     <div id="step-wizard">
-      <nav aria-label="이 페이지 순서" className="border-b border-line bg-surface">
+      {children}
+      <nav aria-label="이 페이지 순서" className="border-t border-line bg-surface">
         <ol className="v1-stepper overflow-x-auto" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(180px, 300px))`, paddingInline: "var(--section-pad-x)" }}>
           {steps.map((t, i) => {
             const can = open(i);
@@ -53,7 +54,6 @@ export function StepWizard({ steps, step, onStep, finish, children }: { steps: T
           })}
         </ol>
       </nav>
-      {children}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6" style={{ paddingInline: "var(--section-pad-x)" }}>
         {step > 0 ? (
           <button type="button" className={btn.secondary} onClick={() => go(step - 1)}>

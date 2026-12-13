@@ -158,9 +158,13 @@ type Props = {
   onIssues?: (issues: FIssue[], power: boolean) => void;
   /** 계산 결과가 바뀔 때마다 (사물 3D가 같이 움직이게) */
   onState?: (result: FResult, power: boolean, circuit: FCircuit) => void;
+  /** 작업판만 보인다: 왼쪽 부품 목록과 아래 기록, 측정값, 전 vs 후를 뺀다 (4단계 전선 배선하기) */
+  lean?: boolean;
+  /** 회로가 정상 동작할 때 "다음 단계로 이동"이 할 일. 없으면 3단계 도면 기호 읽기로 간다 */
+  onNext?: () => void;
 };
 
-export default function Simulator({ preset, persist = true, onIssues, onState }: Props = {}) {
+export default function Simulator({ preset, persist = true, onIssues, onState, lean = false, onNext }: Props = {}) {
   // 처음에는 부품만 놓고 전선은 비워 둔다. 연결 가이드가 목표 회로의 전선을 하나씩 안내한다
   const guideTarget = useMemo(() => (preset ? centered(preset.circuit) : EXAMPLES[0].circuit), [preset]);
   const startCircuit = { ...guideTarget, wires: [] };
@@ -603,8 +607,9 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
   const catalog = CATALOG.map((g) => ({ ...g, items: g.items.filter((e) => !qq || e.name.includes(qq) || g.cat.includes(qq)) })).filter((g) => g.items.length);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[208px_minmax(0,1fr)]">
+    <div className={lean ? "grid gap-4" : "grid gap-4 lg:grid-cols-[208px_minmax(0,1fr)]"}>
       {/* ── 왼쪽: 부품 ── */}
+      {!lean && (
       <aside className="flex flex-col self-start rounded-md border border-line bg-surface ">
         <div className="border-b border-line px-4 py-3">
           <div className="flex items-baseline justify-between">
@@ -668,12 +673,13 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
           </div>
         </div>
       </aside>
+      )}
 
       {/* ── 가운데: 작업판 ── */}
       <main className="min-w-0">
-        <WireGuide target={guideTarget} circuit={c} power={lab.power} top={top} onReset={() => (setSel(null), setBefore(null), edit({ ...c, wires: [] }, "전선 모두 떼기"))} />
         <div className="overflow-hidden rounded-md border border-line-strong bg-surface shadow-panel">
-          {/* 제어반 · 편집 도구 */}
+          {/* 제어반 · 편집 도구 (4단계 전선 배선하기에서는 빼고, 제어반만 작업판 가운데에 둔다) */}
+          {!lean && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div className="flex items-end gap-3 rounded-md border border-line bg-surface-sunken px-3 py-2">
               <PanelButton code="PB1" label="실행" color="green" pressed={lab.power} onClick={() => run(true)} />
@@ -701,6 +707,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
               </button>
             </div>
           </div>
+          )}
 
           <StatusStrip tone={top.level} title={top.title} hint={top.why} pulse={lab.pulse} onCause={problem && hl.size ? () => setFocus((f) => !f) : undefined} causeOn={focusOn} />
           {meter && (
@@ -773,6 +780,24 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
 
           {/* 도면 */}
           <div className="blueprint relative touch-none">
+            {lean && (
+              <div className="pointer-events-none absolute inset-x-0 top-[83%] z-10 flex -translate-y-1/2 justify-center">
+            <div className="pointer-events-auto flex items-end gap-3 rounded-md border-2 border-ink bg-surface px-3 py-2 shadow-panel">
+              <PanelButton code="PB1" label="실행" color="green" pressed={lab.power} onClick={() => run(true)} />
+              <PanelButton code="PB2" label="정지" color="red" pressed={!lab.power} onClick={() => run(false)} />
+              <span className="mx-1 h-12 w-px bg-line-strong" />
+              {(() => {
+                const light = c.parts.find((p) => p.type === "led") ?? c.parts.find((p) => p.type === "lamp");
+                return <LedIndicator code={light?.id ?? "LED"} on={!!light && lab.power && (r.brightness[light.id] ?? 0) > 0.25} />;
+              })()}
+            </div>
+              </div>
+            )}
+            {lean && (
+              <div className="absolute left-3 top-3 z-10">
+                <WireGuide onBoard target={guideTarget} circuit={c} power={lab.power} top={top} onReset={() => (setSel(null), setBefore(null), edit({ ...c, wires: [] }, "전선 모두 떼기"))} />
+              </div>
+            )}
             <svg
               ref={svgRef}
               viewBox={`0 0 ${W} ${H}`}
@@ -976,7 +1001,11 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
                   todo={popKind === "ok" ? undefined : popIssue.todo || (popKind === "open" ? (popIssue.code === "switch-off" ? "스위치를 닫으십시오" : "끊긴 단자를 이으십시오") : undefined)}
                   action={
                     <div className="flex gap-2">
-                      {popKind === "ok" ? (
+                      {popKind === "ok" && onNext ? (
+                        <button type="button" onClick={onNext} className={`${btn.primary} h-9 flex-1`}>
+                          다음 단계로 이동
+                        </button>
+                      ) : popKind === "ok" ? (
                         <Link href="/learn" className={`${btn.primary} h-9 flex-1`}>
                           다음 단계로 이동
                         </Link>
@@ -1024,6 +1053,8 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
             )}
           </div>
 
+          {!lean && (
+          <>
           <Timeline events={tl.events} onClear={tl.clear} />
 
           {/* 측정값 */}
@@ -1043,6 +1074,8 @@ export default function Simulator({ preset, persist = true, onIssues, onState }:
 
           {/* 전 vs 후 비교: 위 측정값과 같은 3칸 */}
           <Compare before={before} now={lab.power ? nowSnap : null} ghost={ghost} onGhost={() => setGhost((g) => !g)} onPin={() => (lab.power ? (setBefore(nowSnap), say("지금 값을 '아까'로 기억했습니다")) : say("PB1을 누른 뒤에 기억할 수 있습니다"))} fmtI={fmtI} />
+          </>
+          )}
         </div>
 
       </main>

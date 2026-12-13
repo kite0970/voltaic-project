@@ -124,20 +124,27 @@ export function ObjectKit({ obj, mode, next }: { obj: ObjectDef; mode: KitMode; 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-3">
-        <ol className="flex flex-wrap gap-1" aria-label="진행 순서">
-          {steps.map((t, i) => (
-            <li key={t} className={`flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-caption font-bold ${i === step ? "bg-accent-soft text-ink ring-1 ring-ink" : i < step ? "text-ink" : "text-ink-3"}`}>
-              <span className={`num ${i === step ? "text-accent-ink" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
-              {t}
-              {i < step && <CheckMark label="완료" />}
-            </li>
-          ))}
-        </ol>
         <div className="relative h-[clamp(340px,36vw,500px)] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
           <ObjectOpen3D obj={obj} kit={kit} mode={mode} pick={pick} onScrew={screw} onSlot={slot} onPick={pickPart} onDrop={drop} />
-          <span className="absolute left-3 top-3 rounded-sm bg-surface/90 px-2.5 py-1 text-caption font-bold text-ink-2">
-            {mode === "open" && step === 0 ? `나사를 눌러 풉니다 (${out}/4)` : mode === "close" && step === 2 ? `나사를 눌러 조입니다 (${tight}/4)` : `${obj.name} ${finished ? "완료" : steps[Math.min(step, steps.length - 1)]}`}
-          </span>
+          {/* 진행 순서와 지금 할 일을 작업 화면 위에 바로 적는다 */}
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3">
+            <ol className="order-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1" aria-label="진행 순서">
+              {steps.map((t, i) => (
+                <li key={t} className={`flex items-center gap-1.5 text-caption ${i === step ? "text-body font-bold text-ink" : i < step ? "font-semibold text-ink-2" : "font-semibold text-ink-3"}`}>
+                  <span className={`num ${i === step ? "text-accent-ink" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                  {t}
+                  {i < step && <CheckMark label="완료" />}
+                </li>
+              ))}
+            </ol>
+            <span className="order-1 rounded-sm bg-ink px-2.5 py-1 text-caption font-bold text-surface">
+              {mode === "open" && step === 0
+                ? `나사를 눌러 풉니다 (${out}/4)`
+                : mode === "close" && step === 2
+                  ? `나사를 눌러 조입니다 (${tight}/4)`
+                  : `${obj.name} ${finished ? "완료" : steps[Math.min(step, steps.length - 1)]}`}
+            </span>
+          </div>
           {say && <span className="absolute inset-x-3 bottom-3 rounded-sm border border-ink bg-surface px-3 py-2 text-caption font-semibold text-ink">{say}</span>}
         </div>
       </div>
@@ -228,8 +235,8 @@ export function ObjectKit({ obj, mode, next }: { obj: ObjectDef; mode: KitMode; 
           </div>
         )}
         {(mode === "close" || (mode === "open" && finished)) && (
-          <button type="button" className={`${btn.ghost} self-start`} onClick={() => (sfx.click(), setPick(null), progress.resetKit(obj.id))}>
-            분리부터 다시 하기
+          <button type="button" className={`${btn.ghost} self-start`} onClick={() => (sfx.click(), setPick(null), mode === "close" ? progress.redoAssembly() : progress.resetKit(obj.id))}>
+            {mode === "close" ? "배선 정리부터 다시 하기" : "분리부터 다시 하기"}
           </button>
         )}
       </div>

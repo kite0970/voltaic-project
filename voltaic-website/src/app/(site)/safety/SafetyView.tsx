@@ -247,7 +247,7 @@ export default function SafetyView() {
       )}
       {step === 1 && (
         <SubSection compact id="wiring" title={`${obj.name} 전선 배선하기`} note="작업판에서 단자를 눌러 제품 회로의 전선을 순서대로 직접 연결한 뒤, PB1과 제품 스위치를 눌러 동작을 확인하십시오. 동작이 확인되면 다음 단계로 바로 넘어갑니다.">
-          <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} />
+          <Simulator preset={preset} persist={false} onIssues={onIssues} onState={onState} lean onNext={() => (sfx.click(), setWorked(false), setStep(2), window.scrollTo({ top: 0 }))} />
           <div className="mt-4">
             {worked ? (
               <p className="rounded-md border-2 border-ok bg-ok-soft px-4 py-3 text-body font-bold text-ink">동작을 확인했습니다. 다음 단계로 넘어갑니다.</p>

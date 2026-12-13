@@ -35,7 +35,7 @@ export function guideState(target: FCircuit, c: FCircuit) {
   return { ready, done, left: done.filter((d) => !d).length };
 }
 
-export function WireGuide({ target, circuit, power, top, onReset }: { target: FCircuit; circuit: FCircuit; power: boolean; top: FIssue; onReset(): void }) {
+export function WireGuide({ target, circuit, power, top, onReset, onBoard = false }: { target: FCircuit; circuit: FCircuit; power: boolean; top: FIssue; onReset(): void; onBoard?: boolean }) {
   const g = guideState(target, circuit);
   if (!g.ready) return null;
   const part = (id: string) => circuit.parts.find((p) => p.id === id);
@@ -49,6 +49,33 @@ export function WireGuide({ target, circuit, power, top, onReset }: { target: FC
         ? { tone: "ok", title: "모든 전선이 연결되었습니다", body: power ? `${top.title} ${top.why}` : "PB1 실행 버튼을 눌러 전원을 투입하고, 스위치를 닫아 전류를 확인하십시오." }
         : { tone: "info", title: `미연결 ${g.left}곳`, body: "아래 순서대로 단자를 눌러 전선을 연결하십시오. 단자 하나를 누른 뒤 이어질 단자를 누르면 전선이 생깁니다." };
   const toneCls = status.tone === "danger" ? "border-danger bg-danger-soft" : status.tone === "ok" ? "border-ok bg-ok-soft" : "border-line-strong bg-surface";
+  // 작업판 위에 얹는 작은 가이드: 지금 할 연결을 크게, 나머지는 한 줄씩. 작업판을 보면서 바로 따라 한다
+  if (onBoard)
+    return (
+      <section aria-label="연결 가이드" className="w-[min(380px,46vw)] rounded-md border-2 border-ink bg-surface/95 shadow-panel">
+        <div className={`flex items-center justify-between gap-2 border-b px-3 py-2 ${toneCls}`} role="status">
+          <p className="text-caption font-bold">{status.title}</p>
+          <button type="button" onClick={onReset} className="h-7 shrink-0 rounded-sm border border-line-strong bg-surface px-2 text-[12px] font-bold hover:border-ink">
+            초기화
+          </button>
+        </div>
+        {(status.tone !== "info" || next < 0) && <p className="border-b border-line px-3 py-1.5 text-[12px] text-ink-2">{status.body}</p>}
+        <ol className="flex flex-col gap-1 p-2">
+          {target.wires.map((w, i) => {
+            const ok = g.done[i];
+            const cur = i === next;
+            return (
+              <li key={w.id} className={`flex items-start gap-2 rounded-sm px-2 py-1 ${cur ? "bg-accent-soft ring-1 ring-ink" : ""}`}>
+                <span className={`num mt-px shrink-0 rounded-sm px-1.5 text-[11px] font-bold ${ok ? "bg-ink text-surface" : cur ? "bg-accent text-ink ring-1 ring-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={`min-w-0 flex-1 leading-5 ${cur ? "text-body font-bold text-ink" : ok ? "text-[12px] text-ink-3 line-through" : "text-[12px] text-ink-3"}`}>
+                  {w.a.p} {termName(part(w.a.p), w.a.t)}에서 {w.b.p} {termName(part(w.b.p), w.b.t)}까지
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    );
   return (
     <section aria-label="연결 가이드" className="mb-3 rounded-md border border-line bg-surface">
       <div className={`flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3 ${toneCls}`} role="status">
@@ -57,7 +84,7 @@ export function WireGuide({ target, circuit, power, top, onReset }: { target: FC
           <p className="mt-0.5 text-caption text-ink-2">{status.body}</p>
         </div>
         <button type="button" onClick={onReset} className="h-9 shrink-0 rounded-sm border border-line-strong bg-surface px-3 text-caption font-bold hover:border-ink">
-          전선 모두 떼고 다시
+          초기화
         </button>
       </div>
       <ol className="grid gap-1.5 p-3 sm:grid-cols-2">

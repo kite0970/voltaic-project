@@ -35,7 +35,7 @@ export function SiteHeader() {
         <nav aria-label="학습 카테고리" className="v1-header-nav flex h-full min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           {(["학습", "실전"] as const).map((g, gi) => (
             <div key={g} role="group" aria-label={`${g} 구간`} className={`flex h-full shrink-0 items-center gap-1 ${gi ? "ml-2 border-l border-line pl-3" : ""}`}>
-              <span className="nav-group">{g}</span>
+              <span className={`nav-group ${STEPS.some((st) => st.group === g && active(st.href)) ? "is-on" : ""}`}>{g}</span>
               {STEPS.filter((st) => st.group === g).map((st) => (
                 <Link key={st.href} href={st.href} className="v1-nav-link" aria-current={active(st.href) ? "page" : undefined} title={st.desc}>
                   <span className="nav-idx">{String(st.no).padStart(2, "0")}</span>
