@@ -101,7 +101,8 @@ export const progress = {
   },
   assemblyDone: () => {
     const p = read();
-    if (!p.assembly) write({ ...p, assembly: true });
+    // 새로 조립을 마치면 점검표는 아무것도 고르지 않은 상태에서 다시 시작한다
+    if (!p.assembly) write({ ...p, assembly: true, answers: {}, checks: [] });
   },
 
   answer: (id: string, v: "o" | "x") => {
@@ -119,14 +120,14 @@ export const progress = {
   setObject: (id: string) => {
     const p = read();
     // 다른 제품을 고르면 분리와 조립을 처음부터 다시 한다
-    write(p.object === id ? { ...p, object: id } : { ...p, object: id, objectRan: false, wired: false, opened: false, inserted: false, assembly: false, kit: freshKit(id) });
+    write(p.object === id ? { ...p, object: id } : { ...p, object: id, objectRan: false, wired: false, answers: {}, checks: [], opened: false, inserted: false, assembly: false, kit: freshKit(id) });
   },
   setKit: (kit: Kit) => {
     const p = read();
     const opened = kit.screws.every(Boolean) && (kit.open || kit.closed);
     write({ ...p, kit, opened: p.opened || opened });
   },
-  resetKit: (obj: string) => write({ ...read(), kit: freshKit(obj), opened: false, inserted: false, assembly: false }),
+  resetKit: (obj: string) => write({ ...read(), kit: freshKit(obj), opened: false, inserted: false, assembly: false, answers: {}, checks: [] }),
   insertedDone: () => {
     const p = read();
     if (!p.inserted) write({ ...p, inserted: true });

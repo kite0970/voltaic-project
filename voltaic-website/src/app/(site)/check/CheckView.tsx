@@ -62,7 +62,7 @@ export default function CheckView() {
         <ObjectKit obj={obj} mode="close" />
       </SubSection>
 
-      <SubSection id="run" no={2} title={`${obj.name} 동작 확인`} note="4단계 전선 배선하기에서 연결한 회로 그대로입니다. PB1을 눌러 제품이 실제로 동작하는지 보고, 오른쪽 점검표를 O 또는 X로 채우십시오.">
+      <SubSection id="run" no={2} title={`${obj.name} 동작 확인`} note="4단계 전선 배선하기에서 연결한 회로 그대로입니다. 오른쪽 노란 전원 공급 버튼을 눌러 제품이 실제로 동작하는지 보고, 아래 점검표를 O 또는 X로 채우십시오.">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-3">
             <div className="relative h-[clamp(380px,46vw,620px)] overflow-hidden rounded-md border border-line-strong bg-surface-sunken">
@@ -71,19 +71,23 @@ export default function CheckView() {
                 {on ? `${obj.name} 동작 중: ${SHOW[obj.id] ?? obj.line}` : ready ? "PB1을 누르면 전원이 들어갑니다" : "덮개를 먼저 결합하십시오"}
               </span>
             </div>
-            <button type="button" aria-pressed={on} disabled={!ready} onClick={press} className={`${ready ? btn.primary : btn.disabled} w-full`}>
-              {!ready ? "덮개 결합을 마치면 누를 수 있습니다" : on ? "PB1 다시 눌러 전원 차단" : "PB1 눌러 전원 투입"}
-            </button>
-            {on && <p className="text-caption font-semibold text-ok-ink">처음에는 잠깐만 켜고 부품이 뜨거워지지 않는지 확인하십시오.</p>}
           </div>
           <aside className="flex flex-col gap-3">
-            <MiniChecklist />
+            {/* 전원 공급: 노란 버튼 한 번이면 켜진 채로 유지되고, 다시 누르면 꺼진다 */}
+            <button type="button" aria-pressed={on} disabled={!ready} onClick={press} className={`${ready ? btn.primary : btn.disabled} min-h-[72px] w-full text-[20px]`}>
+              {!ready ? "덮개 결합을 마치면 누를 수 있습니다" : on ? "전원 차단" : "전원 공급"}
+            </button>
+            <p className={`text-caption font-semibold ${on ? "text-ok-ink" : "text-ink-3"}`}>{on ? "처음에는 잠깐만 켜고 부품이 뜨거워지지 않는지 확인하십시오." : "PB1을 눌러 전원을 공급하면 제품이 동작합니다."}</p>
+            <div className="mt-8">
+              <MiniChecklist />
+            </div>
             <a href="#cart" className={`${allO ? btn.secondary : btn.disabled} w-full`} aria-disabled={!allO} onClick={(e) => (allO ? sfx.click() : e.preventDefault())}>
               {allO ? "장바구니로 ↓" : "점검표를 모두 O로 채우면 장바구니가 열립니다"}
             </a>
           </aside>
         </div>
       </SubSection>
+
 
       <SubSection id="cart" no={3} title="장바구니" note={`${obj.name}에 쓴 부품을 그대로 담았습니다. 구입할 부품을 골라 쇼핑몰에서 찾으십시오.`}>
         {allO ? (
