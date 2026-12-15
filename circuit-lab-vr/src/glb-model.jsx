@@ -226,11 +226,12 @@ function Loaded({ meta, result, part }) {
       if (mode === 'timer') group.rotation.y = (-(part?.delay ?? 3) / 30) * Math.PI * 1.5;
     }
     const failed = !!result?.failed || !!part?.failed;
-    const amount = failed ? 0 : (result?.brightness || 0) / 100;
+    const rawBrightness = failed ? 0 : Math.max(0, Math.min(100, result?.brightness || 0));
+    const amount = rawBrightness > 0 ? Math.pow(rawBrightness / 100, 0.55) : 0;
     for (const material of dynamic.current) {
       if (material.emissive) {
         material.emissive.copy(material.color);
-        material.emissiveIntensity = amount * 3.6;
+        material.emissiveIntensity = amount * 4.2;
       }
     }
     if (knob.current) {

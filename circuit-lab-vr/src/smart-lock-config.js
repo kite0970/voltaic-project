@@ -2,17 +2,17 @@ import assetSlots from './smart-lock-assets.json' with {type:'json'};
 // Replace a module's model through the asset adapter without changing pin IDs.
 const module=(id,name,kind,pos,pins,extra={})=>({id,name,kind,pos,pins,placeholder:!assetSlots[kind]?.url,...extra});
 export const lockModules=[
- module('power','5V 교육용 전원','power',[-2.1,.12,1.55],['5V','GND']),
+ module('power','5V 교육용 전원','power',[-3.15,.12,1.45],['5V','GND']),
  module('board','UNO 호환 교육 제어기','board',[0,.12,-.1],['5V','GND','3V3','D0','D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13','A0','A1','A2','A3','A4','A5']),
- module('rfid','RFID 리더','rfid',[-1.95,.12,-.1],['3V3','GND','SS','SCK','MOSI','MISO','RST']),
- module('keypad','4×4 키패드','keypad',[1.95,.12,.05],['R1','R2','R3','R4','C1','C2','C3','C4']),
+ module('rfid','RFID 리더','rfid',[-2.65,.12,-.05],['3V3','GND','SS','SCK','MOSI','MISO','RST']),
+ module('keypad','4×4 키패드','keypad',[2.75,.12,0],['R1','R2','R3','R4','C1','C2','C3','C4']),
  module('lcd','16×2 LCD','lcd',[0,.12,-1.55],['VCC','GND','SDA','SCL']),
- module('servo','서보·도어 잠금장치','servo',[-2.35,.12,-1.05],['VCC','GND','PWM']),
- module('red','잠금 LED','led',[-1.55,.12,1.25],['A','K'],{color:'#ff5959'}),
- module('rRed','빨강 LED 저항 330Ω','resistor',[-.85,.12,1.25],['1','2']),
- module('green','해제 LED','led',[-.1,.12,1.25],['A','K'],{color:'#52ec9a'}),
- module('rGreen','초록 LED 저항 330Ω','resistor',[.65,.12,1.25],['1','2']),
- module('buzzer','알림 부저','buzzer',[1.45,.12,1.25],['POS','GND'])
+ module('servo','서보·도어 잠금장치','servo',[-2.95,.12,-1.25],['VCC','GND','PWM']),
+ module('red','잠금 LED','led',[-1.9,.12,1.45],['A','K'],{color:'#ff5959'}),
+ module('rRed','빨강 LED 저항 330Ω','resistor',[-.7,.12,1.45],['1','2']),
+ module('green','해제 LED','led',[.5,.12,1.45],['A','K'],{color:'#52ec9a'}),
+ module('rGreen','초록 LED 저항 330Ω','resistor',[1.7,.12,1.45],['1','2']),
+ module('buzzer','알림 부저','buzzer',[2.9,.12,1.45],['POS','GND'])
 ];
 const pair=(a,b)=>[a,b];
 export const lockWires=[pair('power:5V','board:5V'),pair('power:GND','board:GND'),...['R1','R2','R3','R4','C1','C2','C3','C4'].map((pin,i)=>pair('keypad:'+pin,'board:'+['A1','A2','A3','D0','D2','D3','D4','D5'][i])),...['3V3','GND','SS','SCK','MOSI','MISO','RST'].map((pin,i)=>pair('rfid:'+pin,'board:'+['3V3','GND','D10','D13','D11','D12','D9'][i])),...['VCC','GND','SDA','SCL'].map((pin,i)=>pair('lcd:'+pin,'board:'+['5V','GND','A4','A5'][i])),...['VCC','GND','PWM'].map((pin,i)=>pair('servo:'+pin,'board:'+['5V','GND','D6'][i])),pair('board:D8','rRed:1'),pair('rRed:2','red:A'),pair('red:K','board:GND'),pair('board:D7','rGreen:1'),pair('rGreen:2','green:A'),pair('green:K','board:GND'),pair('board:A0','buzzer:POS'),pair('buzzer:GND','board:GND')];

@@ -243,6 +243,10 @@ function LabButton(props) {
   return <SpatialButton {...props} fontSize={0.065} />;
 }
 
+function MonitorButton(props) {
+  return <SpatialButton height={0.21} fontSize={0.13} {...props} />;
+}
+
 function Station({ id, position, api, world, children }) {
   return (
     <group
@@ -399,6 +403,8 @@ export function LabStations({
   basicContent,
   schematic,
   showSchematic,
+  worldScale = 0.32,
+  worldY = height,
 }) {
   const [page, Page] = useState(0);
   const activeTable = api.current.activeTable || 'practice';
@@ -422,7 +428,7 @@ export function LabStations({
     <group>
       {/* Modular Parts Widget */}
       <PartsWidget height={height} api={api} />
-      <TrashBin height={height} api={api} activeTable={activeTable} />
+      <TrashBin height={worldY} api={api} activeTable={activeTable} worldScale={worldScale} />
 
       {/* Bench DC Power Supply */}
       <group visible={!api.current.data.smartLock} position={supply.pos}>
@@ -491,7 +497,7 @@ export function LabStations({
 
       {/* Ultra-Slim Dark Anodized Precision Analysis Monitor (Volume. 1 Instrumentation Style) */}
       {(() => {
-        const floorY = -2.58 - height / 0.32;
+        const floorY = -2.58 - worldY / worldScale;
         const pillarTopY = -0.15;
         const baseH = 0.04;
         const pillarH = Math.max(0.2, pillarTopY - (floorY + baseH));
@@ -503,74 +509,83 @@ export function LabStations({
             </Suspense>
             {/* Crisp Volume. 1 Paper Monitor Screen */}
             <Box size={[5.44, 1.94, 0.014]} pos={[0, 0, 0.024]} color={LAB_THEME.ground} roughness={0.55} metalness={0.02} />
-            {/* Assembly & Circuit Guide Content on Center Monitor */}
-            <group position={[0, 0, -0.05]} scale={[1.15, 1.15, 1]}>
+            {/* Assembly & Circuit Guide Content on Center Monitor (full 5.44 x 1.94 widescreen layout) */}
+            <group position={[0, 0, -0.05]}>
               {libraryOpen ? (
                 library
               ) : basicContent ? (
                 basicContent
               ) : showSchematic && page === 2 ? (
-                schematic
+                <group scale={[1.22, 1.22, 1]}>{schematic}</group>
               ) : (
                 <group position={[0, 0, 0.1]}>
-                  <Text position={[0, 0.67, 0]} fontSize={0.12} color={LAB_THEME.ink}>
+                  <Text position={[0, 0.77, 0]} fontSize={0.21} color={LAB_THEME.ink}>
                     실습 가이드 · {page + 1}/5
                   </Text>
                   {page === 0 ? (
                     <>
-                      <Text position={[0, 0.4, 0]} fontSize={0.1} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink}>
+                      <Text position={[0, 0.44, 0]} fontSize={0.2} maxWidth={4.9} textAlign="center" color={LAB_THEME.ink}>
                         {learning.active ? learning.definition.title : '회로 실습을 선택하세요'}
                       </Text>
-                      <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                      <Text position={[0, 0.06, 0]} fontSize={0.165} maxWidth={4.85} textAlign="center" color={LAB_THEME.ink2}>
                         {learning.active
                           ? learning.guide?.detail || learning.definition.objective
                           : '부품 위젯에서 종류를 선택해 꺼내고 정면에서 연결한 뒤 오른쪽 테스트존에서 동작을 관찰하세요.'}
                       </Text>
-                      <LabButton
+                      <MonitorButton
                         label="실생활 실습 라이브러리"
-                        position={[0, -0.35, 0.02]}
-                        width={1.65}
+                        position={[0, -0.37, 0.02]}
+                        width={3.1}
+                        height={0.22}
+                        fontSize={0.135}
                         color={LAB_THEME.accent}
                         textColor={LAB_THEME.ink}
                         onClick={() => api.current.toggleLibrary()}
                       />
                     </>
                   ) : page === 1 ? (
-                    <Text position={[0, 0.2, 0]} fontSize={0.085} maxWidth={1.95} textAlign="center" color={LAB_THEME.ink2}>
+                    <Text position={[0, 0.1, 0]} fontSize={0.15} maxWidth={4.85} textAlign="center" color={LAB_THEME.ink2}>
                       {learning.mode === 'free'
                         ? '자유 설계: 목표 기능을 직접 설계하세요.'
-                        : learning.definition.roles.map((p) => catalog[p.type]?.name + ' ' + p.value + (catalog[p.type]?.unit || '')).join('\n')}
+                        : learning.definition.roles.map((p) => catalog[p.type]?.name + ' ' + p.value + (catalog[p.type]?.unit || '')).join(' · ')}
                     </Text>
                   ) : page === 2 ? (
-                    <Text position={[0, 0.1, 0]} fontSize={0.085} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                    <Text position={[0, 0.1, 0]} fontSize={0.165} maxWidth={4.8} textAlign="center" color={LAB_THEME.ink2}>
                       회로도는 실습을 선택한 뒤 확인할 수 있습니다. 자유 설계에서는 정답 회로도를 숨깁니다.
                     </Text>
                   ) : page === 3 ? (
                     <>
-                      {steps.map(([label, done], i) => (
-                        <Text
-                          key={i}
-                          position={[-0.92, 0.43 - i * 0.14, 0]}
-                          anchorX="left"
-                          fontSize={0.085}
-                          color={done ? LAB_THEME.okInk : LAB_THEME.ink3}
-                        >
-                          {done ? '✓' : '○'} {label}
-                        </Text>
-                      ))}
+                      {steps.map(([label, done], i) => {
+                        const col = i < 4 ? 0 : 1;
+                        const row = i < 4 ? i : i - 4;
+                        return (
+                          <Text
+                            key={i}
+                            position={[col === 0 ? -2.35 : 0.15, 0.44 - row * 0.27, 0]}
+                            anchorX="left"
+                            fontSize={0.15}
+                            maxWidth={2.35}
+                            color={done ? LAB_THEME.okInk : LAB_THEME.ink3}
+                          >
+                            {done ? '✓' : '○'} {label}
+                          </Text>
+                        );
+                      })}
                     </>
                   ) : (
                     <>
-                      <Text position={[0, 0.4, 0]} fontSize={0.105} color={LAB_THEME.ink}>
+                      <Text position={[0, 0.44, 0]} fontSize={0.2} maxWidth={4.8} textAlign="center" color={LAB_THEME.ink}>
                         {learning.success ? '실습 성공' : result.issues[0]?.title || '회로 상태 확인'}
                       </Text>
-                      <Text position={[0, 0.12, 0]} fontSize={0.08} maxWidth={1.9} textAlign="center" color={LAB_THEME.ink2}>
+                      <Text position={[0, 0.08, 0]} fontSize={0.155} maxWidth={4.8} textAlign="center" color={LAB_THEME.ink2}>
                         {result.issues[0]?.fix || learning.definition.principle}
                       </Text>
-                      <LabButton
+                      <MonitorButton
                         label="결과 기록"
-                        position={[0, -0.32, 0.02]}
-                        width={1.2}
+                        position={[0, -0.37, 0.02]}
+                        width={2.1}
+                        height={0.22}
+                        fontSize={0.135}
                         color={LAB_THEME.ink}
                         onClick={learning.record}
                       />
@@ -580,8 +595,8 @@ export function LabStations({
               )}
               {!libraryOpen && !basicContent && (
                 <group position={[0, 0, 0.1]}>
-                  <LabButton label="이전" position={[-0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 4) % 5)} />
-                  <LabButton label="다음" position={[0.65, -0.65, 0.025]} width={0.48} onClick={() => Page((page + 1) % 5)} />
+                  <MonitorButton label="이전" position={[-1.65, -0.74, 0.025]} width={1.25} onClick={() => Page((page + 4) % 5)} />
+                  <MonitorButton label="다음" position={[1.65, -0.74, 0.025]} width={1.25} onClick={() => Page((page + 1) % 5)} />
                 </group>
               )}
             </group>
@@ -860,10 +875,10 @@ function PartsWidget({ height, api }) {
     >
       <SpatialButton
         label={open ? '부품 위젯 접기' : '부품 위젯 열기'}
-        position={[0, 2.75, -0.02]}
-        width={2.2}
-        height={0.28}
-        fontSize={0.14}
+        position={[0, 3.52, -0.02]}
+        width={3.6}
+        height={0.44}
+        fontSize={0.26}
         color={open ? LAB_THEME.bezel : LAB_THEME.accent}
         textColor={open ? '#ffffff' : LAB_THEME.ink}
         onClick={() => Open((v) => !v)}
@@ -871,23 +886,23 @@ function PartsWidget({ height, api }) {
       {open && (
         <>
           {/* Satin White + Brushed Chrome Modular Display Frame */}
-          <RoundedBox args={[4.72, 5.92, 0.07]} position={[0, 0.3, -0.07]} radius={0.09}>
+          <RoundedBox args={[4.72, 6.94, 0.07]} position={[0, 0.45, -0.07]} radius={0.09}>
             <meshStandardMaterial color="#f5f5f3" roughness={0.42} metalness={0.14} />
           </RoundedBox>
-          <RoundedBox args={[4.78, 5.98, 0.04]} position={[0, 0.3, -0.095]} radius={0.1}>
+          <RoundedBox args={[4.78, 7.0, 0.04]} position={[0, 0.45, -0.095]} radius={0.1}>
             <meshStandardMaterial color="#d4dae0" roughness={0.24} metalness={0.82} />
           </RoundedBox>
           {/* Top Vivid Yellow Accent Indicator Bar */}
-          <Box size={[4.52, 0.065, 0.02]} pos={[0, 3.2, -0.02]} color={LAB_THEME.accent} roughness={0.35} />
+          <Box size={[4.52, 0.065, 0.02]} pos={[0, 3.87, -0.02]} color={LAB_THEME.accent} roughness={0.35} />
           {/* Category Tabs */}
           {banks.map((b, i) => (
             <SpatialButton
               key={b.id}
               label={b.title + ' ' + b.items.length}
-              position={[-1.5 + (i % 3) * 1.5, 2.3 - Math.floor(i / 3) * 0.35, -0.02]}
-              width={1.4}
-              height={0.28}
-              fontSize={0.105}
+              position={[-1.52 + (i % 3) * 1.52, 2.96 - Math.floor(i / 3) * 0.49, -0.02]}
+              width={1.48}
+              height={0.44}
+              fontSize={0.185}
               color={category === b.id ? LAB_THEME.accent : '#e7e8e4'}
               textColor={LAB_THEME.ink}
               onClick={() => {
@@ -924,20 +939,22 @@ function PartsWidget({ height, api }) {
                   take();
                 }}
               >
-                <RoundedBox args={[1.35, 1.37, 0.045]} position={[0, -0.08, 0]} radius={0.045}>
+                <RoundedBox args={[1.38, 1.44, 0.045]} position={[0, -0.08, 0]} radius={0.045}>
                   <meshStandardMaterial color={cardBg} roughness={0.62} />
                 </RoundedBox>
                 {/* Status corner badge strip */}
                 <Box
                   size={[0.38, 0.06, 0.012]}
-                  pos={[-0.42, 0.52, 0.028]}
+                  pos={[-0.44, 0.56, 0.028]}
                   color={ready ? LAB_THEME.ok : active ? LAB_THEME.accent : asset.supported ? LAB_THEME.ink : LAB_THEME.warn}
                   roughness={0.4}
                 />
                 {lock ? (
-                  <SmartLockWidgetPreview kind={asset.kind} />
+                  <group position={[0, 0.14, 0]} scale={0.78}>
+                    <SmartLockWidgetPreview kind={asset.kind} />
+                  </group>
                 ) : (
-                  <group position={[0, -0.14, 0.14]} scale={asset.type === 'pcb' ? 0.29 : 0.52}>
+                  <group position={[0, 0.08, 0.14]} scale={asset.type === 'pcb' ? 0.25 : 0.42}>
                     <ComponentModel
                       part={{ type: asset.type, modelId: asset.modelId, modelStyle: asset.modelStyle, value: c.value, preview: true }}
                       type={asset.type}
@@ -946,35 +963,35 @@ function PartsWidget({ height, api }) {
                     />
                   </group>
                 )}
-                <Text position={[0, -0.48, 0.032]} fontSize={0.11} maxWidth={1.25} textAlign="center" color={LAB_THEME.ink} raycast={() => null}>
+                <Text position={[0, -0.34, 0.032]} fontSize={0.21} lineHeight={1.08} maxWidth={1.30} textAlign="center" color={LAB_THEME.ink} raycast={() => null}>
                   {lock ? (ready ? '✓ ' : '') + asset.label : c.name}
                 </Text>
-                <Text position={[0, -0.65, 0.032]} fontSize={0.074} maxWidth={1.25} textAlign="center" color={LAB_THEME.ink3} raycast={() => null}>
+                <Text position={[0, -0.63, 0.032]} fontSize={0.145} lineHeight={1.08} maxWidth={1.32} textAlign="center" color={LAB_THEME.ink3} raycast={() => null}>
                   {lock
                     ? ready
                       ? '준비 완료'
                       : active
-                        ? '이번에 꺼낼 부품 · 두 번 클릭'
-                        : '필요 부품 · 두 번 클릭'
+                        ? '이번 부품 · 2번 클릭'
+                        : '필요 부품 · 2번 클릭'
                     : asset.modelStyle
                       ? '기본 모델'
                       : asset.label}
                 </Text>
                 {!asset.supported && (
-                  <Text position={[0.26, 0.52, 0.032]} fontSize={0.068} color={LAB_THEME.warnInk} raycast={() => null}>
+                  <Text position={[0.24, 0.56, 0.032]} fontSize={0.135} color={LAB_THEME.warnInk} raycast={() => null}>
                     형상 전용
                   </Text>
                 )}
               </group>
             );
           })}
-          <SpatialButton label="이전" position={[-1.55, -2.05, -0.02]} width={0.8} height={0.26} fontSize={0.13} onClick={() => Page((current + pages - 1) % pages)} />
-          <Text position={[0, -2.05, -0.025]} fontSize={0.13} color={LAB_THEME.ink} raycast={() => null}>
+          <SpatialButton label="이전" position={[-1.66, -2.28, -0.02]} width={1.1} height={0.42} fontSize={0.24} onClick={() => Page((current + pages - 1) % pages)} />
+          <Text position={[0, -2.28, -0.025]} fontSize={0.23} maxWidth={2.05} textAlign="center" color={LAB_THEME.ink} raycast={() => null}>
             {bank.title} · {current + 1}/{pages}
           </Text>
-          <SpatialButton label="다음" position={[1.55, -2.05, -0.02]} width={0.8} height={0.26} fontSize={0.13} onClick={() => Page((current + 1) % pages)} />
-          <Text position={[0, -2.35, -0.025]} fontSize={0.098} color={LAB_THEME.ink3} raycast={() => null}>
-            {lock ? '노란 칸: 다음 부품 · 초록 칸: 준비 완료' : '두 번 클릭/트리거로 꺼내기 · VR 그립으로 직접 집기'}
+          <SpatialButton label="다음" position={[1.66, -2.28, -0.02]} width={1.1} height={0.42} fontSize={0.24} onClick={() => Page((current + 1) % pages)} />
+          <Text position={[0, -2.74, -0.025]} fontSize={0.185} lineHeight={1.1} maxWidth={4.5} textAlign="center" color={LAB_THEME.ink3} raycast={() => null}>
+            {lock ? '노란 칸: 다음 부품 · 초록 칸: 준비 완료' : '두 번 클릭/트리거로 꺼내기 · VR 그립으로 집기'}
           </Text>
         </>
       )}
@@ -993,16 +1010,18 @@ export function SpatialConnectionGuide({ api, learning }) {
         <meshStandardMaterial color="#ffffff" roughness={0.42} metalness={0.08} />
       </RoundedBox>
       <Box size={[2.06, 0.04, 0.014]} pos={[0, 0.36, 0.03]} color={LAB_THEME.accent} roughness={0.35} />
-      <Text position={[0, 0.22, 0.04]} fontSize={0.105} maxWidth={1.92} textAlign="center" overflowWrap="break-word" color={LAB_THEME.ink}>
+      <Text position={[0, 0.22, 0.04]} fontSize={0.13} maxWidth={1.96} textAlign="center" overflowWrap="break-word" color={LAB_THEME.ink}>
         {g?.title || '가이드 실습으로 시작하기'}
       </Text>
-      <Text position={[0, 0.02, 0.04]} fontSize={0.076} maxWidth={1.9} textAlign="center" overflowWrap="break-word" color={LAB_THEME.ink2}>
+      <Text position={[0, 0.02, 0.04]} fontSize={0.095} maxWidth={1.94} textAlign="center" overflowWrap="break-word" color={LAB_THEME.ink2}>
         {g?.detail || '실습 선택 → 부품 꺼내기 → 색 단자 연결 → 전원 켜기'}
       </Text>
-      <LabButton
+      <SpatialButton
         label={g?.pair ? '가이드 보기 · 1번부터 연결' : learning.active ? '단계 가이드 켜기' : '가이드 실습 선택'}
-        position={[0, -0.25, 0.06]}
-        width={1.45}
+        position={[0, -0.24, 0.06]}
+        width={1.78}
+        height={0.14}
+        fontSize={0.09}
         color={LAB_THEME.accent}
         textColor={LAB_THEME.ink}
         onClick={() => api.current.openGuide()}

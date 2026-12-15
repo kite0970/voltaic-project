@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {tableAnchor,tableLayout,guideDisplayPosition,guideTabletPosition,guideTabletRotation,guidePromptPosition,partsWidgetPose,clampPartToWorktop,trashZoneForTable,workspaceDropZone} from './workspace-config.js';
+import {tableAnchor,tableLayout,guideDisplayPosition,guideTabletPosition,guideTabletRotation,guidePromptPosition,partsWidgetPose,clampPartToWorktop,chooseSpawnPosition,trashZoneForTable,workspaceDropZone} from './workspace-config.js';
+import {basicPractices} from './basic-practices.js';
+import {lessons} from './learning.js';
+import {lockModules} from './smart-lock-config.js';
 import {breadboardHoles,breadboardHolesForTable,snapPartToBreadboard} from './breadboard.js';
 
 test('basic learning maps to the right small table and product practice to the left table',()=>{
@@ -39,7 +42,7 @@ test('learning entry and product entry both route through their fixed table anch
  const source=fs.readFileSync(new URL('./main.jsx',import.meta.url),'utf8');
  assert.match(source,/startBasic=id=>\{moveToTable\('basic'\)/);
  assert.match(source,/startPractice=\(id,mode\)=>\{if\(isSmartLockPractice\(id\)\)\{startSmartLock\(\);return\}moveToTable\('practice'\)/);
- assert.match(source,/position=\{\[tableAnchor\(activeTable\)\.x,benchHeight,tableAnchor\(activeTable\)\.z\]\}/);
+ assert.match(source,/position=\{\[tableAnchor\(activeTable\)\.x,activeWorldY,tableAnchor\(activeTable\)\.z\]\}/);
 });
 
 test('guide tablet keeps inward left yaw toward the active table center',()=>{
@@ -129,4 +132,48 @@ test('basic table brings the parts widget closer to the center monitor without o
  assert.ok(widgetLeftEdge>5.44/2);
  const labRoom=fs.readFileSync(new URL('./lab-room.jsx',import.meta.url),'utf8');
  assert.match(labRoom,/partsWidgetPose\(activeTable\)/);
+});
+
+test('guide circuit layouts and chooseSpawnPosition keep generous non-overlapping spacing on worktops',()=>{
+ for(const lesson of basicPractices){
+  for(let i=0;i<lesson.roles.length;i++){
+   const a=lesson.roles[i].pos;
+   assert.ok(Math.abs(a[0])<=tableLayout('basic').usableHalfWidth-.2,`${lesson.id} role ${i} fits basic width`);
+   for(let j=i+1;j<lesson.roles.length;j++){
+    const b=lesson.roles[j].pos;
+    const dist=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    assert.ok(dist>=1.0,`${lesson.id} spacing ${dist.toFixed(2)} >= 1.0`);
+   }
+  }
+ }
+ for(const lesson of lessons.filter(l=>!l.basic)){
+  for(let i=0;i<lesson.roles.length;i++){
+   for(let j=i+1;j<lesson.roles.length;j++){
+    const a=lesson.roles[i].pos,b=lesson.roles[j].pos;
+    const dist=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    assert.ok(dist>=1.2,`${lesson.id} spacing ${dist.toFixed(2)} >= 1.2`);
+   }
+  }
+ }
+ for(let i=0;i<lockModules.length;i++){
+  for(let j=i+1;j<lockModules.length;j++){
+   const a=lockModules[i].pos,b=lockModules[j].pos;
+   const dist=Math.hypot(a[0]-b[0],a[2]-b[2]);
+   assert.ok(dist>=1.15,`smart-lock ${lockModules[i].id}-${lockModules[j].id} spacing ${dist.toFixed(2)} >= 1.15`);
+  }
+ }
+ // Spawning in a guide circuit places each part at its schematic role position
+ const placed=[];
+ for(const role of basicPractices[2].roles){
+  const pos=chooseSpawnPosition({rolePos:role.pos,existingParts:placed,activeTable:'basic'});
+  assert.ok(Math.hypot(pos[0]-role.pos[0],pos[2]-role.pos[2])<1e-6);
+  placed.push({id:role.id,type:role.type,pos});
+ }
+ // Free-build spawns never stack on top of each other
+ const free=[];
+ for(let i=0;i<4;i++){
+  const pos=chooseSpawnPosition({existingParts:free,activeTable:'basic'});
+  for(const prev of free)assert.ok(Math.hypot(pos[0]-prev.pos[0],pos[2]-prev.pos[2])>=.95);
+  free.push({id:'p'+i,type:'resistor',pos});
+ }
 });

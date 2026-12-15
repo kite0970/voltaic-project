@@ -1,7 +1,7 @@
 import { WIRE_STYLES, createWireCurve } from './wire-geometry.js';
 import { createPickupGesture } from './pickup-gesture';
 import { GLBModel } from './glb-model';
-import { modelFor, terminalSpecs, contactMomentary, terminalColors, directControl } from './model-config';
+import { modelFor, terminalSpecs, contactMomentary, terminalColors, directControl, isLargeTogglePart } from './model-config';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, Line, RoundedBox, Billboard, useGLTF } from '@react-three/drei';
@@ -249,11 +249,15 @@ export function ComponentModel({
   );
 }
 
-export function Terminal({ id, position, pending, hovered, guided = false, guideNumber = 0, guideLock = false, enabled = true, connected = true, onTerminal, compact = false }) {
+export function Terminal({ id, position, pending, hovered, guided = false, guideNumber = 0, guideLock = false, enabled = true, connected = true, onTerminal, compact = false, largeToggle = false }) {
   const [localHover, LH] = useState(false);
   const active = pending === id;
   const near = hovered === id || localHover || guided;
   const color = terminalColors[Number(id.split(':').at(-1)) % terminalColors.length];
+  const sphereRadius = largeToggle ? (near || active ? 0.095 : 0.082) : compact ? (near || active ? 0.052 : 0.04) : 0.068;
+  const ringRadius = largeToggle ? (near || active ? 0.15 : 0.125) : compact ? (near || active ? 0.082 : 0.064) : near ? 0.13 : 0.092;
+  const ringTube = largeToggle ? 0.018 : compact ? 0.009 : 0.009;
+  const colliderRadius = largeToggle ? (guideLock && guided ? 0.19 : 0.165) : guideLock && guided ? 0.12 : compact ? 0.1 : 0.12;
   return (
     <group
       position={position}
@@ -271,30 +275,31 @@ export function Terminal({ id, position, pending, hovered, guided = false, guide
         if (enabled) onTerminal(id);
       }}
     >
-      <mesh renderOrder={compact ? 10 : 0} raycast={enabled ? undefined : () => null}>
-        <sphereGeometry args={[compact ? 0.03 : 0.065, 16, 12]} />
-        <meshBasicMaterial color={color} toneMapped={false} depthTest={!compact} />
+      <mesh renderOrder={compact || largeToggle ? 10 : 0} raycast={enabled ? undefined : () => null}>
+        <sphereGeometry args={[sphereRadius, 16, 12]} />
+        <meshBasicMaterial color={color} toneMapped={false} depthTest={!(compact || largeToggle)} />
       </mesh>
-      {(!compact || near || active) && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={enabled ? undefined : () => null}>
-          <torusGeometry args={[compact ? 0.062 : near ? 0.13 : 0.09, 0.0085, 8, 24]} />
+      {(largeToggle || !compact || near || active) && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={largeToggle ? 11 : 0} raycast={enabled ? undefined : () => null}>
+          <torusGeometry args={[ringRadius, ringTube, 8, 24]} />
           <meshBasicMaterial
-            color={active || near ? LAB_THEME.accent : connected ? LAB_THEME.ok : '#8997a6'}
+            color={active || near ? LAB_THEME.accent : connected ? LAB_THEME.ok : largeToggle ? color : '#8997a6'}
             toneMapped={false}
+            depthTest={!largeToggle}
           />
         </mesh>
       )}
       <mesh userData={{ terminalCollider: true }} raycast={enabled ? undefined : () => null}>
-        <sphereGeometry args={[guideLock && guided ? 0.09 : compact ? 0.055 : 0.115, 12, 10]} />
+        <sphereGeometry args={[colliderRadius, 12, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
       {guided && (guideNumber === 1 || guideNumber === 2) && (
-        <Billboard position={[guideNumber === 1 ? -0.07 : 0.07, 0.16, 0]} raycast={() => null}>
+        <Billboard position={[guideNumber === 1 ? -0.07 : 0.07, largeToggle ? 0.22 : 0.16, 0]} raycast={() => null}>
           <mesh renderOrder={42} raycast={() => null}>
-            <circleGeometry args={[0.062, 20]} />
+            <circleGeometry args={[largeToggle ? 0.088 : 0.062, 20]} />
             <meshBasicMaterial color="#ffd400" toneMapped={false} depthTest={false} />
           </mesh>
-          <Text position={[0, 0, 0.004]} fontSize={0.072} color="#282100" depthTest={false} renderOrder={43} raycast={() => null}>
+          <Text position={[0, 0, 0.004]} fontSize={largeToggle ? 0.105 : 0.072} color="#282100" depthTest={false} renderOrder={43} raycast={() => null}>
             {guideNumber}
           </Text>
         </Billboard>
@@ -434,6 +439,7 @@ export function Part({
           key={i}
           id={part.id + ':' + i}
           compact={!!modelFor(part)}
+          largeToggle={isLargeTogglePart(part)}
           position={pin.position}
           pending={pending}
           hovered={hovered}
@@ -597,7 +603,7 @@ export function Wire({
       }}
     >
       {onDelete && <Line points={sampled} lineWidth={Math.max(hitWidth, 12)} transparent opacity={0} depthWrite={false} colorWrite={false} />}
-      <Line points={sampled} color={active && color ? color : spec.color} lineWidth={spec.width} toneMapped={false} raycast={active ? () => null : undefined} />
+      <Line points={sampled} color={active && color ? color : spec.color} lineWidth={spec.width} toneMapped={false} raycast={active || !onDelete ? () => null : undefined} />
       {style === 'pe' && !active && (
         <Line points={sampled} color={spec.stripe} lineWidth={1.1} dashed dashSize={0.09} gapSize={0.08} toneMapped={false} raycast={() => null} />
       )}

@@ -26,8 +26,10 @@ for(const [type,label] of Object.entries({servo:'서보모터',thermalRelay:'열
 
 export const terminalColors=['#ff5364','#4baaff','#e6bf44','#69c58b','#e88e53','#ad8acb','#aab4bb','#53c9cc'];
 
-glbTypes.toggleSwitch={name:'토글 스위치 (3핀)',value:0,unit:'ON',limit:1,step:1,description:'교육용 SPDT · COM–NO / COM–NC 전환 · 본체 클릭으로 레버 전환'};
+glbTypes.toggleSwitch={name:'토글 스위치 (3핀)',value:1,unit:'ON',limit:1,step:1,description:'교육용 SPDT · COM–NO / COM–NC 전환 · 본체 클릭으로 레버 전환'};
 
 export const directControl=p=>contactMomentary(p)||['switch','toggleSwitch','selectorSwitch','potentiometer','breaker','emergencyStop'].includes(p.type);
+export const LARGE_TOGGLE_TYPES=new Set(['battery','switch','toggleSwitch','pushButton','tactile','selectorSwitch','selectorPCB','slideSwitch','limitSwitch','emergencyStop','breaker','pushButton_22mm','floatlessSwitch_8p','mccb_3p','keypad4x4']);
+export const isLargeTogglePart=p=>!!p&&LARGE_TOGGLE_TYPES.has(p.type);
 
 for(const m of Object.values(registry))if(!glbTypes[m.type]&&!defaultModels[m.type])glbTypes[m.type]={name:m.id,value:0,unit:"GLB",limit:0,step:0,unsupported:true,description:m.reason||"Shape only"};

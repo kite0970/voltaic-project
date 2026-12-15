@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSmartLock,lockModules,lockWires} from './smart-lock-config.js';
-import {lockProgress,connectLock,calculateSmartLock,lockEvent,advanceSmartLock} from './smart-lock-engine.js';
+import {lockProgress,connectLock,calculateSmartLock,lockEvent,advanceSmartLock,isCorrectLockWire,canRemoveLockWire} from './smart-lock-engine.js';
 const full=()=>({...createSmartLock(),modules:lockModules.map(m=>({id:m.id,pos:[...m.pos],rotation:0})),wires:lockWires.map(w=>[...w])});
 const event=(d,e)=>lockEvent(d,e,calculateSmartLock(d,true));
 const tick=(d,n,on=true)=>{for(let i=0;i<n;i++)d=advanceSmartLock(d,calculateSmartLock(d,on),on,.1);return d};
@@ -27,4 +27,17 @@ test('smart lock wire flow follows DC loads and stops without power',()=>{
  assert.ok(calculateSmartLock(d,false).wireStates.every(w=>w.i===0));
  const bad=connectLock(d,'power:5V','board:GND').data,wrong=calculateSmartLock(bad,false);
  assert.equal(wrong.wireStates.at(-1).baseColor,'#a855f7');assert.ok(wrong.wireStates.every(w=>w.i===0));
+});
+
+test('successfully connected smart-lock wires cannot be removed, while erroneous wires can',()=>{
+ let d=full();
+ for(let i=0;i<d.wires.length;i++){
+  assert.equal(isCorrectLockWire(d.wires[i]),true);
+  assert.equal(canRemoveLockWire(d,i),false);
+ }
+ const badData=connectLock(d,'power:5V','power:GND').data;
+ const badIndex=badData.wires.length-1;
+ assert.equal(isCorrectLockWire(badData.wires[badIndex]),false);
+ assert.equal(canRemoveLockWire(badData,badIndex),true);
+ assert.equal(canRemoveLockWire(badData,0),false);
 });

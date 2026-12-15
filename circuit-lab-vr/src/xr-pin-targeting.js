@@ -232,10 +232,12 @@ export function selectTerminalByRay({
   isValidTarget = null,
   maxDistance = 3.5,
   maxAngle = 0.055,
+  radiusScale = 1,
 } = {}) {
   if (!origin || !direction || !Array.isArray(candidates) || !candidates.length) return null;
   const dir = direction.clone().normalize();
   if (dir.lengthSq() < 1e-8) return null;
+  const scale = Number.isFinite(Number(radiusScale)) && Number(radiusScale) > 0 ? Number(radiusScale) : 1;
 
   const delta = new THREE.Vector3();
   const projected = new THREE.Vector3();
@@ -249,7 +251,7 @@ export function selectTerminalByRay({
 
     delta.subVectors(c.worldPos, origin);
     const t = delta.dot(dir);
-    if (t < 0.05 || t > maxDistance) continue;
+    if (t < 0.02 || t > maxDistance) continue;
 
     projected.copy(origin).addScaledVector(dir, t);
     const perp = c.worldPos.distanceTo(projected);
@@ -257,14 +259,14 @@ export function selectTerminalByRay({
 
     let baseRadius;
     if (c.isProxy) {
-      baseRadius = 0.036;
+      baseRadius = 0.036 * scale;
     } else if (c.isBreadboard) {
-      baseRadius = 0.022;
+      baseRadius = 0.022 * scale;
     } else {
-      const neighbor = Number.isFinite(c.minNeighborWorldDist) ? c.minNeighborWorldDist : 0.08;
-      baseRadius = Math.min(0.032, Math.max(0.009, neighbor * 0.52));
+      const neighbor = Number.isFinite(c.minNeighborWorldDist) ? c.minNeighborWorldDist : 0.08 * scale;
+      baseRadius = Math.min(0.036 * scale, Math.max(0.009, neighbor * 0.52));
     }
-    if (c.isGuided) baseRadius = Math.max(baseRadius, c.isProxy ? 0.055 : 0.045);
+    if (c.isGuided) baseRadius = Math.max(baseRadius, (c.isProxy ? 0.06 : 0.052) * scale);
 
     const isPrev = !!previousId && c.id === previousId;
     const radiusLimit = isPrev ? baseRadius * 1.35 : baseRadius;
@@ -282,5 +284,39 @@ export function selectTerminalByRay({
     }
   }
 
+  return best;
+}
+
+/**
+ * Select the closest valid terminal to a 3D hand/pinch point from any direction
+ * (allows comfortable side-approach wiring without lifting the hand vertically above parts).
+ */
+export function selectTerminalByProximity({
+  point,
+  candidates,
+  pendingId = null,
+  isValidTarget = null,
+  radius = 0.085,
+} = {}) {
+  if (!point || !Array.isArray(candidates) || !candidates.length) return null;
+  const px = Array.isArray(point) ? point[0] : point.x;
+  const py = Array.isArray(point) ? point[1] : point.y;
+  const pz = Array.isArray(point) ? point[2] : point.z;
+  let best = null;
+  let bestScore = Infinity;
+
+  for (const c of candidates) {
+    if (!c?.worldPos) continue;
+    if (pendingId && c.id === pendingId) continue;
+    if (isValidTarget && !isValidTarget(c.id)) continue;
+    const d = Math.hypot(c.worldPos.x - px, c.worldPos.y - py, c.worldPos.z - pz);
+    const limit = c.isGuided ? radius * 1.25 : radius;
+    if (d > limit) continue;
+    const score = c.isGuided ? d * 0.8 : d;
+    if (score < bestScore) {
+      bestScore = score;
+      best = { candidate: c, dist: d };
+    }
+  }
   return best;
 }

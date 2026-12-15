@@ -26,8 +26,32 @@ export function partsWidgetPose(activeTable='practice'){
   : Object.freeze({position:Object.freeze([1.82,1.48,-1.65]),yaw:-.45});
 }
 export function clampPartToWorktop(position,size,activeTable='practice'){
- const l=tableLayout(activeTable),halfX=(size?.[0]||.5)/2,halfZ=(size?.[2]||.5)/2;
+ const l=tableLayout(activeTable),halfX=(size?.[0]||.5)/2,halfZ=(size?.[2]||.46)/2;
  return [Math.max(-l.usableHalfWidth+halfX,Math.min(l.usableHalfWidth-halfX,position[0])),position[1],Math.max(-l.usableHalfDepth+halfZ,Math.min(l.usableHalfDepth-halfZ,position[2]))];
+}
+export function chooseSpawnPosition({pos=null,rolePos=null,existingParts=[],activeTable='practice'}={}){
+ if(pos)return clampPartToWorktop([pos[0],Math.max(.12,pos[1]),pos[2]],[.5,.24,.46],activeTable);
+ const parts=(existingParts||[]).filter(p=>p&&p.type!=='supply'&&p.id!=='meter-current'&&Array.isArray(p.pos));
+ const occupied=(x,z,minDist=.82)=>parts.some(p=>Math.hypot(p.pos[0]-x,p.pos[2]-z)<minDist);
+ if(Array.isArray(rolePos)&&rolePos.length>=3){
+  const base=clampPartToWorktop([rolePos[0],Math.max(.12,rolePos[1]),rolePos[2]],[.5,.24,.46],activeTable);
+  if(!occupied(base[0],base[2],.72))return base;
+  for(const [dx,dz] of [[0,.65],[0,-.65],[.75,0],[-.75,0],[.75,.65],[-.75,.65]]){
+   const cand=clampPartToWorktop([base[0]+dx,base[1],base[2]+dz],[.5,.24,.46],activeTable);
+   if(!occupied(cand[0],cand[2],.72))return cand;
+  }
+  return base;
+ }
+ const slots=activeTable==='basic'
+  ?[[-1.05,-0.55],[1.05,-0.55],[-1.05,0.45],[1.05,0.45],[-1.05,1.35],[1.05,1.35],[0,0.45],[0,1.35]]
+  :[[-2.55,-0.75],[-0.85,-0.75],[0.85,-0.75],[2.55,-0.75],[-2.55,0.35],[-0.85,0.35],[0.85,0.35],[2.55,0.35],[-2.55,1.35],[-0.85,1.35],[0.85,1.35],[2.55,1.35]];
+ for(const [x,z] of slots){
+  const cand=clampPartToWorktop([x,.12,z],[.5,.24,.46],activeTable);
+  if(!occupied(cand[0],cand[2],.82))return cand;
+ }
+ const idx=parts.length;
+ const fallback=activeTable==='basic'?[-1.0+(idx%2)*2.0,.12,-.55+Math.floor(idx/2)*.95]:[-2.55+(idx%4)*1.7,.12,-.75+Math.floor(idx/4)*1.05];
+ return clampPartToWorktop(fallback,[.5,.24,.46],activeTable);
 }
 export const trashZone={x:-5.25,z:1.4,halfWidth:.65,halfDepth:.625};
 export const basicTrashZone=Object.freeze({x:2.45,z:1.4,halfWidth:.65,halfDepth:.625});

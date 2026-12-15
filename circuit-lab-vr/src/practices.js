@@ -9,23 +9,23 @@ export const practiceSources={...deviceSources,
  night:{title:'Science Buddies · Engineer an LED Night-Light',url:'https://www.sciencebuddies.org/science-fair-projects/project-ideas/Elec_p090/electricity-electronics/led-night-light',note:'LDR·분압·트랜지스터 제어 구조 참고. 모델 미구현으로 실행 잠금'},
 };
 const p=(id,type,value,x,z,extra={})=>({id,type,value,pos:[x,.12,z],...extra});
-const battery=()=>p('b','battery',3,-1.7,.5,{capacityAh:2});
-const led=()=>p('l','led',2,.7,-.5);
-const resistor=()=>p('r','resistor',220,-.5,-.5);
-const motor=()=>p('m','motor',40,1.1,-.4,{ratedVoltage:3,maxVoltage:3.6,startVoltage:1.5});
-const sw=(id='s',x=1.7,z=.5)=>p(id,'switch',0,x,z);
+const battery=(x=-2.5,z=.95)=>p('b','battery',3,x,z,{capacityAh:2});
+const led=(x=1.05,z=-.75)=>p('l','led',2,x,z);
+const resistor=(x=-.95,z=-.75)=>p('r','resistor',220,x,z);
+const motor=(x=1.05,z=-.75)=>p('m','motor',40,x,z,{ratedVoltage:3,maxVoltage:3.6,startVoltage:1.5});
+const sw=(id='s',x=2.5,z=.95)=>p(id,'switch',0,x,z);
 const chain=ids=>ids.map((id,i)=>[id+':1',ids[(i+1)%ids.length]+':0']);
 const series=ids=>[['b:0',ids[0]+':0'],...ids.slice(0,-1).map((id,i)=>[id+':1',ids[i+1]+':0']),[ids.at(-1)+':1','b:1']];
 const entry=(id,title,category,roles,wires,goal,principle,extra={})=>({id:'practice-'+id,title,category,roles,wires,objective:goal,principle,goal,level:'기초',minutes:12,product:category==='움직임'?'fan':category==='소리'?'bell':'lamp',phase:1,sources:['kids'],...extra});
 export const practices=[...devicePractices,
- entry('fan','회전 속도 조절 선풍기','움직임',[battery(),p('v','potentiometer',5,-.5,-.5),motor(),sw()],series(['v','m','s']),'가변저항으로 선풍기의 속도를 바꾸고 기동 전압을 관찰하세요.','모터 단자 전압에 따라 속도가 바뀝니다. 40Ω 등가저항·기동전압 근사이며 실제 토크·역기전력 모델은 아닙니다.',{sources:['motor'],control:'potentiometer',check:'fan'}),
- entry('battery-series','배터리 직렬 연결','조명',[battery(),p('b2','battery',3,-.6,.5,{capacityAh:2}),p('r','resistor',220,.2,-.5),p('l','led',2,1.5,-.5)],[['b:0','b2:1'],['b2:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 6V 전원을 만들고 LED를 안전하게 켜세요.','직렬은 전압을 더하고 동일 전지의 Ah 용량은 유지합니다.',{check:'battery-series'}),
- entry('battery-parallel','배터리 병렬 연결','조명',[battery(),p('b2','battery',3,-.6,.5,{capacityAh:2}),p('r','resistor',220,.2,-.5),p('l','led',2,1.5,-.5)],[['b:0','b2:0'],['b:1','b2:1'],['b:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 전압을 유지하면서 용량을 늘리세요.','동일한 병렬 전지는 3V를 유지하고 용량은 4Ah가 됩니다.',{check:'battery-parallel'}),
- entry('loads-series','조명·모터 직렬 비교','움직임',[battery(),resistor(),led(),p('m','motor',40,1.75,.5,{ratedVoltage:3,maxVoltage:3.6,startVoltage:1.5})],series(['r','l','m']),'모터와 LED를 직렬 연결하고 모터가 기동하지 못하는 이유를 측정하세요.','직렬의 같은 전류가 저항·LED·모터를 통과합니다. 전압 분배로 모터가 기동하지 못할 수 있습니다.',{check:'loads-series',sources:['motor','kids']}),
- entry('loads-parallel','조명·모터 병렬 비교','움직임',[battery(),resistor(),led(),p('m','motor',40,.2,.7,{ratedVoltage:3,maxVoltage:3.6,startVoltage:1.5})],[['b:0','m:0'],['m:1','b:1'],['b:0','r:0'],['r:1','l:0'],['l:1','b:1']],'모터 분기와 저항+LED 분기를 나눠 두 부하를 동시에 작동시키세요.','병렬 분기는 같은 공급 전압을 받고 각 부하에 필요한 전류가 나뉩니다.',{check:'loads-parallel',sources:['motor','kids']}),
- entry('and','두 스위치 AND 조명','자동 제어',[battery(),resistor(),led(),sw('s',-.5,.6),sw('s2',1,.6)],series(['r','l','s','s2']),'두 스위치를 모두 켰을 때만 조명이 켜지게 만드세요.','직렬 접점 두 개가 모두 닫혀야 전류가 흐릅니다. 논리 IC 대신 실제 스위치 회로로 AND를 구현합니다.',{check:'and',control:'switches'}),
- entry('or','두 스위치 OR 조명','자동 제어',[battery(),resistor(),led(),sw('s',-.5,.6),sw('s2',1,.6)],[['b:0','r:0'],['r:1','l:0'],['l:1','s:0'],['l:1','s2:0'],['s:1','b:1'],['s2:1','b:1']],'두 스위치 중 하나만 켜져도 조명이 켜지게 만드세요.','병렬 접점 중 하나라도 닫히면 전류 경로가 생깁니다.',{check:'or',control:'switches'}),
- entry('doorbell','전자 초인종','소리',[battery(),p('z','buzzer',100,.25,-.5),sw()],series(['z','s']),'스위치가 켜진 동안에만 3V 능동 부저가 울리게 만드세요.','능동 부저에는 발진 회로가 포함됩니다. 이 모델은 100Ω 입력부하와 최소 기동전압 2V를 사용합니다.',{level:'응용',check:'doorbell',sources:['buzzer']}),
+ entry('fan','회전 속도 조절 선풍기','움직임',[battery(-2.45,.95),p('v','potentiometer',5,-.95,-.75),motor(1.05,-.75),sw('s',2.45,.95)],series(['v','m','s']),'가변저항으로 선풍기의 속도를 바꾸고 기동 전압을 관찰하세요.','모터 단자 전압에 따라 속도가 바뀝니다. 40Ω 등가저항·기동전압 근사이며 실제 토크·역기전력 모델은 아닙니다.',{sources:['motor'],control:'potentiometer',check:'fan'}),
+ entry('battery-series','배터리 직렬 연결','조명',[battery(-2.55,.95),p('b2','battery',3,-.85,.95,{capacityAh:2}),resistor(.75,-.75),led(2.45,-.75)],[['b:0','b2:1'],['b2:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 6V 전원을 만들고 LED를 안전하게 켜세요.','직렬은 전압을 더하고 동일 전지의 Ah 용량은 유지합니다.',{check:'battery-series'}),
+ entry('battery-parallel','배터리 병렬 연결','조명',[battery(-2.55,.95),p('b2','battery',3,-.85,.95,{capacityAh:2}),resistor(.75,-.75),led(2.45,-.75)],[['b:0','b2:0'],['b:1','b2:1'],['b:0','r:0'],['r:1','l:0'],['l:1','b:1']],'3V 전지 두 개로 전압을 유지하면서 용량을 늘리세요.','동일한 병렬 전지는 3V를 유지하고 용량은 4Ah가 됩니다.',{check:'battery-parallel'}),
+ entry('loads-series','조명·모터 직렬 비교','움직임',[battery(-2.55,.95),resistor(-.95,-.75),led(.95,-.75),motor(2.55,.95)],series(['r','l','m']),'모터와 LED를 직렬 연결하고 모터가 기동하지 못하는 이유를 측정하세요.','직렬의 같은 전류가 저항·LED·모터를 통과합니다. 전압 분배로 모터가 기동하지 못할 수 있습니다.',{check:'loads-series',sources:['motor','kids']}),
+ entry('loads-parallel','조명·모터 병렬 비교','움직임',[battery(-2.55,.15),resistor(-.65,-.85),led(1.65,-.85),motor(.5,1.05)],[['b:0','m:0'],['m:1','b:1'],['b:0','r:0'],['r:1','l:0'],['l:1','b:1']],'모터 분기와 저항+LED 분기를 나눠 두 부하를 동시에 작동시키세요.','병렬 분기는 같은 공급 전압을 받고 각 부하에 필요한 전류가 나뉩니다.',{check:'loads-parallel',sources:['motor','kids']}),
+ entry('and','두 스위치 AND 조명','자동 제어',[battery(-2.65,.25),resistor(-.85,-.85),led(1.35,-.85),sw('s',-.85,1.05),sw('s2',1.35,1.05)],series(['r','l','s','s2']),'두 스위치를 모두 켰을 때만 조명이 켜지게 만드세요.','직렬 접점 두 개가 모두 닫혀야 전류가 흐릅니다. 논리 IC 대신 실제 스위치 회로로 AND를 구현합니다.',{check:'and',control:'switches'}),
+ entry('or','두 스위치 OR 조명','자동 제어',[battery(-2.65,.25),resistor(-.85,-.85),led(1.35,-.85),sw('s',-.85,1.05),sw('s2',1.35,1.05)],[['b:0','r:0'],['r:1','l:0'],['l:1','s:0'],['l:1','s2:0'],['s:1','b:1'],['s2:1','b:1']],'두 스위치 중 하나만 켜져도 조명이 켜지게 만드세요.','병렬 접점 중 하나라도 닫히면 전류 경로가 생깁니다.',{check:'or',control:'switches'}),
+ entry('doorbell','전자 초인종','소리',[battery(-2.25,.85),p('z','buzzer',100,0,-.75),sw('s',2.25,.85)],series(['z','s']),'스위치가 켜진 동안에만 3V 능동 부저가 울리게 만드세요.','능동 부저에는 발진 회로가 포함됩니다. 이 모델은 100Ω 입력부하와 최소 기동전압 2V를 사용합니다.',{level:'응용',check:'doorbell',sources:['buzzer']}),
 ];
 export const modelRoadmap=[['가변저항','3단자 트랙/와이퍼','구현'],['다이오드','구간 선형 순방향 모델','구현'],['능동 부저','100Ω DC 입력·2V 기동','구현'],['커패시터','충방전 상태 적분','3차 필요'],['트랜지스터','3단자 비선형 전류','2차 필요'],['조도·온도·자기·수위 센서','환경값과 전기적 출력','2차 필요'],['DPDT 스위치','6단자 교차 접점','2차 필요'],['타이머·카운터 IC·논리 게이트','전원 핀·입력·출력·시간 상태','3차 필요']];
 const setAllSwitches=parts=>parts.map(p=>['switch','toggleSwitch'].includes(p.type)?{...p,value:1}:p);

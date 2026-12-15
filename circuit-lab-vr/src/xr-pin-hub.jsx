@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Billboard, Line, RoundedBox, Text } from '@react-three/drei';
 import { VOLTAIC_TOKENS } from './label-fit.js';
-import { modelFor, terminalColors, terminalSpecs } from './model-config.js';
+import { isLargeTogglePart, modelFor, terminalColors, terminalSpecs } from './model-config.js';
 import { lockModules, lockPinColor, lockPinLocal } from './smart-lock-config.js';
 import { computePinFanoutLayout, shouldFanoutPins } from './xr-pin-targeting.js';
 import { catalog } from './engine.js';
@@ -39,7 +39,7 @@ export function XRPinFanoutHub({
         color: lockPinColor(pin),
       }));
       if (!shouldFanoutPins(pins)) return null;
-      const layout = computePinFanoutLayout({ pins, partHeight: 0.42 });
+      const layout = computePinFanoutLayout({ pins, partHeight: 0.42, rowSpacing: 0.30, colSpacing: 0.28 });
       return {
         partId: lockDef.id,
         partName: lockDef.name,
@@ -57,16 +57,23 @@ export function XRPinFanoutHub({
         position: pin.position,
         color: terminalColors[idx % terminalColors.length],
       }));
-      if (!shouldFanoutPins(pins)) return null;
+      const isLargeToggle = isLargeTogglePart(part);
+      if (!isLargeToggle && !shouldFanoutPins(pins)) return null;
       const meta = modelFor(part);
       const partHeight = meta?.size?.[1] || 0.45;
-      const layout = computePinFanoutLayout({ pins, partHeight });
+      const layout = computePinFanoutLayout({
+        pins,
+        partHeight,
+        rowSpacing: isLargeToggle ? 0.40 : 0.30,
+        colSpacing: isLargeToggle ? 0.40 : 0.28,
+      });
       return {
         partId: part.id,
         partName: catalog[part.type]?.name || part.name || part.type,
         pos: part.pos,
         rotation: part.rotation || 0,
         layout,
+        isLargeToggle,
       };
     }
 
@@ -75,7 +82,7 @@ export function XRPinFanoutHub({
 
   if (!spec) return null;
 
-  const { partId, partName, pos, rotation, layout } = spec;
+  const { partId, partName, pos, rotation, layout, isLargeToggle = false } = spec;
   const [panelW, panelH] = layout.panelSize;
   const guidedSet = new Set(guidedIds || []);
   const connectedSet = new Set(connectedIds || []);
@@ -164,17 +171,21 @@ export function XRPinFanoutHub({
               }}
             >
               <mesh renderOrder={30}>
-                <sphereGeometry args={[isHovered || isPending ? 0.062 : 0.05, 16, 12]} />
+                <sphereGeometry args={[isLargeToggle ? (isHovered || isPending ? 0.125 : 0.105) : isHovered || isPending ? 0.082 : 0.068, 16, 12]} />
                 <meshBasicMaterial color={sphereColor} toneMapped={false} />
               </mesh>
               <mesh renderOrder={29}>
-                <ringGeometry args={[0.068, 0.084, 24]} />
+                <ringGeometry args={isLargeToggle ? [0.13, 0.165, 24] : [0.084, 0.104, 24]} />
                 <meshBasicMaterial color={ringColor} side={2} toneMapped={false} />
               </mesh>
+              <mesh>
+                <sphereGeometry args={[isLargeToggle ? 0.17 : 0.105, 12, 10]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+              </mesh>
               <Text
-                position={[0, -0.095, 0.02]}
-                fontSize={isHovered || isPending || isGuided ? 0.064 : 0.056}
-                maxWidth={0.22}
+                position={[0, isLargeToggle ? -0.17 : -0.115, 0.02]}
+                fontSize={isLargeToggle ? (isHovered || isPending || isGuided ? 0.112 : 0.098) : isHovered || isPending || isGuided ? 0.074 : 0.064}
+                maxWidth={isLargeToggle ? 0.36 : 0.25}
                 textAlign="center"
                 color={isHovered || isGuided ? '#ffffff' : VOLTAIC_TOKENS.paper}
                 outlineWidth={0.004}

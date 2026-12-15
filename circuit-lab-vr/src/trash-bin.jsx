@@ -3,11 +3,11 @@ import { trashZoneForTable } from './workspace-config.js';
 import { VRPropModel } from './vr-props.jsx';
 import { SurfaceFittedText } from './fitted-label.jsx';
 
-export function TrashBin({ height, api, activeTable = 'practice' }) {
+export function TrashBin({ height, api, activeTable = 'practice', worldScale = 0.32 }) {
   const zone = trashZoneForTable(activeTable);
   return (
     <group
-      position={[zone.x, -height / 0.32, zone.z]}
+      position={[zone.x, -height / worldScale, zone.z]}
       userData={{ xrAction: { kind: 'command', run: () => api.current.removeSelected() } }}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {

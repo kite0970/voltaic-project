@@ -6,10 +6,12 @@ import {
   computePinFanoutLayout,
   createRaySmoother,
   minLocalPinSpacing,
+  selectTerminalByProximity,
   selectTerminalByRay,
   shouldFanoutPins,
 } from './xr-pin-targeting.js';
 import { modelRegistry, terminalSpecs } from './model-config.js';
+import { isLargeTogglePart } from './model-config.js';
 import { lockModules, lockPinLocal } from './smart-lock-config.js';
 import { connectionError } from './interaction.js';
 
@@ -178,4 +180,39 @@ test('fan-out layout triggers on dense VR/smart-lock modules and guarantees wide
   const d10 = boardLayout.items.find((it) => it.label === 'D10');
   const gnd = boardLayout.items.find((it) => it.label === 'GND');
   assert.ok(d10.proxyLocalPos[1] > gnd.proxyLocalPos[1], 'expected digital header row above power/analog row');
+});
+
+test('side-angle ray targeting with rig radiusScale and side hand proximity both capture terminals cleanly', () => {
+  const candidates = annotateNeighborDistances([
+    makeCandidate('b:0', -0.4, 0.85, -1.0, { isGuided: true }),
+    makeCandidate('l:0', 0.4, 0.85, -1.0, { isGuided: false }),
+  ]);
+  // Horizontal side approach ray from the right, slightly offset vertically (no vertical lifting required)
+  const origin = new THREE.Vector3(0.5, 0.88, -0.8);
+  const direction = new THREE.Vector3(-0.9, -0.02, -0.2).normalize();
+  const picked = selectTerminalByRay({
+    origin,
+    direction,
+    candidates,
+    maxDistance: 3.5 * 1.8,
+    maxAngle: 0.085,
+    radiusScale: 1.8,
+  });
+  assert.equal(picked?.candidate.id, 'b:0');
+
+  // Side hand proximity (hand approaching horizontally at bench height, 7cm to the side of the pin)
+  const prox = selectTerminalByProximity({
+    point: new THREE.Vector3(-0.33, 0.85, -1.0),
+    candidates,
+    radius: 0.085 * 1.8,
+  });
+  assert.equal(prox?.candidate.id, 'b:0');
+});
+
+test('isLargeTogglePart covers battery and all button/switch types', () => {
+  for (const type of ['battery', 'switch', 'toggleSwitch', 'pushButton', 'tactile', 'selectorSwitch', 'selectorPCB', 'slideSwitch', 'limitSwitch', 'emergencyStop', 'breaker', 'pushButton_22mm', 'keypad4x4']) {
+    assert.equal(isLargeTogglePart({ type }), true, `expected ${type} to use enlarged wire toggle`);
+  }
+  assert.equal(isLargeTogglePart({ type: 'resistor' }), false);
+  assert.equal(isLargeTogglePart(null), false);
 });

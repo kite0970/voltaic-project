@@ -2,16 +2,16 @@ import{withBase}from'./base-url.js';
 import{collectBasicParts,emptyBasicSession}from'./basic-collection.js';
 import{createNets}from'./circuit-graph.js';import{terminalIds,terminalSpecs}from'./model-config.js';import{breadboardWires}from'./breadboard.js';
 const p=(id,type,value,x,z,extra={})=>({id,type,value,pos:[x,.12,z],...extra});
-const b=(v=3)=>p('b','battery',v,-1.6,.5,{modelId:v===1.5?'battery_1_5v':v===6?'battery_6v':'battery_3v'});
-const sw=()=>p('s','switch',1,-.5,-.65);
-const lamp=(v=6)=>p('l','lamp',v===1.5?15:60,1.1,.4,{ratedVoltage:v,maxVoltage:v*1.2,ratedCurrent:.15,ratedPower:1.2});
+const b=(v=3,x=-1.12,z=1.05)=>p('b','battery',v,x,z,{modelId:v===1.5?'battery_1_5v':v===6?'battery_6v':'battery_3v'});
+const sw=(x=-1.05,z=-.6)=>p('s','switch',1,x,z);
+const lamp=(v=6,x=1.12,z=.9)=>p('l','lamp',v===1.5?15:60,x,z,{ratedVoltage:v,maxVoltage:v*1.2,ratedCurrent:.15,ratedPower:1.2});
 const make=(id,title,roles,wires,goal,region,note='')=>({id:'basic-'+id,title,roles,wires,objective:goal,principle:goal,goal,category:'기초 실습',basic:true,image:withBase('/references/basic-circuits-original.png'),region,note:note||'첨부 원본의 회로 구조 · 수치와 정격은 교육용 설정'});
 export const basicPractices=[
-make('bulb','배터리와 전구',[b(1.5),lamp(1.5)],[['b:0','l:0'],['l:1','b:1']],'닫힌 전류 경로를 만들고 1.5V 전구를 켜 보세요.',[.027,.034,.456,.327]),
-make('switch','스위치와 램프',[b(6),sw(),lamp(6)],[['b:0','s:0'],['s:1','l:0'],['l:1','b:1']],'배선 후 스위치 본체를 눌러 램프의 점등과 소등을 비교하세요.',[.027,.034,.456,.327],'첨부 배터리·전구 회로에 스위치를 추가한 교육용 6V 회로'),
-make('series','직렬 회로',[b(6),sw(),p('r1','resistor',10,.35,-.55,{ratedPower:2}),p('r2','resistor',20,1.5,.5,{ratedPower:2})],[['b:0','s:0'],['s:1','r1:0'],['r1:1','r2:0'],['r2:1','b:1']],'10Ω과 20Ω을 직렬 연결하고 같은 전류와 나뉜 전압을 측정하세요.',[.516,.034,.456,.327]),
-make('parallel','병렬 회로',[b(3),p('r1','resistor',100,-.35,-.8),p('r2','resistor',200,.7,-.1),p('r3','resistor',300,1.65,.75)],[['b:0','r1:0'],['r1:0','r2:0'],['r2:0','r3:0'],['r1:1','b:1'],['r2:1','r1:1'],['r3:1','r2:1']],'같은 접점에 분기를 만들고 각 분기의 전압이 같음을 확인하세요.',[.027,.569,.456,.33]),
-make('led','저항이 있는 LED 회로',[b(3),sw(),p('r','resistor',220,.45,-.65,{ratedPower:.25}),p('l','led',2,1.5,.5,{ratedCurrent:.02})],[['b:0','s:0'],['s:1','r:0'],['r:1','l:0'],['l:1','b:1']],'LED 극성을 지키고 220Ω 저항으로 전류를 제한하세요.',[.516,.569,.456,.33]),
+make('bulb','배터리와 전구',[b(1.5,-1.08,.35),lamp(1.5,1.08,.35)],[['b:0','l:0'],['l:1','b:1']],'닫힌 전류 경로를 만들고 1.5V 전구를 켜 보세요.',[.027,.034,.456,.327]),
+make('switch','스위치와 램프',[b(6,-1.12,.9),sw(0,-.6),lamp(6,1.12,.9)],[['b:0','s:0'],['s:1','l:0'],['l:1','b:1']],'배선 후 스위치 본체를 눌러 램프의 점등과 소등을 비교하세요.',[.027,.034,.456,.327],'첨부 배터리·전구 회로에 스위치를 추가한 교육용 6V 회로'),
+make('series','직렬 회로',[b(6,-1.12,1.05),sw(-1.05,-.6),p('r1','resistor',10,1.05,-.6,{ratedPower:2}),p('r2','resistor',20,1.12,1.05,{ratedPower:2})],[['b:0','s:0'],['s:1','r1:0'],['r1:1','r2:0'],['r2:1','b:1']],'10Ω과 20Ω을 직렬 연결하고 같은 전류와 나뉜 전압을 측정하세요.',[.516,.034,.456,.327]),
+make('parallel','병렬 회로',[b(3,-1.15,.25),p('r1','resistor',100,.95,-.8),p('r2','resistor',200,.95,.25),p('r3','resistor',300,.95,1.3)],[['b:0','r1:0'],['r1:0','r2:0'],['r2:0','r3:0'],['r1:1','b:1'],['r2:1','r1:1'],['r3:1','r2:1']],'같은 접점에 분기를 만들고 각 분기의 전압이 같음을 확인하세요.',[.027,.569,.456,.33]),
+make('led','저항이 있는 LED 회로',[b(3,-1.12,1.05),sw(-1.05,-.6),p('r','resistor',220,1.05,-.6,{ratedPower:.25}),p('l','led',2,1.12,1.05,{ratedCurrent:.02})],[['b:0','s:0'],['s:1','r:0'],['r:1','l:0'],['l:1','b:1']],'LED 극성을 지키고 220Ω 저항으로 전류를 제한하세요.',[.516,.569,.456,.33]),
 ];
 export const basicSymbols=[['battery','배터리'],['lamp','전구'],['switch','스위치'],['resistor','저항'],['led','LED'],['voltmeter','전압계'],['ammeter','전류계']];
 export const prepareBasic=emptyBasicSession;
