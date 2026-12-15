@@ -11,6 +11,9 @@ import { useProgress } from "./progress";
 /** 메뉴는 배우는 순서대로 놓고, 메뉴마다 무엇을 하는 곳인지 한 줄로 같이 보여 준다 */
 export const MENU = [...STEPS.map((s) => ({ href: s.href, label: s.label, desc: s.desc, no: s.no as number | null })), { ...EXTRA, no: null }];
 
+/** 팀 VR 실험실 공유 주소 */
+const VR_URL = "https://kite0970.github.io/voltaic-project/vr/";
+
 export function SiteHeader() {
   const path = usePathname();
   const p = useProgress();
@@ -66,12 +69,16 @@ export function SiteHeader() {
           <span className="hidden sm:block">
             <SoundToggle iconOnly />
           </span>
-          <Link
-            href="/vr"
-            className="hidden h-9 items-center rounded-sm px-3.5 text-caption font-semibold transition sm:inline-flex bg-primary text-primary-ink hover:bg-primary-strong"
+          {/* VR 실험실: 팀 VR 사이트(gh-pages /vr/)를 새 창으로 연다 */}
+          <a
+            href={VR_URL}
+            target="_blank"
+            rel="noopener"
+            aria-label="VR로 보기 (새 창)"
+            className="hidden h-9 items-center rounded-sm border border-ink bg-accent px-3.5 text-caption font-bold text-ink transition hover:bg-accent-hover sm:inline-flex"
           >
-            VR
-          </Link>
+            VR로 보기
+          </a>
           <Link
             href="/me"
             aria-current={active("/me") ? "page" : undefined}
