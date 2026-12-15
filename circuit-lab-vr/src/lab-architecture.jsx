@@ -4,15 +4,17 @@ import * as THREE from 'three';
 import { LAB_THEME, calibratePBRMaterial } from './lab-theme.js';
 import { getEpoxyFloorTexture, getStudioCycloramaTexture } from './lab-textures.js';
 import { LAB_ROOM_CONFIG } from './lab-enclosure-config.js';
+import { withBase } from './base-url.js';
 
 const YELLOW_FLOOR = '#f2dc18';
-const CANOPY_GLB_URL = '/models_vr_props/lab_canopy_ring.glb';
-const STEEL_FRAME_GLB_URL = '/models_vr_props/lab_steel_frame.glb';
-const GALLERY_GLB_URL = '/models_vr_props/lab_gallery_display.glb';
+const DRACO_PATH = withBase('/draco/');
+const CANOPY_GLB_URL = withBase('/models_vr_props/lab_canopy_ring.glb');
+const STEEL_FRAME_GLB_URL = withBase('/models_vr_props/lab_steel_frame.glb');
+const GALLERY_GLB_URL = withBase('/models_vr_props/lab_gallery_display.glb');
 
-useGLTF.preload(CANOPY_GLB_URL, '/draco/');
-useGLTF.preload(STEEL_FRAME_GLB_URL, '/draco/');
-useGLTF.preload(GALLERY_GLB_URL, '/draco/');
+useGLTF.preload(CANOPY_GLB_URL, DRACO_PATH);
+useGLTF.preload(STEEL_FRAME_GLB_URL, DRACO_PATH);
+useGLTF.preload(GALLERY_GLB_URL, DRACO_PATH);
 
 /**
  * Gallery-grade bright studio lighting & zero-network PMREM IBL Environment.
@@ -112,7 +114,7 @@ export function TeleportPad({ label, position, target, onNavigate }) {
 
 /** Shared non-interactive architectural GLB loader with glass/emissive preservation & raycast disabled */
 function ArchitecturalGLB({ url, castShadow = true }) {
-  const { scene } = useGLTF(url, '/draco/');
+  const { scene } = useGLTF(url, DRACO_PATH);
   const clone = useMemo(() => {
     const root = scene.clone(true);
     root.traverse((o) => {

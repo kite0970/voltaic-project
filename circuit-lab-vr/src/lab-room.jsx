@@ -16,12 +16,14 @@ import { breadboardHoles, nearestBreadboardHole } from './breadboard';
 import { VRPropModel } from './vr-props.jsx';
 import { SurfaceFittedText } from './fitted-label.jsx';
 import { LAB_THEME, calibratePBRMaterial } from './lab-theme.js';
+import { withBase } from './base-url.js';
 
-const SLIM_MONITOR_GLB_URL = '/models_vr_props/lab_monitor_slim.glb';
-useGLTF.preload(SLIM_MONITOR_GLB_URL, '/draco/');
+const DRACO_PATH = withBase('/draco/');
+const SLIM_MONITOR_GLB_URL = withBase('/models_vr_props/lab_monitor_slim.glb');
+useGLTF.preload(SLIM_MONITOR_GLB_URL, DRACO_PATH);
 
 function SlimMonitorFrameGLB({ floorY, baseH, pillarH }) {
-  const { scene } = useGLTF(SLIM_MONITOR_GLB_URL, '/draco/');
+  const { scene } = useGLTF(SLIM_MONITOR_GLB_URL, DRACO_PATH);
   const { clone, pillar, base } = useMemo(() => {
     const root = scene.clone(true);
     root.traverse((o) => {

@@ -3,29 +3,112 @@ import { useGLTF, Text, Billboard, RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { modelFor } from './model-config';
+import { withBase } from './base-url.js';
 import { calibratePBRMaterial, LAB_THEME } from './lab-theme.js';
 import { getResistorBandTexture, getOpticalGlowTexture } from './lab-textures.js';
 
-const DRACO_PATH = '/draco/';
+const DRACO_PATH = withBase('/draco/');
+
+// Preload core circuit GLBs (including lamp) with explicit base-resolved URLs before VR entry.
+for (const url of [
+  '/models/lamp.glb',
+  '/models/pilotLamp.glb',
+  '/models/battery_1_5v.glb',
+  '/models/battery_3v.glb',
+  '/models/battery_6v.glb',
+  '/models/resistor.glb',
+  '/models/led.glb',
+  '/models/toggleSwitch.glb',
+  '/models/potentiometer.glb',
+  '/models/dcMotor.glb',
+  '/models/buzzer.glb',
+]) {
+  useGLTF.preload(withBase(url), DRACO_PATH);
+}
+
+function FallbackPartMesh({ part, result, meta }) {
+  const failed = !!result?.failed || !!part?.failed;
+  const rawBrightness = failed ? 0 : Math.max(0, Math.min(100, result?.brightness || 0));
+  const amount = rawBrightness > 0 ? Math.pow(rawBrightness / 100, 0.55) : 0;
+  if (part?.type === 'lamp' || part?.type === 'pilotLamp') {
+    const isPilot = part.type === 'pilotLamp';
+    const glowColor = isPilot ? '#4ade80' : '#ffdd7a';
+    return (
+      <group>
+        <RoundedBox args={[0.78, 0.14, 0.54]} position={[0, 0.07, 0]} radius={0.03}>
+          <meshStandardMaterial color="#1f242c" roughness={0.55} metalness={0.18} />
+        </RoundedBox>
+        {[-0.31, 0.31].map((x) => (
+          <mesh key={x} position={[x, 0.16, 0]}>
+            <cylinderGeometry args={[0.06, 0.06, 0.05, 16]} />
+            <meshStandardMaterial color="#c9a54a" metalness={0.82} roughness={0.25} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.23, 0]}>
+          <cylinderGeometry args={[0.16, 0.18, 0.19, 24]} />
+          <meshStandardMaterial color="#c8a246" metalness={0.84} roughness={0.26} />
+        </mesh>
+        <mesh position={[0, 0.50, 0]}>
+          <sphereGeometry args={[isPilot ? 0.17 : 0.23, 24, 18]} />
+          <meshPhysicalMaterial
+            color={isPilot ? '#22c55e' : '#f4f7fb'}
+            transparent
+            opacity={isPilot ? 0.85 : 0.42}
+            roughness={0.14}
+            metalness={0.05}
+            emissive={glowColor}
+            emissiveIntensity={amount * 3.8}
+          />
+        </mesh>
+        {!isPilot && (
+          <mesh position={[0, 0.48, 0]}>
+            <torusGeometry args={[0.06, 0.012, 8, 18, Math.PI]} />
+            <meshStandardMaterial color="#f5c95c" emissive="#ffcf54" emissiveIntensity={0.4 + amount * 5.0} />
+          </mesh>
+        )}
+        {amount > 0 && (
+          <pointLight position={[0, 0.56, 0]} color={glowColor} intensity={amount * 0.7} distance={1.5} />
+        )}
+      </group>
+    );
+  }
+  const w = Math.max(0.24, Math.min(0.85, meta?.size?.[0] || 0.45));
+  const h = Math.max(0.16, Math.min(0.75, meta?.size?.[1] || 0.3));
+  const d = Math.max(0.22, Math.min(0.75, meta?.size?.[2] || 0.35));
+  return (
+    <RoundedBox args={[w, h, d]} position={[0, h / 2, 0]} radius={0.025}>
+      <meshStandardMaterial color="#4b5a68" roughness={0.5} metalness={0.25} />
+    </RoundedBox>
+  );
+}
 
 class ModelBoundary extends React.Component {
-  state = { error: false };
+  state = { error: false, retry: 0 };
   static getDerivedStateFromError() {
     return { error: true };
   }
+  componentDidCatch(error) {
+    const url = this.props.url;
+    console.error('[GLBModel] load error:', url, error);
+    if (this.state.retry < 1 && url) {
+      try {
+        useGLTF.clear(url);
+      } catch {}
+      setTimeout(() => {
+        this.setState((s) => ({ error: false, retry: s.retry + 1 }));
+      }, 250);
+    }
+  }
   render() {
-    return this.state.error ? (
-      <Text fontSize={0.07} maxWidth={0.9} textAlign="center" color="#d93636">
-        GLB 로드 실패 · 전기 모델과 별개
-      </Text>
-    ) : (
-      this.props.children
-    );
+    if (this.state.error) {
+      return <FallbackPartMesh part={this.props.part} result={this.props.result} meta={this.props.meta} />;
+    }
+    return <React.Fragment key={this.state.retry}>{this.props.children}</React.Fragment>;
   }
 }
 
 function Loaded({ meta, result, part }) {
-  const { scene } = useGLTF(meta.url, DRACO_PATH);
+  const { scene } = useGLTF(withBase(meta.url), DRACO_PATH);
   const dynamic = useRef([]);
   const resistorBodyMats = useRef([]);
   const bodyMats = useRef([]);
@@ -356,9 +439,10 @@ function Loaded({ meta, result, part }) {
 export function GLBModel({ part, result }) {
   const meta = modelFor(part);
   if (!meta) return null;
+  const resolvedUrl = withBase(meta.url);
   return (
-    <ModelBoundary key={meta.id}>
-      <Suspense fallback={<Text fontSize={0.065} color={LAB_THEME.ink3}>GLB 불러오는 중…</Text>}>
+    <ModelBoundary key={meta.id} url={resolvedUrl} part={part} result={result} meta={meta}>
+      <Suspense fallback={<FallbackPartMesh part={part} result={result} meta={meta} />}>
         <Loaded meta={meta} part={part} result={result} />
       </Suspense>
     </ModelBoundary>

@@ -2,12 +2,14 @@ import React, { Suspense, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { getChairMeshTextures } from './lab-textures.js';
 import { calibratePBRMaterial } from './lab-theme.js';
+import { withBase } from './base-url.js';
 
-const CHAIR_GLB_URL = '/models_vr_props/lab_chair_volum1.glb';
-useGLTF.preload(CHAIR_GLB_URL, '/draco/');
+const DRACO_PATH = withBase('/draco/');
+const CHAIR_GLB_URL = withBase('/models_vr_props/lab_chair_volum1.glb');
+useGLTF.preload(CHAIR_GLB_URL, DRACO_PATH);
 
 function LoadedModernLabChair() {
-  const { scene } = useGLTF(CHAIR_GLB_URL, '/draco/');
+  const { scene } = useGLTF(CHAIR_GLB_URL, DRACO_PATH);
   const { map: meshMap, bumpMap: meshBump } = useMemo(() => getChairMeshTextures(), []);
 
   const clone = useMemo(() => {

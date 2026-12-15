@@ -3,9 +3,11 @@ import { useFrame } from '@react-three/fiber';
 import { Text, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { calibratePBRMaterial } from './lab-theme.js';
+import { withBase } from './base-url.js';
 
-const SMART_DOOR_RIG_URL = '/models_vr_props/smart_door_rig.glb';
-useGLTF.preload(SMART_DOOR_RIG_URL, '/draco/');
+const DRACO_PATH = withBase('/draco/');
+const SMART_DOOR_RIG_URL = withBase('/models_vr_props/smart_door_rig.glb');
+useGLTF.preload(SMART_DOOR_RIG_URL, DRACO_PATH);
 
 const Box = ({ size, position = [0, 0, 0], color, ...props }) => (
   <mesh position={position} castShadow receiveShadow {...props}>
@@ -48,7 +50,7 @@ export function BenchPowerSwitch({ api }) {
 }
 
 function SmartDoorRigGLB({ data, api }) {
-  const { scene } = useGLTF(SMART_DOOR_RIG_URL, '/draco/');
+  const { scene } = useGLTF(SMART_DOOR_RIG_URL, DRACO_PATH);
   const labelPivot = useRef();
   const release = THREE.MathUtils.clamp((data.angle || 0) / 90, 0, 1);
   const act = () => api.current.lockEvent({ type: 'door' });

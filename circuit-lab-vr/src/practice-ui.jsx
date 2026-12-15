@@ -13,11 +13,12 @@ import{symbolPaths,buildSchematic,schematicPin}from'./schematic';
 import{catalog,partRatings}from'./engine';
 import{SpatialButton}from'./xr';
 const modes={guide:'가이드',schematic:'회로도',free:'자유 설계'};
-const PRODUCT_GLB={lamp:'/models_vr_props/product_lamp.glb',fan:'/models_vr_props/product_fan.glb',bell:'/models_vr_props/product_bell.glb','smart-lock':'/models_vr_props/product_smart_lock.glb'};
-Object.values(PRODUCT_GLB).forEach(url=>useGLTF.preload(url,'/draco/'));
+const PRODUCT_GLB={lamp:withBase('/models_vr_props/product_lamp.glb'),fan:withBase('/models_vr_props/product_fan.glb'),bell:withBase('/models_vr_props/product_bell.glb'),'smart-lock':withBase('/models_vr_props/product_smart_lock.glb')};
+const DRACO_PATH=withBase('/draco/');
+Object.values(PRODUCT_GLB).forEach(url=>useGLTF.preload(url,DRACO_PATH));
 function ProductModelGLB({type='lamp',brightness=0,rpm=0,buzz=false}){
  const url=PRODUCT_GLB[type]||PRODUCT_GLB.lamp;
- const{scene}=useGLTF(url,'/draco/');
+ const{scene}=useGLTF(url,DRACO_PATH);
  const{clone,refs}=useMemo(()=>{
   const root=scene.clone(true);
   const grilles=[];

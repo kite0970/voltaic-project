@@ -1,4 +1,5 @@
 import { WIRE_STYLES, createWireCurve } from './wire-geometry.js';
+import { withBase } from './base-url.js';
 import { createPickupGesture } from './pickup-gesture';
 import { GLBModel } from './glb-model';
 import { modelFor, terminalSpecs, contactMomentary, terminalColors, directControl, isLargeTogglePart } from './model-config';
@@ -243,6 +244,31 @@ export function ComponentModel({
           ))}
           <Lead a={[-0.43, 0.065, 0]} b={[-0.16, 0.035, 0.15]} />
           <Lead a={[0.43, 0.065, 0]} b={[0, 0.035, 0.15]} />
+        </>
+      )}
+      {(type === 'lamp' || type === 'pilotLamp') && (
+        <>
+          <RoundedBox args={[0.78, 0.14, 0.54]} position={[0, 0.07, 0]} radius={0.03}>
+            <meshStandardMaterial color="#1f242c" roughness={0.55} metalness={0.18} />
+          </RoundedBox>
+          <mesh position={[0, 0.23, 0]}>
+            <cylinderGeometry args={[0.16, 0.18, 0.19, 24]} />
+            <meshStandardMaterial color="#c8a246" metalness={0.84} roughness={0.26} />
+          </mesh>
+          <mesh position={[0, 0.5, 0]}>
+            <sphereGeometry args={[type === 'pilotLamp' ? 0.17 : 0.23, 24, 18]} />
+            <meshPhysicalMaterial
+              color={type === 'pilotLamp' ? '#22c55e' : '#f4f7fb'}
+              transparent
+              opacity={type === 'pilotLamp' ? 0.85 : 0.42}
+              roughness={0.14}
+              metalness={0.05}
+              emissive={type === 'pilotLamp' ? '#4ade80' : '#ffdd7a'}
+              emissiveIntensity={result?.failed ? 0 : result?.brightness ? Math.pow(Math.min(100, result.brightness) / 100, 0.55) * 3.8 : 0}
+            />
+          </mesh>
+          <Lead a={[-0.43, 0.065, 0]} b={[-0.31, 0.15, 0]} />
+          <Lead a={[0.43, 0.065, 0]} b={[0.31, 0.15, 0]} />
         </>
       )}
     </group>
@@ -641,11 +667,12 @@ export function Wire({
   );
 }
 
-const HARNESS_CLIP_GLB_URL = '/models_vr_props/cable_harness_clip.glb';
-useGLTF.preload(HARNESS_CLIP_GLB_URL, '/draco/');
+const HARNESS_CLIP_GLB_URL = withBase('/models_vr_props/cable_harness_clip.glb');
+const DRACO_PATH = withBase('/draco/');
+useGLTF.preload(HARNESS_CLIP_GLB_URL, DRACO_PATH);
 
 function CableHarnessClipsGLB({ clips }) {
-  const { scene } = useGLTF(HARNESS_CLIP_GLB_URL, '/draco/');
+  const { scene } = useGLTF(HARNESS_CLIP_GLB_URL, DRACO_PATH);
   const clones = useMemo(
     () =>
       clips.map(() => {

@@ -2,8 +2,9 @@ import React, { Suspense, useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { calibratePBRMaterial } from './lab-theme.js';
+import { withBase } from './base-url.js';
 
-const DRACO_PATH = '/draco/';
+const DRACO_PATH = withBase('/draco/');
 
 function LoadedVRProp({
   file,
@@ -17,7 +18,7 @@ function LoadedVRProp({
   voltage = 0,
   current = 0,
 }) {
-  const { scene } = useGLTF(`/models_vr_props/${file}.glb`, DRACO_PATH);
+  const { scene } = useGLTF(withBase(`/models_vr_props/${file}.glb`), DRACO_PATH);
 
   const { clone, refs } = useMemo(() => {
     const root = scene.clone(true);
@@ -153,5 +154,5 @@ for (const file of [
   'vr_workbench_main',
   'vr_workbench_test',
 ]) {
-  useGLTF.preload(`/models_vr_props/${file}.glb`, DRACO_PATH);
+  useGLTF.preload(withBase(`/models_vr_props/${file}.glb`), DRACO_PATH);
 }

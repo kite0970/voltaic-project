@@ -4,10 +4,13 @@ import { useGLTF, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { lockKeys } from './smart-lock-config';
 import { calibratePBRMaterial } from './lab-theme.js';
+import { withBase } from './base-url.js';
+
+const DRACO_PATH = withBase('/draco/');
 
 // Asset geometry/textures are cached by useGLTF; only animated materials are cloned.
 export function SmartLockGLB({ slot, m, data, report, api }) {
-  const { scene } = useGLTF(slot.url, '/draco/');
+  const { scene } = useGLTF(withBase(slot.url), DRACO_PATH);
   const s = report?.smartLock;
   const v = report?.values?.[m.id];
   const lines = s?.lcd || ['LCD 16×2', '미연결'];
@@ -196,7 +199,7 @@ export function SmartLockGLB({ slot, m, data, report, api }) {
 }
 
 function RFIDCard({ position, onClick }) {
-  const { scene } = useGLTF('/models/rfidCard.glb', '/draco/');
+  const { scene } = useGLTF(withBase('/models/rfidCard.glb'), DRACO_PATH);
   const clone = useMemo(() => scene.clone(true), [scene]);
   return (
     <group
