@@ -67,6 +67,12 @@ export function SiteHeader() {
             <SoundToggle iconOnly />
           </span>
           <Link
+            href="/vr"
+            className="hidden h-9 items-center rounded-sm px-3.5 text-caption font-semibold transition sm:inline-flex bg-primary text-primary-ink hover:bg-primary-strong"
+          >
+            VR
+          </Link>
+          <Link
             href="/me"
             aria-current={active("/me") ? "page" : undefined}
             className={`hidden h-9 items-center rounded-sm px-3.5 text-caption font-semibold transition sm:inline-flex ${
