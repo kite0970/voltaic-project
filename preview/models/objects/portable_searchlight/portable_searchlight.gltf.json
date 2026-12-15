@@ -1,61 +1,59 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v4.4.56",
+    "generator": "Khronos glTF Blender I/O v5.1.20",
     "version": "2.0"
   },
-  "extensionsUsed": [
-    "KHR_materials_specular"
-  ],
   "scene": 0,
   "scenes": [
     {
       "name": "Scene",
       "nodes": [
-        0,
-        1
+        0
       ]
     }
   ],
   "nodes": [
     {
       "mesh": 0,
-      "name": "ceiling_fan"
-    },
-    {
-      "mesh": 1,
-      "name": "ceiling_fan_blades"
+      "name": "portable_searchlight"
     }
   ],
   "materials": [
     {
       "doubleSided": true,
-      "emissiveTexture": {
-        "index": 0
-      },
-      "extensions": {
-        "KHR_materials_specular": {
-          "specularTexture": {
-            "index": 1
-          }
-        }
-      },
-      "name": "ceiling_fan",
+      "name": "portable_searchlight",
       "normalTexture": {
-        "index": 2
+        "index": 0
       },
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 3
+          "index": 1
         },
         "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "name": "portable_searchlight_glass",
+      "normalTexture": {
+        "index": 3
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
           "index": 4
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
         }
       }
     }
   ],
   "meshes": [
     {
-      "name": "Cylinder.003",
+      "name": "Circle.048",
       "primitives": [
         {
           "attributes": {
@@ -65,12 +63,7 @@
           },
           "indices": 3,
           "material": 0
-        }
-      ]
-    },
-    {
-      "name": "Plane.013",
-      "primitives": [
+        },
         {
           "attributes": {
             "POSITION": 4,
@@ -78,7 +71,7 @@
             "TEXCOORD_0": 6
           },
           "indices": 7,
-          "material": 0
+          "material": 1
         }
       ]
     }
@@ -98,157 +91,156 @@
     },
     {
       "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
       "source": 3
     },
     {
       "sampler": 0,
-      "source": 4
+      "source": 2
     }
   ],
   "images": [
     {
       "mimeType": "image/jpeg",
-      "name": "ceiling_fan_emissive",
-      "uri": "textures/ceiling_fan_emissive_1k.jpg"
+      "name": "portable_searchlight_nor_gl",
+      "uri": "textures/portable_searchlight_nor_gl_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "ceiling_fan_spec",
-      "uri": "textures/ceiling_fan_spec_1k.jpg"
+      "name": "portable_searchlight_diff",
+      "uri": "textures/portable_searchlight_diff_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "ceiling_fan_nor_gl",
-      "uri": "textures/ceiling_fan_nor_gl_1k.jpg"
+      "name": "portable_searchlight_metal-portable_searchlight_rough",
+      "uri": "textures/portable_searchlight_arm_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "ceiling_fan_diff",
-      "uri": "textures/ceiling_fan_diff_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "ceiling_fan_metal-ceiling_fan_rough",
-      "uri": "textures/ceiling_fan_arm_1k.jpg"
+      "name": "portable_searchlight_diff-portable_searchlight_alpha",
+      "uri": "textures/portable_searchlight_diff_1k.jpg"
     }
   ],
   "accessors": [
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 8041,
+      "count": 10514,
       "max": [
-        0.15896688401699066,
-        0,
-        0.15896691381931305
+        0.08263799548149109,
+        0.10270904749631882,
+        0.12599794566631317
       ],
       "min": [
-        -0.15896692872047424,
-        -0.516343355178833,
-        -0.15896688401699066
+        -0.08263799548149109,
+        -0.08263798803091049,
+        -0.12738561630249023
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 8041,
+      "count": 10514,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 8041,
+      "count": 10514,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 35208,
+      "count": 51834,
       "type": "SCALAR"
     },
     {
       "bufferView": 4,
       "componentType": 5126,
-      "count": 3112,
+      "count": 916,
       "max": [
-        0.7305503487586975,
-        -0.35511550307273865,
-        0.7322510480880737
+        0.06895079463720322,
+        0.0689508467912674,
+        0.11722980439662933
       ],
       "min": [
-        -0.7323667407035828,
-        -0.42777419090270996,
-        -0.7306660413742065
+        -0.06895080953836441,
+        -0.06895075738430023,
+        -0.08503346890211105
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 5,
       "componentType": 5126,
-      "count": 3112,
+      "count": 916,
       "type": "VEC3"
     },
     {
       "bufferView": 6,
       "componentType": 5126,
-      "count": 3112,
+      "count": 916,
       "type": "VEC2"
     },
     {
       "bufferView": 7,
       "componentType": 5123,
-      "count": 13860,
+      "count": 4572,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 96492,
+      "byteLength": 126168,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 96492,
-      "byteOffset": 96492,
+      "byteLength": 126168,
+      "byteOffset": 126168,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 64328,
-      "byteOffset": 192984,
+      "byteLength": 84112,
+      "byteOffset": 252336,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 70416,
-      "byteOffset": 257312,
+      "byteLength": 103668,
+      "byteOffset": 336448,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteLength": 37344,
-      "byteOffset": 327728,
+      "byteLength": 10992,
+      "byteOffset": 440116,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 37344,
-      "byteOffset": 365072,
+      "byteLength": 10992,
+      "byteOffset": 451108,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 24896,
-      "byteOffset": 402416,
+      "byteLength": 7328,
+      "byteOffset": 462100,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 27720,
-      "byteOffset": 427312,
+      "byteLength": 9144,
+      "byteOffset": 469428,
       "target": 34963
     }
   ],
@@ -260,8 +252,8 @@
   ],
   "buffers": [
     {
-      "byteLength": 455032,
-      "uri": "ceiling_fan.bin"
+      "byteLength": 478572,
+      "uri": "portable_searchlight.bin.wasm"
     }
   ]
 }

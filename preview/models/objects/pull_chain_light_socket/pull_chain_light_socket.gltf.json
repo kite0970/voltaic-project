@@ -1,6 +1,6 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v5.1.20",
+    "generator": "Khronos glTF Blender I/O v3.6.27",
     "version": "2.0"
   },
   "scene": 0,
@@ -8,20 +8,25 @@
     {
       "name": "Scene",
       "nodes": [
-        0
+        0,
+        1
       ]
     }
   ],
   "nodes": [
     {
       "mesh": 0,
-      "name": "portable_searchlight"
+      "name": "pull_chain_light_socket"
+    },
+    {
+      "mesh": 1,
+      "name": "pull_chain_light_socket_chain"
     }
   ],
   "materials": [
     {
       "doubleSided": true,
-      "name": "portable_searchlight",
+      "name": "pull_chain_light_socket",
       "normalTexture": {
         "index": 0
       },
@@ -33,27 +38,11 @@
           "index": 2
         }
       }
-    },
-    {
-      "alphaMode": "BLEND",
-      "doubleSided": true,
-      "name": "portable_searchlight_glass",
-      "normalTexture": {
-        "index": 3
-      },
-      "pbrMetallicRoughness": {
-        "baseColorTexture": {
-          "index": 4
-        },
-        "metallicRoughnessTexture": {
-          "index": 5
-        }
-      }
     }
   ],
   "meshes": [
     {
-      "name": "Circle.048",
+      "name": "light_socket_01_base_mesh_01",
       "primitives": [
         {
           "attributes": {
@@ -63,7 +52,12 @@
           },
           "indices": 3,
           "material": 0
-        },
+        }
+      ]
+    },
+    {
+      "name": "light_socket_01_chain_mesh",
+      "primitives": [
         {
           "attributes": {
             "POSITION": 4,
@@ -71,7 +65,7 @@
             "TEXCOORD_0": 6
           },
           "indices": 7,
-          "material": 1
+          "material": 0
         }
       ]
     }
@@ -88,159 +82,142 @@
     {
       "sampler": 0,
       "source": 2
-    },
-    {
-      "sampler": 0,
-      "source": 0
-    },
-    {
-      "sampler": 0,
-      "source": 3
-    },
-    {
-      "sampler": 0,
-      "source": 2
     }
   ],
   "images": [
     {
       "mimeType": "image/jpeg",
-      "name": "portable_searchlight_nor_gl",
-      "uri": "textures/portable_searchlight_nor_gl_1k.jpg"
+      "name": "pull_chain_light_socket_nor_gl",
+      "uri": "textures/pull_chain_light_socket_nor_gl_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "portable_searchlight_diff",
-      "uri": "textures/portable_searchlight_diff_1k.jpg"
+      "name": "pull_chain_light_socket_diff",
+      "uri": "textures/pull_chain_light_socket_diff_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "portable_searchlight_metal-portable_searchlight_rough",
-      "uri": "textures/portable_searchlight_arm_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "portable_searchlight_diff-portable_searchlight_alpha",
-      "uri": "textures/portable_searchlight_diff_1k.jpg"
+      "name": "pull_chain_light_socket_metal-pull_chain_light_socket_rough",
+      "uri": "textures/pull_chain_light_socket_arm_1k.jpg"
     }
   ],
   "accessors": [
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 10514,
+      "count": 3652,
       "max": [
-        0.08263799548149109,
-        0.10270904749631882,
-        0.12599794566631317
+        0.0551316924393177,
+        1.7800477536411563e-8,
+        0.0551316924393177
       ],
       "min": [
-        -0.08263799548149109,
-        -0.08263798803091049,
-        -0.12738561630249023
+        -0.055131696164608,
+        -0.050604064017534256,
+        -0.0551316924393177
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 10514,
+      "count": 3652,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 10514,
+      "count": 3652,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 51834,
+      "count": 18666,
       "type": "SCALAR"
     },
     {
       "bufferView": 4,
       "componentType": 5126,
-      "count": 916,
+      "count": 3164,
       "max": [
-        0.06895079463720322,
-        0.0689508467912674,
-        0.11722980439662933
+        -0.015185140073299408,
+        -0.01925428956747055,
+        0.0047948723658919334
       ],
       "min": [
-        -0.06895080953836441,
-        -0.06895075738430023,
-        -0.08503346890211105
+        -0.03131050243973732,
+        -0.1654157042503357,
+        -0.004794885404407978
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 5,
       "componentType": 5126,
-      "count": 916,
+      "count": 3164,
       "type": "VEC3"
     },
     {
       "bufferView": 6,
       "componentType": 5126,
-      "count": 916,
+      "count": 3164,
       "type": "VEC2"
     },
     {
       "bufferView": 7,
       "componentType": 5123,
-      "count": 4572,
+      "count": 14040,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 126168,
+      "byteLength": 43824,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 126168,
-      "byteOffset": 126168,
+      "byteLength": 43824,
+      "byteOffset": 43824,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 84112,
-      "byteOffset": 252336,
+      "byteLength": 29216,
+      "byteOffset": 87648,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 103668,
-      "byteOffset": 336448,
+      "byteLength": 37332,
+      "byteOffset": 116864,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteLength": 10992,
-      "byteOffset": 440116,
+      "byteLength": 37968,
+      "byteOffset": 154196,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 10992,
-      "byteOffset": 451108,
+      "byteLength": 37968,
+      "byteOffset": 192164,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 7328,
-      "byteOffset": 462100,
+      "byteLength": 25312,
+      "byteOffset": 230132,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 9144,
-      "byteOffset": 469428,
+      "byteLength": 28080,
+      "byteOffset": 255444,
       "target": 34963
     }
   ],
@@ -252,8 +229,8 @@
   ],
   "buffers": [
     {
-      "byteLength": 478572,
-      "uri": "portable_searchlight.bin"
+      "byteLength": 283524,
+      "uri": "pull_chain_light_socket.bin.wasm"
     }
   ]
 }

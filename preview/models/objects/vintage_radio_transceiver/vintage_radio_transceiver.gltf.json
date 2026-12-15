@@ -1337,7 +1337,7 @@
   "buffers": [
     {
       "byteLength": 1740024,
-      "uri": "vintage_radio_transceiver.bin"
+      "uri": "vintage_radio_transceiver.bin.wasm"
     }
   ]
 }
