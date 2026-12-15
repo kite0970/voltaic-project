@@ -60,7 +60,7 @@ window.voltaicModelViewerReady = true;
 document.querySelectorAll("model-viewer[data-model-src]").forEach((viewer) => { viewer.src = viewer.dataset.modelSrc; viewer.removeAttribute("data-model-src"); });
 </script>
 <style id="part-model-viewer-styles">
-.part-card{min-height:210px}.part-card .part-icon.part-model-icon{display:grid;place-items:center;width:100%;height:128px;margin:0 0 9px;overflow:hidden;background:var(--sunken)}.part-icon.part-model-icon svg{width:92px;height:92px}.part-model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent}.part-detail .part-icon.part-model-icon{display:grid;place-items:center;width:100%;height:240px;margin:0 0 12px;overflow:hidden;background:var(--sunken)}.part-model-credit{margin:4px 0 12px!important;color:var(--ink3)!important;font-size:10px!important}.part-model-credit a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+.part-card{min-height:210px}.part-card .part-icon.part-model-icon{display:grid;place-items:center;width:100%;height:128px;margin:0 0 9px;overflow:hidden;background:var(--sunken)}.part-icon.part-model-icon svg{width:92px;height:92px}.part-model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent}.part-detail .part-icon.part-model-icon{display:grid;place-items:center;width:100%;height:240px;margin:0 0 12px;overflow:hidden;background:var(--sunken)}.component-group{cursor:grab}.component-group:active{cursor:grabbing}.pin-label{font-size:11px;font-weight:700;fill:var(--ink2);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}.component-text{font-size:12px;font-weight:700;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}.part-model-credit{margin:4px 0 12px!important;color:var(--ink3)!important;font-size:10px!important}.part-model-credit a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
 </style>
 <style id="volume1-design-system">
 @font-face{font-family:KIMM;src:url("https://raw.githubusercontent.com/kite0970/voltaic-project/43dfc74a69bcc9e48f51468b40029297483d2829/volume1-design-system/fonts/KIMM_Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
@@ -185,7 +185,7 @@ body{min-width:320px;overflow-x:hidden;word-break:keep-all;overflow-wrap:normal;
     <div class="readouts"><div class="readout focus"><label>미는 힘 · 전압</label><strong><span id="homeVoltage">8.97</span><small> V</small></strong><em>건전지가 보내는 힘이에요</em></div><div class="readout"><label>흐르는 양 · 전류</label><strong><span id="homeCurrent">20.6</span><small> mA</small></strong><em>LED에 흐르는 전류예요</em></div><div class="readout"><label>저항이 쓰는 힘</label><strong><span id="homePower">0.14</span><small> W</small></strong><em>저항은 0.25 W까지 견뎌요</em></div></div>
   </section>
   <section class="section simulation-section" id="simulation"><div class="section-head"><div><p class="eyebrow">SIMULATION · 2D CIRCUIT LAB</p><h2>회로 시뮬레이션 단계</h2></div><p>회로를 준비하고 실행한 뒤, 스위치와 계측값을 확인하고 정지해요. 부품이나 조건을 바꾸면 전원은 다시 꺼져요.</p></div><div class="simulation-panel panel"><div class="simulation-progress" id="simulationProgress" role="list" aria-label="시뮬레이션 진행 단계"><div class="sim-step" data-sim-step="1" role="listitem"><span class="sim-number mono">01</span><div><strong>회로 준비</strong><small>부품과 연결 경로 확인</small></div></div><div class="sim-step" data-sim-step="2" role="listitem"><span class="sim-number mono">02</span><div><strong>PB1 실행</strong><small>전원을 켜고 흐름 확인</small></div></div><div class="sim-step" data-sim-step="3" role="listitem"><span class="sim-number mono">03</span><div><strong>스위치 실험</strong><small>회로를 열고 다시 닫기</small></div></div><div class="sim-step" data-sim-step="4" role="listitem"><span class="sim-number mono">04</span><div><strong>값 읽기 · PB2 정지</strong><small>전압과 전류를 보고 정지</small></div></div></div><div class="sim-caption"><span class="sim-caption-icon" id="simCaptionIcon">✓</span><div><strong id="simCaptionTitle"></strong><p id="simCaptionText"></p></div><a href="#lab" class="text-link">실험판으로 이동 ↑</a></div><ol class="sim-rules"><li>부품·배선·전압·저항을 바꾸면 실행 전 상태로 돌아가요.</li><li>PB1을 눌러 실행하면 닫힌 경로에 전류가 흘러요.</li><li>실행 중 스위치를 열고 닫아도 전원은 유지돼요.</li><li>계측값을 확인하고 PB2를 누르면 전류 흐름이 멈춰요.</li></ol></div></section>
-  <section class="section" id="step-learn"><div class="section-head"><div><p class="eyebrow">STEP LEARN</p><h2>짧은 미션으로 회로를 배워요.</h2></div><p>난이도를 선택하면 해당 미션만 모아 볼 수 있어요.</p></div><div class="difficulty-picker" role="group" aria-label="미션 난이도 선택"><button class="difficulty-button" type="button" data-level-filter="초급" aria-pressed="true">초급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="중급" aria-pressed="false">중급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="상급" aria-pressed="false">상급 미션하기 <span>4개</span></button></div><p class="mission-filter-status" id="missionFilterStatus" aria-live="polite">초급 미션 7개를 보여주고 있어요.</p><div class="mission-grid" id="missionCards" style="display:none"></div><div class="mission-grid standalone-mission-grid" id="standaloneMissionCards"><article class="mission-card"><div class="mission-meta"><span class="mono">01 / 10분</span><span class="stars">초급</span></div><h3>LED 조명 만들기</h3><p>저항과 LED로 기본 폐회로를 완성해요</p><div class="tags"><span class="tag">배터리</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b1">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">02 / 15분</span><span class="stars">초급</span></div><h3>버튼으로 LED 켜기</h3><p>푸시 버튼을 누르는 동안 LED를 켜요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b2">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">03 / 15분</span><span class="stars">초급</span></div><h3>직렬 회로 이해하기</h3><p>두 LED가 하나의 경로로 연결되는 구조를 살펴봐요</p><div class="tags"><span class="tag">직렬</span><span class="tag">LED 2개</span></div><button class="open-mission" type="button" data-complete-mission="b3">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">04 / 10분</span><span class="stars">초급</span></div><h3>저항과 전류 비교하기</h3><p>전류계를 연결하고 저항값에 따른 차이를 봐요</p><div class="tags"><span class="tag">저항</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b4">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">05 / 10분</span><span class="stars">초급</span></div><h3>미니 램프 켜기</h3><p>저전압 램프를 스위치로 제어해요</p><div class="tags"><span class="tag">램프</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b6">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">06 / 10분</span><span class="stars">초급</span></div><h3>DC 모터 돌리기</h3><p>스위치를 열고 닫으며 모터를 제어해요</p><div class="tags"><span class="tag">모터</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b7">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">07 / 10분</span><span class="stars">초급</span></div><h3>다이오드 방향 확인하기</h3><p>다이오드의 애노드와 캐소드 방향을 익혀요</p><div class="tags"><span class="tag">다이오드</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b8">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">08 / 15분</span><span class="stars">중급</span></div><h3>가변 저항으로 LED 밝기 조절</h3><p>저항값을 바꾸며 전류와 밝기를 비교해요</p><div class="tags"><span class="tag">가변 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b9">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">09 / 20분</span><span class="stars">중급</span></div><h3>CDS 센서 저항과 전류 비교</h3><p>주변 밝기에 따른 센서 저항과 전류를 봐요</p><div class="tags"><span class="tag">CDS 센서</span><span class="tag">저항</span></div><button class="open-mission" type="button" data-complete-mission="b10">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">10 / 15분</span><span class="stars">중급</span></div><h3>버튼으로 피에조 부저 울리기</h3><p>버튼을 눌러 부저 회로를 작동해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">부저</span></div><button class="open-mission" type="button" data-complete-mission="b11">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">11 / 20분</span><span class="stars">중급</span></div><h3>퓨즈로 DC 모터 보호하기</h3><p>퓨즈와 스위치를 모터 전원에 연결해요</p><div class="tags"><span class="tag">퓨즈</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b12">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">12 / 20분</span><span class="stars">중급</span></div><h3>콘덴서 충전과 LED 잔상</h3><p>RC 충전으로 전류와 LED 밝기가 변해요</p><div class="tags"><span class="tag">콘덴서</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b13">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">13 / 20분</span><span class="stars">중급</span></div><h3>두 갈래 병렬 LED 만들기</h3><p>두 개의 독립된 전류 경로를 구성해요</p><div class="tags"><span class="tag">병렬</span><span class="tag">저항 2개</span></div><button class="open-mission" type="button" data-complete-mission="b14">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">14 / 20분</span><span class="stars">중급</span></div><h3>전류계로 미니 램프 측정하기</h3><p>램프와 직렬로 전류계를 연결해 값을 읽어요</p><div class="tags"><span class="tag">램프</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b15">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">15 / 20분</span><span class="stars">상급</span></div><h3>저항 두 개와 LED 직렬 회로</h3><p>직렬 저항의 합과 전류 변화를 확인해요</p><div class="tags"><span class="tag">직렬 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b16">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">16 / 20분</span><span class="stars">상급</span></div><h3>버튼 모터와 전류계 연결하기</h3><p>버튼 모터 회로에서 전류를 측정해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b17">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">17 / 20분</span><span class="stars">상급</span></div><h3>릴레이 코일 작동 확인하기</h3><p>스위치로 코일을 동작시키고 전류를 읽어요</p><div class="tags"><span class="tag">릴레이</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b18">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">18 / 25분</span><span class="stars">상급</span></div><h3>버튼으로 서보 위치 바꾸기</h3><p>VCC·GND·신호선을 구분하고 위치를 바꿔요</p><div class="tags"><span class="tag">서보</span><span class="tag">신호 제어</span></div><button class="open-mission" type="button" data-complete-mission="b19">미션 회로 열기 →</button></article></div></section>
+  <section class="section" id="step-learn"><div class="section-head"><div><p class="eyebrow">STEP LEARN</p><h2>짧은 미션으로 회로를 배워요.</h2></div><p>난이도를 선택하면 해당 미션만 모아 볼 수 있어요.</p></div><div class="difficulty-picker" role="group" aria-label="미션 난이도 선택"><button class="difficulty-button" type="button" data-level-filter="초급" aria-pressed="true">초급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="중급" aria-pressed="false">중급 미션하기 <span>7개</span></button><button class="difficulty-button" type="button" data-level-filter="상급" aria-pressed="false">상급 미션하기 <span>4개</span></button><button class="difficulty-button" type="button" data-level-filter="전기기능사" aria-pressed="false">전기기능사 실기보기 <span>1개</span></button></div><p class="mission-filter-status" id="missionFilterStatus" aria-live="polite">초급 미션 7개를 보여주고 있어요.</p><div class="mission-grid" id="missionCards" style="display:none"></div><div class="mission-grid standalone-mission-grid" id="standaloneMissionCards"><article class="mission-card"><div class="mission-meta"><span class="mono">01 / 10분</span><span class="stars">초급</span></div><h3>LED 조명 만들기</h3><p>저항과 LED로 기본 폐회로를 완성해요</p><div class="tags"><span class="tag">배터리</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b1">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">02 / 15분</span><span class="stars">초급</span></div><h3>버튼으로 LED 켜기</h3><p>푸시 버튼을 누르는 동안 LED를 켜요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b2">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">03 / 15분</span><span class="stars">초급</span></div><h3>직렬 회로 이해하기</h3><p>두 LED가 하나의 경로로 연결되는 구조를 살펴봐요</p><div class="tags"><span class="tag">직렬</span><span class="tag">LED 2개</span></div><button class="open-mission" type="button" data-complete-mission="b3">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">04 / 10분</span><span class="stars">초급</span></div><h3>저항과 전류 비교하기</h3><p>전류계를 연결하고 저항값에 따른 차이를 봐요</p><div class="tags"><span class="tag">저항</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b4">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">05 / 10분</span><span class="stars">초급</span></div><h3>미니 램프 켜기</h3><p>저전압 램프를 스위치로 제어해요</p><div class="tags"><span class="tag">램프</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b6">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">06 / 10분</span><span class="stars">초급</span></div><h3>DC 모터 돌리기</h3><p>스위치를 열고 닫으며 모터를 제어해요</p><div class="tags"><span class="tag">모터</span><span class="tag">스위치</span></div><button class="open-mission" type="button" data-complete-mission="b7">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">07 / 10분</span><span class="stars">초급</span></div><h3>다이오드 방향 확인하기</h3><p>다이오드의 애노드와 캐소드 방향을 익혀요</p><div class="tags"><span class="tag">다이오드</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b8">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">08 / 15분</span><span class="stars">중급</span></div><h3>가변 저항으로 LED 밝기 조절</h3><p>저항값을 바꾸며 전류와 밝기를 비교해요</p><div class="tags"><span class="tag">가변 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b9">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">09 / 20분</span><span class="stars">중급</span></div><h3>CDS 센서 저항과 전류 비교</h3><p>주변 밝기에 따른 센서 저항과 전류를 봐요</p><div class="tags"><span class="tag">CDS 센서</span><span class="tag">저항</span></div><button class="open-mission" type="button" data-complete-mission="b10">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">10 / 15분</span><span class="stars">중급</span></div><h3>버튼으로 피에조 부저 울리기</h3><p>버튼을 눌러 부저 회로를 작동해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">부저</span></div><button class="open-mission" type="button" data-complete-mission="b11">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">11 / 20분</span><span class="stars">중급</span></div><h3>퓨즈로 DC 모터 보호하기</h3><p>퓨즈와 스위치를 모터 전원에 연결해요</p><div class="tags"><span class="tag">퓨즈</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b12">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">12 / 20분</span><span class="stars">중급</span></div><h3>콘덴서 충전과 LED 잔상</h3><p>RC 충전으로 전류와 LED 밝기가 변해요</p><div class="tags"><span class="tag">콘덴서</span><span class="tag">저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b13">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">13 / 20분</span><span class="stars">중급</span></div><h3>두 갈래 병렬 LED 만들기</h3><p>두 개의 독립된 전류 경로를 구성해요</p><div class="tags"><span class="tag">병렬</span><span class="tag">저항 2개</span></div><button class="open-mission" type="button" data-complete-mission="b14">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">14 / 20분</span><span class="stars">중급</span></div><h3>전류계로 미니 램프 측정하기</h3><p>램프와 직렬로 전류계를 연결해 값을 읽어요</p><div class="tags"><span class="tag">램프</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b15">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">15 / 20분</span><span class="stars">상급</span></div><h3>저항 두 개와 LED 직렬 회로</h3><p>직렬 저항의 합과 전류 변화를 확인해요</p><div class="tags"><span class="tag">직렬 저항</span><span class="tag">LED</span></div><button class="open-mission" type="button" data-complete-mission="b16">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">16 / 20분</span><span class="stars">상급</span></div><h3>버튼 모터와 전류계 연결하기</h3><p>버튼 모터 회로에서 전류를 측정해요</p><div class="tags"><span class="tag">푸시 버튼</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-complete-mission="b17">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">17 / 20분</span><span class="stars">상급</span></div><h3>릴레이 코일 작동 확인하기</h3><p>스위치로 코일을 동작시키고 전류를 읽어요</p><div class="tags"><span class="tag">릴레이</span><span class="tag">전류계</span></div><button class="open-mission" type="button" data-complete-mission="b18">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">18 / 25분</span><span class="stars">상급</span></div><h3>버튼으로 서보 위치 바꾸기</h3><p>VCC·GND·신호선을 구분하고 위치를 바꿔요</p><div class="tags"><span class="tag">서보</span><span class="tag">신호 제어</span></div><button class="open-mission" type="button" data-complete-mission="b19">미션 회로 열기 →</button></article><article class="mission-card"><div class="mission-meta"><span class="mono">실기 01 / 30분</span><span class="stars">전기기능사</span></div><h3>전기기능사 실기 01번 · 급수/배수 제어</h3><p>EOCR·스위치·릴레이·타이머로 보호 및 시퀀스 제어를 구성해요</p><div class="tags"><span class="tag">EOCR</span><span class="tag">릴레이</span><span class="tag">모터</span></div><button class="open-mission" type="button" data-open-exam="01">실기 도면 및 해설 보기 →</button></article></div></section>
   <section class="section" id="parts"><div class="section-head"><div><p class="eyebrow">PART LIBRARY · 55 PARTS</p><h2>회로에 쓰는 부품</h2></div><p>프로젝트 부품 라이브러리 전체 55종을 찾아보고 역할과 사양을 확인해요.</p></div><div class="catalog-toolbar"><label class="catalog-search"><span aria-hidden="true">⌕</span><input id="partSearch" type="search" placeholder="부품 이름이나 기능 검색" aria-label="부품 검색"></label><span class="catalog-count mono" id="partCount"></span></div><div class="catalog-filters" id="partFilters" aria-label="부품 분류"></div><div class="catalog-layout"><div class="parts-grid catalog-grid" id="partGrid" aria-live="polite"></div><aside class="part-detail panel" id="partDetail" aria-live="polite"><p class="eyebrow">PART DETAILS</p><div id="partDetailContent"></div></aside></div></section>
   <footer class="footer"><span class="brand">VOLTAIC</span><span>전기를 이해하고, 직접 연결해요.</span><span class="mono">DESIGN SYSTEM · 2D FIRST</span></footer>
 </div>
@@ -455,9 +455,9 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
     return `<g class="terminal-hit" data-terminal="${id}" role="button" tabindex="0" aria-label="${escapeText(label)} 단자 선택"><circle class="terminal-hit-target" cx="${x}" cy="${y}" r="16"/><circle class="terminal unconnected" cx="${x}" cy="${y}" r="7"/><text class="pin-label" x="${x}" y="${y + 23}">${escapeText(label)}</text></g>`;
   }
 
-  function legacyComponentMarkup(part, x) {
-    const leftId = `${part.id}_L`, rightId = `${part.id}_R`, y = 170;
-    const designator = `<text class="component-designator" x="${x}" y="94">${escapeText(part.id)}</text>`;
+  function legacyComponentMarkup(part, x, y = 170) {
+    const leftId = `${part.id}_L`, rightId = `${part.id}_R`;
+    const designator = `<text class="component-designator" x="${x}" y="${y - 52}">${escapeText(part.id)}</text>`;
     if (part.type === 'voltmeter') return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 24}" y2="${y}"/><circle class="component-body component-fill" cx="${x}" cy="${y}" r="24"/><text class="component-mark" x="${x}" y="${y + 5}" text-anchor="middle" style="font-size:18px">V</text><text class="meter-reading" data-meter-voltage="${part.id}" x="${x}" y="${y + 44}">0.00 V</text><line class="component-mark" x1="${x + 24}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 60}">${escapeText(part.name)}</text>${terminalGroup(leftId, x - 58, y, '+')}${terminalGroup(rightId, x + 58, y, '−')}</g>`;
     if (part.type === 'resistor') { const ohms = missions[activeIndex].compareResistance ? resistance : part.spec.match(/[\d,]+(?=Ω)/)?.[0] || resistance; return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 34}" y2="${y}"/><rect class="component-body component-fill" x="${x - 34}" y="${y - 14}" width="68" height="28" rx="8"/><path class="resistor-band" d="M${x - 18} ${y - 13}v26m12-26v26m12-26v26"/><line class="component-mark" x1="${x + 34}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 42}">저항 · ${ohms}Ω</text>${terminalGroup(leftId, x - 58, y, '입력')}${terminalGroup(rightId, x + 58, y, '출력')}</g>`; }
     if (part.type === 'led') return `<g class="component-group" data-component="${part.id}">${designator}<line class="component-mark" x1="${x - 58}" y1="${y}" x2="${x - 22}" y2="${y}"/><circle class="component-body component-fill led-lens" cx="${x}" cy="${y}" r="22"/><path class="component-mark" d="M${x - 8} ${y - 10}v20m0-10h18m0-12v24"/><path class="component-mark" d="M${x + 2} ${y - 30}l10-10m-3 1h4v4M${x + 14} ${y - 23}l10-10m-3 1h4v4"/><line class="component-mark" x1="${x + 22}" y1="${y}" x2="${x + 58}" y2="${y}"/><text class="component-text" x="${x}" y="${y + 48}">${escapeText(part.name)}</text>${terminalGroup(`${part.id}_A`, x - 58, y, 'A · +')}${terminalGroup(`${part.id}_K`, x + 58, y, 'K · −')}</g>`;
@@ -511,13 +511,13 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
     return `<svg class="part-illustration ${contactState}" data-kind="${kind}" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>`;
   }
 
-  function componentMarkup(part, x) {
-    const y = 170;
-    let markup = legacyComponentMarkup(part, x);
+  function componentMarkup(part, x, y = 170) {
+    let markup = legacyComponentMarkup(part, x, y);
     if (part.type === 'servo' || part.type === 'voltmeter') return markup;
     const icon = catalogIllustration(part, x, y, 64);
     const additions = `<line class="catalog-terminal-lead" x1="${x - 58}" y1="${y}" x2="${x - 32}" y2="${y}"/><line class="catalog-terminal-lead" x1="${x + 32}" y1="${y}" x2="${x + 58}" y2="${y}"/>${icon}`;
-    return markup.replace(/<\/g>$/, `${additions}</g>`);
+    const termIdx = markup.indexOf('<g class="terminal-hit"');
+    return termIdx !== -1 ? `${markup.slice(0, termIdx)}${additions}${markup.slice(termIdx)}` : markup.replace(/<\/g>$/, `${additions}</g>`);
   }
 
   function wirePath(edge) {
@@ -538,30 +538,78 @@ function toggleButton(){btnClosed=!btnClosed;tone(760);updateGuide()}makeCards()
       const source = a === 'BAT-' ? p1 : p2, target = a === 'BAT-' ? p2 : p1, railY = 322;
       return `M${source.x} ${source.y}V${railY}H${target.x}V${target.y}`;
     }
-    return `M${p1.x} ${p1.y}H${p2.x}`;
+    if (p1.y === p2.y) return `M${p1.x} ${p1.y}H${p2.x}`;
+    const midX = Math.round((p1.x + p2.x) / 2);
+    return `M${p1.x} ${p1.y}H${midX}V${p2.y}H${p2.x}`;
+  }
+
+  const partPositions = {};
+  let suppressSwitchClick = false;
+  function getPartPos(missionId, partId, defaultX, defaultY) {
+    return partPositions[`${missionId}:${partId}`] || { x: defaultX, y: defaultY };
+  }
+  function svgPointFromEvent(event) {
+    const pt = svg.createSVGPoint();
+    pt.x = event.clientX;
+    pt.y = event.clientY;
+    const ctm = svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: event.clientX, y: event.clientY };
   }
 
   function renderBoard() {
     const mission = missions[activeIndex], count = mission.parts.length;
     boardFrame.classList.toggle('blue-led-mission', mission.id === 'b20');
-    points = { 'BAT+': { x: 100, y: 170, label: 'BT1 양극 +' }, 'BAT-': { x: 100, y: 270, label: 'BT1 음극 −' } };
-    const partMarkup = mission.parts.map((part, i) => componentMarkup(part, partCenter(i, count))).join('');
-    const battery = `<g class="component-group" data-component="BT1"><text class="component-designator" x="100" y="120">BT1</text><rect class="component-body component-fill" x="66" y="190" width="68" height="66" rx="5"/><line x1="78" y1="206" x2="122" y2="206" stroke="var(--primary)" stroke-width="4"/><line x1="88" y1="218" x2="112" y2="218" stroke="var(--primary)" stroke-width="2"/><text class="component-text" x="100" y="242">${voltage}V</text><text class="component-text" x="100" y="288">배터리</text>${terminalGroup('BAT+', 100, 170, '양극 +')}${terminalGroup('BAT-', 100, 270, '음극 −')}</g>`;
+    const batPos = getPartPos(mission.id, 'BT1', 100, 220);
+    const bx = batPos.x, by = batPos.y;
+    points = { 'BAT+': { x: bx, y: by - 50, label: 'BT1 양극 +' }, 'BAT-': { x: bx, y: by + 50, label: 'BT1 음극 −' } };
+    const partMarkup = mission.parts.map((part, i) => {
+      const pos = getPartPos(mission.id, part.id, partCenter(i, count), 170);
+      return componentMarkup(part, pos.x, pos.y);
+    }).join('');
+    const battery = `<g class="component-group" data-component="BT1"><text class="component-designator" x="${bx}" y="${by - 74}">BT1</text><rect class="component-body component-fill" x="${bx - 34}" y="${by - 30}" width="68" height="66" rx="5"/><line x1="${bx - 22}" y1="${by - 14}" x2="${bx + 22}" y2="${by - 14}" stroke="var(--primary)" stroke-width="4"/><line x1="${bx - 12}" y1="${by - 2}" x2="${bx + 12}" y2="${by - 2}" stroke="var(--primary)" stroke-width="2"/><text class="component-text" x="${bx}" y="${by + 22}">${voltage}V</text><text class="component-text" x="${bx}" y="${by + 68}">배터리</text><line class="catalog-terminal-lead" x1="${bx}" y1="${by - 50}" x2="${bx}" y2="${by - 37}"/><line class="catalog-terminal-lead" x1="${bx}" y1="${by + 37}" x2="${bx}" y2="${by + 50}"/>${catalogIllustration({ type: 'battery', id: 'BT1' }, bx, by, 74)}${terminalGroup('BAT+', bx, by - 50, '양극 +')}${terminalGroup('BAT-', bx, by + 50, '음극 −')}</g>`;
     const wires = mission.edges.map((edge) => {
       const key = edgeKey(edge[0], edge[1]);
       if (!connections.has(key)) return '';
       const d = wirePath(edge), isReturn = edge.includes('BAT-');
       return `<g class="wire-group" data-wire-key="${key}"><path class="wire-path ${isReturn ? 'minus' : 'plus'}" d="${d}"/><path class="flow-path" d="${d}"/></g>`;
     }).join('');
-    const illustratedBattery = battery.replace(/<\/g>$/, `<line class="catalog-terminal-lead" x1="100" y1="170" x2="100" y2="183"/><line class="catalog-terminal-lead" x1="100" y1="257" x2="100" y2="270"/>${catalogIllustration({ type: 'battery', id: 'BT1' }, 100, 220, 74)}</g>`);
-    svg.innerHTML = `<g aria-hidden="true">${wires}</g>${illustratedBattery}${partMarkup}`;
+    svg.innerHTML = `<g aria-hidden="true">${wires}</g>${battery}${partMarkup}`;
     svg.querySelectorAll('[data-terminal]').forEach((node) => {
       node.addEventListener('click', (event) => { event.stopPropagation(); selectTerminal(node.dataset.terminal); });
       node.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); selectTerminal(node.dataset.terminal); } });
     });
     svg.querySelectorAll('[data-switch-toggle]').forEach((node) => {
-      node.addEventListener('click', () => toggleContact(node.dataset.switchToggle));
+      node.addEventListener('click', () => { if (suppressSwitchClick) { suppressSwitchClick = false; return; } toggleContact(node.dataset.switchToggle); });
       node.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleContact(node.dataset.switchToggle); } });
+    });
+    svg.querySelectorAll('.component-group[data-component]').forEach((group) => {
+      group.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || event.target.closest('[data-terminal]')) return;
+        const compId = group.dataset.component;
+        const defIdx = mission.parts.findIndex((p) => p.id === compId);
+        const startPos = compId === 'BT1' ? getPartPos(mission.id, 'BT1', 100, 220) : getPartPos(mission.id, compId, partCenter(defIdx, count), 170);
+        const startPt = svgPointFromEvent(event);
+        let moved = false;
+        const onMove = (moveEvent) => {
+          const curPt = svgPointFromEvent(moveEvent);
+          const dx = curPt.x - startPt.x, dy = curPt.y - startPt.y;
+          if (!moved && Math.hypot(dx, dy) < 4) return;
+          moved = true;
+          suppressSwitchClick = true;
+          partPositions[`${mission.id}:${compId}`] = {
+            x: Math.max(70, Math.min(970, startPos.x + dx)),
+            y: Math.max(55, Math.min(355, startPos.y + dy))
+          };
+          renderBoard();
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          if (moved) setTimeout(() => { suppressSwitchClick = false; }, 0);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
     });
     svg.querySelectorAll('[data-wire-key]').forEach((wire) => wire.addEventListener('click', () => removeWire(wire.dataset.wireKey)));
     updateConnectionMarks();
@@ -838,5 +886,102 @@ var missionFilterStatus=document.getElementById('missionFilterStatus');
 function showMissionLevel(level){var visibleCount=0;missionCards.forEach(function(card){var visible=card.dataset.missionLevel===level;card.hidden=!visible;card.style.display=visible?'':'none';if(visible)visibleCount++});levelButtons.forEach(function(button){button.setAttribute('aria-pressed',String(button.dataset.levelFilter===level))});missionFilterStatus.textContent=level+' 미션 '+visibleCount+'개를 보여주고 있어요.'}
 levelButtons.forEach(function(button){button.addEventListener('click',function(event){event.preventDefault();event.stopImmediatePropagation();showMissionLevel(button.dataset.levelFilter);document.getElementById('standaloneMissionCards').scrollIntoView({behavior:'smooth',block:'start'})},true)});
 showMissionLevel('초급');
+</script>
+<div id="examViewerModal" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(15,27,45,0.65);padding:24px;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="examViewerTitle">
+  <div style="max-width:1040px;margin:20px auto;background:#fff;border-radius:12px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(15,27,45,0.25);overflow:hidden">
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--sunken)">
+      <div>
+        <span class="eyebrow" style="margin:0">전기기능사 실기 공개문제 01번</span>
+        <h2 id="examViewerTitle" style="margin:2px 0 0;font-size:20px">급수/배수 펌프 자동·수동 시퀀스 제어 회로</h2>
+      </div>
+      <button type="button" id="closeExamViewer" class="secondary" style="min-height:34px">닫기 ✕</button>
+    </header>
+    <div style="padding:22px;display:grid;gap:20px">
+      <div style="border:1px solid var(--line);border-radius:8px;background:#f8fafc;padding:12px;text-align:center">
+        <div style="position:relative;display:inline-block;max-width:100%">
+          <img src="exam/sequence_01.png" alt="전기기능사 실기 공개문제 01번 시퀀스 회로도" style="max-width:100%;height:auto;border-radius:6px;display:block;margin:0 auto">
+          <svg id="examHighlightOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
+        </div>
+        <p id="examHighlightHint" style="margin:8px 0 0;font-size:12px;color:var(--ink3)">아래 설명 제목을 클릭하면 도면의 해당 부분이 노란색으로 강조됩니다.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+        <section class="exam-focus-card" data-exam-focus="wiring" style="padding:16px;border:2px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s">
+          <h3 style="margin:0 0 8px;font-size:15px;color:var(--primary)">1. 도면의 배선 구조 (주회로 &amp; 제어회로) ▾</h3>
+          <p style="margin:0;font-size:13px;line-height:1.65;color:var(--ink2)">
+            • <strong>주회로(굵은 선):</strong> 3상 전원(R·S·T) → 배선용 차단기(MCCB) → 과전류 계전기(EOCR) → 전자접촉기(MC1/MC2) 주접점 → 펌프 모터(M1/M2)로 이어져 큰 동력 전류를 공급합니다.<br>
+            • <strong>제어회로(가는 선):</strong> R상·T상에서 퓨즈(F1·F2)를 거쳐 EOCR 보호 접점을 통과한 뒤, 셀렉터 스위치(SS)로 자동/수동 경로를 나누어 릴레이(X), 타이머(T), 플리커(FR), 전자접촉기 코일을 제어합니다.
+          </p>
+        </section>
+        <section class="exam-focus-card" data-exam-focus="parts" style="padding:16px;border:2px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s">
+          <h3 style="margin:0 0 8px;font-size:15px;color:var(--primary)">2. 주요 부품 역할 ▾</h3>
+          <p style="margin:0;font-size:13px;line-height:1.65;color:var(--ink2)">
+            • <strong>MCCB / EOCR:</strong> 단락 차단(MCCB) 및 모터 과부하 전류 감지·트립(EOCR)<br>
+            • <strong>SS (셀렉터 스위치):</strong> 자동(Auto, FLS 수위 제어) / 수동(Manual, PB1·PB2 제어) 전환<br>
+            • <strong>FLS (수위 스위치):</strong> 물탱크 전극봉으로 수위를 감지해 자동 운전 신호 전달<br>
+            • <strong>X / T / FR:</strong> X(자기유지 릴레이), T(3초 지연 기동 타이머), FR(과부하 시 경광등·부저 점멸 플리커)
+          </p>
+        </section>
+        <section class="exam-focus-card" data-exam-focus="reason" style="padding:16px;border:2px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s">
+          <h3 style="margin:0 0 8px;font-size:15px;color:var(--primary)">3. 왜 이렇게 연결해야 할까요? ▾</h3>
+          <p style="margin:0;font-size:13px;line-height:1.65;color:var(--ink2)">
+            • <strong>안전 최우선(EOCR b접점):</strong> 제어회로 맨 앞단에 EOCR b접점을 직렬로 두어, 과전류가 발생하면 즉시 모든 제어 전원을 끊어 모터를 보호합니다.<br>
+            • <strong>경보 분리(EOCR a접점 + FR):</strong> 트립 시 b접점이 열리고 a접점이 닫히면서 플리커 릴레이(FR)가 동작해 작업자에게 이상을 알립니다.<br>
+            • <strong>자기유지 &amp; 지연 기동:</strong> PB1에서 손을 떼도 X 접점으로 전원이 유지되며, 타이머(T)로 순차 기동해 돌입 전류를 줄입니다.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const EXAM_HIGHLIGHTS = {
+    wiring: [
+      { x: 4, y: 18, w: 25, h: 51, label: '주회로 (동력선)' },
+      { x: 29, y: 18, w: 64, h: 53, label: '제어회로 (시퀀스)' }
+    ],
+    parts: [
+      { x: 4.5, y: 24, w: 10.5, h: 16, label: 'MCCB · EOCR' },
+      { x: 59, y: 25, w: 10, h: 24, label: 'SS · FLS' },
+      { x: 36, y: 58, w: 32, h: 9, label: 'FR · X · T' }
+    ],
+    reason: [
+      { x: 34, y: 20, w: 7, h: 7, label: 'EOCR 보호' },
+      { x: 64.5, y: 41, w: 8.5, h: 17, label: '자기유지 · T' },
+      { x: 41.5, y: 52, w: 9.5, h: 15, label: 'FR 경보' }
+    ]
+  };
+  let activeFocus = null;
+  function renderExamHighlight() {
+    const overlay = document.getElementById('examHighlightOverlay');
+    const hint = document.getElementById('examHighlightHint');
+    document.querySelectorAll('.exam-focus-card').forEach((card) => {
+      const isOn = card.dataset.examFocus === activeFocus;
+      card.style.borderColor = isOn ? '#eab308' : 'var(--line)';
+      card.style.background = isOn ? '#fefce8' : 'var(--surface)';
+    });
+    if (!overlay) return;
+    const boxes = activeFocus ? (EXAM_HIGHLIGHTS[activeFocus] || []) : [];
+    overlay.innerHTML = boxes.map((b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="1.2" fill="rgba(250, 204, 21, 0.24)" stroke="#eab308" stroke-width="0.45"/><text x="${b.x}" y="${Math.max(3, b.y - 1)}" fill="#854d0e" font-size="2.1" font-weight="700" paint-order="stroke" stroke="#fefce8" stroke-width="0.45">${b.label}</text>`).join('');
+    if (hint) hint.textContent = activeFocus ? '노란색으로 강조된 영역을 도면에서 확인해 보세요. (다시 클릭하면 해제됩니다)' : '아래 설명 제목을 클릭하면 도면의 해당 부분이 노란색으로 강조됩니다.';
+  }
+  document.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-exam]');
+    if (openBtn) {
+      const modal = document.getElementById('examViewerModal');
+      if (modal) modal.style.display = 'block';
+    }
+    const focusCard = e.target.closest('.exam-focus-card');
+    if (focusCard) {
+      const key = focusCard.dataset.examFocus;
+      activeFocus = activeFocus === key ? null : key;
+      renderExamHighlight();
+    }
+    if (e.target.id === 'closeExamViewer' || e.target.id === 'examViewerModal') {
+      const modal = document.getElementById('examViewerModal');
+      if (modal) modal.style.display = 'none';
+    }
+  });
+})();
 </script>
 </body></html>
