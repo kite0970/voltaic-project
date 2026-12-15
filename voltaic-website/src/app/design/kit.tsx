@@ -426,10 +426,14 @@ export const FREE_PALETTE: { type: FType; img: string; desc: string }[] = [
 
 const BATTERY_IMG: Record<number, string> = { 1.5: "battery_1_5v", 3: "battery_3v", 6: "battery_6v", 9: "battery_9v" };
 
+const IMG_PLAIN: Partial<Record<FType, string>> = { ammeter: "ammeter", cds: "cds", capacitor: "capacitor", relay: "relay", servo: "servo" };
+
 export const imgOf = (p: FPart, lit: boolean) =>
   p.look && !(lit && (p.type === "led" || p.type === "lamp"))
     ? p.look
-    : p.type === "fuse"
+    : IMG_PLAIN[p.type]
+      ? IMG_PLAIN[p.type]!
+      : p.type === "fuse"
       ? "fuse"
       : p.type === "diode"
         ? "diode"

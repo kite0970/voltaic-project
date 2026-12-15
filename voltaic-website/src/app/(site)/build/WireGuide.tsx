@@ -10,6 +10,8 @@ import type { FCircuit, FIssue, FPart, Term } from "../../design/freeCircuit";
 const termName = (p: FPart | undefined, t: Term) => {
   if (!p) return "";
   if (p.type === "battery") return t === "b" ? "+극" : "-극";
+  if (p.type === "servo") return t === "c" ? "신호(SIG) 단자" : t === "b" ? "VCC(+) 단자" : "GND(-) 단자";
+  if (p.type === "ammeter" || p.type === "capacitor") return t === "a" ? "+ 단자" : "- 단자";
   if (p.type === "led" || p.type === "buzzer" || p.type === "diode") return t === "a" ? "+ 다리" : "- 다리";
   return t === "a" ? "왼쪽 단자" : "오른쪽 단자";
 };
@@ -35,7 +37,7 @@ export function guideState(target: FCircuit, c: FCircuit) {
   return { ready, done, left: done.filter((d) => !d).length };
 }
 
-export function WireGuide({ target, circuit, power, top, onReset, onBoard = false }: { target: FCircuit; circuit: FCircuit; power: boolean; top: FIssue; onReset(): void; onBoard?: boolean }) {
+export function WireGuide({ target, circuit, power, top, onReset, onBoard = false, labels, finish }: { target: FCircuit; circuit: FCircuit; power: boolean; top: FIssue; onReset(): void; onBoard?: boolean; labels?: string[]; finish?: string }) {
   const g = guideState(target, circuit);
   if (!g.ready) return null;
   const part = (id: string) => circuit.parts.find((p) => p.id === id);
@@ -46,7 +48,7 @@ export function WireGuide({ target, circuit, power, top, onReset, onBoard = fals
     : g.left === 0 && power && top.level === "ok"
       ? { tone: "ok", title: "연결 완료", body: "전류가 한 바퀴 돌아 회로가 정상 동작합니다." }
       : g.left === 0
-        ? { tone: "ok", title: "모든 전선이 연결되었습니다", body: power ? `${top.title} ${top.why}` : "PB1 실행 버튼을 눌러 전원을 투입하고, 스위치를 닫아 전류를 확인하십시오." }
+        ? { tone: "ok", title: "모든 전선이 연결되었습니다", body: power ? `${top.title} ${top.why}` : (finish ?? "PB1 실행 버튼을 눌러 전원을 투입하고, 스위치를 닫아 전류를 확인하십시오.") }
         : { tone: "info", title: `미연결 ${g.left}곳`, body: "아래 순서대로 단자를 눌러 전선을 연결하십시오. 단자 하나를 누른 뒤 이어질 단자를 누르면 전선이 생깁니다." };
   const toneCls = status.tone === "danger" ? "border-danger bg-danger-soft" : status.tone === "ok" ? "border-ok bg-ok-soft" : "border-line-strong bg-surface";
   // 작업판 위에 얹는 작은 가이드: 지금 할 연결을 크게, 나머지는 한 줄씩. 작업판을 보면서 바로 따라 한다
@@ -68,7 +70,12 @@ export function WireGuide({ target, circuit, power, top, onReset, onBoard = fals
               <li key={w.id} className={`flex items-start gap-2 rounded-sm px-2 py-1 ${cur ? "bg-accent-soft ring-1 ring-ink" : ""}`}>
                 <span className={`num mt-px shrink-0 rounded-sm px-1.5 text-[11px] font-bold ${ok ? "bg-ink text-surface" : cur ? "bg-accent text-ink ring-1 ring-ink" : "bg-surface-sunken text-ink-3 ring-1 ring-line"}`}>{String(i + 1).padStart(2, "0")}</span>
                 <span className={`min-w-0 flex-1 leading-5 ${cur ? "text-body font-bold text-ink" : ok ? "text-[12px] text-ink-3 line-through" : "text-[12px] text-ink-3"}`}>
-                  {w.a.p} {termName(part(w.a.p), w.a.t)}에서 {w.b.p} {termName(part(w.b.p), w.b.t)}까지
+                  {labels?.[i] ?? `${w.a.p} ${termName(part(w.a.p), w.a.t)}에서 ${w.b.p} ${termName(part(w.b.p), w.b.t)}까지`}
+                  {labels?.[i] && cur && (
+                    <span className="mt-0.5 block text-[12px] font-semibold text-ink-2">
+                      {w.a.p} {termName(part(w.a.p), w.a.t)} → {w.b.p} {termName(part(w.b.p), w.b.t)}
+                    </span>
+                  )}
                 </span>
               </li>
             );
