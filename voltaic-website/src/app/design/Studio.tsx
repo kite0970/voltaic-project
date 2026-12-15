@@ -5,6 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { asset } from "@/lib/asset";
 
 /** 네트워크 없이 쓰는 스튜디오 반사광. 모든 3D 화면이 같은 조명을 씁니다. */
 export function StudioEnvironment({ intensity = 0.45 }: { intensity?: number }) {
@@ -238,5 +239,5 @@ export function Part({ id, lit = false }: { id: string; lit?: boolean }) {
   if (id === "resistor") return <Resistor3D />;
   if (id === "led") return <Led3D lit={lit} />;
   if (id === "diode") return <Diode3D />;
-  return <PartModel url={`/models/${id}.glb`} lit={lit} />;
+  return <PartModel url={asset(`/models/${id}.glb`)} lit={lit} />;
 }

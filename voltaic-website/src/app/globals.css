@@ -1,14 +1,9 @@
 @import "tailwindcss";
 
-/* Volume. 1 서체: 제목 KIMM, 본문 엘리스 디지털배움체, 수치 JetBrains Mono */
-@font-face { font-family: "KIMM"; src: url("/fonts/KIMM_Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
-@font-face { font-family: "KIMM"; src: url("/fonts/KIMM_bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "EliceDigitalBaeum"; src: url("/fonts/EliceDigitalBaeum_Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "EliceDigitalBaeum"; src: url("/fonts/EliceDigitalBaeum_Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-
+/* Volume. 1 서체: 제목 KIMM, 본문 엘리스 디지털배움체, 수치 JetBrains Mono (next/font/local로 basePath 자동 처리) */
 @theme inline {
-  --font-sans: "EliceDigitalBaeum", var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  --font-display: "KIMM", "EliceDigitalBaeum", var(--font-pretendard), "Apple SD Gothic Neo", sans-serif;
+  --font-sans: var(--font-elice), var(--font-pretendard), Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: var(--font-kimm), var(--font-elice), var(--font-pretendard), "Apple SD Gothic Neo", sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 }
 

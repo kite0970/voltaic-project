@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
 import { btn } from "../design/kit";
 import { sfx } from "../design/sound";
 import { CheckMark } from "./CheckMark";
@@ -115,11 +116,11 @@ export function HeroBench() {
               strokeDasharray="6 14"
               style={{ opacity: running ? 1 : 0, animation: running ? `flow ${Math.max(0.12, 1.2 - vp * 0.1)}s linear infinite` : "none" }}
             />
-            <image href="/parts/battery_9v.png" x={50} y={150} width={80} height={80} />
-            <image href="/parts/resistor.png" x={256} y={40} width={88} height={60} />
+            <image href={asset("/parts/battery_9v.png")} x={50} y={150} width={80} height={80} />
+            <image href={asset("/parts/resistor.png")} x={256} y={40} width={88} height={60} />
             <circle cx={470} cy={150} r={30 + bright * 26} fill="var(--color-accent)" opacity={bright * 0.8} style={{ transition: "r 200ms ease, opacity 200ms ease" }} />
-            <image href={bright > 0.15 ? "/parts/lamp-on.png" : "/parts/lamp.png"} x={436} y={112} width={68} height={88} />
-            <image href="/parts/dcMotor.png" x={340} y={140} width={80} height={60} />
+            <image href={asset(bright > 0.15 ? "/parts/lamp-on.png" : "/parts/lamp.png")} x={436} y={112} width={68} height={88} />
+            <image href={asset("/parts/dcMotor.png")} x={340} y={140} width={80} height={60} />
             <g transform="translate(330 172)">
               <g ref={fan}>
                 <path

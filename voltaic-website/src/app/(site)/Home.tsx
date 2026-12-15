@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { asset } from "@/lib/asset";
 import { sfx } from "../design/sound";
 import { EXTRA, STEPS } from "./flow";
 import { Glossed } from "./Glossary";
@@ -145,7 +146,7 @@ function HeroStage() {
                   {p.n}
                 </text>
                 <rect x="80" y="56" width="168" height="200" fill="#f4f4f2" stroke="#11111059" />
-                <image href={`/parts/${p.img}.png`} x="96" y="72" width="136" height="136" />
+                <image href={asset(`/parts/${p.img}.png`)} x="96" y="72" width="136" height="136" />
                 <text x="164" y="240" textAnchor="middle" className={small}>
                   부품
                 </text>
@@ -169,10 +170,10 @@ function HeroStage() {
                 </text>
                 <path className={`hp-wire ${s === 2 ? "is-on" : ""}`} d="M100 140 V96 H180 M240 96 H296 M364 96 H430 V150" stroke="#ef4444" strokeWidth="3.5" fill="none" />
                 <path className={`hp-wire ${s === 2 ? "is-on" : ""}`} d="M430 212 V250 H100 V206" stroke="#1e293b" strokeWidth="3.5" fill="none" />
-                <image href="/parts/battery_9v.png" x="66" y="140" width="68" height="66" />
-                <image href="/parts/slideSwitch.png" x="180" y="74" width="60" height="44" />
-                <image href="/parts/resistor.png" x="294" y="74" width="72" height="44" />
-                <image href="/parts/led.png" x="404" y="148" width="52" height="66" />
+                <image href={asset("/parts/battery_9v.png")} x="66" y="140" width="68" height="66" />
+                <image href={asset("/parts/slideSwitch.png")} x="180" y="74" width="60" height="44" />
+                <image href={asset("/parts/resistor.png")} x="294" y="74" width="72" height="44" />
+                <image href={asset("/parts/led.png")} x="404" y="148" width="52" height="66" />
                 <g className={small}>
                   <text x="56" y="132">BT1</text>
                   <text x="190" y="72">SW1</text>
@@ -212,21 +213,21 @@ function HeroStage() {
                 </text>
                 <g transform="translate(24 56)">
                   <rect width="150" height="200" fill="#fcf9c4" stroke={G} strokeWidth="2.5" />
-                  <image href="/parts/home/flashlight.png" x="8" y="40" width="134" height="100" />
+                  <image href={asset("/parts/home/flashlight.png")} x="8" y="40" width="134" height="100" />
                   <text x="75" y="182" textAnchor="middle" className="hp-cap">
                     손전등
                   </text>
                 </g>
                 <g transform="translate(185 56)">
                   <rect width="150" height="200" fill="#fff" stroke="#11111059" strokeWidth="1.5" />
-                  <image href="/parts/home/doorbell.png" x="35" y="14" width="80" height="140" />
+                  <image href={asset("/parts/home/doorbell.png")} x="35" y="14" width="80" height="140" />
                   <text x="75" y="182" textAnchor="middle" className="hp-cap">
                     초인종
                   </text>
                 </g>
                 <g transform="translate(346 56)">
                   <rect width="150" height="200" fill="#fff" stroke="#11111059" strokeWidth="1.5" />
-                  <image href="/parts/home/robotvac.png" x="8" y="40" width="134" height="100" />
+                  <image href={asset("/parts/home/robotvac.png")} x="8" y="40" width="134" height="100" />
                   <text x="75" y="182" textAnchor="middle" className="hp-cap">
                     로봇청소기
                   </text>
@@ -236,10 +237,10 @@ function HeroStage() {
                 <text x="24" y="34" className="hp-cap">
                   나사를 풀어 케이스를 열고 부품을 제자리에 넣습니다
                 </text>
-                <image href="/parts/home/kit-tray.png" x="10" y="60" width="500" height="170" />
+                <image href={asset("/parts/home/kit-tray.png")} x="10" y="60" width="500" height="170" />
                 <g style={{ opacity: s === 2 ? 1 : 0, transition: s === 2 ? "opacity .6s 1.1s" : "opacity .2s" }}>
                   <rect x="0" y="50" width="520" height="190" fill="#fff" />
-                  <image href="/parts/home/kit-in.png" x="10" y="100" width="500" height="93" />
+                  <image href={asset("/parts/home/kit-in.png")} x="10" y="100" width="500" height="93" />
                 </g>
                 <text x="24" y="290" className={small} fill="#656561">
                   BT1 건전지 9V / SW1 밀기 스위치 / R1 저항 470Ω / LED1
@@ -250,7 +251,7 @@ function HeroStage() {
                   케이스를 닫고 스위치를 밀면 불이 켜집니다
                 </text>
                 <Beam id="hp-beam-hero" x={368} y={181} h={58} />
-                <image href="/parts/home/flashlight.png" x="30" y="90" width="380" height="170" />
+                <image href={asset("/parts/home/flashlight.png")} x="30" y="90" width="380" height="170" />
               </g>
             </g>
           )}
@@ -283,7 +284,7 @@ function CardsDemo() {
           return (
             <button key={p.n} type="button" className="hp-pc" aria-pressed={f} onClick={() => (sfx.click(), setFlipped(f ? flipped.filter((x) => x !== i) : [...flipped, i]))}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {f ? <svg viewBox="0 0 64 64">{p.sym}</svg> : <img src={`/parts/${p.img}.png`} alt="" />}
+              {f ? <svg viewBox="0 0 64 64">{p.sym}</svg> : <img src={asset(`/parts/${p.img}.png`)} alt="" />}
               {f ? `${p.n} 기호` : p.n}
             </button>
           );
@@ -311,11 +312,11 @@ function WireDemo() {
             <path key={d} d={d} fill="none" stroke={i < n ? (i < 3 ? "#ef4444" : "#1e293b") : "#11111026"} strokeWidth={i < n ? 4 : 2} strokeDasharray={i < n ? undefined : "6 6"} />
           ))}
           {lit && <path className="hp-flow" d="M90 170 V60 H190 M250 60 H300 M380 60 H430 V140 M430 210 V230 H90 V210" fill="none" stroke="#ffcc33" strokeWidth="4" />}
-          <image href="/parts/battery_9v.png" x="56" y="150" width="70" height="70" />
-          <image href="/parts/slideSwitch.png" x="188" y="36" width="64" height="48" />
-          <image href="/parts/resistor.png" x="296" y="34" width="88" height="52" />
+          <image href={asset("/parts/battery_9v.png")} x="56" y="150" width="70" height="70" />
+          <image href={asset("/parts/slideSwitch.png")} x="188" y="36" width="64" height="48" />
+          <image href={asset("/parts/resistor.png")} x="296" y="34" width="88" height="52" />
           {lit && <circle cx="430" cy="160" r="34" fill="#f7f249" opacity=".6" />}
-          <image href={`/parts/${lit ? "led-on" : "led"}.png`} x="404" y="130" width="52" height="84" />
+          <image href={asset(`/parts/${lit ? "led-on" : "led"}.png`)} x="404" y="130" width="52" height="84" />
           <g className={small}>
             <text x="44" y="236">BT1</text>
             <text x="204" y="104">SW1</text>
@@ -387,7 +388,7 @@ function KitDemo() {
       </div>
       <div className="relative bg-white" style={{ aspectRatio: "500/190" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={f.img} src={`/parts/home/${f.img}.png`} alt="손전등" className="hp-fadein absolute inset-0 h-full w-full object-contain" />
+        <img key={f.img} src={asset(`/parts/home/${f.img}.png`)} alt="손전등" className="hp-fadein absolute inset-0 h-full w-full object-contain" />
       </div>
       <ol className="hp-mini">
         {KIT_STEPS.map((t, i) => (
@@ -419,7 +420,7 @@ function PowerDemo() {
           <g style={{ opacity: on ? 1 : 0, transition: "opacity .4s" }}>
             <Beam id="hp-beam-pw" x={358} y={121} h={58} />
           </g>
-          <image href="/parts/home/flashlight.png" x="20" y="30" width="380" height="170" />
+          <image href={asset("/parts/home/flashlight.png")} x="20" y="30" width="380" height="170" />
         </svg>
       </div>
     </div>

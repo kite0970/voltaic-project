@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PORTALS } from "@/lib/asset";
 import { btn } from "../design/kit";
 import { BrandLogo } from "./BrandLogo";
 import { toTop } from "./Frame";
@@ -50,8 +51,18 @@ function HomeCloser() {
               </ul>
             </div>
             <div>
-              <p className="num text-[12px] font-bold text-accent">도움</p>
+              <p className="num text-[12px] font-bold text-accent">연결 사이트 · 도움</p>
               <ul className="mt-3 flex flex-col gap-2 text-body">
+                <li>
+                  <a href={PORTALS.lab.href} className="text-[#f4f4f2cc] hover:text-accent">
+                    {PORTALS.lab.label}
+                  </a>
+                </li>
+                <li>
+                  <a href={PORTALS.vr.href} className="text-[#f4f4f2cc] hover:text-accent">
+                    {PORTALS.vr.label}
+                  </a>
+                </li>
                 <li>
                   <Link href="/me" className="text-[#f4f4f2cc] hover:text-white">
                     내 기록 보기
@@ -127,6 +138,16 @@ export function SiteFooter() {
           <p className="mt-3 text-body text-ink-2">부품을 알고, 회로를 이어 보고, 만들기 전에 점검하는 전기 회로 연습장</p>
         </div>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-body text-ink-2">
+          <li>
+            <a href={PORTALS.lab.href} className="hover:text-primary">
+              {PORTALS.lab.label}
+            </a>
+          </li>
+          <li>
+            <a href={PORTALS.vr.href} className="hover:text-primary">
+              {PORTALS.vr.label}
+            </a>
+          </li>
           <li>
             <Link href="/me" className="hover:text-primary">
               내 기록 보기

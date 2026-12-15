@@ -2,6 +2,7 @@
 
 import { Bounds, Center, OrbitControls, useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
+import { asset } from "@/lib/asset";
 import { Canvas } from "../../design/SafeCanvas";
 import { Refit } from "../../design/Refit";
 import { Suspense, useEffect, useMemo, useRef } from "react";
@@ -26,7 +27,7 @@ function pivotOf(node: THREE.Object3D | undefined) {
 }
 /** 도어락: 3d-only 브랜치의 시연 스탠드 모델. 문이 경첩을 따라 열리고 걸쇠가 들어간다 */
 function DoorLock({ on }: { on: boolean }) {
-  const { scene } = useGLTF("/models/doorLockStand.glb");
+  const { scene } = useGLTF(asset("/models/doorLockStand.glb"));
   const root = useMemo(() => scene.clone(true), [scene]);
   const pivot = useMemo(() => root.getObjectByName("Door_Pivot"), [root]);
   const bolt = useMemo(() => root.getObjectByName("Deadbolt_Latch"), [root]);
@@ -236,15 +237,15 @@ function GltfObject({ url, on, kind, xray }: { url: string; on: boolean; kind: K
 }
 
 const MODEL: Record<string, { url: string; kind: Kind }> = {
-  flashlight: { url: "/models_everyday/flashlight.glb", kind: "flashlight" },
-  pulllamp: { url: "/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf", kind: "pulllamp" },
-  fan: { url: "/models/objects/ceiling_fan/ceiling_fan.gltf", kind: "fan" },
-  telegraph: { url: "/models_everyday/telegraph.glb", kind: "telegraph" },
+  flashlight: { url: asset("/models_everyday/flashlight.glb"), kind: "flashlight" },
+  pulllamp: { url: asset("/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf"), kind: "pulllamp" },
+  fan: { url: asset("/models/objects/ceiling_fan/ceiling_fan.gltf"), kind: "fan" },
+  telegraph: { url: asset("/models_everyday/telegraph.glb"), kind: "telegraph" },
   // 3d-only 브랜치 생활 사물 (출처: public/models_everyday/CREDITS.md)
-  desklamp: { url: "/models_everyday/deskLamp.glb", kind: "desklamp" },
-  doorbell: { url: "/models_everyday/doorbell.glb", kind: "doorbell" },
-  handfan: { url: "/models_everyday/handFan.glb", kind: "handfan" },
-  robotvac: { url: "/models_everyday/robotVacuum.glb", kind: "robotvac" },
+  desklamp: { url: asset("/models_everyday/deskLamp.glb"), kind: "desklamp" },
+  doorbell: { url: asset("/models_everyday/doorbell.glb"), kind: "doorbell" },
+  handfan: { url: asset("/models_everyday/handFan.glb"), kind: "handfan" },
+  robotvac: { url: asset("/models_everyday/robotVacuum.glb"), kind: "robotvac" },
 };
 
 export default function ObjectStage3D({ id, on, xray = false }: { id: string; on: boolean; xray?: boolean }) {

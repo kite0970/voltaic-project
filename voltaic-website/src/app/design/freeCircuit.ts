@@ -6,16 +6,16 @@
 import { routeOrthogonal } from "@/lib/routing/orthogonal";
 import { flowSpeed, fmtA, fmtV, fmtW, fmtmA, solve, type Issue } from "./circuit";
 
-export type FType = "battery" | "switch" | "resistor" | "led" | "lamp" | "push" | "buzzer" | "motor" | "fuse" | "diode";
-export type Term = "a" | "b";
-export type FPart = { id: string; type: FType; x: number; y: number; rot: number; ohms?: number; on?: boolean; burned?: boolean; volts?: number; look?: string };
+export type FType = "battery" | "switch" | "resistor" | "led" | "lamp" | "push" | "buzzer" | "motor" | "fuse" | "diode" | "ammeter" | "cds" | "capacitor" | "relay" | "servo";
+export type Term = "a" | "b" | "c";
+export type FPart = { id: string; type: FType; x: number; y: number; rot: number; ohms?: number; on?: boolean; burned?: boolean; volts?: number; look?: string; light?: number; vc?: number };
 export type FWire = { id: string; a: { p: string; t: Term }; b: { p: string; t: Term }; routed: boolean };
 export type FCircuit = { parts: FPart[]; wires: FWire[] };
 
 export const GRID = 20;
 export const LEAD = 44; // 부품 가운데에서 단자까지
 
-export const FDEF: Record<FType, { name: string; a: string; b: string }> = {
+export const FDEF: Record<FType, { name: string; a: string; b: string; c?: string }> = {
   battery: { name: "건전지 9V", a: "−", b: "+" },
   switch: { name: "스위치", a: "", b: "" },
   resistor: { name: "저항", a: "", b: "" },
@@ -26,7 +26,23 @@ export const FDEF: Record<FType, { name: string; a: string; b: string }> = {
   motor: { name: "모터", a: "", b: "" },
   fuse: { name: "퓨즈", a: "", b: "" },
   diode: { name: "다이오드", a: "+", b: "−" },
+  ammeter: { name: "전류계", a: "+", b: "−" },
+  cds: { name: "빛 센서", a: "", b: "" },
+  capacitor: { name: "콘덴서", a: "+", b: "−" },
+  relay: { name: "릴레이", a: "", b: "" },
+  servo: { name: "서보 모터", a: "−", b: "+", c: "S" },
 };
+
+export const termsOf = (p: FPart): Term[] => (p.type === "servo" ? ["a", "b", "c"] : ["a", "b"]);
+
+export const AMMETER_R = 0.05;
+export const cdsOhms = (light = 1) => 200 * 1000 ** (1 - Math.max(0, Math.min(1, light)));
+export const CAP_C = 0.0066;
+export const CAP_ESR = 1;
+export const RELAY_R = 140;
+const RELAY_MIN_I = 0.02;
+export const SERVO_R = 28;
+const SERVO_SIG_R = 10000;
 
 export const FUSE_R = 0.1;
 export const FUSE_LIMIT = 1; // 1A 퓨즈
@@ -46,8 +62,8 @@ const rotVec = (x: number, y: number, rot: number) => {
 };
 
 export function termPos(p: FPart, t: Term) {
-  const v = rotVec(t === "a" ? -LEAD : LEAD, 0, p.rot);
-  const d = rotVec(t === "a" ? -1 : 1, 0, p.rot);
+  const v = t === "c" ? rotVec(0, LEAD, p.rot) : rotVec(t === "a" ? -LEAD : LEAD, 0, p.rot);
+  const d = t === "c" ? rotVec(0, 1, p.rot) : rotVec(t === "a" ? -1 : 1, 0, p.rot);
   return { x: p.x + v.x, y: p.y + v.y, dx: d.x, dy: d.y };
 }
 
@@ -312,7 +328,7 @@ export function solveFree(c: FCircuit, power: boolean): FResult {
   if (!power || !batteries.length) return empty;
   const node = new Map<string, number>();
   let n = 1;
-  for (const p of c.parts) for (const t of ["a", "b"] as Term[]) node.set(termKey(p.id, t), n++);
+  for (const p of c.parts) for (const t of termsOf(p)) node.set(termKey(p.id, t), n++);
   const ground = node.get(termKey(batteries[0].id, "a"))!;
   const id = (k: string) => {
     const v = node.get(k)!;
@@ -322,6 +338,8 @@ export function solveFree(c: FCircuit, power: boolean): FResult {
   for (const b of batteries) internal.set(b.id, n++);
   const ledInner = new Map<string, number>();
   for (const p of c.parts) if (p.type === "led" || p.type === "diode") ledInner.set(p.id, n++);
+  const capInner = new Map<string, number>();
+  for (const p of c.parts) if (p.type === "capacitor") capInner.set(p.id, n++);
   const total = n;
 
   type El = { k: "R"; a: number; b: number; r: number } | { k: "V"; p: number; n: number; v: number };
@@ -345,7 +363,16 @@ export function solveFree(c: FCircuit, power: boolean): FResult {
       else if (p.type === "fuse") els.push({ k: "R", a: A, b: B, r: p.burned ? OPEN : FUSE_R });
       else if (p.type === "motor") els.push({ k: "R", a: A, b: B, r: p.burned ? OPEN : MOTOR_R });
       else if (p.type === "lamp") els.push({ k: "R", a: A, b: B, r: p.burned ? OPEN : LAMP_R });
-      else if (p.type === "led" || p.type === "diode") {
+      else if (p.type === "ammeter") els.push({ k: "R", a: A, b: B, r: AMMETER_R });
+      else if (p.type === "cds") els.push({ k: "R", a: A, b: B, r: cdsOhms(p.light) });
+      else if (p.type === "relay") els.push({ k: "R", a: A, b: B, r: p.burned ? OPEN : RELAY_R });
+      else if (p.type === "capacitor") {
+        const inn = capInner.get(p.id)!;
+        els.push({ k: "R", a: A, b: inn, r: CAP_ESR }, { k: "V", p: inn, n: B, v: p.vc ?? 0 });
+      } else if (p.type === "servo") {
+        const C = id(termKey(p.id, "c"));
+        els.push({ k: "R", a: B, b: A, r: p.burned ? OPEN : SERVO_R }, { k: "R", a: C, b: A, r: SERVO_SIG_R });
+      } else if (p.type === "led" || p.type === "diode") {
         if (!p.burned && ledOn.get(p.id)) els.push({ k: "R", a: A, b: ledInner.get(p.id)!, r: rs(p) }, { k: "V", p: ledInner.get(p.id)!, n: B, v: vf(p) });
         else els.push({ k: "R", a: A, b: B, r: OPEN });
       }
@@ -383,14 +410,21 @@ export function solveFree(c: FCircuit, power: boolean): FResult {
     else if (p.type === "led" || p.type === "diode") partI[p.id] = !p.burned && ledOn.get(p.id) ? (va - v[ledInner.get(p.id)!]) / rs(p) : 0;
     else if (p.type === "fuse") partI[p.id] = p.burned ? 0 : (va - vb) / FUSE_R;
     else if (p.type === "battery") partI[p.id] = (v[internal.get(p.id)!] - vb) / BAT_R;
+    else if (p.type === "ammeter") partI[p.id] = (va - vb) / AMMETER_R;
+    else if (p.type === "cds") partI[p.id] = (va - vb) / cdsOhms(p.light);
+    else if (p.type === "relay") partI[p.id] = p.burned ? 0 : (va - vb) / RELAY_R;
+    else if (p.type === "capacitor") partI[p.id] = (va - v[capInner.get(p.id)!]) / CAP_ESR;
+    else if (p.type === "servo") partI[p.id] = p.burned ? 0 : (vb - va) / SERVO_R;
     if (p.type === "led") brightness[p.id] = Math.min(1.5, Math.max(0, partI[p.id] / 0.02));
     if (p.type === "lamp") brightness[p.id] = p.burned ? 0 : Math.min(1.5, (Math.max(0, Math.abs(va - vb)) / 3) ** 2);
-    // 부저·모터는 '얼마나 세게 동작하는지'를 같은 칸에 0~1.5로 넣는다
+    // 부저·모터·릴레이·서보는 동작 상태를 같은 칸에 넣는다
     if (p.type === "buzzer") brightness[p.id] = Math.min(1.5, Math.max(0, partI[p.id]) / 0.02);
     if (p.type === "motor") brightness[p.id] = Math.min(1.5, Math.abs(partI[p.id]) / 0.25);
+    if (p.type === "relay") brightness[p.id] = Math.abs(partI[p.id]) >= RELAY_MIN_I ? 1 : 0;
+    if (p.type === "servo") brightness[p.id] = !p.burned && vb - va > 3 ? (V(termKey(p.id, "c")) - va > 2.5 ? 1 : 0.5) : 0;
   }
   const nodeV: Record<string, number> = {};
-  for (const p of c.parts) for (const t of ["a", "b"] as Term[]) nodeV[termKey(p.id, t)] = V(termKey(p.id, t));
+  for (const p of c.parts) for (const t of termsOf(p)) nodeV[termKey(p.id, t)] = V(termKey(p.id, t));
   const b0 = batteries[0];
   return { ran: true, wireI, partI, partV, brightness, batteryV: partV[b0.id] * -1, batteryI: partI[b0.id], nodeV };
 }
@@ -401,7 +435,7 @@ export type FIssue = Issue & { ids: string[] };
 
 export function unconnected(c: FCircuit) {
   const used = new Set(c.wires.flatMap((w) => [termKey(w.a.p, w.a.t), termKey(w.b.p, w.b.t)]));
-  return c.parts.flatMap((p) => (["a", "b"] as Term[]).filter((t) => !used.has(termKey(p.id, t))).map((t) => ({ p: p.id, t })));
+  return c.parts.flatMap((p) => termsOf(p).filter((t) => !used.has(termKey(p.id, t))).map((t) => ({ p: p.id, t })));
 }
 
 export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] {
@@ -440,6 +474,7 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
         else if (Math.abs(Vab) > 3.3) out.push({ level: "warn", code: "lamp-bright", title: "꼬마전구가 너무 밝습니다.", why: `알맞은 3V보다 높은 ${fmtV(Math.abs(Vab))}가 걸렸습니다.`, todo: "보호 저항 추가", target: "load", ids: [p.id] });
       }
       if (p.type === "fuse" && Math.abs(I) > FUSE_LIMIT) out.push({ level: "warn", code: "fuse-blow", title: "퓨즈가 끊어집니다.", why: `퓨즈는 ${FUSE_LIMIT}A까지인데 ${fmtA(Math.abs(I))}가 흐릅니다.`, todo: "", target: "load", ids: [p.id], burns: true });
+      if (p.type === "capacitor" && Vab < -1) out.push({ level: "warn", code: "cap-reverse", title: "콘덴서가 거꾸로입니다.", why: "전해 콘덴서는 + 표시 다리가 건전지 + 쪽을 봐야 합니다. 거꾸로 걸면 부풀거나 터질 수 있습니다.", todo: "콘덴서 돌리기", target: "load", ids: [p.id] });
       if (p.type === "buzzer" && Vab < -1) out.push({ level: "warn", code: "buzzer-reverse", title: "부저가 거꾸로입니다.", why: "부저는 + 표시 다리가 건전지 + 쪽을 봐야 소리가 납니다.", todo: "부저 돌리기", target: "load", ids: [p.id] });
       if (p.type === "resistor") {
         const P = I * I * (p.ohms ?? 470);
@@ -465,7 +500,18 @@ export function diagnoseFree(c: FCircuit, r: FResult, power: boolean): FIssue[] 
       out.push({ level: "info", code: "switch-off", title: "스위치가 꺼져 있습니다.", why: "스위치를 눌러 닫거나 누름 버튼을 길게 누르십시오.", todo: "", target: "switch", ids: c.parts.filter((p) => p.type === "switch" || p.type === "push").map((p) => p.id) });
     else if (r.ran && Math.abs(r.batteryI) < 1e-4)
       out.push({ level: "warn", code: "open", title: "회로가 끊겨 있습니다.", why: "전선이 한 바퀴로 이어지지 않아 전류가 흐르지 않습니다.", todo: "", target: "load", ids: [] });
-    else {
+    else if (c.parts.some((p) => p.type === "servo" && (r.brightness[p.id] ?? 0) > 0)) {
+      const sv = c.parts.find((p) => p.type === "servo" && (r.brightness[p.id] ?? 0) > 0)!;
+      out.push({
+        level: "ok",
+        code: "ok",
+        title: `완성. 서보 모터가 ${(r.brightness[sv.id] ?? 0) >= 1 ? "90°" : "0°"} 위치에 있습니다.`,
+        why: `건전지에서 ${fmtmA(Math.abs(r.batteryI))}가 나와 서보 모터에 전원이 들어갑니다. 신호 단자에 전압이 걸리면 90°로 돕니다.`,
+        todo: "",
+        target: "load",
+        ids: [],
+      });
+    } else {
       const lit = Object.values(r.brightness).filter((b) => b >= 0.25).length;
       if (lit) out.push({ level: "ok", code: "ok", title: c.parts.some((p) => (p.type === "lamp" || p.type === "led") && (r.brightness[p.id] ?? 0) >= 0.25) ? "완성. 불이 켜졌습니다." : "완성. 회로가 동작합니다.", why: `건전지에서 ${fmtmA(Math.abs(r.batteryI))}가 나와 한 바퀴를 돌고 있습니다.`, todo: "", target: "load", ids: [] });
       else out.push({ level: "info", code: "dim", title: "전기는 흐르지만 불이 어둡습니다.", why: "LED나 꼬마전구를 넣고, 저항 크기를 바꿔 보십시오.", todo: "", target: "load", ids: [] });

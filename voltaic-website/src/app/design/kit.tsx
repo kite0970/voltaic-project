@@ -3,6 +3,7 @@
 /** 디자인 시스템 공용 부품: /design 과 사이트 페이지가 함께 쓴다. */
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { asset } from "@/lib/asset";
 import {
   type Level,
 } from "./circuit";
@@ -77,7 +78,7 @@ export function PartIcon({ id, size = 40, lit = false, className = "" }: { id: s
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/parts/${id}${lit ? "-on" : ""}.png`}
+      src={asset(`/parts/${id}${lit ? "-on" : ""}.png`)}
       alt=""
       width={size}
       height={size}
@@ -89,7 +90,7 @@ export function PartIcon({ id, size = 40, lit = false, className = "" }: { id: s
 }
 
 export function PartImg({ id, cx, cy, size }: { id: string; cx: number; cy: number; size: number }) {
-  return <image href={`/parts/${id}.png`} x={cx - size / 2} y={cy - size / 2} width={size} height={size} />;
+  return <image href={asset(`/parts/${id}.png`)} x={cx - size / 2} y={cy - size / 2} width={size} height={size} />;
 }
 
 export function SoundToggle({ iconOnly = false }: { iconOnly?: boolean } = {}) {
@@ -433,7 +434,17 @@ export const imgOf = (p: FPart, lit: boolean) =>
       ? "fuse"
       : p.type === "diode"
         ? "diode"
-        : p.type === "battery"
+        : p.type === "ammeter"
+          ? "ammeter"
+          : p.type === "cds"
+            ? "cds"
+            : p.type === "capacitor"
+              ? "capacitor"
+              : p.type === "relay"
+                ? "relay"
+                : p.type === "servo"
+                  ? "servo"
+                  : p.type === "battery"
     ? (BATTERY_IMG[p.volts ?? 9] ?? "battery_9v")
     : p.type === "switch"
       ? "slideSwitch"
@@ -977,7 +988,7 @@ export function ExamParts({ timeline = false }: { timeline?: boolean } = {}) {
           </div>
           <div className="h-[460px] overflow-auto bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={sheet === "seq" ? "/exam/sequence_01.png" : "/exam/internal_wiring.png"} alt={sheet === "seq" ? "공개문제 01번 시퀀스 회로도" : "기구 내부 결선도"} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} className="block" />
+            <img src={asset(sheet === "seq" ? "/exam/sequence_01.png" : "/exam/internal_wiring.png")} alt={sheet === "seq" ? "공개문제 01번 시퀀스 회로도" : "기구 내부 결선도"} style={{ width: `${zoom * 100}%`, maxWidth: "none" }} className="block" />
           </div>
           <div className="flex items-center justify-between border-t border-line px-4 py-2 text-caption text-ink-3">
             <span>한국산업인력공단 2025-2026 전기기능사 실기 공개문제 01번</span>

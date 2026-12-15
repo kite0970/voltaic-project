@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PORTALS } from "@/lib/asset";
 import { SoundToggle } from "../design/kit";
 import { BrandLogo } from "./BrandLogo";
 import { useEffect, useState } from "react";
@@ -85,6 +86,14 @@ export function SiteHeader() {
               <span className="v1-step-title">{m.label}</span>
             </Link>
           ))}
+          <a href={PORTALS.lab.href} className="v1-hstep rounded-sm border border-ink bg-accent-soft px-3 py-2" data-state="open">
+            <span className="v1-step-circle text-[10px]">2D</span>
+            <span className="v1-step-title">{PORTALS.lab.label}</span>
+          </a>
+          <a href={PORTALS.vr.href} className="v1-hstep rounded-sm border border-line-strong bg-surface-sunken px-3 py-2" data-state="open">
+            <span className="v1-step-circle text-[10px]">VR</span>
+            <span className="v1-step-title">{PORTALS.vr.label}</span>
+          </a>
         </nav>
       )}
     </header>

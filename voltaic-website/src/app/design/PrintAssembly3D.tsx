@@ -2,6 +2,7 @@
 
 import { Html, OrbitControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import { asset } from "@/lib/asset";
 import { Canvas } from "./SafeCanvas";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -198,10 +199,10 @@ function Scene({ step, exploded, trayRef, faults = NO_FAULTS }: { step: number; 
       </group>
 
       <Drop show={step >= 1} lift={lift} position={[BAT.x, T, BAT.z]} rotation={[0, Math.PI / 2, 0]}>
-        <PartModel url="/models/battery_9v.glb" />
+        <PartModel url={asset("/models/battery_9v.glb")} />
       </Drop>
       <Drop show={step >= 2} lift={lift} position={[SW.x, T, SW.z]}>
-        <PartModel url="/models/slideSwitch.glb" />
+        <PartModel url={asset("/models/slideSwitch.glb")} />
       </Drop>
       <Drop show={step >= 3 && !f.noResistor} lift={lift} position={[RES.x, T + 0.1, RES.z]}>
         <Resistor3D />

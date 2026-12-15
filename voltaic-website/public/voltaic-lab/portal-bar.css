@@ -1,0 +1,122 @@
+/* Volume. 1 통합 포털 전환 바 & 브랜드 로고 스타일 (기존 스타일과 완전 격리) */
+.v-portal-bar {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  background: #111110;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(244, 244, 242, 0.14);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+}
+
+.v-portal-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 36px;
+  padding: 5px max(24px, calc((100vw - 1200px) / 2));
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.v-portal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgba(244, 244, 242, 0.72);
+  white-space: nowrap;
+}
+
+.v-portal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f7f249;
+  flex: none;
+}
+
+.v-portal-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(244, 244, 242, 0.18);
+  flex: none;
+}
+
+.v-portal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.v-portal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(244, 244, 242, 0.18);
+  color: rgba(244, 244, 242, 0.88);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.v-portal-link:hover {
+  border-color: #f7f249;
+  color: #f7f249;
+}
+
+.v-portal-link.is-active {
+  background: #f7f249;
+  border-color: #f7f249;
+  color: #111110;
+  font-weight: 700;
+}
+
+.v-portal-link.is-sub {
+  border-color: rgba(244, 244, 242, 0.14);
+  color: rgba(244, 244, 242, 0.72);
+  font-weight: 500;
+}
+
+.v-portal-idx {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: #f7f249;
+}
+
+.v-portal-link.is-active .v-portal-idx {
+  color: #111110;
+}
+
+/* Volume. 1 BrandLogo 반응형 표시 (main 브랜치 BrandLogo.tsx 동일) */
+.v1-brand-full {
+  display: block;
+}
+
+.v1-brand-compact {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .v-portal-brand,
+  .v-portal-sep {
+    display: none;
+  }
+  .v-portal-inner {
+    padding-inline: 12px;
+  }
+  .v1-brand-full {
+    display: none;
+  }
+  .v1-brand-compact {
+    display: block;
+  }
+}

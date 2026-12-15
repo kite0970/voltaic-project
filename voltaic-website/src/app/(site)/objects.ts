@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import type { FCircuit, FPart, FResult } from "../design/freeCircuit";
 
 /**
@@ -160,7 +161,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "밀기 스위치", "저항 470Ω", "LED"],
     circuit: flashlight,
     active: (r) => lit(r, "led", flashlight),
-    shell: "/models_everyday/flashlight.glb",
+    shell: asset("/models_everyday/flashlight.glb"),
     fixed: [{ name: "반사판", shape: "reflector", note: "LED 빛을 앞으로 모읍니다" }, { name: "건전지 받침 리브", shape: "frame", note: "아래 제품 케이스 안에서 건전지가 흔들리지 않게 잡습니다" }],
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
@@ -176,7 +177,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "누름 버튼", "모터", "저항 470Ω", "LED"],
     circuit: doorlock,
     active: (r) => lit(r, "motor", doorlock),
-    shell: "/models/samsungDoorLock.glb",
+    shell: asset("/models/samsungDoorLock.glb"),
     // 모델은 문 바깥 번호판 몸체와 안쪽 몸체 두 개다. 번호판이 위로 오게 눕히고, 바깥 몸체만 두께 가운데를 갈라 연다
     halve: { turn: [-Math.PI / 2, 0, 0], keep: [0.6, 1], cut: 0.69 },
     fixed: [{ name: "제어 보드(CPU)", shape: "board", note: "번호를 확인합니다. 이번 회로와 따로 동작합니다" }, { name: "걸쇠 기어", shape: "gear", note: "모터 힘을 걸쇠로 전합니다" }, { name: "걸쇠", shape: "latch", note: "문틀에 걸리는 쇠막대" }],
@@ -194,7 +195,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 3V", "당김줄 스위치", "꼬마전구 3V"],
     circuit: pullLamp,
     active: (r) => lit(r, "lamp", pullLamp),
-    shell: "/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf",
+    shell: asset("/models/objects/pull_chain_light_socket/pull_chain_light_socket.gltf"),
     fixed: [{ name: "당김줄 레버", shape: "spring", note: "줄을 당기면 스위치를 밀어 줍니다" }, { name: "전구 소켓 틀", shape: "frame", note: "전구를 돌려 끼우는 틀" }],
     final: [
       { part: "건전지", img: "battery_3v", check: "전구와 같은 3V" },
@@ -209,7 +210,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "퓨즈 1A", "밀기 스위치", "DC 모터"],
     circuit: fan,
     active: (r) => lit(r, "motor", fan),
-    shell: "/models/objects/ceiling_fan/ceiling_fan.gltf",
+    shell: asset("/models/objects/ceiling_fan/ceiling_fan.gltf"),
     fixed: [{ name: "날개", shape: "blade", note: "모터 축에 끼워 돕니다" }, { name: "모터 받침", shape: "frame", note: "모터를 몸통에 고정합니다" }],
     final: [
       { part: "건전지", img: "battery_9v", check: "스냅 단자 빨강 선이 + 쪽" },
@@ -224,7 +225,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "누름 버튼", "부저", "저항 470Ω", "LED"],
     circuit: telegraph,
     active: (r) => lit(r, "buzzer", telegraph),
-    shell: "/models_everyday/telegraph.glb",
+    shell: asset("/models_everyday/telegraph.glb"),
     fixed: [
       { name: "전건 스프링", shape: "spring", note: "누른 전건을 다시 올립니다" },
       { name: "전건 접점", shape: "latch", note: "전건을 누르면 아래 누름 버튼을 함께 누릅니다" },
@@ -243,7 +244,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "밀기 스위치", "저항 470Ω 2개", "LED 2개"],
     circuit: deskLamp,
     active: (r) => lit(r, "led", deskLamp),
-    shell: "/models_everyday/deskLamp.glb",
+    shell: asset("/models_everyday/deskLamp.glb"),
     fixed: [
       { name: "LED 방열판", shape: "heatsink", note: "LED 열을 식힙니다" },
       { name: "갓 받침 틀", shape: "frame", note: "갓과 기둥을 잇습니다" },
@@ -262,7 +263,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 9V", "누름 버튼", "부저"],
     circuit: doorbell,
     active: (r) => lit(r, "buzzer", doorbell),
-    shell: "/models_everyday/doorbell.glb",
+    shell: asset("/models_everyday/doorbell.glb"),
     fixed: [
       { name: "무선 모듈 보드", shape: "board", note: "알림 신호를 전달하는 별도 모듈입니다. 현재 구성하는 주회로와는 독립적으로 동작합니다." },
       { name: "버튼 스프링", shape: "spring", note: "누른 버튼을 다시 올립니다" },
@@ -280,7 +281,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 6V", "밀기 스위치", "DC 모터"],
     circuit: handFan,
     active: (r) => lit(r, "motor", handFan),
-    shell: "/models_everyday/handFan.glb",
+    shell: asset("/models_everyday/handFan.glb"),
     explode: [
       ["GuardRingFront", [0, 0.06, 0.62]],
       ["GuardMidFront", [0, 0.06, 0.62]],
@@ -313,7 +314,7 @@ export const OBJECTS: ObjectDef[] = [
     inside: ["건전지 6V", "밀기 스위치", "DC 모터", "저항 220Ω", "LED"],
     circuit: robotVac,
     active: (r) => lit(r, "motor", robotVac),
-    shell: "/models_everyday/robotVacuum.glb",
+    shell: asset("/models_everyday/robotVacuum.glb"),
     fixed: [
       { name: "구동 바퀴", shape: "gear", note: "양쪽 바퀴가 본체를 움직입니다. 별도 구동부로 동작합니다." },
       { name: "사이드 브러시", shape: "blade", note: "모서리 먼지를 안쪽으로 쓸어 모읍니다" },

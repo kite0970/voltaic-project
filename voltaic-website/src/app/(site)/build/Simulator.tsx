@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { OHM_OPTIONS, flowSpeed, ohmLabel, type Ohms } from "../../design/circuit";
-import { FDEF, GRID, LEAD, SAMPLE, cleanLayout, runFree, termKey, termPos, unconnected, wirePaths, wirePoints, type FCircuit, type FIssue, type FPart, type FResult, type FType, type Term } from "../../design/freeCircuit";
+import { flowSpeed } from "../../design/circuit";
+import { CAP_C, FDEF, GRID, LEAD, cdsOhms, cleanLayout, runFree, termKey, termPos, termsOf, unconnected, wirePaths, wirePoints, type FCircuit, type FIssue, type FPart, type FResult, type FType, type Term } from "../../design/freeCircuit";
 import { sfx } from "../../design/sound";
 import { CIRCUIT_KEY, progress } from "../progress";
 import { VOLTAIC_WIRE_ENGINE_V4, wireLayersForPath } from "../../design/wire";
 import { HeatWaves } from "../../design/sections";
+import type { Mission } from "./missions";
 import { WireGuide } from "./WireGuide";
 import { Bolts, DiagCard, PanelButton, PartIcon, PartImg, LedIndicator, Readout, SOUND_OF, Seg, SheetFrame, StatusStrip, Timeline, btn, imgOf, useTimeline, v } from "../../design/kit";
 
@@ -19,7 +20,23 @@ import { Bolts, DiagCard, PanelButton, PartIcon, PartImg, LedIndicator, Readout,
 const W = 960;
 const H = 540;
 
-const PREFIX: Record<FType, string> = { battery: "BT", switch: "SW", resistor: "R", led: "LED", lamp: "LP", push: "PB", buzzer: "BZ", motor: "M", fuse: "F", diode: "D" };
+const PREFIX: Record<FType, string> = {
+  battery: "BT",
+  switch: "SW",
+  resistor: "R",
+  led: "LED",
+  lamp: "LP",
+  push: "PB",
+  buzzer: "BZ",
+  motor: "M",
+  fuse: "F",
+  diode: "D",
+  ammeter: "AM",
+  cds: "CDS",
+  capacitor: "C",
+  relay: "K",
+  servo: "SV",
+};
 
 /** 부품 목록: 종류별로 접었다 펴는 드롭다운 */
 type Entry = { key: string; type: FType; name: string; img: string; extra?: Partial<FPart> };
@@ -36,9 +53,10 @@ const CATALOG: { cat: string; items: Entry[] }[] = [
   {
     cat: "스위치",
     items: [
-      { key: "sw", type: "switch", name: "밀기 스위치", img: "slideSwitch" },
+      { key: "sw", type: "switch", name: "슬라이드 스위치", img: "slideSwitch" },
       { key: "tg", type: "switch", name: "토글 스위치", img: "toggleSwitch", extra: { look: "toggleSwitch" } },
-      { key: "pb", type: "push", name: "누름 버튼", img: "pushButton_tactile" },
+      { key: "pb", type: "push", name: "택트 스위치", img: "pushButton_tactile" },
+      { key: "pb22", type: "push", name: "푸시버튼 스위치", img: "pushButton_22mm", extra: { look: "pushButton_22mm" } },
     ],
   },
   {
@@ -48,6 +66,7 @@ const CATALOG: { cat: string; items: Entry[] }[] = [
       { key: "vr", type: "resistor", name: "가변저항", img: "potentiometer", extra: { look: "potentiometer", ohms: 1000 } },
       { key: "f", type: "fuse", name: "퓨즈 1A", img: "fuse" },
       { key: "d", type: "diode", name: "다이오드", img: "diode" },
+      { key: "c", type: "capacitor", name: "콘덴서", img: "capacitor", extra: { vc: 0 } },
     ],
   },
   {
@@ -55,60 +74,59 @@ const CATALOG: { cat: string; items: Entry[] }[] = [
     items: [
       { key: "led", type: "led", name: "LED", img: "led" },
       { key: "lp", type: "lamp", name: "꼬마전구 3V", img: "lamp" },
+      { key: "pl", type: "lamp", name: "표시등", img: "pilotLamp", extra: { look: "pilotLamp" } },
     ],
   },
+  { cat: "센서", items: [{ key: "cds", type: "cds", name: "빛 센서(CDS)", img: "cds", extra: { light: 1 } }] },
   { cat: "소리", items: [{ key: "bz", type: "buzzer", name: "부저", img: "buzzer" }] },
-  { cat: "움직임", items: [{ key: "m", type: "motor", name: "DC 모터", img: "dcMotor" }] },
+  {
+    cat: "움직임",
+    items: [
+      { key: "m", type: "motor", name: "DC 모터", img: "dcMotor" },
+      { key: "sv", type: "servo", name: "서보 모터", img: "servo" },
+      { key: "k", type: "relay", name: "릴레이", img: "relay" },
+    ],
+  },
+  { cat: "측정", items: [{ key: "am", type: "ammeter", name: "전류계", img: "ammeter" }] },
 ];
 /** 숫자 키 1~8 */
 const HOTKEYS = ["bt9", "sw", "r", "led", "lp", "pb", "bz", "m"];
 const ENTRY = Object.fromEntries(CATALOG.flatMap((c) => c.items).map((e) => [e.key, e]));
 /** 부품 그림 크기: 작은 부품(저항)도 잘 보이게 키운다 */
-const IMG_SIZE: Record<FType, number> = { battery: 80, switch: 70, resistor: 92, led: 74, lamp: 74, push: 66, buzzer: 66, motor: 76, fuse: 80, diode: 80 };
+const IMG_SIZE: Record<FType, number> = {
+  battery: 80,
+  switch: 70,
+  resistor: 92,
+  led: 74,
+  lamp: 74,
+  push: 66,
+  buzzer: 66,
+  motor: 76,
+  fuse: 80,
+  diode: 80,
+  ammeter: 78,
+  cds: 70,
+  capacitor: 72,
+  relay: 76,
+  servo: 80,
+};
 const GLOWS = new Set<FType>(["led", "lamp"]);
-
-/* 예제 회로: 처음 들어와서 바로 눌러 볼 수 있게 */
-const EXAMPLES: { id: string; name: string; desc: string; circuit: FCircuit }[] = [
-  { id: "flash", name: "손전등", desc: "건전지, 스위치, 저항, LED", circuit: SAMPLE },
-  {
-    id: "lamp",
-    name: "꼬마전구",
-    desc: "9V로 3V 전구를 켜려면 저항이 필요합니다",
-    circuit: {
-      parts: [
-        { id: "BT1", type: "battery", x: 160, y: 260, rot: 270 },
-        { id: "SW1", type: "switch", x: 360, y: 140, rot: 0, on: true },
-        { id: "R1", type: "resistor", x: 560, y: 140, rot: 0, ohms: 22 },
-        { id: "LP1", type: "lamp", x: 720, y: 260, rot: 90 },
-      ],
-      wires: [
-        { id: "w1", a: { p: "BT1", t: "b" }, b: { p: "SW1", t: "a" }, routed: true },
-        { id: "w2", a: { p: "SW1", t: "b" }, b: { p: "R1", t: "a" }, routed: true },
-        { id: "w3", a: { p: "R1", t: "b" }, b: { p: "LP1", t: "a" }, routed: true },
-        { id: "w4", a: { p: "LP1", t: "b" }, b: { p: "BT1", t: "a" }, routed: true },
-      ],
-    },
-  },
-  {
-    id: "two",
-    name: "LED 두 개",
-    desc: "한 줄로 이으면 둘이 같이 켜지고 같이 꺼집니다",
-    circuit: {
-      parts: [
-        { id: "BT1", type: "battery", x: 160, y: 280, rot: 270 },
-        { id: "R1", type: "resistor", x: 360, y: 140, rot: 0, ohms: 220 },
-        { id: "LED1", type: "led", x: 560, y: 140, rot: 0 },
-        { id: "LED2", type: "led", x: 720, y: 280, rot: 90 },
-      ],
-      wires: [
-        { id: "w1", a: { p: "BT1", t: "b" }, b: { p: "R1", t: "a" }, routed: true },
-        { id: "w2", a: { p: "R1", t: "b" }, b: { p: "LED1", t: "a" }, routed: true },
-        { id: "w3", a: { p: "LED1", t: "b" }, b: { p: "LED2", t: "a" }, routed: true },
-        { id: "w4", a: { p: "LED2", t: "b" }, b: { p: "BT1", t: "a" }, routed: true },
-      ],
-    },
-  },
-];
+const LOOK_NAMES: Record<string, string> = {
+  toggleSwitch: "토글 스위치",
+  potentiometer: "가변저항",
+  pushButton_22mm: "푸시버튼 스위치",
+  pilotLamp: "표시등",
+};
+const TYPE_NAMES: Partial<Record<FType, string>> = {
+  switch: "슬라이드 스위치",
+  push: "택트 스위치",
+  cds: "빛 센서(CDS)",
+};
+const partTitle = (p: FPart) => (p.look && LOOK_NAMES[p.look]) || (p.type === "battery" ? `건전지 ${p.volts ?? 9}V` : (TYPE_NAMES[p.type] ?? FDEF[p.type].name));
+const potFromNorm = (t: number) => Math.round(100 * 100 ** t);
+const potToNorm = (ohms: number) => Math.log(Math.max(100, ohms) / 100) / Math.log(100);
+const fmtOhms = (o: number) => (o >= 1000 ? `${(o / 1000).toFixed(o >= 10000 ? 0 : 1)}kΩ` : `${Math.round(o)}Ω`);
+const RESISTOR_CHOICES: readonly number[] = [22, 100, 220, 330, 470, 1000] as const;
 
 const STORE_KEY = CIRCUIT_KEY;
 
@@ -121,7 +139,6 @@ function centered(c: FCircuit): FCircuit {
   const dy = Math.round((H / 2 - 20 - (Math.min(...ys) + Math.max(...ys)) / 2) / 40) * 40;
   return { ...c, parts: c.parts.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) };
 }
-for (const ex of EXAMPLES) ex.circuit = centered(ex.circuit);
 
 type Drag =
   | { kind: "part"; id: string; dx: number; dy: number; moved: boolean; orig: FCircuit }
@@ -162,12 +179,14 @@ type Props = {
   lean?: boolean;
   /** 회로가 정상 동작할 때 "다음 단계로 이동"이 할 일. 없으면 3단계 도면 기호 읽기로 간다 */
   onNext?: () => void;
+  /** 2단계 예제 회로 미션 */
+  mission?: Mission;
 };
 
-export default function Simulator({ preset, persist = true, onIssues, onState, lean = false, onNext }: Props = {}) {
+export default function Simulator({ preset, persist = true, onIssues, onState, lean = false, onNext, mission }: Props = {}) {
   // 처음에는 부품만 놓고 전선은 비워 둔다. 연결 가이드가 목표 회로의 전선을 하나씩 안내한다
-  const guideTarget = useMemo(() => (preset ? centered(preset.circuit) : EXAMPLES[0].circuit), [preset]);
-  const startCircuit = { ...guideTarget, wires: [] };
+  const guideTarget = useMemo(() => (mission ? mission.circuit : preset ? centered(preset.circuit) : null), [preset, mission]);
+  const startCircuit: FCircuit = guideTarget ? { ...guideTarget, wires: [] } : { parts: [], wires: [] };
   const [lab, setLab] = useState(() => ({ ...runFree(startCircuit, false), power: false, pulse: 0 }));
   const [pending, setPending] = useState<{ p: string; t: Term } | null>(null); // 단자 하나를 누른 뒤 다음 단자를 기다리는 중
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
@@ -183,7 +202,6 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
   const [ghost, setGhost] = useState(false);
   const [help, setHelp] = useState(false);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
-  const [example, setExample] = useState("");
   const touched = useRef(false); // 예제를 그대로 켠 것과 직접 고친 것을 나눈다
   const [query, setQuery] = useState("");
   const clip = useRef<FPart | null>(null);
@@ -207,9 +225,10 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
     bright: Math.max(0, ...Object.values(l.result.brightness)),
   });
 
-  /** 다시 계산. 부품을 바꾸면 전원은 먼저 꺼진다 (가이드 14 실행 규칙). */
+  /** 다시 계산. 부품을 바꾸면 전원은 먼저 꺼진다 (가이드 14 실행 규칙). 전원이 꺼지면 콘덴서 전압도 0으로 돌아간다. */
   const commit = (next: FCircuit, power: boolean, cue?: keyof typeof sfx) => {
-    const res = runFree(next, power);
+    const cleaned = power || !next.parts.some((p) => p.type === "capacitor" && p.vc) ? next : { ...next, parts: next.parts.map((p) => (p.type === "capacitor" ? { ...p, vc: 0 } : p)) };
+    const res = runFree(cleaned, power);
     const prevTop = lab.issues[0];
     const top = res.issues[0];
     if (cue) sfx[cue]();
@@ -276,9 +295,11 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
     setSel(null);
   };
   const patchSel = (patch: Partial<FPart>, note: string) => sel && edit({ ...c, parts: c.parts.map((p) => (p.id === sel ? { ...p, ...patch } : p)) }, note);
+  const livePatch = (id: string, patch: Partial<FPart>) => commit({ ...c, parts: c.parts.map((p) => (p.id === id ? { ...p, ...patch } : p)) }, lab.power);
+  const patchMany = (ids: string[], patch: Partial<FPart>, note: string) => edit({ ...c, parts: c.parts.map((p) => (ids.includes(p.id) ? { ...p, ...patch } : p)) }, note);
   const selPart = c.parts.find((p) => p.id === sel);
   const rotate = () => selPart && patchSel({ rot: (selPart.rot + 90) % 360 }, `${selPart.id} 돌리기`);
-  const setOhms = (ohms: Ohms) => selPart && patchSel({ ohms: ohms || 22 }, `${selPart.id} ${ohmLabel(selPart.ohms as Ohms)}→${ohmLabel(ohms)}`);
+  const setOhms = (ohms: number) => selPart && patchSel({ ohms: ohms || 22 }, `${selPart.id} ${fmtOhms(selPart.ohms ?? 470)}→${fmtOhms(ohms)}`);
   const renew = () => selPart && patchSel({ burned: false }, `${selPart.id} 새 부품`);
   const toggleSwitch = (id: string) => {
     const p = c.parts.find((x) => x.id === id)!;
@@ -291,14 +312,6 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
     setFuture([]);
     tl.push("in", "깔끔하게 정리");
     commit(cleanLayout(c), lab.power);
-  };
-  const loadExample = (id: string) => {
-    const ex = EXAMPLES.find((e) => e.id === id)!;
-    setExample(id);
-    setSel(null);
-    setBefore(null);
-    tl.clear();
-    edit(ex.circuit, `예제: ${ex.name}`);
   };
   const resetAll = () => {
     setSel(null);
@@ -353,7 +366,6 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
       const saved = JSON.parse(raw) as FCircuit;
       if (!Array.isArray(saved.parts)) return;
       setLab((l) => ({ ...l, ...runFree(saved, false), power: false }));
-      setExample("");
       touched.current = true;
       setToast({ id: Date.now(), text: "저장해 둔 회로를 불러왔습니다" });
     } catch {
@@ -373,6 +385,20 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
     tl.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presetId]);
+
+  // 콘덴서가 충전 중이면 80ms마다 전압(vc)을 조금씩 올려 전류 감소·LED 잔상을 보여 준다
+  const charging = lab.power && c.parts.some((p) => p.type === "capacitor" && Math.abs(r.partI[p.id] ?? 0) > 2e-5);
+  useEffect(() => {
+    if (!charging) return;
+    const t = setInterval(() => {
+      setLab((prev) => {
+        if (!prev.power) return prev;
+        const parts = prev.circuit.parts.map((p) => (p.type === "capacitor" ? { ...p, vc: (p.vc ?? 0) + ((prev.result.partI[p.id] ?? 0) * 0.08) / CAP_C } : p));
+        return { ...prev, ...runFree({ ...prev.circuit, parts }, true) };
+      });
+    }, 80);
+    return () => clearInterval(t);
+  }, [charging]);
 
   useEffect(() => {
     onState?.(lab.result, lab.power, lab.circuit);
@@ -453,7 +479,7 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
   const nearestTerm = (x: number, y: number, from: { p: string; t: Term }) => {
     let best: { p: string; t: Term; d: number } | null = null;
     for (const p of c.parts)
-      for (const t of ["a", "b"] as Term[]) {
+      for (const t of termsOf(p)) {
         const tp = termPos(p, t);
         const d = Math.hypot(tp.x - x, tp.y - y);
         if (d < 24 && (!best || d < best.d)) best = { p: p.id, t, d };
@@ -588,10 +614,10 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
     const me = c.parts.find((p) => p.id === drag.id);
     if (!me) return [];
     const out: { d: string }[] = [];
-    const mine = [me, ...(["a", "b"] as Term[]).map((t) => termPos(me, t))];
+    const mine = [me, ...termsOf(me).map((t) => termPos(me, t))];
     for (const o of c.parts) {
       if (o.id === me.id) continue;
-      const theirs = [o, ...(["a", "b"] as Term[]).map((t) => termPos(o, t))];
+      const theirs = [o, ...termsOf(o).map((t) => termPos(o, t))];
       for (const a of mine)
         for (const b of theirs) {
           if (a.x === b.x) out.push({ d: `M${a.x} ${Math.min(a.y, b.y) - 30} V${Math.max(a.y, b.y) + 30}` });
@@ -603,6 +629,17 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
 
   const nowSnap = snapOf(lab);
   const fmtI = (a: number) => (a >= 1 ? `${a.toFixed(2)} A` : `${(a * 1000).toFixed(1)} mA`);
+  const valueText = (p: FPart) => {
+    if (p.burned) return "탐";
+    const live = lab.power && r.ran;
+    if (p.type === "resistor") return fmtOhms(p.ohms ?? 470);
+    if (p.type === "ammeter") return live ? fmtI(Math.abs(r.partI[p.id] ?? 0)) : "0 mA";
+    if (p.type === "cds") return `빛 ${Math.round((p.light ?? 1) * 100)}%, ${fmtOhms(cdsOhms(p.light))}`;
+    if (p.type === "capacitor") return `${(p.vc ?? 0).toFixed(1)}V 충전`;
+    if (p.type === "relay") return live && (r.brightness[p.id] ?? 0) >= 1 ? "코일 동작" : "";
+    if (p.type === "servo" && live && (r.brightness[p.id] ?? 0) > 0) return (r.brightness[p.id] ?? 0) >= 1 ? "90°" : "0°";
+    return "";
+  };
   const qq = query.trim();
   const catalog = CATALOG.map((g) => ({ ...g, items: g.items.filter((e) => !qq || e.name.includes(qq) || g.cat.includes(qq)) })).filter((g) => g.items.length);
 
@@ -653,25 +690,14 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
           ))}
           {!catalog.length && <p className="px-2 py-3 text-caption text-ink-3">“{query}”에 맞는 부품이 없습니다.</p>}
         </div>
-        <div className="mt-auto border-t border-line px-4 py-3">
-          <p className="text-caption font-semibold text-ink-2">{preset ? "처음 상태로" : "예제 회로"}</p>
-          <div className="mt-2 flex flex-col gap-1">
-            {preset && (
-              <button onClick={() => (setSel(null), setBefore(null), tl.clear(), edit({ ...centered(preset.circuit), wires: [] }, `${preset.name} 처음 상태`))} className="v-press rounded-sm border border-line px-2.5 py-1.5 text-left hover:border-primary-hover">
-                <span className="block text-body font-semibold">{preset.name}</span>
-                              </button>
-            )}
-            {!preset &&
-              EXAMPLES.map((ex) => (
-                <button key={ex.id} onClick={() => loadExample(ex.id)} className={`v-press overflow-hidden rounded-sm border-2 text-left ${example === ex.id ? "border-primary" : "border-line hover:border-primary-hover"}`}>
-                  <span className="blueprint block">
-                    <MiniSheet c={ex.circuit} />
-                  </span>
-                  <span className={`block border-t border-line px-2.5 py-1.5 text-body font-semibold ${example === ex.id ? "bg-primary-soft text-primary" : "bg-surface text-ink"}`}>{ex.name}</span>
-                </button>
-              ))}
+        {preset && (
+          <div className="mt-auto border-t border-line px-4 py-3">
+            <p className="text-caption font-semibold text-ink-2">처음 상태로</p>
+            <button onClick={() => (setSel(null), setBefore(null), tl.clear(), edit({ ...centered(preset.circuit), wires: [] }, `${preset.name} 처음 상태`))} className="v-press mt-2 w-full rounded-sm border border-line px-2.5 py-1.5 text-left hover:border-primary-hover">
+              <span className="block text-body font-semibold">{preset.name}</span>
+            </button>
           </div>
-        </div>
+        )}
       </aside>
       )}
 
@@ -740,11 +766,13 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
                     </span>
                     <span>
                       <span className="num block text-body font-bold leading-tight">{selPart.id}</span>
-                      <span className="block text-caption text-ink-3">{selPart.look === "toggleSwitch" ? "토글 스위치" : selPart.look === "potentiometer" ? "가변저항" : selPart.type === "battery" ? `건전지 ${selPart.volts ?? 9}V` : FDEF[selPart.type].name}</span>
+                      <span className="block text-caption text-ink-3">{partTitle(selPart)}</span>
                     </span>
                   </span>
                   {selPart.type === "battery" && <Seg label="건전지 전압" value={selPart.volts ?? 9} options={[1.5, 3, 6, 9] as const} onChange={(x) => patchSel({ volts: x }, `${selPart.id} ${x}V`)} render={(x) => `${x}V`} />}
-                  {selPart.type === "resistor" && <Seg label="저항값" value={(selPart.ohms ?? 470) as Ohms} options={OHM_OPTIONS.filter((o) => o) as Ohms[]} onChange={setOhms} render={ohmLabel} />}
+                  {selPart.type === "resistor" && selPart.look !== "potentiometer" && <Seg label="저항값" value={selPart.ohms ?? 470} options={RESISTOR_CHOICES} onChange={setOhms} render={fmtOhms} />}
+                  {selPart.look === "potentiometer" && <PotSlider part={selPart} onChange={(ohms) => livePatch(selPart.id, { ohms })} />}
+                  {selPart.type === "cds" && <LightSlider part={selPart} onChange={(light) => livePatch(selPart.id, { light })} />}
                   {lab.power && r.ran && (
                     <span className="num text-caption text-ink-2">
                       {Math.abs(r.partV[selPart.id] ?? 0).toFixed(2)} V / {fmtI(Math.abs(r.partI[selPart.id] ?? 0))}
@@ -778,6 +806,31 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
             </div>
           )}
 
+          {/* 예제 실험 조절 바 */}
+          {mission && (mission.volts.length > 1 || mission.ohms || mission.light || mission.pot) && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line bg-surface-sunken px-4 py-2.5" aria-label="실험 조절">
+              <span className="text-caption font-bold text-ink-2">실험 조절</span>
+              {mission.volts.length > 1 && (() => {
+                const bt = c.parts.find((p) => p.type === "battery");
+                return bt ? <Seg label="건전지 전압" value={bt.volts ?? 9} options={mission.volts} onChange={(x) => patchMany([bt.id], { volts: x }, `${bt.id} ${x}V`)} render={(x) => `${x}V`} /> : null;
+              })()}
+              {mission.ohms && (() => {
+                const ids = mission.ohms.ids.filter((id) => c.parts.some((p) => p.id === id));
+                const first = c.parts.find((p) => p.id === ids[0]);
+                return first ? <Seg label={`저항값 (${ids.join(", ")})`} value={first.ohms ?? 330} options={mission.ohms.options} onChange={(x) => patchMany(ids, { ohms: x }, `${ids.join(", ")} ${fmtOhms(x)}`)} render={fmtOhms} /> : null;
+              })()}
+              {mission.light && (() => {
+                const p = c.parts.find((x) => x.id === mission.light);
+                return p ? <LightSlider part={p} onChange={(light) => livePatch(p.id, { light })} /> : null;
+              })()}
+              {mission.pot && (() => {
+                const p = c.parts.find((x) => x.id === mission.pot);
+                return p ? <PotSlider part={p} onChange={(ohms) => livePatch(p.id, { ohms })} /> : null;
+              })()}
+              {lab.power && r.ran && <span className="num ml-auto text-caption font-bold text-ink">전류 {fmtI(Math.abs(r.batteryI))}</span>}
+            </div>
+          )}
+
           {/* 도면 */}
           <div className="blueprint relative touch-none">
             {lean && (
@@ -793,9 +846,9 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
             </div>
               </div>
             )}
-            {lean && (
+            {(lean || mission) && guideTarget && (
               <div className="absolute left-3 top-3 z-10">
-                <WireGuide onBoard target={guideTarget} circuit={c} power={lab.power} top={top} onReset={() => (setSel(null), setBefore(null), edit({ ...c, wires: [] }, "전선 모두 떼기"))} />
+                <WireGuide onBoard target={guideTarget} circuit={c} power={lab.power} top={top} labels={mission?.steps} finish={mission?.finish} onReset={() => (setSel(null), setBefore(null), edit({ ...c, wires: [] }, "전선 모두 떼기"))} />
               </div>
             )}
             <svg
@@ -880,6 +933,10 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
                       }}
                     >
                       <path d={vertical ? `M${p.x} ${p.y - LEAD} V${p.y + LEAD}` : `M${p.x - LEAD} ${p.y} H${p.x + LEAD}`} stroke={v("ink-3")} strokeWidth={2} />
+                      {p.type === "servo" && (() => {
+                        const tp = termPos(p, "c");
+                        return <path d={`M${p.x} ${p.y} L${tp.x} ${tp.y}`} stroke={v("ink-3")} strokeWidth={2} />;
+                      })()}
                       <rect x={p.x - 40} y={p.y - 40} width={80} height={80} rx={6} fill={sel === p.id ? v("primary-soft") : "transparent"} stroke={sel === p.id ? v("primary") : "transparent"} strokeWidth={1.5} />
                       <g key={bad ? lab.pulse : 0} className={bad ? "v-nudge" : ""} style={{ filter: p.burned ? "grayscale(1) brightness(0.45)" : undefined }}>
                         <g transform={`rotate(${p.type === "led" || p.type === "lamp" ? 0 : p.rot} ${p.x} ${p.y})`}>
@@ -902,6 +959,15 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
                         <circle r={3} fill={v("ink")} />
                       </g>
                     )}
+                    {p.type === "servo" && lab.power && (r.brightness[p.id] ?? 0) > 0 && (
+                      <g className="pointer-events-none" transform={`translate(${p.x + 46} ${p.y - 40})`}>
+                        <circle r={5} fill={v("ink")} />
+                        <g style={{ transform: `rotate(${(r.brightness[p.id] ?? 0) >= 1 ? 90 : 0}deg)`, transition: "transform 0.35s" }}>
+                          <rect x={-4} y={-26} width={8} height={26} rx={4} fill={v("primary")} />
+                        </g>
+                      </g>
+                    )}
+                    {p.type === "relay" && act && <circle cx={p.x} cy={p.y} r={34} fill="none" stroke={v("primary")} strokeWidth={3} className="pointer-events-none v-caution" />}
                     {p.type === "push" && (
                       <g
                         transform={`translate(${p.x} ${p.y + (vertical ? 0 : 48)}) ${vertical ? "translate(50 0)" : ""}`}
@@ -924,9 +990,9 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
                       </g>
                     )}
                     <text x={p.x} y={p.y - 48} textAnchor="middle" fontSize="13" fontWeight={700} fill={v("ink-2")} transform={vertical ? "translate(60 48)" : undefined} className="pointer-events-none">
-                      {p.id} <tspan fontWeight={500} fill={v("ink-3")}>{p.type === "resistor" ? ohmLabel((p.ohms ?? 470) as Ohms) : p.burned ? "탐" : ""}</tspan>
+                      {p.id} <tspan fontWeight={500} fill={v("ink-3")}>{valueText(p)}</tspan>
                     </text>
-                    {(["a", "b"] as Term[]).map((t) => {
+                    {termsOf(p).map((t) => {
                       const tp = termPos(p, t);
                       const isOpen = open.some((o) => o.p === p.id && o.t === t);
                       const snapHere = drag?.kind === "wire" && drag.snap?.p === p.id && drag.snap.t === t;
@@ -1084,28 +1150,6 @@ export default function Simulator({ preset, persist = true, onIssues, onState, l
   );
 }
 
-/** 예제 회로 미리보기: 부품 그림과 전선만 작게 */
-function MiniSheet({ c }: { c: FCircuit }) {
-  const xs = c.parts.map((p) => p.x);
-  const ys = c.parts.map((p) => p.y);
-  const x0 = Math.min(...xs) - 70;
-  const y0 = Math.min(...ys) - 70;
-  const w = Math.max(...xs) - x0 + 70;
-  const h = Math.max(...ys) - y0 + 70;
-  return (
-    <svg viewBox={`${x0} ${y0} ${w} ${h}`} className="block h-auto w-full" aria-hidden>
-      {c.wires.map((wi) => (
-        <polyline key={wi.id} points={wirePoints(c, wi).map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={v("ink-2")} strokeWidth={5} strokeLinejoin="round" />
-      ))}
-      {c.parts.map((p) => (
-        <g key={p.id} transform={`rotate(${p.type === "led" || p.type === "lamp" ? 0 : p.rot} ${p.x} ${p.y})`}>
-          <PartImg id={imgOf(p, false)} cx={p.x} cy={p.y} size={p.type === "resistor" ? 96 : 84} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 /** 전압계 아이콘: 동그란 계기에 V */
 function VoltIcon() {
   return (
@@ -1181,5 +1225,27 @@ function Compare({ before, now, ghost, onGhost, onPin, fmtI }: { before: Snap | 
         })}
       </div>
     </section>
+  );
+}
+
+function PotSlider({ part, onChange }: { part: FPart; onChange: (ohms: number) => void }) {
+  const ohms = part.ohms ?? 1000;
+  return (
+    <label className="flex items-center gap-2 text-caption font-semibold text-ink-2">
+      가변저항 {part.id}
+      <input type="range" min={0} max={1} step={0.01} value={potToNorm(ohms)} onChange={(e) => onChange(potFromNorm(Number(e.target.value)))} className="w-36 accent-[var(--color-ink)]" />
+      <span className="num w-16 text-ink">{ohms >= 1000 ? `${(ohms / 1000).toFixed(1)}kΩ` : `${ohms}Ω`}</span>
+    </label>
+  );
+}
+
+function LightSlider({ part, onChange }: { part: FPart; onChange: (light: number) => void }) {
+  const light = part.light ?? 1;
+  return (
+    <label className="flex items-center gap-2 text-caption font-semibold text-ink-2">
+      빛 밝기 {part.id}
+      <input type="range" min={0} max={1} step={0.01} value={light} onChange={(e) => onChange(Number(e.target.value))} className="w-36 accent-[var(--color-ink)]" />
+      <span className="num w-10 text-ink">{Math.round(light * 100)}%</span>
+    </label>
   );
 }

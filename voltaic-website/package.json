@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH= next build",
+    "build:pages": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/voltaic-project next build",
+    "verify:pages": "node scripts/deploy-gh-pages.mjs --verify-only",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
